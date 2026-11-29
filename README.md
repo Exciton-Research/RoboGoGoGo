@@ -57,6 +57,11 @@ Workflows export/import as JSON; drafts save in your browser and run history
 persists on disk. **Collect a reusable dataset** also exports through LeRobot.
 Zero and random controls are pipeline baselines, not task-solving policies.
 
+Add a **Goal** node to enter your own instruction and connect it to a VLA adapter
+or robot policy. The OpenVLA workflow includes one. Goals are saved with episodes
+and exported dataset language; simulator success checks stay attached to their
+configured task. [Goal-node guide](docs/goal-nodes.md).
+
 `robogo --no-browser` prints the URL for remote/server use; `--port` changes the
 port and `--workspace` changes where runs, environments and downloads are stored.
 See [the visual workflow guide](docs/visual-workflows.md) for policy integration,

@@ -21,6 +21,7 @@ export type Graph = {
 export type NodeDefinition = {
   name: string;
   inputs: string[];
+  optional_inputs?: string[];
   outputs: string[];
   color: string;
 };

@@ -12,7 +12,7 @@ import numpy as np
 
 from .backends import make_environment
 from .episodes import Episode, EpisodeWriter
-from .policies import ProcessPolicy, make_policy
+from .policies import InstructedPolicy, ProcessPolicy, make_policy
 
 
 def run_suite(
@@ -26,7 +26,12 @@ def run_suite(
     record=True,
     max_steps=None,
     live_output=None,
+    policy_instruction=None,
 ):
+    if policy_instruction is not None:
+        if not isinstance(policy_instruction, str) or len(policy_instruction) > 1000:
+            raise ValueError("Policy instruction must be a string of up to 1000 characters")
+        policy_instruction = policy_instruction.strip() or None
     if not configs or not seeds or any(type(seed) is not int or seed < 0 for seed in seeds):
         raise ValueError("Provide task configurations and nonnegative integer seeds")
     if len(set(seeds)) != len(seeds):
@@ -56,6 +61,7 @@ def run_suite(
         policy="process" if policy_command else policy,
         policy_command=policy_command,
         policy_timeout=policy_timeout,
+        policy_instruction=policy_instruction,
         record=record,
         origin="simulation",
         software={
@@ -101,6 +107,8 @@ def run_suite(
                     )
                 else:
                     controller = make_policy(policy, env.spec, seed=seed)
+                if policy_instruction:
+                    controller = InstructedPolicy(controller, env.spec, policy_instruction)
                 if record:
                     writer = EpisodeWriter(
                         output,

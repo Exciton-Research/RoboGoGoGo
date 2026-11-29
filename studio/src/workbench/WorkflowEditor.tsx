@@ -37,6 +37,7 @@ import {
   ExternalLink,
   ChevronDown,
   Settings2,
+  Target,
 } from "lucide-react";
 import "@xyflow/react/dist/style.css";
 import styles from "./workbench.module.css";
@@ -54,6 +55,7 @@ import type {
 } from "./types";
 
 const ICONS: Record<string, typeof Box> = {
+  goal: Target,
   task: Box,
   model: Cpu,
   adapter: Settings2,
@@ -96,7 +98,14 @@ function WorkflowNode({ data, selected }: NodeProps<FlowNode>) {
       <div className={styles.ports}>
         <div>
           {data.definition.inputs.map((port, i) => (
-            <div key={port}>
+            <div
+              key={port}
+              title={
+                data.definition.optional_inputs?.includes(port)
+                  ? "Optional: uses the simulator task instruction when disconnected"
+                  : undefined
+              }
+            >
               <Handle
                 type="target"
                 position={Position.Left}
@@ -383,17 +392,19 @@ function Editor() {
     const parameters: Parameters =
       kind === "task"
         ? { preset: "ur5e-lift" }
-        : kind === "policy"
-          ? { kind: "zero" }
-          : kind === "rollout"
-            ? { steps: 40, seeds: [0] }
-            : kind === "dataset"
-              ? { videos: false }
-              : kind === "model"
-                ? { recipe: "openvla-libero-spatial", device: "cuda" }
-                : kind === "adapter"
-                  ? { profile: "openvla-libero" }
-                  : {};
+        : kind === "goal"
+          ? { text: "Pick up the object and place it at the target." }
+          : kind === "policy"
+            ? { kind: "zero" }
+            : kind === "rollout"
+              ? { steps: 40, seeds: [0] }
+              : kind === "dataset"
+                ? { videos: false }
+                : kind === "model"
+                  ? { recipe: "openvla-libero-spatial", device: "cuda" }
+                  : kind === "adapter"
+                    ? { profile: "openvla-libero" }
+                    : {};
     setNodes((previous) => [
       ...previous,
       {
@@ -439,6 +450,8 @@ function Editor() {
         ? "Custom simulation task"
         : (catalog?.presets.find((v) => v.id === p.preset)?.name ??
           "Choose a task");
+    else if (node.data.kind === "goal")
+      subtitle = String(p.text || "Enter your goal");
     else if (node.data.kind === "policy")
       subtitle =
         p.kind === "python"
@@ -1133,6 +1146,31 @@ function NodeSettings({
     setJsonText(p.config ? JSON.stringify(p.config, null, 2) : "");
     setJsonError("");
   }, [node.id, p.config]);
+  if (node.type === "goal")
+    return (
+      <>
+        <label className={styles.field}>
+          Your goal
+          <textarea
+            aria-label="Your goal"
+            maxLength={1000}
+            value={String(p.text ?? "")}
+            placeholder="Pick up the black bowl and place it on the plate."
+            onChange={(event) => update({ text: event.target.value })}
+          />
+        </label>
+        <p className={styles.help}>
+          Connect this node's goal output to a VLA adapter or a
+          language-conditioned robot policy. The text is sent with each policy
+          observation and saved with the recording.
+        </p>
+        <p className={styles.help}>
+          Choose an environment containing the objects you describe. Success
+          feedback still uses the simulator's configured task. Zero and random
+          controls ignore language.
+        </p>
+      </>
+    );
   if (node.type === "model")
     return (
       <>
@@ -1220,18 +1258,21 @@ function NodeSettings({
           and gripper polarity. Connect the same robot/environment to this
           adapter and the simulation.
         </p>
-        <label className={styles.field}>
-          Model instruction (optional)
-          <textarea
-            value={String(p.instruction ?? "")}
-            placeholder="Defaults to the benchmark task instruction"
-            onChange={(e) => update({ instruction: e.target.value })}
-          />
-        </label>
         <p className={styles.help}>
-          An override changes what the model is asked to do. The native
-          benchmark goal remains unchanged and both instructions are recorded.
+          Connect a Goal node to supply your instruction. Without one, the model
+          uses the simulator task instruction.
         </p>
+        {p.instruction !== undefined && (
+          <label className={styles.field}>
+            Legacy model instruction
+            <textarea
+              aria-label="Legacy model instruction"
+              value={String(p.instruction ?? "")}
+              onChange={(event) => update({ instruction: event.target.value })}
+            />
+            <small>A connected Goal node takes precedence.</small>
+          </label>
+        )}
       </>
     );
   if (node.type === "viewer")

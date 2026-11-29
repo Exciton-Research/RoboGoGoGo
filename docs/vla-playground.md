@@ -61,9 +61,10 @@ The conversion follows the upstream
 
 Incompatible cameras, robot, controller, task suite and action dimensions are
 rejected. The adapter does not invent a mapping between unrelated embodiments.
-The **Robot action adapter** node accepts an optional policy instruction override;
-LIBERO's task goal and native success check still describe the original task.
-Both instructions are retained in the recording.
+The **Goal** node supplies your policy instruction to the **Robot action adapter**.
+Edit **Your goal** in the left settings panel. LIBERO's native success check still
+evaluates its original task; both instructions are retained in the recording.
+See the [Goal-node guide](goal-nodes.md).
 
 The curated weights revision is
 `962318cec55ac10993ff0f5f43eda9a270b4c873`. Inference implementation comes from

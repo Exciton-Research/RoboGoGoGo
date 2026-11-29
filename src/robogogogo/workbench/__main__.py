@@ -30,6 +30,9 @@ def main(argv=None):
     run.add_argument("--output", type=Path, required=True)
     run.add_argument("--max-steps", type=int)
     run.add_argument(
+        "--instruction", help="Goal sent to the policy; native task success checks remain unchanged"
+    )
+    run.add_argument(
         "--live-output", type=Path, help="Publish current RGB/state to an atomic scene JSON file"
     )
     run.add_argument("--record", action=argparse.BooleanOptionalAction, default=True)
@@ -119,6 +122,7 @@ def main(argv=None):
                 record=args.record,
                 max_steps=args.max_steps,
                 live_output=args.live_output,
+                policy_instruction=args.instruction,
             )
             print(json.dumps(result, indent=2, allow_nan=False))
             return 1 if result["errors"] else 0

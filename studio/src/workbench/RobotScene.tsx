@@ -195,6 +195,39 @@ export default function RobotScene({
   const robots =
     current?.robots ?? (config.robots as string[] | undefined) ?? [];
   const instruction = current?.instruction ?? String(config.instruction ?? "");
+  const rollout = graph.nodes.find(
+    (node) =>
+      node.type === "rollout" &&
+      graph.edges.some(
+        (edge) =>
+          edge.target === node.id &&
+          edge.target_port === "task" &&
+          edge.source === task?.id,
+      ),
+  );
+  const policyId = graph.edges.find(
+    (edge) => edge.target === rollout?.id && edge.target_port === "policy",
+  )?.source;
+  const goalId = graph.edges.find(
+    (edge) => edge.target === policyId && edge.target_port === "goal",
+  )?.source;
+  const policyNode = graph.nodes.find((node) => node.id === policyId);
+  const configuredGoal = String(
+    graph.nodes.find((node) => node.id === goalId)?.parameters.text ??
+      policyNode?.parameters.instruction ??
+      "",
+  ).trim();
+  const historical =
+    current && ["complete", "playback", "recorded"].includes(current.phase);
+  const actualGoal = String(
+    current?.policy?.effective_instruction ??
+      current?.policy?.instruction_override ??
+      "",
+  ).trim();
+  const policyGoal =
+    (historical ? actualGoal : configuredGoal || actualGoal) || instruction;
+  const customGoal = policyGoal !== instruction;
+
   const modelLabel = modelNode
     ? modelNode.parameters.local_path
       ? "Your local OpenVLA checkpoint"
@@ -347,14 +380,27 @@ export default function RobotScene({
             </span>
           </div>
           <div className={styles.goal}>
-            <small>TASK GOAL</small>
-            <p>{instruction}</p>
+            <small>POLICY GOAL</small>
+            <p>{policyGoal}</p>
+            {customGoal && (
+              <>
+                <small>SIMULATOR SUCCESS CHECK</small>
+                <p>{instruction}</p>
+                <p className={styles.override}>
+                  Feedback evaluates this configured simulator task.
+                </p>
+              </>
+            )}
           </div>
           {current?.success === true && (
             <div className={styles.goalReached}>
-              {current.phase === "playback" || current.phase === "recorded"
-                ? "Recorded task goal reached"
-                : "Native task goal reached"}
+              {customGoal
+                ? current.phase === "playback" || current.phase === "recorded"
+                  ? "Recorded simulator check passed"
+                  : "Simulator check passed"
+                : current.phase === "playback" || current.phase === "recorded"
+                  ? "Recorded task goal reached"
+                  : "Native task goal reached"}
             </div>
           )}
           <div className={styles.model}>
@@ -368,11 +414,6 @@ export default function RobotScene({
               </span>
             </div>
           </div>
-          {!!current?.policy?.instruction_override && (
-            <p className={styles.override}>
-              Model instruction: {String(current.policy.instruction_override)}
-            </p>
-          )}
           {current?.action && (
             <div className={styles.action}>
               <small>NATIVE ROBOT ACTION</small>

@@ -1,0 +1,61 @@
+{
+  "schema": "robogogogo-goal-node-validation-v1",
+  "version": "0.8.0",
+  "date_utc": "2026-11-29",
+  "scope": "Typed Goal nodes, policy language delivery, recording/export provenance and separate native task feedback.",
+  "ui_bundle_sha256": "675c1bb863060bc8a1eef6fa317d3395a92302412ffe19485cdac1acaaed3d02",
+  "checks": {
+    "python": {
+      "passed": 76,
+      "skipped": 1,
+      "log": "runs/workbench/goal-tests-shipping.log"
+    },
+    "policy_protocol": "A real JSON-lines process asserts the exact custom instruction on each observation. Native task language and unknown success stay unchanged.",
+    "official_lerobot_sdk": {
+      "frames": 3,
+      "policy_goal": "Put the mug on the tray \u2014 carefully.",
+      "native_task": "Move to the target.",
+      "success_scope": "native simulator task",
+      "source": "controlled test environment",
+      "log": "runs/workbench/goal-sdk-export.log"
+    },
+    "browser": {
+      "vla_goal_node": true,
+      "goal_input": true,
+      "invalid_goal_validation": true,
+      "typed_goal_drag_connection": true,
+      "goal_json_export": true,
+      "native_workflow_job": "380476827afa42ea991d5a94cdf28608",
+      "recorded_goal_and_native_check_separate": true,
+      "mobile": true,
+      "page_errors": []
+    },
+    "installed_wheel": {
+      "wheel": "0.8.0",
+      "node_on_path": false,
+      "job": "e48b4de8678548878f2feaaf54318517",
+      "native_robot": "IIWA",
+      "goal": "Open the door carefully.",
+      "native_check": "Turn the handle and open the door.",
+      "native_success": false,
+      "managed_runtime_upgrade": true
+    },
+    "frontend_tests": 3,
+    "typescript": "passed",
+    "prettier": "passed",
+    "ruff": "passed",
+    "static_frontend_build": "passed",
+    "wheel_and_sdist_inventory": "passed"
+  },
+  "compatibility": {
+    "goal_inputs_optional": true,
+    "old_workflows_use_native_task_instruction": true,
+    "connected_goal_overrides_legacy_adapter_instruction": true
+  },
+  "limits": [
+    "Goal text conditions compatible policies; it does not create objects, regenerate scenes or define new reward/success functions.",
+    "Native baseline runs verify instruction transport and provenance. Zero/random controls ignore language and these checks do not demonstrate learned goal following.",
+    "Simulator rewards and success flags retain their original native task semantics; custom goal completion is not independently evaluated.",
+    "No new GPU model checkpoint evaluation was required or performed for this change. Existing local VLA inference consumes the same instruction protocol."
+  ]
+}

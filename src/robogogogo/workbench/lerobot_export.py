@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from .episodes import Episode
+from .policies import recorded_instruction
 
 
 def dataset_contract(spec):
@@ -102,7 +103,7 @@ def export_dataset(paths, output, *, repo_id="local/robogogogo", videos=False):
                         "next.done": np.array(
                             [data["terminated"][index] or data["truncated"][index]], bool
                         ),
-                        "task": episode.spec.config.instruction,
+                        "task": recorded_instruction(episode),
                     }
                     for name in ("terminated", "truncated", "success", "success_known"):
                         frame[f"next.{name}"] = np.array([data[name][index]], bool)
@@ -124,6 +125,8 @@ def export_dataset(paths, output, *, repo_id="local/robogogogo", videos=False):
                         summary=episode.summary(),
                         runtime_versions=episode.spec.runtime_versions,
                         task_metadata=episode.spec.task_metadata,
+                        policy_instruction=recorded_instruction(episode),
+                        success_scope="native simulator task",
                     )
                 )
         finally:

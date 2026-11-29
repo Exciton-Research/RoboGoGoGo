@@ -308,6 +308,8 @@ class JobManager:
     def _execute(self, identity, node, inputs, folder):
         kind, params = node["type"], node["parameters"]
         nid = node["id"]
+        if kind == "goal":
+            return {"goal": params["text"].strip()}
         if kind == "task":
             config = task_config(params)
             self._ensure_runtime(identity, nid, config.backend)
@@ -388,11 +390,16 @@ class JobManager:
                     checkpoint=model["checkpoint"],
                     revision=model["recipe"]["revision"],
                     device=model["device"],
-                    instruction=params.get("instruction", ""),
+                    instruction=inputs.get("goal", params.get("instruction", "")),
                 )
             }
         if kind == "policy":
-            return {"policy": params}
+            return {
+                "policy": {
+                    **params,
+                    **({"instruction": inputs["goal"]} if "goal" in inputs else {}),
+                }
+            }
         if kind == "sample":
             output = folder / "run"
             output.mkdir()
@@ -461,6 +468,8 @@ class JobManager:
             for seed in params["seeds"]:
                 command += ["--seed", str(seed)]
             command += ["--policy-timeout", str(policy.get("timeout", 600))]
+            if policy.get("instruction"):
+                command += [f"--instruction={policy['instruction']}"]
             if policy["kind"] == "openvla":
                 self._ensure_runtime(identity, nid, "openvla")
                 command += [
@@ -475,8 +484,6 @@ class JobManager:
                 ]
                 if policy.get("revision"):
                     command += ["--revision", policy["revision"]]
-                if policy.get("instruction"):
-                    command += ["--instruction", policy["instruction"]]
             elif policy["kind"] == "lerobot":
                 model_runtime = (
                     "lerobot-cuda" if policy.get("device", "cpu") == "cuda" else "lerobot"

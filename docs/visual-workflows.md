@@ -1,6 +1,6 @@
 # Visual robotics workflows
 
-RoboGoGoGo 0.7 combines a native robot scene with a node canvas backed by actual Python execution. Its purpose
+RoboGoGoGo 0.8 combines a native robot scene with a node canvas backed by actual Python execution. Its purpose
 is to make simulation, policy testing, inspection, and data collection accessible
 from one local application. The UI uses Next.js and React Flow; Python handles
 jobs, simulator environments, recording, and exports.
@@ -18,7 +18,7 @@ robogo
 ```
 
 A release wheel, when provided, can instead be installed with
-`pip install ./robogogogo-0.7.0-py3-none-any.whl`. Both the wheel and source
+`pip install ./robogogogo-0.8.0-py3-none-any.whl`. Both the wheel and source
 package include a prebuilt frontend, a recorded sample, and starter workflows.
 No Node.js or npm is needed to install or run the editor.
 
@@ -87,16 +87,18 @@ verification.
 |---|---|---|---|
 | Robot & environment | — | `task`, `scene` | Prepare a preset/custom native environment and reset observation |
 | Load VLA model | — | `model` | Download a compatible Hugging Face checkpoint or select local weights |
-| Robot action adapter | `model`, `task` | `policy` | Match observation preprocessing and native robot actions |
+| Goal | — | `goal` | User instruction sent to connected language-conditioned policies |
+| Robot action adapter | `model`, `task`, optional `goal` | `policy` | Match observation preprocessing and native robot actions |
 | Robot viewer | `scene` | `viewer` | Expose the native reset scene |
-| Robot policy | — | `policy` | Zero/random baseline, Python factory, or LeRobot checkpoint |
+| Robot policy | optional `goal` | `policy` | Zero/random baseline, Python factory, or LeRobot checkpoint |
 | Run simulation | `task`, `policy` | `run`, `episodes` | Fresh seeded runs in the native simulator |
 | Recorded sample | — | `run`, `episodes` | Copies the bundled real recording into this run |
 | Inspect episode | `run` | `report` | Offline camera/state/action playback |
 | Export LeRobot | `episodes` | `dataset` | Official SDK export with aligned current/next observations |
 
 Connections join matching named ports. Every required input needs exactly one
-connection. The backend validates the whole graph before creating an execution
+connection. The optional `goal` input uses native task language when disconnected.
+See the [Goal-node guide](goal-nodes.md) for user instructions and success semantics. The backend validates the whole graph before creating an execution
 job: invalid types, missing inputs, duplicate connections, duplicate IDs, unknown
 node types, invalid parameters, and cycles are rejected. The node count is
 limited to 64 and workflow uploads to 1 MB.
@@ -181,9 +183,9 @@ job cancellation, persistence/recovery and API boundaries. Release verification
 also exercises actual native rollouts, browser playback/settings, workflow JSON
 export, responsive layout, and an installed wheel.
 
-This version supplies the nine node types above, local execution and JSON
+This version supplies the ten node types above, local execution and JSON
 sharing. Custom installed node plugins, remote workers, arbitrary workflow loops,
 and training orchestration are not implemented. It is not yet an ecosystem on
 the scale of n8n or ComfyUI.
 
-[Release validation](validation/workbench-0.7.json) records the executed checks.
+[Release validation](validation/workbench-0.8.json) records the executed checks.

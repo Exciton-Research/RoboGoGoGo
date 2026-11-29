@@ -12,13 +12,24 @@ from ..contracts import TaskConfig
 SCHEMA = "robogogogo-workflow-v1"
 # Port names are also their artifact types; one value per input.
 NODES = {
+    "goal": dict(name="Goal", inputs=[], outputs=["goal"], color="#c5ae78"),
     "model": dict(name="Load VLA model", inputs=[], outputs=["model"], color="#b194d4"),
     "adapter": dict(
-        name="Robot action adapter", inputs=["model", "task"], outputs=["policy"], color="#c1a679"
+        name="Robot action adapter",
+        inputs=["model", "task", "goal"],
+        optional_inputs=["goal"],
+        outputs=["policy"],
+        color="#c1a679",
     ),
     "viewer": dict(name="Robot viewer", inputs=["scene"], outputs=["viewer"], color="#7da58b"),
     "task": dict(name="Robot & environment", inputs=[], outputs=["task", "scene"], color="#678cba"),
-    "policy": dict(name="Robot policy", inputs=[], outputs=["policy"], color="#b194d4"),
+    "policy": dict(
+        name="Robot policy",
+        inputs=["goal"],
+        optional_inputs=["goal"],
+        outputs=["policy"],
+        color="#b194d4",
+    ),
     "rollout": dict(
         name="Run simulation",
         inputs=["task", "policy"],
@@ -93,6 +104,12 @@ def validate_graph(value):
         params = node.setdefault("parameters", {})
         if not isinstance(params, dict):
             raise ValueError(f"{identity}: node parameters must be an object")
+        if (
+            kind in ("adapter", "policy")
+            and "instruction" in params
+            and (not isinstance(params["instruction"], str) or len(params["instruction"]) > 1000)
+        ):
+            raise ValueError("Instruction must be a string of up to 1000 characters")
         position = node.setdefault("position", dict(x=0, y=0))
         if not isinstance(position, dict) or any(
             type(position.get(k)) not in (int, float) or not math.isfinite(position[k])
@@ -101,6 +118,10 @@ def validate_graph(value):
             raise ValueError(f"{identity}: node position must be finite")
         if kind == "task":
             task_config(params)
+        elif kind == "goal":
+            value = params.get("text")
+            if not isinstance(value, str) or not value.strip() or len(value) > 1000:
+                raise ValueError("Enter a goal of 1–1000 characters")
         elif kind == "model":
             from .models import recipe
 
@@ -183,7 +204,12 @@ def validate_graph(value):
         incoming[target][port] = source
         outgoing[source].append(target)
     for identity, node in by_id.items():
-        missing = set(NODES[node["type"]]["inputs"]) - incoming[identity].keys()
+        definition = NODES[node["type"]]
+        missing = (
+            set(definition["inputs"])
+            - set(definition.get("optional_inputs", []))
+            - incoming[identity].keys()
+        )
         if missing:
             raise ValueError(
                 f"{NODES[node['type']]['name']} ({identity}): connect {', '.join(sorted(missing))}"
@@ -268,6 +294,13 @@ def templates():
         nodes=[
             node("task", "task", 20, 30, preset="openvla-libero"),
             node("model", "model", 20, 280, recipe="openvla-libero-spatial", device="cuda"),
+            node(
+                "goal",
+                "goal",
+                20,
+                530,
+                text="pick up the black bowl between the plate and the ramekin and place it on the plate",
+            ),
             node("adapter", "adapter", 350, 220, profile="openvla-libero"),
             node("simulate", "rollout", 680, 100, steps=220, seeds=[0]),
             node("viewer", "viewer", 350, 10),
@@ -278,6 +311,7 @@ def templates():
             edge("task", "task", "simulate"),
             edge("task", "scene", "viewer"),
             edge("model", "model", "adapter"),
+            edge("goal", "goal", "adapter"),
             edge("adapter", "policy", "simulate"),
             edge("simulate", "run", "inspect"),
         ],

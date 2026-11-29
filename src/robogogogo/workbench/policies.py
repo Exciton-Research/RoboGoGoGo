@@ -26,6 +26,36 @@ class BaselinePolicy:
         )
 
 
+class InstructedPolicy:
+    """Deliver a user goal while retaining the native success-check contract."""
+
+    def __init__(self, policy, spec, instruction):
+        self.policy, self.instruction = policy, instruction
+        self.metadata = {
+            **getattr(policy, "metadata", {}),
+            "instruction_override": instruction,
+            "effective_instruction": instruction,
+            "native_task_instruction": spec.config.instruction,
+            "success_scope": "native simulator task; user goal is not independently evaluated",
+        }
+
+    def act(self, observation, *, instruction):
+        return self.policy.act(observation, instruction=self.instruction)
+
+    def close(self):
+        if hasattr(self.policy, "close"):
+            self.policy.close()
+
+
+def recorded_instruction(episode):
+    policy = episode.manifest.get("policy", {})
+    runtime = policy.get("runtime", {}) if isinstance(policy, dict) else {}
+    if not isinstance(runtime, dict):
+        runtime = {}
+    value = runtime.get("effective_instruction") or runtime.get("instruction_override")
+    return value if isinstance(value, str) and value.strip() else episode.spec.config.instruction
+
+
 class ProcessPolicy:
     def __init__(self, command, spec, *, seed, timeout=60, stderr=None):
         if (
