@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robogogogo"
-version = "0.2.0"
-description = "RG Mobile Duo robotics workflow with Python/JAX simulation and hardware integration"
+version = "0.3.0"
+description = "Extensible robotics simulation, policy evaluation, and synchronized data collection"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
@@ -18,11 +18,14 @@ perception = ["opencv-python-headless>=4.10,<5"]
 studio = ["fastapi>=0.115,<1", "uvicorn[standard]>=0.34,<1", "python-multipart>=0.0.20,<1"]
 demo = ["mujoco==3.3.7", "certifi>=2024.8.30", "gymnasium>=1.0,<2", "trimesh>=4.6,<5", "scipy>=1.11,<2", "opencv-python-headless>=4.10,<5"]
 vlm = ["torch>=2.6,<3", "transformers>=4.57.3,<5"]
+workbench = ["robosuite==1.5.2", "mujoco==3.3.7", "gymnasium>=1.1.1,<2"]
+lerobot = ["lerobot[dataset]==0.7.0"]
 
 [project.scripts]
 robogogogo = "robogogogo.__main__:main"
 robogogogo-studio = "robogogogo.server:main"
 robogogogo-demo = "robogogogo.demo.__main__:main"
+robogogogo-workbench = "robogogogo.workbench.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/Exciton-Research/robogogogo"
@@ -30,7 +33,7 @@ Repository = "https://github.com/Exciton-Research/robogogogo"
 Issues = "https://github.com/Exciton-Research/robogogogo/issues"
 
 [tool.setuptools.package-data]
-robogogogo = ["assets/*.urdf", "web/*", "web/assets/*"]
+robogogogo = ["assets/*.urdf", "web/*", "web/assets/*", "workbench/*.html"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

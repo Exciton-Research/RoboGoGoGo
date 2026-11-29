@@ -293,7 +293,10 @@ def mobile_dual_arm_urdf():
             joint(f"{name}_mount", item.find("parent").get("link"), name, origin=center)
     # Aggregate custom fittings at their actual host frames, rather than
     # placing an approximate bracket mass at each actuator's centre.
-    from jax import enable_x64
+    try:
+        from jax import enable_x64
+    except ImportError:  # JAX releases before the helper moved to the public namespace.
+        from jax.experimental import enable_x64
 
     from ..urdf import loads
     from .fixture_inertia import add_fixture_inertia

@@ -1,0 +1,11 @@
+{
+  "backend": "robosuite",
+  "task": "TwoArmLift",
+  "robots": ["UR5e", "Sawyer"],
+  "instruction": "Use both robot arms to lift the pot off the table.",
+  "control_hz": 20,
+  "max_steps": 500,
+  "cameras": ["agentview"],
+  "camera_size": [128, 128],
+  "kwargs": {"env_configuration": "opposed"}
+}

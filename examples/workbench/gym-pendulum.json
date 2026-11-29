@@ -1,0 +1,10 @@
+{
+  "backend": "gymnasium",
+  "task": "Pendulum-v1",
+  "instruction": "Balance the pendulum upright.",
+  "control_hz": 20,
+  "max_steps": 200,
+  "kwargs": {
+    "action_semantics": {"representation": "motor torque", "units": ["N m"]}
+  }
+}

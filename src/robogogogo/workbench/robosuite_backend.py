@@ -1,0 +1,131 @@
+"""robosuite adapter retaining each robot/controller's native action contract."""
+
+import copy
+
+import numpy as np
+
+from .contracts import EnvironmentSpec, Observation, StepResult
+
+
+class RobosuiteEnvironment:
+    def __init__(self, config):
+        if not config.robots:
+            raise ValueError("robosuite tasks require an explicit robot list")
+        reserved = {
+            "env_name",
+            "robots",
+            "seed",
+            "horizon",
+            "control_freq",
+            "has_renderer",
+            "has_offscreen_renderer",
+            "use_camera_obs",
+            "use_object_obs",
+            "camera_names",
+            "camera_heights",
+            "camera_widths",
+            "ignore_done",
+        }
+        if reserved & config.kwargs.keys():
+            raise ValueError(
+                "Use task configuration fields instead of overriding backend contracts"
+            )
+        self.config, self.env, self.steps = config, None, 0
+
+    def reset(self, seed):
+        if type(seed) is not int or seed < 0:
+            raise ValueError("Seed must be a nonnegative integer")
+        import mujoco
+        import robosuite as suite
+
+        self.close()
+        c = self.config
+        # Recreate the backend to reset every task sampler and robot RNG together.
+        self.env = suite.make(
+            env_name=c.task,
+            robots=list(c.robots),
+            seed=seed,
+            horizon=c.max_steps,
+            control_freq=c.control_hz,
+            has_renderer=False,
+            has_offscreen_renderer=bool(c.cameras),
+            use_camera_obs=bool(c.cameras),
+            use_object_obs=False,
+            camera_names=list(c.cameras),
+            camera_heights=c.camera_size[0],
+            camera_widths=c.camera_size[1],
+            ignore_done=False,
+            **copy.deepcopy(c.kwargs),
+        )
+        ratio = self.env.control_timestep / self.env.model_timestep
+        if not np.isclose(ratio, round(ratio), atol=1e-8, rtol=0):
+            self.close()
+            raise ValueError(
+                "The native physics timestep must divide the declared control interval"
+            )
+        self.steps = 0
+        self.ended = False
+        raw = self.env.reset()
+        self.state_keys = tuple(
+            sorted(k for k in raw if k.startswith("robot") and k.endswith("proprio-state"))
+        )
+        if not self.state_keys:
+            raise ValueError("robosuite task did not expose robot proprioception")
+        low, high = self.env.action_spec
+        controllers = [
+            copy.deepcopy(robot.composite_controller_config) for robot in self.env.robots
+        ]
+        self.spec = EnvironmentSpec(
+            config=c,
+            backend_version=suite.__version__,
+            state_names=tuple(f"{k}.{i}" for k in self.state_keys for i in range(raw[k].size)),
+            action_names=tuple(f"control_{i}" for i in range(len(low))),
+            action_low=tuple(map(float, low)),
+            action_high=tuple(map(float, high)),
+            action_semantics={
+                "representation": "robosuite native controller input",
+                "controllers": controllers,
+                "ordering": "robot list order, then composite-controller part order",
+            },
+            camera_shapes={name: (*c.camera_size, 3) for name in c.cameras},
+            runtime_versions={"mujoco": mujoco.__version__, "numpy": np.__version__},
+        )
+        return self._observation(raw)
+
+    def _observation(self, raw):
+        from robosuite import macros
+
+        observation = Observation(
+            state=np.concatenate([np.asarray(raw[k]).ravel() for k in self.state_keys]).astype(
+                np.float32
+            ),
+            # robosuite's OpenGL convention is bottom-up; standardize to top-left RGB.
+            images={
+                name: np.asarray(raw[f"{name}_image"])[
+                    :: (-1 if macros.IMAGE_CONVENTION == "opengl" else 1)
+                ].copy()
+                for name in self.config.cameras
+            },
+            timestamp=self.steps / self.config.control_hz,
+        )
+        observation.validate(self.spec)
+        return observation
+
+    def step(self, action):
+        if self.env is None or self.ended:
+            raise RuntimeError("Reset the environment before stepping")
+        action = self.spec.validate_action(action)
+        raw, reward, done, _ = self.env.step(action)
+        self.steps += 1
+        success = bool(self.env._check_success())
+        # robosuite's done flag is the horizon, not a task-success terminal.
+        truncated = self.steps >= self.config.max_steps or bool(done)
+        self.ended = success or truncated
+        return StepResult(
+            self._observation(raw), float(reward), success, truncated and not success, success
+        )
+
+    def close(self):
+        if self.env is not None:
+            self.env.close()
+            self.env = None

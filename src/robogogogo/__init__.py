@@ -1,4 +1,4 @@
-"""Robogogogo: the RG Mobile Duo robot workflow and native 3D engine."""
+"""Robotics simulation, policy evaluation, and synchronized data collection."""
 
 from importlib import import_module
 

@@ -5,6 +5,38 @@ on:
 permissions:
   contents: read
 jobs:
+  workbench-native:
+    runs-on: ubuntu-latest
+    env:
+      MUJOCO_GL: egl
+      OPENBLAS_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      ROBOGOGOGO_TEST_ROBOSUITE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -e '.[dev,workbench]'
+      - run: python -m pytest --noconftest -q tests/test_workbench.py tests/test_workbench_native.py
+  workbench-lerobot:
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_DATASETS_OFFLINE: '1'
+      ROBOGOGOGO_TEST_LEROBOT: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install 'torch>=2.7,<2.16' 'torchvision>=0.22,<0.30' --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e '.[dev,lerobot]'
+      - run: python -m pytest --noconftest -q tests/test_workbench.py tests/test_workbench_native.py
   publication:
     runs-on: ubuntu-latest
     steps:

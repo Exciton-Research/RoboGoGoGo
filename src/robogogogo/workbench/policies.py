@@ -1,0 +1,142 @@
+"""Local policy factories and an isolated JSON-lines model-process bridge."""
+
+import base64
+import importlib
+import io
+import json
+import queue
+import subprocess
+import threading
+import time
+
+import numpy as np
+from PIL import Image
+
+
+class BaselinePolicy:
+    def __init__(self, spec, *, seed, random):
+        self.spec, self.random = spec, random
+        self.rng = np.random.default_rng(seed)
+
+    def act(self, observation, *, instruction):
+        if self.random:
+            return self.rng.uniform(self.spec.action_low, self.spec.action_high)
+        return np.clip(
+            np.zeros(len(self.spec.action_names)), self.spec.action_low, self.spec.action_high
+        )
+
+
+class ProcessPolicy:
+    def __init__(self, command, spec, *, seed, timeout=60, stderr=None):
+        if (
+            not isinstance(command, list)
+            or not command
+            or any(not isinstance(x, str) for x in command)
+        ):
+            raise ValueError("Policy command must be a nonempty argument list")
+        if not np.isfinite(timeout) or timeout <= 0:
+            raise ValueError("Policy timeout must be positive")
+        self.timeout, self.sequence, self.responses = timeout, 0, queue.Queue()
+        self.sender = None
+        self.process = subprocess.Popen(
+            command,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=stderr,
+            text=True,
+            bufsize=1,
+        )
+        self.reader = threading.Thread(target=self._read, daemon=True)
+        self.reader.start()
+        try:
+            response = self._exchange(dict(type="reset", environment=spec.to_dict(), seed=seed))
+            if response.get("ready") is not True:
+                raise ValueError("Policy process did not acknowledge the environment contract")
+            self.metadata = response.get("metadata", {})
+            if not isinstance(self.metadata, dict):
+                raise ValueError("Policy process metadata must be an object")
+        except BaseException:
+            self.close()
+            raise
+
+    def _read(self):
+        try:
+            for line in self.process.stdout:
+                self.responses.put(line)
+        finally:
+            self.responses.put(None)
+
+    def _exchange(self, request):
+        request = {**request, "id": self.sequence}
+        self.sequence += 1
+        payload = json.dumps(request, allow_nan=False) + "\n"
+        sent = queue.Queue()
+
+        def send():
+            try:
+                self.process.stdin.write(payload)
+                self.process.stdin.flush()
+                sent.put(None)
+            except (OSError, ValueError) as error:
+                sent.put(error)
+
+        deadline = time.monotonic() + self.timeout
+        self.sender = threading.Thread(target=send, daemon=True)
+        self.sender.start()
+        try:
+            error = sent.get(timeout=self.timeout)
+            if error is not None:
+                raise BrokenPipeError(str(error))
+            line = self.responses.get(timeout=max(0, deadline - time.monotonic()))
+        except (BrokenPipeError, queue.Empty) as error:
+            self.close()
+            raise RuntimeError("Policy process stopped or exceeded its response timeout") from error
+        if line is None:
+            raise RuntimeError("Policy process exited without a response; inspect policy stderr")
+        response = json.loads(line)
+        if response.get("id") != request["id"]:
+            raise ValueError("Policy response ID does not match its request")
+        if "error" in response:
+            raise RuntimeError(f"Policy process reported: {response['error']}")
+        return response
+
+    def act(self, observation, *, instruction):
+        images = {}
+        for key, image in observation.images.items():
+            buffer = io.BytesIO()
+            Image.fromarray(image).save(buffer, format="PNG")
+            images[key] = dict(encoding="png", data=base64.b64encode(buffer.getvalue()).decode())
+        response = self._exchange(
+            dict(
+                type="observation",
+                instruction=instruction,
+                timestamp=observation.timestamp,
+                state=observation.state.tolist(),
+                images=images,
+            )
+        )
+        return np.asarray(response["action"], dtype=np.float64)
+
+    def close(self):
+        if self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait(timeout=2)
+        self.reader.join(timeout=1)
+        if self.sender is not None:
+            self.sender.join(timeout=1)
+        for stream in (self.process.stdin, self.process.stdout):
+            if stream is not None:
+                stream.close()
+
+
+def make_policy(identifier, spec, *, seed):
+    if identifier in ("random", "zero"):
+        return BaselinePolicy(spec, seed=seed, random=identifier == "random")
+    module, separator, factory = identifier.partition(":")
+    if not separator or not module or not factory:
+        raise ValueError("Policy must be random, zero, or module:factory")
+    return getattr(importlib.import_module(module), factory)(spec, seed=seed)

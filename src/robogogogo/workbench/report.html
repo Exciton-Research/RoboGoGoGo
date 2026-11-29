@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoboGoGoGo · Run inspector</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ee;color:#22342c;font:15px system-ui,sans-serif}
+header,main{max-width:1120px;margin:auto;padding:26px}header{border-bottom:1px solid #d4d8ce}
+h1{font-size:25px;margin:0 0 8px}p{line-height:1.6}small{color:#627268}select,button{font:inherit;padding:10px;border:1px solid #bbc6b9;border-radius:6px;background:white}
+.bar{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.panel{background:#fff;border:1px solid #d4d8ce;border-radius:10px;padding:20px;margin:20px 0}
+#cameras{display:flex;flex-wrap:wrap;gap:18px}figure{margin:0;flex:1 1 260px;min-width:220px;max-width:480px}img{display:block;width:100%;background:#222;border-radius:6px}
+figcaption{padding:8px 0;color:#627268}input[type=range]{width:100%;accent-color:#347652}pre{overflow:auto;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+canvas{width:100%;height:160px}#error{color:#a0382e}details{margin-top:20px}summary{cursor:pointer}#status{font-weight:600}
+</style>
+<header><h1>RoboGoGoGo <small>/ Run inspector</small></h1><small>Simulation evaluation &amp; synchronized episode collection</small></header>
+<main><p id="overview"></p><div class="bar"><label>Episode <select id="episodes"></select></label><span id="status"></span></div>
+<p id="error" role="alert"></p><section class="panel"><div class="bar"><h2 id="task"></h2><small id="robot"></small></div>
+<p id="instruction"></p><div id="cameras"></div><p id="frame"></p><input id="timeline" type="range" min="0" value="0" aria-label="Recorded observation">
+<div class="bar"><button id="play">Play</button><small id="timing"></small></div></section>
+<section class="panel"><label>Robot state <select id="channel"></select></label><canvas id="plot" width="1000" height="160"></canvas><pre id="action"></pre></section>
+<details class="panel"><summary>Configuration and control contract</summary><pre id="metadata"></pre></details>
+<p><small>Simulation outcomes. Baseline rollouts establish integration, not policy competence. Scrubbing changes only this report.</small></p></main>
+<script id="run-data" type="application/json">__DATA__</script>
+<script>
+const data=JSON.parse(document.getElementById('run-data').textContent), $=id=>document.getElementById(id);
+let current=null,timer=null; const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='Play'};
+$('overview').textContent=`${data.summary.episodes.length} runs · ${data.summary.completed} completed · ${data.summary.errors} errors. ${data.summary.success_rate===null?'An overall success rate is unavailable.':`Success rate: ${(data.summary.success_rate*100).toFixed(1)}%.`}`;
+data.episodes.forEach((episode,index)=>{const option=document.createElement('option');option.value=index;option.textContent=`${episode.result.task} · ${(episode.result.robots||[]).join(' + ')||episode.result.backend} · seed ${episode.result.seed}`;$('episodes').append(option)});
+function draw(){if(!current?.states)return;const canvas=$('plot'),ctx=canvas.getContext('2d'),channel=Number($('channel').value)||0,values=current.states.map(v=>v[channel]);
+const w=Math.max(240,canvas.getBoundingClientRect().width),ratio=window.devicePixelRatio||1;canvas.width=Math.round(w*ratio);canvas.height=160*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);
+let low=values.reduce((a,b)=>Math.min(a,b),Infinity),high=values.reduce((a,b)=>Math.max(a,b),-Infinity),span=high-low||1;const left=90,width=w-left-10,digits=Math.min(8,Math.max(3,-Math.floor(Math.log10(span))+1));
+ctx.strokeStyle='#d8ded4';ctx.beginPath();ctx.moveTo(left,135);ctx.lineTo(w-10,135);ctx.stroke();ctx.fillStyle='#627268';ctx.font='11px monospace';ctx.fillText(high.toFixed(digits),0,18);ctx.fillText(low.toFixed(digits),0,136);ctx.strokeStyle='#347652';ctx.lineWidth=2;ctx.beginPath();values.forEach((v,i)=>{const x=left+i/(values.length-1||1)*width,y=130-(v-low)/span*115;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();const x=left+Number($('timeline').value)/(values.length-1||1)*width;ctx.strokeStyle='#cf7546';ctx.beginPath();ctx.moveTo(x,8);ctx.lineTo(x,140);ctx.stroke()}
+function frame(){if(!current?.states)return;const i=Number($('timeline').value),sample=current.samples.reduce((a,b)=>Math.abs(b.index-i)<Math.abs(a.index-i)?b:a,current.samples[0]);
+$('frame').textContent=`Observation ${i} / ${current.states.length-1} · ${(i/current.hz).toFixed(2)} simulated seconds`;$('cameras').replaceChildren();
+Object.entries(sample?.images||{}).forEach(([name,url])=>{const figure=document.createElement('figure'),image=document.createElement('img'),caption=document.createElement('figcaption');image.src=url;image.alt=`${name}, recorded observation ${sample.index}`;caption.textContent=`${name} · recorded frame ${sample.index}${sample.index!==i?' (nearest camera sample)':''}`;figure.append(image,caption);$('cameras').append(figure)});
+if(!Object.keys(sample?.images||{}).length)$('cameras').textContent='This episode contains state observations only.';
+$('action').textContent=i<current.actions.length?`Action at observation ${i}:\n${JSON.stringify(current.actions[i])}`:'Final observation · no subsequent action';draw()}
+function select(){stop();current=data.episodes[Number($('episodes').value)];$('task').textContent=current.result.task;$('robot').textContent=(current.result.robots||[]).join(' + ');$('status').textContent=current.result.status+(current.result.success===null?' · success unknown':current.result.success?' · success':' · no success');$('error').textContent=current.result.error||'';$('instruction').textContent=current.instruction||'';$('metadata').textContent=JSON.stringify(current.metadata||current.result,null,2);$('channel').replaceChildren();
+(current.state_names||[]).forEach((name,i)=>{const option=document.createElement('option');option.value=i;option.textContent=name;$('channel').append(option)});$('timeline').value=0;$('timeline').max=(current.states?.length||1)-1;$('timeline').disabled=!current.states;$('play').disabled=!current.states;$('timing').textContent=current.hz?`${current.hz} Hz control · ${current.samples.length} sampled camera observations`:'';
+if(!current.states){$('cameras').replaceChildren();$('frame').textContent='No valid episode archive was produced.';$('action').textContent='';$('plot').getContext('2d').clearRect(0,0,1000,160)}else frame()}
+window.addEventListener('resize',draw);$('episodes').onchange=select;$('timeline').oninput=()=>{stop();frame()};$('channel').onchange=draw;$('play').onclick=()=>{if(timer){stop();return}if(Number($('timeline').value)>=Number($('timeline').max))$('timeline').value=0;$('play').textContent='Pause';timer=setInterval(()=>{const next=Number($('timeline').value)+1;if(next>Number($('timeline').max)){stop();return}$('timeline').value=next;frame()},1000/current.hz)};if(data.episodes.length)select();
+</script></html>

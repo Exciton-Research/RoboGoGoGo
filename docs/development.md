@@ -5,6 +5,10 @@ Run these commands from the repository root unless stated otherwise. Start with
 
 ## Repository map
 
+- `src/robogogogo/workbench/`: backend-neutral task and robot contracts, simulator
+  adapters, policy processes, batch runs, aligned episodes, LeRobot integration,
+  and offline reports. See [the platform guide](platform.md).
+
 - `src/robogogogo/demo/`: Panda scene/assets, explicit environment stepping,
   object library, reference controller, recording/replay, HTTP transport, and the
   `PandaPolicy` / `step_policy` boundary. This is the current tabletop workbench.

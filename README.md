@@ -1,6 +1,71 @@
 # robogogogo
 
-A robotics workbench with one **Panda grasp-and-place environment** and a small
+A robotics workbench for **testing policies in physical simulation** and
+**collecting synchronized robot data**. Tasks, robot embodiments, simulator
+backends, policy runtimes, and dataset formats have separate interfaces.
+
+The backend-neutral workbench currently provides:
+
+- **robosuite integration:** task and robot catalogs, seeded runs, configurable
+  camera views, native controller contracts, and single- or multi-robot scenes.
+  Native checks cover UR5e lifting, Sawyer stacking, and a two-arm lifting task.
+- **Gymnasium integration:** bounded continuous vector actions with explicit
+  state/image selection and action semantics.
+- **Policy integration:** in-process Python factories or an isolated model
+  process. A LeRobot checkpoint bridge checks the robot/control contract and
+  loads the checkpoint's saved preprocessing and postprocessing.
+- **Data collection:** aligned state, actions, multi-camera RGB, rewards,
+  terminal flags, task instructions, seeds, and policy provenance. Archives are
+  readable and validated without importing the simulator.
+- **LeRobot export:** official SDK datasets with current and next observations,
+  camera data, task labels, and source hashes. Export stays local.
+- **Run inspection:** an offline HTML report with episode selection, camera
+  playback, state traces, actions, errors, and controller metadata.
+
+This is an extensible foundation, not a claim that every simulator or VLA model
+is supported. LIBERO, ManiSkill, RoboCasa, and AllenAI harness adapters are future
+integrations. Physics and task definitions come from the selected backend.
+[Architecture, policy protocol, and data workflow](docs/platform.md).
+
+## Run the general workbench
+
+Use Python 3.12+ and repository-local environments:
+
+```sh
+PYTHON=python3.12 bash scripts/setup-workbench.sh --dev
+.venv-workbench/bin/robogogogo-workbench catalog robosuite
+MUJOCO_GL=egl .venv-workbench/bin/robogogogo-workbench run \
+  --config examples/workbench/lift-ur5e.json \
+  --config examples/workbench/stack-sawyer.json \
+  --config examples/workbench/two-arm-lift.json \
+  --seed 0 --seed 1 --max-steps 20 \
+  --policy zero --output runs/workbench/first-run
+.venv-workbench/bin/robogogogo-workbench report runs/workbench/first-run \
+  --output runs/workbench/first-run/report.html
+```
+
+Open the generated HTML report in a browser. Omit `MUJOCO_GL=egl` on macOS;
+it selects headless EGL rendering on Linux. Zero/random policies are integration
+baselines, not task-solving models. Each run uses a new output directory.
+
+To enable local LeRobot export and checkpoint inference:
+
+```sh
+PYTHON=python3.12 bash scripts/setup-workbench.sh --models --cpu
+.venv-lerobot/bin/robogogogo-workbench export-lerobot \
+  runs/workbench/first-run/task-000-seed-0.zip \
+  runs/workbench/first-run/task-000-seed-1.zip \
+  --output runs/workbench/ur5e-dataset
+```
+
+Simulator and model environments remain separate because their dependency
+requirements differ. Dataset exports keep each robot and control contract
+separate. The [full workflow](docs/platform.md) explains model integration,
+custom backends, inspection, and verification.
+
+## Interactive Panda example
+
+The browser example provides a **Panda grasp-and-place environment** and a small
 **textured object library** of nine YCB scans: household packages, fruit, and a
 Rubik’s Cube. Load one object or a cluttered table, choose a named target, and
 collect it into its marked cell. The robot grasps through simulated finger
@@ -221,9 +286,12 @@ development loop, package ownership, targeted tests, and screenshot regeneration
 
 ## Scope and limitations
 
-RG Mobile Duo is the only supported product robot. Alternate robot selection,
+The general workbench supports robots through environment adapters; catalog
+registration alone does not establish a validated task/robot combination. Its
+first adapters support continuous vector actions and RGB/state observations.
+The older mobile Studio targets RG Mobile Duo. Alternate robot selection,
 arbitrary URDF import, fixed-base task routes, and standalone structural lab are
-not exposed in Studio. Historical numerical fixtures remain under `tests/fixtures`.
+not exposed in that Studio. Historical numerical fixtures remain under `tests/fixtures`.
 
 Planning uses conservative self-collision proxies and support sampling with
 runtime guards. It does not avoid external obstacles or model payload planning,

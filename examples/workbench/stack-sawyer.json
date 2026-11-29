@@ -1,0 +1,10 @@
+{
+  "backend": "robosuite",
+  "task": "Stack",
+  "robots": ["Sawyer"],
+  "instruction": "Stack the small cube on top of the large cube.",
+  "control_hz": 20,
+  "max_steps": 600,
+  "cameras": ["agentview", "robot0_eye_in_hand"],
+  "camera_size": [128, 128]
+}

@@ -1,0 +1,10 @@
+{
+  "backend": "robosuite",
+  "task": "Lift",
+  "robots": ["UR5e"],
+  "instruction": "Lift the cube off the table.",
+  "control_hz": 20,
+  "max_steps": 400,
+  "cameras": ["agentview", "robot0_eye_in_hand"],
+  "camera_size": [128, 128]
+}

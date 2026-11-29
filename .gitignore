@@ -156,6 +156,8 @@ activemq-data/
 !.env.*.example
 .envrc
 .venv
+.venv-workbench
+.venv-lerobot
 .venv-research/
 env/
 venv/

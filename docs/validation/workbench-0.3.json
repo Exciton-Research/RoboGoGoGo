@@ -1,0 +1,161 @@
+{
+  "created_utc": "2026-11-29T00:09:52.078893+00:00",
+  "release": "0.3.0",
+  "scope": "Backend-neutral simulation evaluation and synchronized collection. Integration checks do not establish learned-policy competence or physical-robot performance.",
+  "tests": {
+    "workbench_distinct_cases": 30,
+    "simulator_environment": {
+      "passed": 28,
+      "skipped": 2,
+      "skips": "Official LeRobot SDK tests run separately."
+    },
+    "model_environment": {
+      "passed": 27,
+      "skipped": 3,
+      "skips": "Native robosuite task/robot tests run separately."
+    },
+    "jax_compatibility": {
+      "jax_0_7_1": "2 passed",
+      "jax_0_12_1": "2 passed",
+      "change": "Use the experimental enable_x64 import only when the public namespace is unavailable."
+    },
+    "publication_checks": "Scanner and all 5 publication regression cases passed.",
+    "broad_legacy_suite": {
+      "status": "Interrupted after 403.24 seconds; not a full-suite pass.",
+      "passed_before_interrupt": 29,
+      "skipped_before_interrupt": 1,
+      "observed_failures": 2,
+      "failure_cause": "Legacy renderer imported enable_x64 from the newer JAX namespace.",
+      "remediation": "Both observed failures fixed and retested successfully in both resolved dependency environments. Remaining legacy cases were not completed."
+    }
+  },
+  "native_batch": {
+    "episodes": 6,
+    "errors": 0,
+    "tasks": [
+      {
+        "task": "Lift",
+        "robots": [
+          "UR5e"
+        ],
+        "seed": 0,
+        "steps": 20,
+        "archive_sha256": "37bd0eff7d567fb111f8c1c85679643b821d8cf46905a923407d7ebc8870c013"
+      },
+      {
+        "task": "Lift",
+        "robots": [
+          "UR5e"
+        ],
+        "seed": 1,
+        "steps": 20,
+        "archive_sha256": "175d77a5ac4c3297fbb09df0a9de4e9c9a19b7a29e90d87946bab830f739238e"
+      },
+      {
+        "task": "Stack",
+        "robots": [
+          "Sawyer"
+        ],
+        "seed": 0,
+        "steps": 20,
+        "archive_sha256": "ee95bf5f6ea9d91b76642cc40a13b9345d6126f2242fd61a8062f75db544d438"
+      },
+      {
+        "task": "Stack",
+        "robots": [
+          "Sawyer"
+        ],
+        "seed": 1,
+        "steps": 20,
+        "archive_sha256": "60a6de833d8ee853ed18431d08e2174e54b79d8b0bd92887ba1747c75282cdec"
+      },
+      {
+        "task": "TwoArmLift",
+        "robots": [
+          "UR5e",
+          "Sawyer"
+        ],
+        "seed": 0,
+        "steps": 20,
+        "archive_sha256": "8f39465eb545253c5f323234b7e6cb5d72407270a519692caed37eb0a01a6460"
+      },
+      {
+        "task": "TwoArmLift",
+        "robots": [
+          "UR5e",
+          "Sawyer"
+        ],
+        "seed": 1,
+        "steps": 20,
+        "archive_sha256": "212f472043cadf2d6be01a4abab420fc2372b291eb932b8c6288b8c20a292263"
+      }
+    ],
+    "policy": "zero controls; infrastructure check only"
+  },
+  "native_checkpoint_process": {
+    "completed": 1,
+    "errors": 0,
+    "steps": 3,
+    "software": {
+      "robogogogo": "0.3.0",
+      "python": "3.12.16",
+      "numpy": "1.26.4"
+    },
+    "checkpoint": "Locally initialized LeRobot ACT with a zero output head. No trained checkpoint downloaded and no learned-policy success claim."
+  },
+  "dataset_roundtrip": {
+    "sdk": "LeRobot 0.7.0",
+    "native_episodes": 2,
+    "rows": 40,
+    "cameras": 2,
+    "current_and_next_state_and_images": true,
+    "source_hashes_preserved": true,
+    "uploaded": false
+  },
+  "browser_report": {
+    "desktop_width": 1400,
+    "mobile_width": 390,
+    "episode_selection": true,
+    "frame_scrubbing": true,
+    "automatic_playback_and_pause": true,
+    "terminal_frame_has_no_outgoing_action": true,
+    "horizontal_overflow": false,
+    "javascript_errors": [],
+    "standalone_file_playback": true
+  },
+  "packaging": {
+    "wheel_and_sdist_built": true,
+    "wheel_includes_cli_and_report_template": true,
+    "wheel_sources_match_working_tree": true,
+    "wheel_sha256": "dc991595db93d2d4bd0a7a5725eff7becc4e71ce75b8cdd05003ed735a9c9dc6",
+    "installer_smoke": "Repository-local simulator setup completed successfully."
+  },
+  "source_sha256": {
+    "src/robogogogo/workbench/__init__.py": "b8a97cc153a48b2e1e4ced8fe5a7a7f6d471cc96b1248cad318386b30795f0ff",
+    "src/robogogogo/workbench/__main__.py": "e2746d9d6bb21f84ee9ad1a62d5b8a5f2db2a4e1bea81b472901b29edba43a0b",
+    "src/robogogogo/workbench/backends.py": "f68d39b646a1261faa4f5205455e72a3ce7f9bf827ef6dd025b8e9be5559a46a",
+    "src/robogogogo/workbench/contracts.py": "ec7bdb36051b137185366ae3f1dbe6d302873323f331c32ae2b55046ec632228",
+    "src/robogogogo/workbench/episodes.py": "d93199f273c07b7183b726dd570871103e3e60aa5bf3d98307346f0547431cc7",
+    "src/robogogogo/workbench/gym_backend.py": "b6b3ecae9543b766feb07d6e26e442cf44e54732e4e5a65cc5b4febe9d976ae6",
+    "src/robogogogo/workbench/lerobot_export.py": "ddbbae831786ec43217249bffe5c9a88cb4fad42f6b300e7b496286ccf4ebf06",
+    "src/robogogogo/workbench/lerobot_policy.py": "bc81ec236f9488e19f914b346ccb77174058ca5a75775e03174c25827bca38e5",
+    "src/robogogogo/workbench/policies.py": "c53f10a6f0d9d0f8d461f40909ce675acffff6191593aa2ed6f8bcf6ee70c00b",
+    "src/robogogogo/workbench/report.html": "8086a49f3928d47aa05854a7ed94cd97e7261188a572333b45d0dd4c55eba476",
+    "src/robogogogo/workbench/report.py": "bdadf567658f89fb962ae100c50319c9a03dfdb357891959a9d48dad61675344",
+    "src/robogogogo/workbench/robosuite_backend.py": "0d4fa4c277b6c78aac9158650a452e53b0108d21579ff8cc23e01652bd2425d8",
+    "src/robogogogo/workbench/runner.py": "4e3bc5bfaa611ec912b3eaeab78057fc29b8a178a105f91cfd441272445e1467"
+  },
+  "not_integrated": [
+    "LIBERO",
+    "ManiSkill",
+    "RoboCasa",
+    "AllenAI VLA Evaluation Harness"
+  ],
+  "limits": [
+    "First contract supports bounded continuous vector actions, state vectors, and RGB cameras.",
+    "Gym observation privilege depends on the selected native task and explicit allowlist.",
+    "Physics is stepped synchronously; inference delay does not advance simulation.",
+    "Offline observation playback is not physical simulator-state restoration.",
+    "Different robot/control contracts require separate dataset exports."
+  ]
+}
