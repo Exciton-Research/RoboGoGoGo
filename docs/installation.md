@@ -1,11 +1,28 @@
-# Install on macOS or Linux
+# Optional example and prototype setup
 
-The default install provides a local MuJoCo Panda workbench and the earlier
-JAX-based Studio. It needs no physical robot, ROS installation, or CUDA toolkit.
+For the main app, use `./robogo` or the Python-only installation in the
+[workflow guide](visual-workflows.md). This page covers the optional Panda demo
+and earlier JAX prototype Studio, available under **Examples**. They need no
+physical robot, ROS installation, or CUDA toolkit.
 Native RGB capture needs a working MuJoCo offscreen OpenGL context; browser
 visualization uses WebGL.
 
-## Supported setup
+## Install the bundled Python package
+
+In a local Python virtual environment:
+
+```sh
+pip install 'robogogogo[studio,demo] @ git+https://github.com/Exciton-Research/RoboGoGoGo.git'
+robogogogo-demo --setup
+robogogogo-demo
+```
+
+Open `http://127.0.0.1:8766/examples/panda/`. Start `robogogogo-studio` separately
+for the prototype at `http://127.0.0.1:8767/simulation/`. No Node.js build is
+needed for the complete package. The remaining sections cover development
+setup from a checkout.
+
+## Supported development setup
 
 - **macOS:** Apple Silicon with a native ARM64 Python interpreter. Avoid running
   the terminal or Python under Rosetta for this setup.
@@ -79,7 +96,7 @@ PYTHON=python3.12 bash scripts/setup.sh
 ```
 
 The script checks the platform and tools, creates `.venv`, installs the `studio`,
-`perception`, and `demo` extras, caches the pinned Panda model and eight textured YCB scans, installs locked npm
+`perception`, and `demo` extras, caches the pinned Panda model and nine textured YCB scans, installs locked npm
 dependencies, and builds/packages the static UI. It stops on errors rather
 than reporting a partial installation as complete. It can be run from any working
 directory using the script's full path.
@@ -94,7 +111,7 @@ commands must use that environment's executables instead of `.venv/bin/…`.
 .venv/bin/robogogogo-demo
 ```
 
-Open [the workbench](http://127.0.0.1:8765). Choose **Load cluttered table · 8
+Open [the Panda example](http://127.0.0.1:8766/examples/panda/). Choose **Load cluttered table · 8
 objects**, select a named target, and choose **Collect target**. Start **Record
 episode** first to retain RGB and full scene state. Pick another target after
 completion to continue without resetting the table. See the [workbench guide](demo.md)
@@ -107,8 +124,8 @@ Use `--recordings /path/to/episodes` for a stable recording directory and
 
 ### Original RG Mobile Duo Studio
 
-The original workflow uses the server below and `/workflow/`. Run it on a different
-port if the Panda server is already running.
+The prototype uses the server below and `/workflow/`. Its default port 8767
+is separate from Panda (8766) and the main workbench (8765).
 
 From the repo root:
 
@@ -116,7 +133,7 @@ From the repo root:
 .venv/bin/robogogogo-studio
 ```
 
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765). Wait for `Application startup
+Open [the prototype simulation](http://127.0.0.1:8767/simulation/). Wait for `Application startup
 complete` in the terminal; the first JAX compilation is slower than later steps.
 The server stays in this terminal. Ctrl+C shuts it down.
 

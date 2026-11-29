@@ -1,5 +1,5 @@
 .page {
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--application-nav-height));
   background: #eeede8;
   color: #252d2b;
   font-size: 14px;

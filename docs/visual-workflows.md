@@ -1,6 +1,6 @@
 # Visual robotics workflows
 
-RoboGoGoGo 0.8 combines a native robot scene with a node canvas backed by actual Python execution. Its purpose
+RoboGoGoGo 0.9 combines a native robot scene with a node canvas backed by actual Python execution. Its purpose
 is to make simulation, policy testing, inspection, and data collection accessible
 from one local application. The UI uses Next.js and React Flow; Python handles
 jobs, simulator environments, recording, and exports.
@@ -18,7 +18,7 @@ robogo
 ```
 
 A release wheel, when provided, can instead be installed with
-`pip install ./robogogogo-0.8.2-py3-none-any.whl`. Both the wheel and source
+`pip install ./robogogogo-0.9.0-py3-none-any.whl`. Both the wheel and source
 package include a prebuilt frontend, a recorded sample, and starter workflows.
 No Node.js or npm is needed to install or run the editor.
 
@@ -39,6 +39,16 @@ For a server, keep it bound to localhost and forward the port over SSH, for
 example `ssh -L 8765:127.0.0.1:8765 your-server`. Open the local browser URL.
 The application exposes local Python policy execution and is not a public
 multi-user hosting service.
+
+## App navigation
+
+Shared navigation provides **Workbench**, **Robots & assets**, **Runs**,
+**Examples** and **Help**. The library and run list open within the editor.
+Jobs continue while visiting other pages; returning restores the selected run.
+Examples opens starter graphs for review without executing them.
+The Panda demo and prototype tools are optional entries under Examples, with
+setup instructions when their service is unavailable.
+[Navigation and service guide](app-navigation.md).
 
 ## Workspace layout
 
@@ -96,7 +106,7 @@ verification.
 | Goal | — | `goal` | User instruction sent to connected language-conditioned policies |
 | Robot action adapter | `model`, `task`, optional `goal` | `policy` | Match observation preprocessing and native robot actions |
 | Robot viewer | `scene` | `viewer` | Expose the native reset scene |
-| Robot policy | optional `goal` | `policy` | Zero/random baseline, Python factory, or LeRobot checkpoint |
+| Robot policy | optional `goal` | `policy` | Motion/zero/random baseline, Python factory, or LeRobot checkpoint |
 | Run simulation | `task`, `policy` | `run`, `episodes` | Fresh seeded runs in the native simulator |
 | Recorded sample | — | `run`, `episodes` | Copies the bundled real recording into this run |
 | Inspect episode | `run` | `report` | Offline camera/state/action playback |

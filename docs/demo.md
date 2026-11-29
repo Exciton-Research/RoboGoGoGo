@@ -1,5 +1,8 @@
 # Panda grasp-and-place environment
 
+This is the optional **Standalone Panda demo** under **Examples**. The main
+general-purpose app is the [workflow workbench](visual-workflows.md).
+
 One Franka Emika Panda grasps a selected tabletop object, carries it to a marked target,
 releases it, and withdraws. The environment provides seeded reset, explicit
 stepping, manual control, local episode recording, and read-only replay.
@@ -19,25 +22,26 @@ wrist camera views. [Video details and regeneration](videos/README.md).
 
 ## Start
 
-```sh
-bash scripts/setup.sh
-.venv/bin/robogogogo-demo
-```
-
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765). For an existing installation:
+Use a local Python virtual environment and the bundled package:
 
 ```sh
-.venv/bin/pip install -e '.[studio,demo]'
-.venv/bin/python -m robogogogo.demo --setup
-npm run build --prefix studio
-.venv/bin/python -m robogogogo.demo
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install 'robogogogo[studio,demo] @ git+https://github.com/Exciton-Research/RoboGoGoGo.git'
+robogogogo-demo --setup
+robogogogo-demo
 ```
+
+Open [the Panda example](http://127.0.0.1:8766/examples/panda/). The default port
+is 8766; `--port` preserves custom choices. No Node.js build is needed for the
+complete package. From a checkout, `bash scripts/setup.sh` remains available for
+frontend development and local asset setup; see [optional tool installation](installation.md).
 
 Setup explicitly downloads pinned official Panda assets into the Git-ignored
 `runs/demo/assets/` cache. Requests do not download assets. The standalone server
 binds to localhost and serves only the Panda environment. The original RG Mobile
-Duo workspace remains available through `robogogogo-studio` at `/simulation/`
-and `/workflow/`.
+Duo workspace remains available through `robogogogo-studio` on port 8767 at
+`/simulation/` and `/workflow/`.
 
 ## Object library
 

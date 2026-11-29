@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import RuntimeGate from "../../src/application/RuntimeGate";
 const Studio = dynamic(() => import("../../src/App"), {
   ssr: false,
   loading: () => (
@@ -12,5 +13,9 @@ const Studio = dynamic(() => import("../../src/App"), {
   ),
 });
 export default function Page() {
-  return <Studio />;
+  return (
+    <RuntimeGate feature="prototype">
+      <Studio />
+    </RuntimeGate>
+  );
 }

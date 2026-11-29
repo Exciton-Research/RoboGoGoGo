@@ -1,4 +1,5 @@
 :root {
+  --application-nav-height: 64px;
   font-family:
     "DM Sans",
     -apple-system,
@@ -82,7 +83,7 @@ kbd {
   font-family: inherit;
 }
 .app {
-  height: 100dvh;
+  height: calc(100dvh - var(--application-nav-height));
   min-height: 720px;
   display: flex;
   flex-direction: column;

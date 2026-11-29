@@ -8,8 +8,9 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from uuid import UUID
 
+from anyio import CancelScope
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.background import BackgroundTask
@@ -18,6 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from robogogogo.robot import HardwareService
 
+from ..app_info import register_app_info
 from ..demo.api import create_demo_router
 from ..runtime.workflow import RobotWorkflow
 from .execution import router as execution_router
@@ -51,6 +53,8 @@ def create_app(
     test_execution=False,
     _workspace_factory=Studio,
 ):
+    from ..frontend import frontend_directory
+
     directory = Path(project_dir or Path.cwd() / "runs" / "studio")
 
     @asynccontextmanager
@@ -101,6 +105,7 @@ def create_app(
     except PackageNotFoundError:
         package_version = "0+unknown"
     app = FastAPI(title="robogogogo Studio API", version=package_version, lifespan=lifespan)
+    register_app_info(app, "prototype")
     app.include_router(execution_router)
     app.include_router(
         create_demo_router(Path.cwd() / "runs" / "demo" / "assets", legacy_workspace=True)
@@ -314,17 +319,25 @@ def create_app(
         except (WebSocketDisconnect, RuntimeError, OSError):
             pass
         finally:
-            receiver.cancel()
-            try:
-                await receiver
-            except (asyncio.CancelledError, WebSocketDisconnect):
-                pass
-            app.state.clients -= 1
-            if app.state.clients == 0:
-                await asyncio.to_thread(app.state.studio.command, Command(op="pause"))
+            # Page navigation can cancel the ASGI task while its receiver exits.
+            # Complete bookkeeping and the last-client pause under that cancellation.
+            with CancelScope(shield=True):
+                receiver.cancel()
+                try:
+                    await receiver
+                except (asyncio.CancelledError, WebSocketDisconnect):
+                    pass
+                app.state.clients -= 1
+                if app.state.clients == 0:
+                    await asyncio.to_thread(app.state.studio.command, Command(op="pause"))
 
-    static = Path(static_dir) if static_dir else Path(__file__).parents[1] / "web"
+    static = frontend_directory(directory, static_dir)
     if static.is_dir():
+
+        @app.get("/")
+        async def home():
+            return RedirectResponse("/simulation/")
+
         app.mount("/", StaticFiles(directory=static, html=True), name="studio")
     else:
 

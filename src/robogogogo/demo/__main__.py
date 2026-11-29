@@ -6,14 +6,17 @@ from pathlib import Path
 
 def create_app(cache, static_dir=None, recordings=None):
     from fastapi import FastAPI, Request
-    from fastapi.responses import JSONResponse
+    from fastapi.responses import JSONResponse, RedirectResponse
     from fastapi.staticfiles import StaticFiles
     from starlette.middleware.gzip import GZipMiddleware
     from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+    from ..app_info import register_app_info
+    from ..frontend import frontend_directory
     from .api import create_demo_router
 
     app = FastAPI(title="Panda grasp and place")
+    register_app_info(app, "panda")
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]"])
     app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=3)
     app.include_router(create_demo_router(cache, recordings=recordings))
@@ -30,8 +33,14 @@ def create_app(cache, static_dir=None, recordings=None):
             return JSONResponse({"detail": "Local requests only"}, status_code=403)
         return await call_next(request)
 
-    static = Path(static_dir) if static_dir else Path(__file__).parents[1] / "web"
+    workspace = Path(recordings or Path.cwd() / "runs/demo/episodes").parent / "panda-ui"
+    static = frontend_directory(workspace, static_dir)
     if static.is_dir():
+
+        @app.get("/")
+        async def home():
+            return RedirectResponse("/examples/panda/")
+
         app.mount("/", StaticFiles(directory=static, html=True), name="demo")
     else:
 
@@ -47,7 +56,7 @@ def create_app(cache, static_dir=None, recordings=None):
 
 def main():
     parser = argparse.ArgumentParser(description="Panda grasp-and-place demo")
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--port", type=int, default=8766)
     parser.add_argument("--assets", type=Path, default=Path.cwd() / "runs" / "demo" / "assets")
     parser.add_argument(
         "--recordings", type=Path, default=Path.cwd() / "runs" / "demo" / "episodes"

@@ -47,10 +47,12 @@ export default function SceneLibrary({
   catalog,
   onSelect,
   onClose,
+  selectionDisabled = false,
 }: {
   catalog: Catalog;
   onSelect: (preset: string) => void;
   onClose: () => void;
+  selectionDisabled?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<"scenes" | "robots" | "assets">("scenes");
@@ -141,6 +143,12 @@ export default function SceneLibrary({
           />
         </label>
       </div>
+      {selectionDisabled && (
+        <p className={styles.note} role="status">
+          A run is active. You can browse the library; finish or cancel the run
+          before changing its scene.
+        </p>
+      )}
       <div className={styles.filters}>
         <select
           aria-label="Library simulator"
@@ -226,6 +234,7 @@ export default function SceneLibrary({
                         onClose();
                       }}
                       aria-label={`Use scene ${s.name}`}
+                      disabled={selectionDisabled}
                     >
                       Use scene <ArrowRight size={14} />
                     </button>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { request } from "../../src/api";
 import styles from "../workflow.module.css";
 import controls from "./execution.module.css";
+import RuntimeGate from "../../src/application/RuntimeGate";
 
 type Status = {
   backend: "test" | null;
@@ -32,7 +33,7 @@ type Status = {
 };
 type Lease = { token: string; epoch: number; snapshot: Status };
 
-export default function ExecutionPage() {
+function ExecutionPageContent() {
   const [status, setStatus] = useState<Status | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -174,7 +175,7 @@ export default function ExecutionPage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <a href="/" className={styles.brand}>
-          robogogogo<span>.</span>
+          Prototype command test
         </a>
         <nav>
           <a href="/workflow/">Workflow</a>
@@ -346,5 +347,13 @@ export default function ExecutionPage() {
         </>
       )}
     </main>
+  );
+}
+
+export default function ExecutionPage() {
+  return (
+    <RuntimeGate feature="prototype">
+      <ExecutionPageContent />
+    </RuntimeGate>
   );
 }

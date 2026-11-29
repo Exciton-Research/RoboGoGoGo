@@ -275,11 +275,11 @@ export default function PickPlaceDemo() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <a href="/" className={styles.brand}>
-          robogogogo<span>.</span>
+        <a href="/examples/" className={styles.brand}>
+          Panda example
         </a>
         <div className={styles.breadcrumb}>
-          ROBOT MANIPULATION <ChevronRight size={12} /> ENVIRONMENT 01
+          STANDALONE EXAMPLE <ChevronRight size={12} /> SCRIPTED GRASP & PLACE
         </div>
         {scene?.legacy_workspace ? (
           <a className={styles.workspaceLink} href="/simulation/">

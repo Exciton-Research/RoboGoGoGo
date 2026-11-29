@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from ...app_info import register_app_info
 from .graph import NODES, SCHEMA, presets, templates, validate_graph
 from .jobs import JobManager
 from .models import RECIPES
@@ -24,6 +25,7 @@ def create_app(*, workspace, checkout=None, static=None):
             app.state.jobs.close()
 
     app = FastAPI(title="RoboGoGoGo workflows", lifespan=lifespan)
+    register_app_info(app, "workbench")
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]", "testserver"]
     )

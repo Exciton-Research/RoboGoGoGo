@@ -78,6 +78,7 @@ const ICONS: Record<string, typeof Box> = {
 };
 const ACTIVE = ["queued", "running"];
 const STORAGE = "robogogogo.visual-workflow.v1";
+const RUN_STORAGE = "robogogogo.selected-run.";
 type NodeData = Record<string, unknown> & {
   kind: string;
   parameters: Parameters;
@@ -231,6 +232,8 @@ function Editor() {
   const followLog = useRef(true);
   const [now, setNow] = useState(Date.now());
   const loaded = useRef(false);
+  const runRestored = useRef(false);
+  const openedTemplate = useRef(false);
 
   const graph = useMemo<Graph>(
     () => ({
@@ -315,14 +318,28 @@ function Editor() {
           /* A damaged browser draft should not prevent startup. */
         }
         try {
+          const url = new URL(window.location.href);
+          const template = value.templates.find(
+            (item) => item.id === url.searchParams.get("template"),
+          );
+          openedTemplate.current = !!template;
           loadGraph(
-            draft ??
+            template?.graph ??
+              draft ??
               (
                 value.templates.find((t) => t.id === "vla") ??
                 value.templates[0]
               ).graph,
             value,
           );
+          if (url.searchParams.has("template")) {
+            url.searchParams.delete("template");
+            window.history.replaceState(
+              null,
+              "",
+              url.pathname + url.search + url.hash,
+            );
+          }
         } catch {
           loadGraph(value.templates[0].graph, value);
         }
@@ -340,6 +357,102 @@ function Editor() {
       live = false;
     };
   }, [loadGraph]);
+
+  useEffect(() => {
+    if (!catalog) return;
+    let live = true;
+    const key = RUN_STORAGE + catalog.workspace;
+    try {
+      if (openedTemplate.current) {
+        localStorage.removeItem(key);
+        runRestored.current = true;
+        return;
+      }
+      const identity = localStorage.getItem(key);
+      if (!identity) {
+        runRestored.current = true;
+        return;
+      }
+      api<Job>(`/jobs/${encodeURIComponent(identity)}`)
+        .then((value) => {
+          if (live) {
+            setJob(value);
+            setShowLog(ACTIVE.includes(value.status));
+          }
+        })
+        .catch(() => {
+          if (live) localStorage.removeItem(key);
+        })
+        .finally(() => {
+          if (live) runRestored.current = true;
+        });
+    } catch {
+      runRestored.current = true;
+    }
+    return () => {
+      live = false;
+    };
+  }, [catalog]);
+
+  useEffect(() => {
+    if (!catalog || !runRestored.current) return;
+    try {
+      const key = RUN_STORAGE + catalog.workspace;
+      if (job) localStorage.setItem(key, job.id);
+      else localStorage.removeItem(key);
+    } catch {
+      /* Run history remains available from the server. */
+    }
+  }, [job?.id, catalog]);
+
+  const latestDraft = useRef(graph);
+  latestDraft.current = graph;
+  useEffect(() => {
+    const save = () => {
+      if (!loaded.current) return;
+      try {
+        localStorage.setItem(STORAGE, JSON.stringify(latestDraft.current));
+      } catch {
+        /* Export remains available. */
+      }
+    };
+    window.addEventListener("pagehide", save);
+    return () => {
+      save();
+      window.removeEventListener("pagehide", save);
+    };
+  }, []);
+
+  useEffect(() => {
+    const change = () => {
+      const hash = window.location.hash;
+      setShowLibrary(hash === "#library");
+      if (hash === "#runs") setSidebarTab("runs");
+      if (hash === "#workflows") setSidebarTab("workflows");
+    };
+    change();
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded.current) return;
+    const hash = window.location.hash;
+    const next =
+      sidebarTab === "runs" && hash !== "#library"
+        ? "#runs"
+        : sidebarTab !== "runs" && hash === "#runs"
+          ? ""
+          : hash;
+    if (next !== hash) {
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search + next,
+      );
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    }
+  }, [sidebarTab]);
 
   useEffect(() => {
     if (!loaded.current) return;
@@ -877,26 +990,22 @@ function Editor() {
 
   return (
     <div className={styles.app}>
-      <header className={styles.header}>
-        <a className={styles.brand} href="/workbench/">
-          robo<span>go</span>gogo<span className={styles.brandDot}>●</span>
-        </a>
-        <span className={styles.headerLabel}>ROBOT WORKFLOWS</span>
-        <div className={styles.headerRight}>
-          <a
-            href="https://github.com/Exciton-Research/RoboGoGoGo"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Source <ExternalLink size={13} />
-          </a>
-        </div>
-      </header>
       {showLibrary && (
         <SceneLibrary
           catalog={catalog}
           onSelect={selectPreset}
-          onClose={() => setShowLibrary(false)}
+          onClose={() => {
+            setShowLibrary(false);
+            if (window.location.hash === "#library") {
+              window.history.replaceState(
+                null,
+                "",
+                window.location.pathname + window.location.search,
+              );
+              window.dispatchEvent(new HashChangeEvent("hashchange"));
+            }
+          }}
+          selectionDisabled={active}
         />
       )}
       <div className={styles.workspace}>
@@ -914,7 +1023,12 @@ function Editor() {
 
           <div className={styles.setupButtons}>
             {" "}
-            <button disabled={active} onClick={() => setShowLibrary(true)}>
+            <button
+              onClick={() => {
+                window.location.hash = "library";
+                setShowLibrary(true);
+              }}
+            >
               <Box size={15} /> Robots & assets
             </button>
             <button

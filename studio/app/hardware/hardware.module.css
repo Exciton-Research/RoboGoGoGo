@@ -1,5 +1,5 @@
 .page {
-  height: 100dvh;
+  height: calc(100dvh - var(--application-nav-height));
   overflow: auto;
   padding: 28px clamp(16px, 4vw, 64px);
   background: #f4f6f8;

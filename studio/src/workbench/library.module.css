@@ -13,6 +13,13 @@
   display: flex;
   flex-direction: column;
 }
+.note {
+  margin: 0;
+  padding: 12px 26px;
+  font-size: 14px;
+  background: #354333;
+  color: #deebdf;
+}
 .library::backdrop {
   background: #07130edb;
 }

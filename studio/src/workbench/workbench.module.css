@@ -1,5 +1,5 @@
 .app {
-  height: 100dvh;
+  height: calc(100dvh - var(--application-nav-height));
   min-height: 600px;
   background: #191e1c;
   color: #e3e8e3;

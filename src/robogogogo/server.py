@@ -18,7 +18,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="robogogogo Studio — local TypeScript + Python/JAX workbench"
     )
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--port", type=int, default=8767)
     parser.add_argument("--projects", type=Path, default=Path.cwd() / "runs" / "studio")
     parser.add_argument(
         "--ros-joints", help="Register a read-only ROS 2 backend with this JointState topic"
@@ -110,7 +110,10 @@ def main():
     if not 1024 <= args.port <= 65535:
         parser.error("port must be between 1024 and 65535")
     jax.config.update("jax_enable_x64", True)
-    print(f"robogogogo Studio → http://127.0.0.1:{args.port} (warming up JAX)", flush=True)
+    print(
+        f"RoboGoGoGo prototype Studio: http://127.0.0.1:{args.port}/simulation/ (warming up JAX)",
+        flush=True,
+    )
     uvicorn.run(
         create_app(
             project_dir=args.projects,

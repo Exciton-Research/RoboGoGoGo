@@ -1,5 +1,10 @@
-import PickPlaceDemo from "../src/demo/PickPlaceDemo";
+import WorkflowEditor from "../src/workbench/WorkflowEditor";
+import RuntimeGate from "../src/application/RuntimeGate";
 
 export default function Home() {
-  return <PickPlaceDemo />;
+  return (
+    <RuntimeGate feature="workbench">
+      <WorkflowEditor />
+    </RuntimeGate>
+  );
 }

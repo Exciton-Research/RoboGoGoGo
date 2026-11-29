@@ -1,9 +1,10 @@
-# Your first Studio session
+# Your first prototype Studio session
 
 This guide takes you from a paused robot to an exported, validated demonstration.
 Complete [installation](installation.md), then start `.venv/bin/robogogogo-studio`
-from the repo root and open [the workflow overview](http://127.0.0.1:8765/workflow/).
-The home page now shows the separate [Panda grasp-and-place demo](demo.md).
+from the repo root and open [the workflow overview](http://127.0.0.1:8767/workflow/).
+The main [workflow workbench](visual-workflows.md) and standalone
+[Panda example](demo.md) are separate entries under **Examples**.
 
 ## 1. Understand the workspace
 

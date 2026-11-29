@@ -74,11 +74,20 @@ def check_web(names, read, prefix):
     for page in (
         "index.html",
         "simulation/index.html",
+        "workflow/index.html",
         "hardware/index.html",
         "execution/index.html",
+        "workbench/index.html",
+        "examples/index.html",
+        "examples/panda/index.html",
+        "help/index.html",
     ):
         require(prefix + page in names, f"Missing Studio page: {prefix}{page}")
     check_legal(names, read, prefix)
+    for thumbnail in ("openvla", "dual-arm", "xarm"):
+        name = prefix + f"examples/{thumbnail}.jpg"
+        require(name in names, f"Missing example thumbnail: {name}")
+        require(read(name).startswith(b"\xff\xd8"), f"Invalid example thumbnail: {name}")
     for family in ("dm-sans", "ibm-plex-mono"):
         require(
             any(
@@ -109,8 +118,8 @@ def check_workflows(names, read, prefix):
         require(name in names, f"Missing robot scene preview: {name}")
         require(read(name) == preview.read_bytes(), f"Stale robot scene preview: {name}")
     with zipfile.ZipFile(io.BytesIO(read(prefix + "ui.zip"))) as frontend:
-        require("workbench/index.html" in frontend.namelist(), "Bundled UI has no workbench route")
-        check_legal(set(frontend.namelist()), frontend.read, "")
+        check_names(frontend.namelist())
+        check_web(set(frontend.namelist()), frontend.read, "")
 
 
 def check_wheel(path):
@@ -122,7 +131,8 @@ def check_wheel(path):
         metadata_name = metadata_files[0]
         check_metadata(archive.read(metadata_name))
         check_legal(names, archive.read, metadata_name.removesuffix("METADATA") + "licenses/")
-        check_web(names, archive.read, "robogogogo/web/")
+        if "robogogogo/web/index.html" in names:
+            check_web(names, archive.read, "robogogogo/web/")
         check_workflows(names, archive.read, "robogogogo/workbench/workflows/")
 
 
@@ -151,7 +161,8 @@ def check_sdist(path):
         check_legal(names, read, "")
         require("PKG-INFO" in names, "Source release is missing PKG-INFO")
         check_metadata(read("PKG-INFO"))
-        check_web(names, read, "src/robogogogo/web/")
+        if "src/robogogogo/web/index.html" in names:
+            check_web(names, read, "src/robogogogo/web/")
         check_workflows(names, read, "src/robogogogo/workbench/workflows/")
         for name in (
             "README.md",
@@ -164,6 +175,9 @@ def check_sdist(path):
             "studio/scripts/generate-notices.mjs",
             "docs/installation.md",
             "docs/getting-started.md",
+            "studio/public/examples/openvla.jpg",
+            "studio/public/examples/dual-arm.jpg",
+            "studio/public/examples/xarm.jpg",
         ):
             require(name in names, f"Missing reproducible source/documentation: {name}")
 

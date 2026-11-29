@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { request } from "../../src/api";
 import styles from "../workflow.module.css";
+import RuntimeGate from "../../src/application/RuntimeGate";
 
 type Workflow = {
   robot: {
@@ -34,7 +35,7 @@ const links: Record<string, { href: string; label: string }> = {
   runtime: { href: "/execution/", label: "Test command execution" },
 };
 
-export default function WorkflowPage() {
+function WorkflowPageContent() {
   const [workflow, setWorkflow] = useState<Workflow | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -81,8 +82,8 @@ export default function WorkflowPage() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <a className={styles.brand} href="/">
-          robogogogo<span>.</span>
+        <a className={styles.brand} href="/examples/">
+          Prototype overview
         </a>
         <nav aria-label="Workspace">
           <a href="/simulation/">Simulation</a>
@@ -91,15 +92,12 @@ export default function WorkflowPage() {
         </nav>
       </header>
       <section className={styles.intro}>
-        <p className={styles.eyebrow}>DUAL-ARM DEVELOPMENT</p>
-        <h1>
-          One robot.
-          <br />A complete workflow.
-        </h1>
+        <p className={styles.eyebrow}>RG MOBILE DUO · PROTOTYPE TOOLS</p>
+        <h1>Reference robot development.</h1>
         <p>
-          Connect your robot, collect demonstrations, train a policy and bring
-          it back to the hardware. Track what is available and what still needs
-          integration.
+          Inspect the reference mobile dual-arm design, collect simulated
+          episodes and review the telemetry and command-test integrations. Use
+          the main Workbench for general robot and VLA workflows.
         </p>
       </section>
       {error && (
@@ -219,5 +217,13 @@ export default function WorkflowPage() {
         </>
       )}
     </main>
+  );
+}
+
+export default function WorkflowPage() {
+  return (
+    <RuntimeGate feature="prototype">
+      <WorkflowPageContent />
+    </RuntimeGate>
   );
 }

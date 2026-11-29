@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
-const base = process.env.STUDIO_URL ?? "http://127.0.0.1:8765";
+const base = process.env.STUDIO_URL ?? "http://127.0.0.1:8767";
 const output = fileURLToPath(new URL("../../docs/images/", import.meta.url));
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
@@ -61,7 +61,7 @@ try {
   await page.getByRole("button", { name: "Robot", exact: true }).click();
   await screenshot("simulation");
 
-  await page.goto(`${base}/`);
+  await page.goto(`${base}/workflow/`);
   await page
     .getByRole("button", { name: "Validate dataset", exact: true })
     .first()

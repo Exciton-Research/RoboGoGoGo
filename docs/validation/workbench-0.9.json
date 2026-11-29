@@ -1,0 +1,135 @@
+{
+  "schema": "robogogogo-app-navigation-validation-v1",
+  "version": "0.9.0",
+  "date_utc": "2026-11-29",
+  "scope": "Shared GUI navigation, optional tool/service discovery, preserved workflow drafts/runs, route compatibility and Python-only distribution.",
+  "ui_bundle_sha256": "0b4eaf8eb73b6dffa26b6ff2295696c00c7b48e357930736b0ce97ff5abe4ba6",
+  "navigation": [
+    "Workbench",
+    "Robots & assets",
+    "Runs",
+    "Examples",
+    "Help"
+  ],
+  "default_ports": {
+    "workbench": 8765,
+    "panda": 8766,
+    "prototype": 8767
+  },
+  "routes": [
+    "/workbench/",
+    "/examples/",
+    "/examples/panda/",
+    "/help/",
+    "/simulation/",
+    "/workflow/",
+    "/hardware/",
+    "/execution/"
+  ],
+  "checks": {
+    "python_workbench_and_navigation": {
+      "passed": 96,
+      "skipped": 1,
+      "log": "runs/workbench/navigation-shipping-tests.log"
+    },
+    "prototype_api_regressions": {
+      "passed": 18,
+      "log": "runs/workbench/navigation-prototype-final-tests.log"
+    },
+    "frontend_tests": {
+      "passed": 10,
+      "log": "runs/workbench/navigation-ui-shipping-tests.log"
+    },
+    "browser_workbench": {
+      "main_root_workbench": true,
+      "shared_navigation": true,
+      "library_and_runs_keep_editor": true,
+      "examples_and_help": true,
+      "unavailable_tools_show_setup": true,
+      "unavailable_native_api_requests": 0,
+      "template_links_consumed": true,
+      "immediate_draft_edit_preserved": true,
+      "completed_run_restored": true,
+      "active_run_restored": true,
+      "logs_and_cancel_restored": true,
+      "library_browsable_during_run": true,
+      "active_run_cancelled": true,
+      "recorded_job": "28fbf13a89b14dcbbf899f33a63c5fe2",
+      "live_job": "e0c8a74b3405464cadded54eb1d217b4",
+      "mobile": true,
+      "page_errors": []
+    },
+    "browser_optional_services": {
+      "panda_root_redirect": true,
+      "panda_native_scene_and_canvas": true,
+      "panda_shared_navigation": true,
+      "panda_workbench_setup_gate": true,
+      "prototype_root_redirect": true,
+      "prototype_native_simulation": true,
+      "prototype_overview": true,
+      "prototype_telemetry": true,
+      "prototype_command_test_page": true,
+      "page_errors": []
+    },
+    "installed_wheel": {
+      "wheel": "0.9.0",
+      "node_on_path": false,
+      "service_discovery": true,
+      "all_existing_and_new_pages": true,
+      "example_thumbnails": true,
+      "recorded_vla_job": "4f536c8f250241bd95043c8617bc2661",
+      "recorded_steps": 86,
+      "recorded_native_success": true
+    },
+    "installed_browser": {
+      "installed_navigation": true,
+      "installed_examples": true,
+      "installed_thumbnails": true,
+      "unavailable_tool_gate": true,
+      "missing_native_sdk_setup": true,
+      "no_unavailable_native_calls": true,
+      "page_errors": []
+    },
+    "typescript": "passed",
+    "prettier": "passed",
+    "ruff": "passed",
+    "wheel_sdist_inventory": "passed",
+    "final_python_regressions": {
+      "passed": 78,
+      "skipped": 5,
+      "log": "runs/workbench/navigation-final-python-tests.log",
+      "scope": "Workbench, service discovery, bundled frontend fallback, prototype and execution APIs; native optional suites not selected."
+    },
+    "frontend_bundle_fallback": {
+      "passed": 12,
+      "log": "runs/workbench/navigation-bundle-tests.log"
+    },
+    "clean_checkout_wheel": {
+      "version": "0.9.0",
+      "node_on_path": false,
+      "generated_web_present": false,
+      "services": {
+        "panda": {
+          "all_pages": true,
+          "thumbnails": true,
+          "home_redirect": true
+        },
+        "prototype": {
+          "all_pages": true,
+          "thumbnails": true,
+          "home_redirect": true
+        }
+      }
+    }
+  },
+  "screenshots": [
+    "docs/images/workbench-navigation.png",
+    "docs/images/application-examples.png"
+  ],
+  "limits": [
+    "The optional Panda and prototype tools remain separate local services; their setup pages identify the required launcher and dependencies.",
+    "Native Panda/Three.js and prototype/JAX views were checked on this Linux environment. This does not establish cross-platform renderer coverage.",
+    "The installed-wheel replay check uses the existing recorded successful OpenVLA episode; no new model architecture or policy-performance claim is made.",
+    "Navigation preserves workbench server jobs. The prototype simulation retains its separate last-client-disconnect pause behavior."
+  ]
+}

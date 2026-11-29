@@ -1,7 +1,6 @@
 """Launch the local visual robotics workflow editor."""
 
 import argparse
-import hashlib
 import json
 import socket
 import sys
@@ -9,31 +8,9 @@ import threading
 import time
 import urllib.request
 import webbrowser
-import zipfile
-from importlib.resources import files
 from pathlib import Path
 
-
-def static_directory(workspace):
-    resource = files(__package__).joinpath("ui.zip")
-    if not resource.is_file():
-        raise OSError(
-            "This package has no bundled UI. Build it with npm run build --prefix studio, or install a complete release wheel."
-        )
-    content = resource.read_bytes()
-    digest = hashlib.sha256(content).hexdigest()[:16]
-    target = Path(workspace) / "frontend" / digest
-    if not (target / "workbench/index.html").is_file():
-        import io
-
-        target.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(io.BytesIO(content)) as archive:
-            base = target.resolve()
-            for item in archive.infolist():
-                if not (base / item.filename).resolve().is_relative_to(base):
-                    raise ValueError("Invalid bundled UI member")
-            archive.extractall(target)
-    return target
+from ...frontend import static_directory
 
 
 def main(argv=None):

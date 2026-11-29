@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { request } from "../../src/api";
 import styles from "./hardware.module.css";
+import RuntimeGate from "../../src/application/RuntimeGate";
 
 type Stream = {
   timestamp: number;
@@ -106,7 +107,7 @@ function CameraView({
   );
 }
 
-export default function HardwarePage() {
+function HardwarePageContent() {
   const [data, setData] = useState<Telemetry | null>(null);
   const [backend, setBackend] = useState("");
   const [error, setError] = useState("");
@@ -176,7 +177,7 @@ export default function HardwarePage() {
   return (
     <main className={styles.page}>
       <header>
-        <a href="/workflow/">← robogogogo Studio</a>
+        <a href="/workflow/">Prototype overview</a>
         <span className={styles.badge}>READ-ONLY HARDWARE</span>
       </header>
       <h1>Robot telemetry</h1>
@@ -502,5 +503,13 @@ export default function HardwarePage() {
         and measured robot poses. Robot motion remains disabled.
       </footer>
     </main>
+  );
+}
+
+export default function HardwarePage() {
+  return (
+    <RuntimeGate feature="prototype">
+      <HardwarePageContent />
+    </RuntimeGate>
   );
 }

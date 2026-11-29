@@ -25,14 +25,16 @@ export function StudioHeader() {
     <>
       {" "}
       <header className="topbar">
-        <a className="brand" href="/" aria-label="robogogogo Studio home">
+        <a
+          className="brand"
+          href="/workflow/"
+          aria-label="RG Mobile Duo prototype overview"
+        >
           <span className="brand-symbol">
             <Box size={21} strokeWidth={1.7} />
           </span>
-          <strong>
-            robogogogo<span className="brand-dot">.</span>
-          </strong>
-          <span className="studio-tag">ROBOTICS STUDIO</span>
+          <strong>RG Mobile Duo</strong>
+          <span className="studio-tag">PROTOTYPE</span>
         </a>
         <div className="project-heading">
           <span className="divider" />

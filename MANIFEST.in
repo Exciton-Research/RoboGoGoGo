@@ -6,7 +6,7 @@ recursive-include studio/app *.tsx *.css
 recursive-include studio/src *.ts *.tsx *.css
 recursive-include studio/scripts *.mjs
 recursive-include studio/tests *.mjs
-recursive-include studio/public *.svg
+recursive-include studio/public *.svg *.jpg *.png
 recursive-include docs *.md *.json *.png
 recursive-include examples *.py *.json *.yaml *.urdf *.zip
 recursive-include tests *.py
