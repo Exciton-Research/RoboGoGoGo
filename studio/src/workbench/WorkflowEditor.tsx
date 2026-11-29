@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -38,12 +45,14 @@ import {
   ChevronDown,
   Settings2,
   Target,
+  LoaderCircle,
 } from "lucide-react";
 import "@xyflow/react/dist/style.css";
 import styles from "./workbench.module.css";
 import RobotScene from "./RobotScene";
 import SceneLibrary from "./SceneLibrary";
 import { api } from "./client";
+import { taskGoal, withDefaultGoal } from "./goals";
 import type {
   Artifact,
   Catalog,
@@ -74,16 +83,26 @@ type NodeData = Record<string, unknown> & {
   definition: NodeDefinition;
   subtitle: string;
   status?: string;
+  onGoalChange?: (text: string) => void;
+  onUseTaskGoal?: () => void;
+  executionLabel?: string;
+  executionDetail?: string;
 };
 type FlowNode = Node<NodeData>;
 
-function WorkflowNode({ data, selected }: NodeProps<FlowNode>) {
+function WorkflowNode({ id, data, selected }: NodeProps<FlowNode>) {
   const Icon = ICONS[data.kind] ?? Box;
   return (
     <div
-      className={`${styles.node} ${selected ? styles.selected : ""}`}
+      className={`${styles.node} ${selected ? styles.selected : ""} ${styles[data.status ?? "idle"] ?? ""}`}
+      data-run-status={data.status ?? "idle"}
       style={{ borderTopColor: data.definition.color }}
     >
+      {data.status === "running" && (
+        <div className={styles.nodeRunBadge}>
+          <LoaderCircle size={11} className={styles.spin} /> RUNNING
+        </div>
+      )}
       <div className={styles.nodeHeading}>
         <span style={{ color: data.definition.color }}>
           <Icon size={19} />
@@ -94,10 +113,33 @@ function WorkflowNode({ data, selected }: NodeProps<FlowNode>) {
           title={data.status ?? "Not run"}
         />
       </div>
-      <p>{data.subtitle}</p>
+      {data.kind === "goal" ? (
+        <textarea
+          className={`${styles.goalInput} nodrag nopan nowheel`}
+          aria-label={`Goal text for ${id}`}
+          maxLength={1000}
+          value={String(data.parameters.text ?? "")}
+          onChange={(event) => data.onGoalChange?.(event.target.value)}
+          onKeyDown={(event) => event.stopPropagation()}
+          placeholder="Enter your goal"
+        />
+      ) : (
+        <p>{data.subtitle}</p>
+      )}
+      {data.kind === "goal" && data.onUseTaskGoal && (
+        <button
+          className={`${styles.useTaskGoal} nodrag nopan`}
+          onClick={(event) => {
+            event.stopPropagation();
+            data.onUseTaskGoal?.();
+          }}
+        >
+          Use example goal
+        </button>
+      )}
       <div className={styles.ports}>
         <div>
-          {data.definition.inputs.map((port, i) => (
+          {data.definition.inputs.map((port) => (
             <div
               key={port}
               title={
@@ -110,25 +152,37 @@ function WorkflowNode({ data, selected }: NodeProps<FlowNode>) {
                 type="target"
                 position={Position.Left}
                 id={port}
-                style={{ top: 103 + i * 25, background: data.definition.color }}
+                style={{
+                  top: "50%",
+                  left: -16,
+                  background: data.definition.color,
+                }}
               />
               <span>{port}</span>
             </div>
           ))}
         </div>
         <div>
-          {data.definition.outputs.map((port, i) => (
+          {data.definition.outputs.map((port) => (
             <div key={port}>
               <span>{port}</span>
               <Handle
                 type="source"
                 position={Position.Right}
                 id={port}
-                style={{ top: 103 + i * 25, background: data.definition.color }}
+                style={{
+                  top: "50%",
+                  right: -16,
+                  background: data.definition.color,
+                }}
               />
             </div>
           ))}
         </div>
+      </div>
+      <div className={styles.nodeExecution} title={data.executionDetail}>
+        <strong>{data.executionLabel}</strong>
+        <span>{data.executionDetail}</span>
       </div>
     </div>
   );
@@ -171,6 +225,10 @@ function Editor() {
     "settings" | "workflows" | "nodes" | "runs"
   >("settings");
   const inputRef = useRef<HTMLInputElement>(null);
+  const goalInputRef = useRef<HTMLTextAreaElement>(null);
+  const logRef = useRef<HTMLPreElement>(null);
+  const followLog = useRef(true);
+  const [now, setNow] = useState(Date.now());
   const loaded = useRef(false);
 
   const graph = useMemo<Graph>(
@@ -204,6 +262,7 @@ function Editor() {
         throw new Error("This file is not a RoboGoGoGo workflow.");
       if (value.nodes.some((n) => !definitions.nodes[n.type]))
         throw new Error("The workflow contains an unsupported node type.");
+      value = withDefaultGoal(value, definitions);
       setName(value.name);
       setSelected(
         value.nodes.find((n) => n.type === "task")?.id ??
@@ -335,6 +394,25 @@ function Editor() {
     };
   }, [showLog, job?.id]);
 
+  useEffect(() => {
+    if (!job || !ACTIVE.includes(job.status)) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [job?.id, job?.status]);
+  useEffect(() => {
+    if (showLog && followLog.current && logRef.current)
+      logRef.current.scrollTop = logRef.current.scrollHeight;
+  }, [log, showLog]);
+  useEffect(() => {
+    if (!showLog) return;
+    const timer = setTimeout(() => setFitKey((value) => value + 1), 100);
+    return () => clearTimeout(timer);
+  }, [showLog]);
+  const clearResult = () =>
+    setJob((current) =>
+      current && ACTIVE.includes(current.status) ? current : null,
+    );
   const remember = () => setHistory((values) => [...values.slice(-29), graph]);
   const selectNode = nodes.find((n) => n.id === selected);
   const selectedRun = selected ? job?.nodes[selected] : null;
@@ -350,6 +428,9 @@ function Editor() {
     try {
       const result = await api<Job>("/jobs", value);
       setJob(result);
+      setLog("");
+      setShowLog(true);
+      followLog.current = true;
       setJobs((previous) => [result, ...previous]);
     } catch (e) {
       setError((e as Error).message);
@@ -369,7 +450,16 @@ function Editor() {
   };
   const updateParams = (changes: Parameters) => {
     remember();
-    setJob(null);
+    clearResult();
+    const context = taskGoal(graph, selected ?? undefined);
+    const nextPreset = catalog?.presets.find(
+      (value) => value.id === changes.preset,
+    );
+    const replaceExample =
+      selectNode?.data.kind === "task" &&
+      context.goal &&
+      nextPreset &&
+      context.text === nativeGoal(context.goal.id);
     setNodes((previous) =>
       previous.map((n) =>
         n.id === selected
@@ -380,14 +470,43 @@ function Editor() {
                 parameters: { ...n.data.parameters, ...changes },
               },
             }
-          : n,
+          : replaceExample && n.id === context.goal?.id
+            ? {
+                ...n,
+                data: {
+                  ...n.data,
+                  parameters: {
+                    ...n.data.parameters,
+                    text: nextPreset.config.instruction,
+                  },
+                },
+              }
+            : n,
       ),
     );
+  };
+  const updateGoal = (id: string, text: string) => {
+    remember();
+    setNodes((previous) =>
+      previous.map((node) =>
+        node.id === id
+          ? {
+              ...node,
+              data: {
+                ...node.data,
+                parameters: { ...node.data.parameters, text },
+              },
+            }
+          : node,
+      ),
+    );
+    setSelected(id);
+    setSidebarTab("settings");
   };
   const addNode = (kind: string) => {
     if (!catalog) return;
     remember();
-    setJob(null);
+    clearResult();
     const id = `${kind}-${crypto.randomUUID().slice(0, 8)}`;
     const parameters: Parameters =
       kind === "task"
@@ -437,10 +556,40 @@ function Editor() {
   const connect = (connection: Connection) => {
     if (!validConnection(connection)) return;
     remember();
-    setJob(null);
+    clearResult();
     setEdges((previous) =>
       addEdge({ ...connection, type: "smoothstep" }, previous),
     );
+  };
+  const nativeGoal = (goalId: string) => {
+    const task = graph.nodes.find(
+      (node) =>
+        node.type === "task" && taskGoal(graph, node.id).goal?.id === goalId,
+    );
+    if (!task) {
+      const sample = graph.nodes.find((node) => node.type === "sample");
+      const preset =
+        sample?.parameters.sample === "openvla"
+          ? "openvla-libero"
+          : "ur5e-lift";
+      return sample
+        ? String(
+            catalog?.presets.find((value) => value.id === preset)?.config
+              .instruction ?? "",
+          )
+        : "";
+    }
+    const recordedTask = job?.graph.nodes.find((node) => node.id === task.id);
+    const observed =
+      JSON.stringify(recordedTask?.parameters) ===
+      JSON.stringify(task.parameters)
+        ? job?.nodes[task.id]?.progress?.instruction
+        : undefined;
+    const config = (task.parameters.config ??
+      catalog?.presets.find((value) => value.id === task.parameters.preset)
+        ?.config ??
+      {}) as Parameters;
+    return observed || String(config.instruction ?? "");
   };
   const decoratedNodes = nodes.map((node) => {
     const p = node.data.parameters;
@@ -477,10 +626,57 @@ function Editor() {
     else if (node.data.kind === "viewer")
       subtitle = "Native robot scene and cameras";
     else subtitle = "Aligned frames · local export";
+    const execution = job?.nodes[node.id];
+    const edited =
+      node.data.kind === "goal" &&
+      !!job &&
+      job.graph.nodes.find((value) => value.id === node.id)?.parameters.text !==
+        p.text;
+    const status = edited ? "edited" : execution?.status;
+    const elapsed = execution?.started_at
+      ? formatElapsed(Math.max(0, now / 1000 - execution.started_at))
+      : "0s";
+    const executionLabel =
+      status === "running"
+        ? `Running · ${elapsed}`
+        : ((
+            {
+              succeeded: "Complete",
+              failed: "Failed",
+              queued: "Waiting",
+              blocked: "Blocked",
+              cancelled: "Cancelled",
+              skipped: "Skipped",
+              interrupted: "Interrupted",
+              edited: graph.nodes.some((value) => value.type === "rollout")
+                ? "Edited · next run"
+                : "Edited draft",
+            } as Record<string, string>
+          )[status ?? ""] ?? "Ready");
+    const executionDetail =
+      status === "running"
+        ? progressText(execution?.progress) || execution?.message || "Working"
+        : status === "failed"
+          ? execution?.message
+          : "";
     return {
       ...node,
       selected: node.id === selected,
-      data: { ...node.data, subtitle, status: job?.nodes[node.id]?.status },
+      data: {
+        ...node.data,
+        subtitle,
+        status,
+        executionLabel,
+        executionDetail,
+        onGoalChange:
+          node.data.kind === "goal"
+            ? (text: string) => updateGoal(node.id, text)
+            : undefined,
+        onUseTaskGoal:
+          node.data.kind === "goal" && nativeGoal(node.id)
+            ? () => updateGoal(node.id, nativeGoal(node.id))
+            : undefined,
+      },
     };
   });
 
@@ -495,12 +691,74 @@ function Editor() {
       </div>
     );
 
+  const editTaskGoal = (taskId: string) => {
+    const context = taskGoal(graph, taskId);
+    if (
+      !context.policy ||
+      !["policy", "adapter"].includes(context.policy.type)
+    ) {
+      setNotice(
+        "Connect a policy and simulation to this environment before setting a custom goal.",
+      );
+      return;
+    }
+    if (context.goal) {
+      setSelected(context.goal.id);
+      setSidebarTab("settings");
+      requestAnimationFrame(() => goalInputRef.current?.focus());
+      return;
+    }
+    const task = graph.nodes.find((node) => node.id === taskId);
+    const config = (task?.parameters.config ??
+      catalog.presets.find((value) => value.id === task?.parameters.preset)
+        ?.config ??
+      {}) as Parameters;
+    const id = `goal-${crypto.randomUUID().slice(0, 8)}`;
+    remember();
+    setNodes((previous) => [
+      ...previous,
+      {
+        id,
+        type: "workflow",
+        position: {
+          x: Math.max(20, context.policy!.position.x - 310),
+          y: context.policy!.position.y + 240,
+        },
+        data: {
+          kind: "goal",
+          definition: catalog.nodes.goal,
+          parameters: {
+            text: context.text || String(config.instruction ?? ""),
+          },
+          subtitle: "Your goal",
+        },
+      },
+    ]);
+    setEdges((previous) =>
+      addEdge(
+        {
+          id: `${id}-goal-${context.policy!.id}`,
+          source: id,
+          sourceHandle: "goal",
+          target: context.policy!.id,
+          targetHandle: "goal",
+          type: "smoothstep",
+        },
+        previous,
+      ),
+    );
+    setSelected(id);
+    setSidebarTab("settings");
+    setFitKey((value) => value + 1);
+    requestAnimationFrame(() => goalInputRef.current?.focus());
+  };
+
   const selectPreset = (preset: string) => {
     if (active) return;
     const scene = catalog.presets.find((value) => value.id === preset);
     if (!scene) return;
     remember();
-    setJob(null);
+    clearResult();
     setError("");
     const existing = nodes.find((n) => n.data.kind === "task");
     const workflowName =
@@ -518,11 +776,16 @@ function Editor() {
       );
       base.name = workflowName;
       base.nodes.find((n) => n.type === "task")!.parameters = { preset };
+      base.nodes.find((n) => n.type === "goal")!.parameters.text =
+        scene.config.instruction;
       loadGraph(base, catalog);
       setNotice(
         `Loaded ${scene.name}. Zero controls are selected for preview; choose a policy compatible with this robot to solve the task.`,
       );
     } else {
+      const context = taskGoal(graph, existing.id);
+      const replaceExample =
+        context.goal && context.text === nativeGoal(context.goal.id);
       const previousScene = catalog.presets.find(
         (value) => value.id === existing.data.parameters.preset,
       );
@@ -536,7 +799,18 @@ function Editor() {
         previous.map((n) =>
           n.id === existing.id
             ? { ...n, data: { ...n.data, parameters: { preset } } }
-            : n,
+            : replaceExample && n.id === context.goal?.id
+              ? {
+                  ...n,
+                  data: {
+                    ...n.data,
+                    parameters: {
+                      ...n.data.parameters,
+                      text: scene.config.instruction,
+                    },
+                  },
+                }
+              : n,
         ),
       );
       setSelected(existing.id);
@@ -661,7 +935,23 @@ function Editor() {
                       <NodeSettings
                         node={graph.nodes.find((n) => n.id === selected)!}
                         catalog={catalog}
-                        update={updateParams}
+                        update={
+                          selectNode.data.kind === "goal"
+                            ? (changes) =>
+                                updateGoal(
+                                  selectNode.id,
+                                  String(changes.text ?? ""),
+                                )
+                            : updateParams
+                        }
+                        onEditGoal={() => editTaskGoal(selectNode.id)}
+                        goalText={taskGoal(graph, selectNode.id).text}
+                        goalInputRef={goalInputRef}
+                        nativeGoalText={nativeGoal(selectNode.id)}
+                        recordedOnly={
+                          graph.nodes.some((node) => node.type === "sample") &&
+                          !graph.nodes.some((node) => node.type === "rollout")
+                        }
                       />
                       {selectedRun && (
                         <div className={styles.result}>
@@ -698,7 +988,7 @@ function Editor() {
                             ),
                           );
                           setSelected(null);
-                          setJob(null);
+                          clearResult();
                         }}
                       >
                         <Trash2 size={14} /> Remove node
@@ -746,7 +1036,7 @@ function Editor() {
                         key={template.id}
                         onClick={() => {
                           remember();
-                          setJob(null);
+                          clearResult();
                           loadGraph(template.graph, catalog);
                         }}
                       >
@@ -802,7 +1092,7 @@ function Editor() {
                         onClick={() => {
                           loadGraph(value.graph, catalog);
                           setJob(value);
-                          setShowLog(false);
+                          setShowLog(ACTIVE.includes(value.status));
                         }}
                       >
                         <span
@@ -841,7 +1131,7 @@ function Editor() {
                   if (previous) {
                     loadGraph(previous, catalog);
                     setHistory((v) => v.slice(0, -1));
-                    setJob(null);
+                    clearResult();
                   }
                 }}
               >
@@ -887,7 +1177,7 @@ function Editor() {
                 await api("/validate", value);
                 remember();
                 loadGraph(value, catalog);
-                setJob(null);
+                clearResult();
                 setNotice(
                   "Workflow imported. Review its settings before running.",
                 );
@@ -919,10 +1209,27 @@ function Editor() {
             <ReactFlow
               key={fitKey}
               nodes={decoratedNodes}
-              edges={edges.map((edge) => ({
-                ...edge,
-                animated: job?.nodes[edge.target]?.status === "running",
-              }))}
+              edges={edges.map((edge) => {
+                const sourceStatus = decoratedNodes.find(
+                  (node) => node.id === edge.source,
+                )?.data.status;
+                const targetStatus = job?.nodes[edge.target]?.status;
+                const liveEdge =
+                  targetStatus === "running" && sourceStatus === "succeeded";
+                return {
+                  ...edge,
+                  animated: liveEdge,
+                  style: {
+                    stroke: liveEdge
+                      ? "#edbd70"
+                      : sourceStatus === "succeeded" &&
+                          targetStatus === "succeeded"
+                        ? "#88b99a"
+                        : "#708578",
+                    strokeWidth: liveEdge ? 3 : 2,
+                  },
+                };
+              })}
               nodeTypes={nodeTypes}
               onNodesChange={onNodesChange}
               onEdgesChange={onEdgesChange}
@@ -972,7 +1279,8 @@ function Editor() {
               <div>
                 {job && (
                   <button onClick={() => setShowLog((v) => !v)}>
-                    Run log <ChevronDown size={14} />
+                    {showLog ? "Hide log" : "Show log"}{" "}
+                    <ChevronDown size={14} />
                   </button>
                 )}
                 {job && ACTIVE.includes(job.status) && (
@@ -988,6 +1296,87 @@ function Editor() {
                 )}
               </div>
             </div>
+            {job &&
+              ACTIVE.includes(job.status) &&
+              (() => {
+                const running = Object.values(job.nodes).find(
+                  (node) => node.status === "running",
+                );
+                const done = Object.values(job.nodes).filter((node) =>
+                  ["succeeded", "skipped"].includes(node.status),
+                ).length;
+                const total = Object.keys(job.nodes).length;
+                const since =
+                  running?.phase_started_at ??
+                  running?.started_at ??
+                  job.created_at;
+                return (
+                  <div
+                    className={styles.runProgress}
+                    role="status"
+                    aria-label="Workflow progress"
+                  >
+                    <LoaderCircle size={19} className={styles.spin} />
+                    <div>
+                      <strong>
+                        {job.status === "queued"
+                          ? "Queued — waiting for the current run"
+                          : running?.message || "Starting workflow"}
+                      </strong>
+                      <span aria-live="off">
+                        {formatElapsed(Math.max(0, now / 1000 - since))} in this
+                        stage · {done}/{total} nodes complete
+                        {progressText(running?.progress)
+                          ? ` · ${progressText(running?.progress)}`
+                          : ""}
+                      </span>
+                      <progress
+                        aria-label="Workflow nodes completed"
+                        max={total || 1}
+                        value={done}
+                      />
+                    </div>
+                  </div>
+                );
+              })()}
+            {showLog && (
+              <>
+                <div className={styles.logHeading}>
+                  <span>
+                    {job && ACTIVE.includes(job.status)
+                      ? "LIVE LOG · refreshes every 1.5s"
+                      : "RUN LOG"}
+                  </span>
+                  <button
+                    onClick={() => {
+                      followLog.current = true;
+                      if (logRef.current)
+                        logRef.current.scrollTop = logRef.current.scrollHeight;
+                    }}
+                  >
+                    Jump to latest
+                  </button>
+                </div>
+                <pre
+                  className={styles.log}
+                  ref={logRef}
+                  aria-label="Run log output"
+                  onScroll={(event) => {
+                    const element = event.currentTarget;
+                    followLog.current =
+                      element.scrollHeight -
+                        element.scrollTop -
+                        element.clientHeight <
+                      40;
+                  }}
+                >
+                  {log ||
+                    (job && ACTIVE.includes(job.status)
+                      ? "Process is starting. Installation, simulator initialization and model loading can take time; output will appear here automatically."
+                      : "No process log was produced for this run.")}
+                </pre>
+              </>
+            )}
             {!job && (
               <div className={styles.emptyRun}>
                 <p>
@@ -1042,11 +1431,6 @@ function Editor() {
                   ))}
               </div>
             )}
-            {showLog && (
-              <pre className={styles.log}>
-                {log || "No process log yet. Node outputs are shown above."}
-              </pre>
-            )}
           </section>
         </main>
         <aside
@@ -1057,7 +1441,13 @@ function Editor() {
             catalog={catalog}
             graph={graph}
             job={job}
-            onPreview={(result) => setJobs((previous) => [result, ...previous])}
+            onPreview={(result) => {
+              setJobs((previous) => [result, ...previous]);
+              setJob(result);
+              setLog("");
+              setShowLog(true);
+              followLog.current = true;
+            }}
           />
         </aside>
       </div>
@@ -1130,10 +1520,20 @@ function NodeSettings({
   node,
   catalog,
   update,
+  onEditGoal,
+  goalText,
+  goalInputRef,
+  nativeGoalText,
+  recordedOnly,
 }: {
   node: GraphNode;
   catalog: Catalog;
   update: (changes: Parameters) => void;
+  onEditGoal: () => void;
+  goalText: string;
+  goalInputRef: RefObject<HTMLTextAreaElement | null>;
+  nativeGoalText: string;
+  recordedOnly: boolean;
 }) {
   const p = node.parameters;
   const [jsonText, setJsonText] = useState("");
@@ -1152,6 +1552,7 @@ function NodeSettings({
         <label className={styles.field}>
           Your goal
           <textarea
+            ref={goalInputRef}
             aria-label="Your goal"
             maxLength={1000}
             value={String(p.text ?? "")}
@@ -1159,16 +1560,37 @@ function NodeSettings({
             onChange={(event) => update({ text: event.target.value })}
           />
         </label>
-        <p className={styles.help}>
-          Connect this node's goal output to a VLA adapter or a
-          language-conditioned robot policy. The text is sent with each policy
-          observation and saved with the recording.
-        </p>
-        <p className={styles.help}>
-          Choose an environment containing the objects you describe. Success
-          feedback still uses the simulator's configured task. Zero and random
-          controls ignore language.
-        </p>
+        {recordedOnly ? (
+          <p className={styles.help}>
+            This workflow plays an existing recording. Edit the goal freely,
+            then choose a live workflow to try it with a policy. The recording
+            retains its original goal.
+          </p>
+        ) : (
+          <>
+            <p className={styles.help}>
+              Describe what you want the robot to do, using objects in the
+              scene.
+            </p>
+            {nativeGoalText && (
+              <button
+                className={styles.resetGoal}
+                onClick={() => update({ text: nativeGoalText })}
+              >
+                Use example goal
+              </button>
+            )}
+            <p className={styles.help}>
+              Connect this node's goal output to a VLA adapter or a
+              language-conditioned robot policy. The text is sent with each
+              policy observation and saved with the recording.
+            </p>
+            <p className={styles.help}>
+              The model will attempt your instruction when you run. Edits apply
+              to the next run. Zero and random controls ignore language.
+            </p>
+          </>
+        )}
       </>
     );
   if (node.type === "model")
@@ -1309,6 +1731,23 @@ function NodeSettings({
         <p className={styles.help}>
           {catalog.presets.find((v) => v.id === p.preset)?.description}
         </p>
+        <div className={styles.goalEditor}>
+          <small>POLICY GOAL</small>
+          <p>
+            {goalText ||
+              String(
+                (
+                  (p.config ??
+                    catalog.presets.find((value) => value.id === p.preset)
+                      ?.config ??
+                    {}) as Parameters
+                ).instruction ?? "Use the simulator task instruction.",
+              )}
+          </p>
+          <button onClick={onEditGoal}>
+            <Target size={14} /> Edit goal
+          </button>
+        </div>
         <YCBObjectSettings parameters={p} catalog={catalog} update={update} />
         <p className={styles.help}>
           The first run prepares this simulator locally. RoboCasa downloads
@@ -1568,4 +2007,23 @@ function YCBObjectSettings({
       </p>
     </>
   );
+}
+
+function formatElapsed(seconds: number) {
+  const value = Math.floor(seconds);
+  return value >= 60
+    ? `${Math.floor(value / 60)}m ${String(value % 60).padStart(2, "0")}s`
+    : `${value}s`;
+}
+function progressText(
+  progress?: {
+    phase?: string;
+    step?: number;
+    max_steps?: number;
+  } | null,
+) {
+  if (progress?.phase === "loading_policy") return "Loading policy";
+  if (progress?.phase === "running" || progress?.phase === "complete")
+    return `Step ${progress.step ?? 0}/${progress.max_steps ?? 0}`;
+  return "";
 }

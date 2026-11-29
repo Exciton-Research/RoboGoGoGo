@@ -62,7 +62,9 @@ The conversion follows the upstream
 Incompatible cameras, robot, controller, task suite and action dimensions are
 rejected. The adapter does not invent a mapping between unrelated embodiments.
 The **Goal** node supplies your policy instruction to the **Robot action adapter**.
-Edit **Your goal** in the left settings panel. LIBERO's native success check still
+Every starter workflow includes a prefilled Goal. Edit it directly in its card
+or in **Your goal** on the left. Any nonempty goal can be tried; the example
+instruction does not restrict your text. LIBERO's native success check still
 evaluates its original task; both instructions are retained in the recording.
 See the [Goal-node guide](goal-nodes.md).
 

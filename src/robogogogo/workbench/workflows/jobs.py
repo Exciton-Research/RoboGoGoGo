@@ -18,6 +18,8 @@ from ..report import create_report
 from .graph import task_config, validate_graph
 
 ACTIVE = {"queued", "running"}
+COMMAND_POLL_SECONDS = 1
+HEARTBEAT_SECONDS = 10
 RUNTIMES = {
     "robosuite": (".venv-workbench", "robosuite"),
     "gymnasium": (".venv-workbench", "gymnasium"),
@@ -174,7 +176,7 @@ class JobManager:
 
     def _command(self, identity, node, command, message):
         self._check_cancelled(identity)
-        self._update(identity, node, message=message)
+        self._update(identity, node, message=message, phase_started_at=time.time(), progress=None)
         directory = self.root / identity
         env = os.environ.copy()
         env.update(
@@ -217,7 +219,52 @@ class JobManager:
                 )
                 self.processes[identity] = process
             try:
-                code = process.wait()
+                started = last_heartbeat = time.monotonic()
+                is_scene = any(
+                    item["id"] == node and item["type"] == "task"
+                    for item in self.jobs[identity]["graph"]["nodes"]
+                )
+                progress_path = directory / node / ("scene.json" if is_scene else "run/live.json")
+                progress_stamp = None
+
+                def refresh_progress():
+                    nonlocal progress_stamp
+                    try:
+                        stat = progress_path.stat()
+                        if stat.st_mtime_ns != progress_stamp and stat.st_size < 8_000_000:
+                            packet = json.loads(progress_path.read_text())
+                            progress = {
+                                key: packet.get(key)
+                                for key in (
+                                    "phase",
+                                    "step",
+                                    "max_steps",
+                                    "seed",
+                                    "simulation_time",
+                                    "instruction",
+                                )
+                            }
+                            self._update(identity, node, progress=progress)
+                            progress_stamp = stat.st_mtime_ns
+                    except (OSError, ValueError):
+                        pass
+
+                while True:
+                    try:
+                        code = process.wait(timeout=COMMAND_POLL_SECONDS)
+                        refresh_progress()
+                        break
+                    except subprocess.TimeoutExpired:
+                        self._check_cancelled(identity)
+                        refresh_progress()
+                        now = time.monotonic()
+                        if now - last_heartbeat >= HEARTBEAT_SECONDS:
+                            log.write(
+                                f"\n[status] Process still running ({int(now - started)}s): {message}\n"
+                            )
+                            log.flush()
+                            self._update(identity, node, heartbeat_at=time.time())
+                            last_heartbeat = now
             finally:
                 with self.lock:
                     self.processes.pop(identity, None)

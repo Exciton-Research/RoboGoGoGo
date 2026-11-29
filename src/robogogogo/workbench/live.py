@@ -15,6 +15,7 @@ class ScenePublisher:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.last_write = 0.0
+        self.small_motion_steps = 0
 
     def publish(
         self,
@@ -30,6 +31,12 @@ class ScenePublisher:
         policy=None,
         force=False,
     ):
+        # Count actual policy steps, including frames omitted by the camera throttle.
+        if step == 0:
+            self.small_motion_steps = 0
+        elif action is not None and (policy or {}).get("family") == "openvla":
+            small = len(action) >= 6 and np.max(np.abs(action[:6])) < 0.01
+            self.small_motion_steps = self.small_motion_steps + 1 if small else 0
         if not force and phase == "running" and time.monotonic() - self.last_write < 0.12:
             return
         payload = scene_packet(
@@ -43,6 +50,7 @@ class ScenePublisher:
             success=success,
             policy=policy,
         )
+        payload["small_motion_steps"] = self.small_motion_steps
         temporary = self.path.with_suffix(".tmp")
         temporary.write_text(json.dumps(payload, allow_nan=False))
         temporary.replace(self.path)

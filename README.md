@@ -57,10 +57,17 @@ Workflows export/import as JSON; drafts save in your browser and run history
 persists on disk. **Collect a reusable dataset** also exports through LeRobot.
 Zero and random controls are pipeline baselines, not task-solving policies.
 
-Add a **Goal** node to enter your own instruction and connect it to a VLA adapter
-or robot policy. The OpenVLA workflow includes one. Goals are saved with episodes
-and exported dataset language; simulator success checks stay attached to their
-configured task. [Goal-node guide](docs/goal-nodes.md).
+Every starter workflow includes a **Goal** node with an example instruction.
+Type directly in its card or click **Edit goal** in the environment settings
+to open its left settings. You can freely try your own goal. Goals are saved
+with episodes and exported dataset language. Benchmark feedback is available
+in the episode inspector. Recorded demos keep their original instructions;
+choose a live workflow to run a new goal. [Goal-node guide](docs/goal-nodes.md).
+
+Running nodes and connections highlight on the canvas. The run panel shows the
+current stage, elapsed time and simulation steps, with logs opened automatically.
+Native camera frames update during execution; recorded playback is also available
+after the run.
 
 `robogo --no-browser` prints the URL for remote/server use; `--port` changes the
 port and `--workspace` changes where runs, environments and downloads are stored.

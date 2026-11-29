@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Bot, Camera, RotateCcw, Cpu, Box } from "lucide-react";
 import { api } from "./client";
+import { taskGoal } from "./goals";
 import type { Catalog, Graph, Job, SceneUpdate, Recording } from "./types";
 import styles from "./scene.module.css";
 
@@ -78,7 +79,10 @@ export default function RobotScene({
     if (!source) return;
     let live = true;
     let timer: ReturnType<typeof setInterval> | undefined;
+    let fetching = false;
     const refresh = async () => {
+      if (fetching) return;
+      fetching = true;
       try {
         const value = await api<SceneUpdate>(`/jobs/${source.id}/scene`);
         if (!live) return;
@@ -95,6 +99,8 @@ export default function RobotScene({
         }
       } catch (e) {
         if (live) setError((e as Error).message);
+      } finally {
+        fetching = false;
       }
     };
     void refresh();
@@ -195,38 +201,23 @@ export default function RobotScene({
   const robots =
     current?.robots ?? (config.robots as string[] | undefined) ?? [];
   const instruction = current?.instruction ?? String(config.instruction ?? "");
-  const rollout = graph.nodes.find(
-    (node) =>
-      node.type === "rollout" &&
-      graph.edges.some(
-        (edge) =>
-          edge.target === node.id &&
-          edge.target_port === "task" &&
-          edge.source === task?.id,
-      ),
-  );
-  const policyId = graph.edges.find(
-    (edge) => edge.target === rollout?.id && edge.target_port === "policy",
-  )?.source;
-  const goalId = graph.edges.find(
-    (edge) => edge.target === policyId && edge.target_port === "goal",
-  )?.source;
-  const policyNode = graph.nodes.find((node) => node.id === policyId);
-  const configuredGoal = String(
-    graph.nodes.find((node) => node.id === goalId)?.parameters.text ??
-      policyNode?.parameters.instruction ??
-      "",
-  ).trim();
-  const historical =
-    current && ["complete", "playback", "recorded"].includes(current.phase);
+  const configuredGoal = task
+    ? taskGoal(graph, task.id).text
+    : String(
+        graph.nodes.find((node) => node.type === "goal")?.parameters.text ?? "",
+      ).trim();
   const actualGoal = String(
     current?.policy?.effective_instruction ??
       current?.policy?.instruction_override ??
       "",
   ).trim();
-  const policyGoal =
-    (historical ? actualGoal : configuredGoal || actualGoal) || instruction;
-  const customGoal = policyGoal !== instruction;
+  const policyGoal = configuredGoal || instruction;
+  const recordedGoal = actualGoal || instruction;
+  const showPreviousGoal =
+    !!current &&
+    ["running", "complete", "playback", "recorded"].includes(current.phase) &&
+    recordedGoal !== policyGoal;
+  const knownGoalOutcome = recordedGoal === instruction;
 
   const modelLabel = modelNode
     ? modelNode.parameters.local_path
@@ -286,6 +277,8 @@ export default function RobotScene({
           {image ? (
             <img
               src={image}
+              data-testid="robot-camera-frame"
+              data-step={current?.step ?? 0}
               alt={`${robots.join(" + ") || "Robot"} in its native ${String(config.task ?? "simulation")} environment`}
               onError={() => setImageUnavailable(true)}
             />
@@ -320,6 +313,19 @@ export default function RobotScene({
             </select>
           )}
         </div>
+        {current && (
+          <div className={styles.frameStatus} aria-live="off">
+            {nativeLive
+              ? `Live simulation · step ${current.step}/${current.max_steps}`
+              : current.phase === "loading_policy"
+                ? "Loading policy — robot has not started stepping"
+                : current.phase === "ready"
+                  ? "Environment preview — waiting for a policy run"
+                  : current.phase === "playback" || current.phase === "recorded"
+                    ? `Recorded frame · step ${current.step}`
+                    : `Last simulation frame · step ${current.step}`}
+          </div>
+        )}
         {!!selectedRecording && (
           <div className={styles.replay} aria-label="Robot recording playback">
             <button
@@ -380,29 +386,33 @@ export default function RobotScene({
             </span>
           </div>
           <div className={styles.goal}>
-            <small>POLICY GOAL</small>
+            <small>YOUR GOAL</small>
             <p>{policyGoal}</p>
-            {customGoal && (
+            {showPreviousGoal && (
               <>
-                <small>SIMULATOR SUCCESS CHECK</small>
-                <p>{instruction}</p>
                 <p className={styles.override}>
-                  Feedback evaluates this configured simulator task.
+                  {graph.nodes.some((node) => node.type === "rollout")
+                    ? "Goal edited. Run workflow to apply it."
+                    : "Goal edited. Choose a live workflow to try it."}
                 </p>
+                <small>
+                  {current?.phase === "running"
+                    ? "CURRENT RUN GOAL"
+                    : "LAST RUN GOAL"}
+                </small>
+                <p>{recordedGoal}</p>
               </>
             )}
           </div>
-          {current?.success === true && (
-            <div className={styles.goalReached}>
-              {customGoal
-                ? current.phase === "playback" || current.phase === "recorded"
-                  ? "Recorded simulator check passed"
-                  : "Simulator check passed"
-                : current.phase === "playback" || current.phase === "recorded"
-                  ? "Recorded task goal reached"
-                  : "Native task goal reached"}
-            </div>
-          )}
+          {current?.success === true &&
+            knownGoalOutcome &&
+            !showPreviousGoal && (
+              <div className={styles.goalReached}>
+                {current.phase === "playback" || current.phase === "recorded"
+                  ? "Recorded goal reached"
+                  : "Goal reached"}
+              </div>
+            )}
           <div className={styles.model}>
             <Cpu size={15} />
             <div>
@@ -418,6 +428,12 @@ export default function RobotScene({
             <div className={styles.action}>
               <small>NATIVE ROBOT ACTION</small>
               <code>{current.action.map((v) => v.toFixed(3)).join("  ")}</code>
+              {nativeLive && (current.small_motion_steps ?? 0) >= 20 && (
+                <p className={styles.override}>
+                  Small motion commands for {current.small_motion_steps} steps.
+                  The policy may be pausing.
+                </p>
+              )}
             </div>
           )}
           <p className={styles.status}>

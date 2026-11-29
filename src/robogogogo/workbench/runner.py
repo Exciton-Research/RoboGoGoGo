@@ -3,6 +3,7 @@
 import hashlib
 import json
 import platform
+import sys
 import time
 from dataclasses import replace
 from importlib import metadata
@@ -13,6 +14,10 @@ import numpy as np
 from .backends import make_environment
 from .episodes import Episode, EpisodeWriter
 from .policies import InstructedPolicy, ProcessPolicy, make_policy
+
+
+def _progress(message):
+    print(f"[run] {message}", file=sys.stderr, flush=True)
 
 
 def run_suite(
@@ -91,11 +96,17 @@ def run_suite(
                 episode=None,
             )
             try:
+                _progress(
+                    f"Task {task_index + 1}/{len(configs)} · {config.task} · seed {seed}: creating environment"
+                )
                 env = make_environment(config)
                 observation = env.reset(seed)
                 observation.validate(env.spec)
                 if not np.isclose(observation.timestamp, 0, atol=1e-8, rtol=0):
                     raise ValueError("Reset must return simulation timestamp zero")
+                _progress(
+                    f"Environment ready: {len(env.spec.action_names)} controls, {len(observation.images)} cameras. Loading policy."
+                )
                 if publisher:
                     publisher.publish(
                         env.spec, observation, phase="loading_policy", seed=seed, force=True
@@ -122,6 +133,10 @@ def run_suite(
                         ),
                     )
                 row["status"] = "running"
+                _progress(
+                    f"Policy ready. Running up to {config.max_steps} steps at {config.control_hz} Hz."
+                )
+                last_progress = time.monotonic()
                 if publisher:
                     publisher.publish(
                         env.spec,
@@ -158,6 +173,17 @@ def run_suite(
                     row["total_reward"] += result.reward
                     row["success"] = result.success
                     observation = result.observation
+                    now = time.monotonic()
+                    if (
+                        step == 0
+                        or now - last_progress >= 2
+                        or result.terminated
+                        or result.truncated
+                    ):
+                        _progress(
+                            f"Step {step + 1}/{config.max_steps} · simulation {observation.timestamp:.2f}s · reward {result.reward:.3f} · native success {result.success}"
+                        )
+                        last_progress = now
                     if publisher:
                         publisher.publish(
                             env.spec,
@@ -180,6 +206,7 @@ def run_suite(
                     row["status"] = "step_limit"
             except Exception as error:
                 row["status"], row["error"] = "error", f"{type(error).__name__}: {error}"
+                _progress(f"Failed: {row['error']}")
             finally:
                 try:
                     if writer is not None and writer.results:
@@ -203,6 +230,9 @@ def run_suite(
                                     row["error"] or ""
                                 ) + f" Cleanup error: {type(error).__name__}: {error}"
             row["wall_seconds"] = time.perf_counter() - started
+            _progress(
+                f"Finished {config.task}, seed {seed}: {row['status']} after {row['steps']} steps ({row['wall_seconds']:.1f}s)."
+            )
             rows.append(row)
             (output / f"{name}.json").write_text(json.dumps(row, indent=2, allow_nan=False) + "\n")
     eligible = [r for r in rows if r["error"] is None and r["success"] is not None]

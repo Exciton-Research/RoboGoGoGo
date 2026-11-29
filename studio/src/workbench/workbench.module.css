@@ -902,3 +902,175 @@
   resize: vertical;
   line-height: 1.6;
 }
+
+.node .goalInput {
+  display: block;
+  height: 90px;
+  resize: none;
+  margin: 12px 0 10px;
+  padding: 8px;
+  font-size: 11px;
+  line-height: 1.6;
+  background: #1f2922;
+  border-color: #82744f;
+  cursor: text;
+}
+.goalEditor {
+  padding: 12px;
+  border: 1px solid #536447;
+  border-radius: 6px;
+  margin: 18px 0;
+  background: #29372c;
+}
+.goalEditor small {
+  font: 9px var(--mono);
+  color: #b5c6a9;
+}
+.goalEditor p {
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 8px 0 12px;
+  color: #c4d5c4;
+  overflow-wrap: anywhere;
+}
+.goalEditor button {
+  border: 1px solid #7a825e;
+  font-size: 11px;
+  width: 100%;
+}
+
+.ports > div {
+  flex: 1;
+  min-width: 0;
+}
+.ports > div > div {
+  position: relative;
+}
+.node.running {
+  border-color: #e9b362;
+  background: #374031;
+  box-shadow:
+    0 0 0 2px #e9b36277,
+    0 0 26px #dca94d22;
+}
+.node.failed {
+  border-color: #dc8c79;
+  background: #3b2c29;
+}
+.node.succeeded {
+  border-color: #6e9e7e;
+}
+.nodeRunBadge {
+  position: absolute;
+  top: -14px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: #e9b362;
+  color: #20291d;
+  font: 9px var(--mono);
+  box-shadow: 0 2px 8px #141e1270;
+}
+.nodeExecution {
+  min-height: 32px;
+  margin-top: 8px;
+  border-top: 1px solid #50604a66;
+  padding-top: 7px;
+}
+.nodeExecution strong {
+  display: block;
+  font: 9px var(--mono);
+  color: #c4d2be;
+}
+.node.running .nodeExecution strong {
+  color: #f5d59a;
+}
+.node.failed .nodeExecution strong {
+  color: #f3b4a5;
+}
+.nodeExecution span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9px;
+  color: #a9bdac;
+  margin-top: 5px;
+}
+.runProgress {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 0 6px;
+  color: #edc38b;
+}
+.runProgress > div {
+  flex: 1;
+  min-width: 0;
+}
+.runProgress strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.runProgress span {
+  display: block;
+  font: 10px/1.7 var(--mono);
+  color: #b2c4af;
+  margin: 5px 0;
+}
+.runProgress progress {
+  width: 100%;
+  height: 6px;
+  accent-color: #edbd70;
+}
+.logHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  font: 9px var(--mono);
+  color: #a6bca9;
+}
+.logHeading button {
+  font-size: 10px;
+  padding: 3px;
+}
+.log {
+  min-height: 90px;
+  margin-top: 7px;
+}
+.spin {
+  animation: workingSpin 1.2s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes workingSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+  .nodeStatus.running {
+    animation: none;
+  }
+}
+
+.node .useTaskGoal {
+  padding: 3px 0;
+  margin: -3px 0 7px;
+  font-size: 9px;
+  color: #c2c9a2;
+}
+.resetGoal {
+  width: 100%;
+  border: 1px solid #7a825e;
+  font-size: 11px !important;
+}

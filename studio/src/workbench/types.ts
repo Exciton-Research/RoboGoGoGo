@@ -66,6 +66,17 @@ export type Artifact = {
   url: string;
 };
 export type NodeRun = {
+  started_at?: number;
+  phase_started_at?: number;
+  heartbeat_at?: number;
+  progress?: {
+    phase?: string;
+    step?: number;
+    max_steps?: number;
+    seed?: number;
+    simulation_time?: number;
+    instruction?: string;
+  } | null;
   status: string;
   message: string;
   artifacts: Artifact[];
@@ -97,6 +108,7 @@ export type SceneObservation = {
   state: number[];
   state_names: string[];
   action: number[] | null;
+  small_motion_steps?: number;
   reward: number | null;
   success: boolean | null;
   policy: Record<string, unknown> | null;

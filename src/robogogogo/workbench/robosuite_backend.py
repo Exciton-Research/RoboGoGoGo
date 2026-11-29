@@ -36,6 +36,11 @@ class RobosuiteEnvironment:
         import robosuite as suite
 
         c = self.config
+        kwargs = copy.deepcopy(c.kwargs)
+        # The native offscreen renderer tears down the previous simulation before
+        # a hard reset. mjviewer's reset path leaves an old GL context for later
+        # garbage collection, which can invalidate the current camera buffers.
+        kwargs.setdefault("renderer", "mujoco")
         return suite.make(
             env_name=c.task,
             robots=list(c.robots),
@@ -50,7 +55,7 @@ class RobosuiteEnvironment:
             camera_heights=c.camera_size[0],
             camera_widths=c.camera_size[1],
             ignore_done=False,
-            **copy.deepcopy(c.kwargs),
+            **kwargs,
         )
 
     def reset(self, seed):

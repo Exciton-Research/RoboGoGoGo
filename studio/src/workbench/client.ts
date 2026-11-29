@@ -2,7 +2,7 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(
     `/api/workbench${path}`,
     body === undefined
-      ? {}
+      ? { cache: "no-store" }
       : {
           method: "POST",
           headers: { "Content-Type": "application/json" },

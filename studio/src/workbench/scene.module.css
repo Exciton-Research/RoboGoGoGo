@@ -251,3 +251,12 @@
     max-height: 500px;
   }
 }
+
+.frameStatus {
+  font: 10px/1.6 var(--mono);
+  color: #b7d9bd;
+  border: 1px solid #44624b;
+  border-radius: 4px;
+  padding: 8px 10px;
+  background: #263c2c;
+}

@@ -248,6 +248,7 @@ def validate_graph(value):
 
 
 def templates():
+    examples = {p["id"]: p["config"]["instruction"] for p in presets()}
     def node(identity, node_type, x, y, **params):
         return dict(id=identity, type=node_type, position=dict(x=x, y=y), parameters=params)
 
@@ -263,7 +264,11 @@ def templates():
     sample = dict(
         schema=SCHEMA,
         name="Explore a recorded episode",
-        nodes=[node("sample", "sample", 40, 130), node("inspect", "report", 390, 130)],
+        nodes=[
+            node("sample", "sample", 40, 130),
+            node("inspect", "report", 390, 130),
+            node("goal", "goal", 40, 330, text=examples["ur5e-lift"]),
+        ],
         edges=[edge("sample", "run", "inspect")],
     )
     live = dict(
@@ -274,8 +279,10 @@ def templates():
             node("policy", "policy", 20, 250, kind="zero"),
             node("simulate", "rollout", 350, 130, seeds=[0], steps=40),
             node("inspect", "report", 680, 130),
+            node("goal", "goal", 20, 490, text=examples["ur5e-lift"]),
         ],
         edges=[
+            edge("goal", "goal", "policy"),
             edge("task", "task", "simulate"),
             edge("policy", "policy", "simulate"),
             edge("simulate", "run", "inspect"),
@@ -294,24 +301,18 @@ def templates():
         nodes=[
             node("task", "task", 20, 30, preset="openvla-libero"),
             node("model", "model", 20, 280, recipe="openvla-libero-spatial", device="cuda"),
-            node(
-                "goal",
-                "goal",
-                20,
-                530,
-                text="pick up the black bowl between the plate and the ramekin and place it on the plate",
-            ),
             node("adapter", "adapter", 350, 220, profile="openvla-libero"),
             node("simulate", "rollout", 680, 100, steps=220, seeds=[0]),
             node("viewer", "viewer", 350, 10),
             node("inspect", "report", 1010, 100),
+            node("goal", "goal", 20, 520, text=examples["openvla-libero"]),
         ],
         edges=[
+            edge("goal", "goal", "adapter"),
             edge("task", "task", "adapter"),
             edge("task", "task", "simulate"),
             edge("task", "scene", "viewer"),
             edge("model", "model", "adapter"),
-            edge("goal", "goal", "adapter"),
             edge("adapter", "policy", "simulate"),
             edge("simulate", "run", "inspect"),
         ],
@@ -322,6 +323,7 @@ def templates():
         nodes=[
             node("sample", "sample", 40, 130, sample="openvla"),
             node("inspect", "report", 390, 130),
+            node("goal", "goal", 40, 330, text=examples["openvla-libero"]),
         ],
         edges=[edge("sample", "run", "inspect")],
     )

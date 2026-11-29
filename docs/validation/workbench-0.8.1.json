@@ -1,0 +1,103 @@
+{
+  "schema": "robogogogo-live-workflow-validation-v1",
+  "version": "0.8.1",
+  "date_utc": "2026-11-29",
+  "scope": "Prefilled editable Goals in every starter, unrestricted custom instructions, honest live job feedback and native camera rendering.",
+  "ui_bundle_sha256": "543b9c53927e7397de17ff29d2829f192038ef28626025e931b5cdbb147727d1",
+  "checks": {
+    "python": {
+      "passed": 80,
+      "skipped": 1,
+      "log": "runs/workbench/feedback-goal-default-tests.log"
+    },
+    "native_robosuite": {
+      "passed": 4,
+      "robots": [
+        "UR5e",
+        "Sawyer"
+      ],
+      "tasks": [
+        "Lift",
+        "Stack",
+        "TwoArmLift"
+      ],
+      "garbage_collection_camera_regression": "passed across two fresh seeds",
+      "log": "runs/workbench/feedback-native-tests.log"
+    },
+    "browser": {
+      "all_starter_workflows_have_prefilled_goals": [
+        "sample",
+        "policy",
+        "dataset",
+        "vla",
+        "vla-demo"
+      ],
+      "older_draft_gains_goal": true,
+      "default_follows_scene_selection": true,
+      "custom_goal_preserved_on_scene_change": true,
+      "recorded_goal_not_relabelled": true,
+      "recorded_demo_job": "e11cc3b9b4734ab5940a14b684db57c3",
+      "inline_goal_edit": true,
+      "inline_keyboard_preserves_node": true,
+      "synchronized_fields": true,
+      "freeform_goal_not_blocked": true,
+      "benchmark_check_removed_from_primary": true,
+      "vla": {
+        "job": "851936e6f8f2492cba88edc45861e6ea",
+        "unique_live_frames": 9,
+        "live_steps": [
+          1,
+          4,
+          5,
+          7,
+          8,
+          9,
+          11,
+          12
+        ],
+        "highlighted": true,
+        "step_progress": true,
+        "edited_during_run": false
+      },
+      "moving_policy": {
+        "job": "1a385e1255ff4ab7ba9ec0f77b05929b",
+        "unique_live_frames": 8,
+        "live_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "highlighted": true,
+        "step_progress": true,
+        "edited_during_run": true
+      },
+      "quiet_process_heartbeat": true,
+      "live_step_logs": true,
+      "mobile": true,
+      "page_errors": []
+    },
+    "frontend_tests": 6,
+    "typescript": "passed",
+    "prettier": "passed",
+    "ruff": "passed",
+    "static_build": "passed",
+    "installed_wheel": {
+      "version": "0.8.1",
+      "node_on_path": false,
+      "native_robot": "IIWA",
+      "managed_runtime_install": true
+    }
+  },
+  "limits": [
+    "The 12-step OpenVLA GPU check verifies live inference/camera transport, not completion of a new goal.",
+    "The eight-step UR5e policy is a controlled motion baseline, not a learned language-following policy.",
+    "User text conditions a compatible policy; it does not create missing objects or define an arbitrary-goal success detector.",
+    "Native task rewards/checks retain benchmark semantics and remain in the inspector/metadata.",
+    "A small-motion message requires 20 consecutive small OpenVLA arm commands. It does not diagnose task failure or an integration fault."
+  ]
+}

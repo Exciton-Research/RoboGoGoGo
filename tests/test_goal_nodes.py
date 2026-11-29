@@ -13,7 +13,9 @@ from robogogogo.workbench.workflows.jobs import JobManager
 
 
 def vla_graph():
-    return copy.deepcopy(next(t["graph"] for t in templates() if t["id"] == "vla"))
+    graph = copy.deepcopy(next(t["graph"] for t in templates() if t["id"] == "vla"))
+    next(n for n in graph["nodes"] if n["type"] == "goal")["parameters"]["text"] = "Move the bowl."
+    return graph
 
 
 @pytest.mark.parametrize("text", ["", "  ", 123, "a" * 1001])
@@ -24,11 +26,19 @@ def test_invalid_goal_rejects_before_any_download(text):
         validate_graph(graph)
 
 
-def test_legacy_workflows_keep_optional_native_instruction():
-    graph = vla_graph()
-    graph["nodes"] = [n for n in graph["nodes"] if n["type"] != "goal"]
-    graph["edges"] = [e for e in graph["edges"] if e["source"] != "goal"]
-    validate_graph(graph)
+def test_all_default_workflows_have_a_prefilled_goal_connected_to_live_policies():
+    for template in templates():
+        graph = template["graph"]
+        goal = next(node for node in graph["nodes"] if node["type"] == "goal")
+        assert goal["parameters"]["text"].strip()
+        for policy in (n for n in graph["nodes"] if n["type"] in ("policy", "adapter")):
+            assert any(
+                e["source"] == goal["id"]
+                and e["target"] == policy["id"]
+                and e["target_port"] == "goal"
+                for e in graph["edges"]
+            )
+        validate_graph(graph)
 
 
 def test_goal_output_is_typed_and_cannot_replace_a_model():
@@ -99,23 +109,7 @@ def test_goal_node_routes_through_native_workflow_to_recording(tmp_path, monkeyp
     graph = copy.deepcopy(next(t["graph"] for t in templates() if t["id"] == "policy"))
     graph["nodes"][0]["parameters"]["preset"] = "pendulum"
     next(n for n in graph["nodes"] if n["type"] == "rollout")["parameters"]["steps"] = 2
-    graph["nodes"].append(
-        dict(
-            id="my-goal",
-            type="goal",
-            position=dict(x=0, y=500),
-            parameters=dict(text=goal),
-        )
-    )
-    graph["edges"].append(
-        dict(
-            id="goal-policy",
-            source="my-goal",
-            target="policy",
-            source_port="goal",
-            target_port="goal",
-        )
-    )
+    next(n for n in graph["nodes"] if n["type"] == "goal")["parameters"]["text"] = goal
     manager = JobManager(tmp_path / "jobs")
     monkeypatch.setattr(manager, "_ensure_runtime", lambda *a: None)
     monkeypatch.setattr(manager, "python", lambda *a: sys.executable)
@@ -130,3 +124,12 @@ def test_goal_node_routes_through_native_workflow_to_recording(tmp_path, monkeyp
         assert episode.spec.config.instruction == "Balance the pendulum upright."
     finally:
         manager.close()
+
+
+def test_legacy_workflows_without_goal_nodes_still_validate():
+    for template in templates():
+        graph = template["graph"]
+        goals = {n["id"] for n in graph["nodes"] if n["type"] == "goal"}
+        graph["nodes"] = [n for n in graph["nodes"] if n["id"] not in goals]
+        graph["edges"] = [e for e in graph["edges"] if e["source"] not in goals]
+        validate_graph(graph)

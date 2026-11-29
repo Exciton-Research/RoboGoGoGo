@@ -1,5 +1,6 @@
 """Opt-in checks using actual robosuite physics and the actual LeRobot SDK."""
 
+import gc
 import json
 import os
 import sys
@@ -48,6 +49,36 @@ def test_multiple_real_tasks_robot_types_and_two_arm_actions(task, robots, dimen
         assert first.images["agentview"].shape == (48, 64, 3)
         env.step(np.zeros(dimension))
         assert env.step(np.zeros(dimension)).truncated
+    finally:
+        env.close()
+
+
+@pytest.mark.skipif(
+    not os.environ.get("ROBOGOGOGO_TEST_ROBOSUITE"), reason="Enable native robosuite checks"
+)
+def test_native_camera_survives_collection_of_old_reset_contexts():
+    pytest.importorskip("robosuite")
+    env = make_environment(
+        TaskConfig(
+            "robosuite",
+            "Lift",
+            "Lift the cube.",
+            robots=("UR5e",),
+            max_steps=3,
+            cameras=("agentview",),
+            camera_size=(128, 128),
+        )
+    )
+    try:
+        for seed in [0, 1]:
+            initial = env.reset(seed).images["agentview"].astype(float)
+            # An abandoned context used to destroy active render buffers here.
+            gc.collect()
+            for _ in range(3):
+                image = env.step(np.zeros(7)).observation.images["agentview"]
+                # Zero controls can settle slightly; noise/invalid buffers cannot
+                # resemble the unchanged scene across the full camera image.
+                assert np.mean(np.abs(image.astype(float) - initial)) < 10
     finally:
         env.close()
 
