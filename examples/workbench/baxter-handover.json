@@ -1,0 +1,18 @@
+{
+  "backend": "robosuite",
+  "task": "TwoArmHandover",
+  "instruction": "Transfer the hammer from one arm to the other.",
+  "robots": [
+    "Baxter"
+  ],
+  "control_hz": 20,
+  "max_steps": 400,
+  "cameras": [
+    "agentview"
+  ],
+  "camera_size": [
+    256,
+    256
+  ],
+  "kwargs": {}
+}

@@ -66,6 +66,8 @@ def scene_packet(
         backend=spec.config.backend,
         task=spec.config.task,
         robots=list(spec.config.robots),
+        environment_config=spec.config.to_dict(),
+        task_metadata=spec.task_metadata,
         instruction=spec.config.instruction,
         seed=seed,
         step=step,

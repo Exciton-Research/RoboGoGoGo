@@ -1,0 +1,104 @@
+# Robots and simulation assets
+
+Open **Robots & assets** in the workbench header or scene panel. The library has
+**12 robot types, 30 starter scenes and 26 asset groups**. Browse Scenes, Robots
+or Assets, search by name, and filter by simulator, robot or asset. Thumbnails
+are native camera observations captured at reset, rather than generated artwork.
+Selecting a scene changes the workflow without downloading its simulator or
+assets. **Reset & preview** prepares it locally and shows a fresh observation.
+
+![Robot library with native simulation previews](images/robot-library.png)
+
+The library includes fixed industrial arms, two-arm systems, a mobile manipulator
+and lower-cost desktop arms. Native robot IDs remain in workflow JSON and
+recordings; friendly names in the library group Panda across simulators.
+
+| Robot | Starter tasks |
+|---|---|
+| UR5e | Lift, grocery placement, wiping, dual-arm lifting and peg insertion |
+| Sawyer | Stacking, tool hanging, dual-arm lifting |
+| IIWA | Opening a door, dual-arm peg insertion |
+| Jaco | Square/round nut assembly |
+| Kinova3 | Sorting milk, bread, cereal and a can into bins |
+| Baxter | Two-arm hammer handover |
+| xArm6 + Robotiq | Cube pickup and placement |
+| SO100 | Cube pickup and placement |
+| WidowX AI | Cube pickup and placement |
+| Fetch | Mobile-manipulator cube pickup and placement |
+| Franka Panda | LIBERO language tasks and scanned YCB object placement |
+| PandaOmron | Cabinet, drawer, microwave and stove tasks in RoboCasa kitchens |
+
+The native controller is part of each scene's contract. For example, the verified
+UR5e wiping scene has six actions, Baxter handover has fourteen, SO100 has six,
+WidowX AI has eight, and Fetch has thirteen. Shared vector dimensions alone do
+not make policies interchangeable. Selecting a scene incompatible with the
+provided OpenVLA adapter loads a basic policy workflow and explains that a
+matching policy is required. Zero controls provide an execution check.
+
+## Choose a scanned household object
+
+Select **Panda · Scanned household objects**, or find a specific starter asset
+such as the banana, mustard bottle, mug or drill in the Assets tab. Select the
+**Robot & environment** node and use **YCB object** to choose among **74 supported
+graspable objects**, or sample an object by seed. **Reset & preview** constructs
+the actual selected collision geometry and shows its native RGB.
+
+The upstream YCB pack contains 78 model definitions. ManiSkill excludes four
+objects from this picking task; the workbench's choices follow that exclusion.
+The package ships object identifiers and camera previews. The object meshes and
+textures download on demand from the native ManiSkill source. The tested source
+archive was approximately 25 MB, in addition to the simulator/runtime downloads.
+
+Workflow JSON stores the selection on the task node:
+
+```json
+{"preset": "panda-ycb", "asset_ids": ["011_banana", "025_mug"]}
+```
+
+A subset samples among those objects using the episode seed. An empty list
+restores sampling from all supported objects. The equivalent native TaskConfig
+uses `kwargs.asset_ids`; the workbench implements selection before constructing
+native scene geometry. This is an object-subset variant of `PickSingleYCB-v1`,
+with its native goal and collision models. Episode metadata records the loaded
+object ID, requested subset, native task variant and source. The policy's task
+instruction names the object that was actually loaded. Object poses remain
+excluded from policy state.
+
+## More than tabletop blocks
+
+Household scenes include milk, bread, cereal, cans and sorting bins. Assembly
+scenes use nuts, pegs, a frame and a hanging tool. Articulated scenes expose a
+door/handle, cabinet, drawer, microwave and stove controls. LIBERO supplies its
+native tableware and object arrangements; RoboCasa supplies kitchen fixtures,
+materials and layouts. The Assets tab shows each group's source and download
+requirements and links to compatible scenes.
+
+Required assets are discovered in the native runtime. ManiSkill preparation
+includes both the robot and the task's registered asset dependencies, so YCB
+scenes download the YCB pack automatically. RoboCasa's kitchen packs are larger
+and can occupy several GB. Completed downloads are reused. New simulator
+runtimes, packages and downloads are kept in the workbench workspace; launching
+from a checkout installs that checkout into managed runtimes.
+
+MuJoCo scenes require a working graphics renderer. ManiSkill RGB requires an
+existing compatible NVIDIA driver and Vulkan renderer; physics in these presets
+uses the CPU. The app installs local Python packages and does not install system
+drivers. See [installation details](integrations.md).
+
+## Verification and sources
+
+All 30 presets were reset and stepped for three actions with native backends;
+29 produced camera observations and the Pendulum diagnostic is state-only.
+Recordings were validated and camera previews generated from those recordings.
+A separate YCB check confirmed selected geometry, instruction/provenance and
+repeatable state/RGB at the same seed. These short zero-control runs verify
+integration; they do not demonstrate task-solving performance.
+[Executed validation](validation/workbench-0.7.json).
+
+Physics, robot descriptions and asset rights remain with their upstream sources:
+[robosuite robots](https://robosuite.ai/docs/modules/robots.html),
+[robosuite objects](https://robosuite.ai/docs/modules/objects.html),
+[ManiSkill](https://github.com/haosulab/ManiSkill),
+[YCB](https://www.ycbbenchmarks.com/), and
+[RoboCasa](https://robocasa.ai/). The library does not relicense third-party meshes,
+textures or benchmark assets.

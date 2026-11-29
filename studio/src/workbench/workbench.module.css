@@ -821,11 +821,16 @@
     max-width: 550px;
   }
   .header {
-    padding: 0 15px;
+    padding: 12px 15px;
+    height: auto;
+    min-height: 65px;
+    flex-wrap: wrap;
+    gap: 10px;
   }
   .headerRight {
     gap: 7px;
     font-size: 10px;
+    flex-wrap: wrap;
   }
   .headerRight button {
     font-size: 10px;

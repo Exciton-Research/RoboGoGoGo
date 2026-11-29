@@ -2,6 +2,7 @@
 
 import copy
 import os
+from dataclasses import replace
 from importlib import metadata
 from pathlib import Path
 
@@ -44,6 +45,37 @@ def _flatten(tree, prefix="agent"):
     return [(prefix, _numpy(tree).reshape(-1))]
 
 
+def selected_ycb_task(asset_ids):
+    """Restrict upstream YCB sampling before native geometry is constructed."""
+    if (
+        not isinstance(asset_ids, list)
+        or not asset_ids
+        or len(asset_ids) > 100
+        or any(not isinstance(value, str) for value in asset_ids)
+        or len(set(asset_ids)) != len(asset_ids)
+    ):
+        raise ValueError("asset_ids must be a nonempty list of distinct YCB model IDs")
+    from mani_skill.envs.tasks.tabletop.pick_single_ycb import PickSingleYCBEnv
+    from mani_skill.utils.registration import REGISTERED_ENVS, register_env
+
+    uid = "RoboGoGoGoPickYCB-v0"
+    if uid not in REGISTERED_ENVS:
+
+        @register_env(uid, max_episode_steps=400, asset_download_ids=["ycb"])
+        class SelectedYCB(PickSingleYCBEnv):
+            def __init__(self, *args, selected_asset_ids, **kwargs):
+                self.selected_asset_ids = selected_asset_ids
+                super().__init__(*args, **kwargs)
+
+            def _load_scene(self, options):
+                if not set(self.selected_asset_ids) <= set(self.all_model_ids):
+                    raise ValueError("Unknown or unsupported YCB model ID in asset_ids")
+                self.all_model_ids = np.asarray(self.selected_asset_ids)
+                return super()._load_scene(options)
+
+    return uid
+
+
 class ManiSkillEnvironment:
     def __init__(self, config):
         if not config.robots:
@@ -63,6 +95,13 @@ class ManiSkillEnvironment:
         self.close()
         c = self.config
         kwargs = copy.deepcopy(c.kwargs)
+        asset_ids = kwargs.pop("asset_ids", None)
+        task = c.task
+        if asset_ids is not None:
+            if task != "PickSingleYCB-v1":
+                raise ValueError("asset_ids is supported only for PickSingleYCB-v1")
+            task = selected_ycb_task(asset_ids)
+            kwargs["selected_asset_ids"] = asset_ids
         if "control_mode" not in kwargs:
             raise ValueError("ManiSkill requires an explicit kwargs.control_mode")
         sim = kwargs.setdefault("sim_config", {})
@@ -87,7 +126,7 @@ class ManiSkillEnvironment:
                 )
         robot_uids = c.robots[0] if len(c.robots) == 1 else tuple(c.robots)
         self.env = gym.make(
-            c.task,
+            task,
             num_envs=1,
             robot_uids=robot_uids,
             obs_mode="rgb" if c.cameras else "state_dict",
@@ -96,6 +135,12 @@ class ManiSkillEnvironment:
         )
         raw, _ = self.env.reset(seed=seed)
         native = self.env.unwrapped
+        scene_assets = []
+        if c.task == "PickSingleYCB-v1":
+            scene_assets = [obj.name.rsplit("-", 1)[0] for obj in native._objs]
+            label = ", ".join(value.split("_", 1)[-1].replace("_", " ") for value in scene_assets)
+            c = replace(c, instruction=f"Pick up the {label} and move it to the green goal.")
+            self.config = c
         if native.control_freq != c.control_hz:
             raise ValueError("ManiSkill native control rate differs from contract")
         space = native.single_action_space
@@ -125,6 +170,12 @@ class ManiSkillEnvironment:
                 "sapien": metadata.version("sapien"),
                 "torch": torch.__version__,
                 "numpy": np.__version__,
+            },
+            task_metadata={
+                "native_task": task,
+                "asset_ids": scene_assets,
+                "asset_subset": asset_ids,
+                "asset_source": "YCB via ManiSkill" if scene_assets else "ManiSkill native task",
             },
         )
         return self._observation(raw)

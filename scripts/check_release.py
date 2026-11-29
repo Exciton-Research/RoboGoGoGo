@@ -93,7 +93,14 @@ def check_web(names, read, prefix):
 
 def check_workflows(names, read, prefix):
     source = ROOT / "src/robogogogo/workbench/workflows"
-    for resource in ("ui.zip", "sample.zip", "openvla-sample.zip", "presets.json"):
+    for resource in (
+        "ui.zip",
+        "sample.zip",
+        "openvla-sample.zip",
+        "presets.json",
+        "scene-assets.json",
+        "ycb-objects.json",
+    ):
         name = prefix + resource
         require(name in names, f"Missing workbench resource: {name}")
         require(read(name) == (source / resource).read_bytes(), f"Stale workbench resource: {name}")

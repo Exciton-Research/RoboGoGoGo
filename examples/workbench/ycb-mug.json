@@ -1,0 +1,24 @@
+{
+  "backend": "maniskill",
+  "task": "PickSingleYCB-v1",
+  "instruction": "Pick up the mug and move it to the green goal.",
+  "robots": [
+    "panda"
+  ],
+  "control_hz": 20,
+  "max_steps": 400,
+  "cameras": [
+    "base_camera"
+  ],
+  "camera_size": [
+    256,
+    256
+  ],
+  "kwargs": {
+    "control_mode": "pd_joint_delta_pos",
+    "sim_backend": "physx_cpu",
+    "asset_ids": [
+      "025_mug"
+    ]
+  }
+}

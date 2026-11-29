@@ -294,3 +294,13 @@
   font-size: 11px;
   margin: 8px 0;
 }
+
+.browse {
+  width: 100%;
+  border: 1px solid #526f5a;
+  font-size: 11px !important;
+  padding: 7px !important;
+  margin-bottom: 12px;
+  background: #304b38;
+  color: #d0e8d7;
+}

@@ -1,0 +1,253 @@
+.library {
+  width: min(1180px, calc(100vw - 36px));
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 0;
+  color: #deebe1;
+  background: #202b24;
+  border: 1px solid #617b65;
+  border-radius: 12px;
+  box-shadow: 0 20px 100px #0009;
+}
+.library[open] {
+  display: flex;
+  flex-direction: column;
+}
+.library::backdrop {
+  background: #07130edb;
+}
+.library header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 23px 26px 16px;
+  border-bottom: 1px solid #405146;
+}
+.library header span {
+  color: #a9c2ad;
+  font: 10px var(--mono);
+  letter-spacing: 1.5px;
+}
+.library h2 {
+  font-size: 25px;
+  font-weight: 500;
+  margin: 7px 0;
+  letter-spacing: -0.5px;
+}
+.library header p {
+  color: #9fb6a5;
+  font-size: 12px;
+  margin: 0;
+}
+.library header button {
+  border: 1px solid #526a59;
+  padding: 6px;
+}
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 16px 26px 10px;
+}
+.navigation > div {
+  display: flex;
+  gap: 6px;
+}
+.navigation button {
+  font-size: 12px;
+  border: 1px solid #485e4d;
+  padding: 9px 15px;
+}
+.navigation button[aria-selected="true"] {
+  background: #47624c;
+  color: #eaffed;
+  border-color: #86a68a;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 10px;
+  border: 1px solid #536d5b;
+  border-radius: 6px;
+  min-width: 270px;
+  color: #95b49e;
+}
+.search input {
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  padding: 10px;
+  min-width: 0;
+}
+.filters {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  padding: 0 26px 13px;
+  border-bottom: 1px solid #3b5042;
+}
+.filters select {
+  width: auto;
+  max-width: 230px;
+  font-size: 11px;
+  padding: 7px;
+}
+.filters button {
+  font-size: 11px;
+  color: #a8c2af;
+}
+.content {
+  overflow: auto;
+  padding: 18px 26px 24px;
+  min-height: 180px;
+}
+.count {
+  margin: 0 0 17px;
+  color: #9cb5a2;
+  font-size: 11px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.card {
+  min-width: 0;
+  border: 1px solid #465e4c;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #29372d;
+  display: flex;
+  flex-direction: column;
+}
+.thumbnail {
+  height: 185px;
+  background: #15221a;
+  color: #839f8b;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.thumbnail img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  min-height: 0;
+  min-width: 0;
+  max-height: 100%;
+  display: block;
+}
+.cardBody {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+}
+.card small {
+  font: 9px var(--mono);
+  color: #aac3b0;
+}
+.card h3 {
+  font-weight: 500;
+  font-size: 16px;
+  margin: 9px 0;
+}
+.card p {
+  font-size: 11px;
+  color: #b0c6b6;
+  line-height: 1.7;
+  margin: 0 0 12px;
+}
+.card .requirements {
+  color: #d4b896;
+  font: 9px var(--mono);
+  margin-top: 12px;
+}
+.card a {
+  color: #b7d8c0;
+  font-size: 10px;
+  margin: 3px 0 14px;
+}
+.card button {
+  background: #bdd1b5;
+  color: #172c1c;
+  font-size: 11px;
+  width: 100%;
+  margin-top: auto;
+  padding: 9px;
+}
+.card button:hover {
+  background: #d1e5c9;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.tags span {
+  font-size: 9px;
+  padding: 4px 6px;
+  background: #354b3a;
+  color: #c1d8c7;
+  border: 1px solid #4f6b56;
+  border-radius: 4px;
+}
+.library footer {
+  padding: 13px 26px;
+  color: #97b39f;
+  font-size: 10px;
+  line-height: 1.6;
+  border-top: 1px solid #405647;
+}
+.empty {
+  padding: 35px 10px;
+  color: #acc5b4;
+  text-align: center;
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 550px) {
+  .library {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+  .library header,
+  .navigation {
+    padding: 16px;
+  }
+  .library h2 {
+    font-size: 20px;
+  }
+  .filters {
+    padding: 0 16px 12px;
+  }
+  .filters select {
+    max-width: 100%;
+    flex: 1;
+    min-width: 120px;
+  }
+  .content {
+    padding: 14px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .search {
+    width: 100%;
+    min-width: 0;
+  }
+  .library footer {
+    padding: 12px 16px;
+  }
+}

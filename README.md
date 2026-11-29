@@ -34,6 +34,12 @@ Start with **Watch a real pretrained VLA rollout**, click **Run workflow**, then
 and reaches its task goal; replay needs no simulator or GPU. The robot scene
 stays visible beside the workflow graph.
 
+Open **Robots & assets** to browse **12 robot types, 30 scenes and 26 asset
+groups**: industrial arms, Baxter, Fetch, SO100, WidowX, assembly fixtures, grocery
+objects and kitchens. YCB task settings let you select any of **74 graspable
+scanned household objects**. Scene-specific assets download when needed.
+[Simulation library guide](docs/simulation-library.md).
+
 Choose **Run pretrained OpenVLA locally** to run new inference on your GPU.
 **Reset & preview** creates the physical environment without downloading weights.
 **Run workflow** installs the isolated simulator/model environments and downloads

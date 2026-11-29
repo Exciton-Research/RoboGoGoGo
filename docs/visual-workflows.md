@@ -1,6 +1,6 @@
 # Visual robotics workflows
 
-RoboGoGoGo 0.6 combines a native robot scene with a node canvas backed by actual Python execution. Its purpose
+RoboGoGoGo 0.7 combines a native robot scene with a node canvas backed by actual Python execution. Its purpose
 is to make simulation, policy testing, inspection, and data collection accessible
 from one local application. The UI uses Next.js and React Flow; Python handles
 jobs, simulator environments, recording, and exports.
@@ -18,7 +18,7 @@ robogo
 ```
 
 A release wheel, when provided, can instead be installed with
-`pip install ./robogogogo-0.6.0-py3-none-any.whl`. Both the wheel and source
+`pip install ./robogogogo-0.7.0-py3-none-any.whl`. Both the wheel and source
 package include a prebuilt frontend, a recorded sample, and starter workflows.
 No Node.js or npm is needed to install or run the editor.
 
@@ -62,6 +62,15 @@ several GB. ManiSkill RGB capture requires a compatible NVIDIA GPU/driver and
 CUDA-enabled PyTorch, even with CPU physics. MuJoCo RGB needs a working native
 OpenGL/EGL renderer. The application does not install drivers or system libraries.
 See [backend details](integrations.md) for native requirements.
+
+## Robots and assets
+
+Use **Robots & assets** to browse native scene previews and filter by robot,
+simulator or object. The library supplies 30 scenes across 12 robot types, with
+26 asset groups and 74 supported YCB object choices. The task node's **YCB object**
+selector preserves the selection in workflow JSON. See the
+[simulation library guide](simulation-library.md) for tasks, downloads and
+verification.
 
 ## Nodes and connections
 
@@ -168,4 +177,4 @@ sharing. Custom installed node plugins, remote workers, arbitrary workflow loops
 and training orchestration are not implemented. It is not yet an ecosystem on
 the scale of n8n or ComfyUI.
 
-[Release validation](validation/workbench-0.6.json) records the executed checks.
+[Release validation](validation/workbench-0.7.json) records the executed checks.

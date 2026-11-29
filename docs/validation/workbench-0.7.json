@@ -1,0 +1,932 @@
+{
+  "schema": "robogogogo-visual-workflow-validation-v1",
+  "version": "0.7.0",
+  "date_utc": "2026-11-29",
+  "scope": "Expanded native robot/asset library, selected YCB geometry, local installation and workflow UI.",
+  "library": {
+    "robot_types": 12,
+    "starter_scenes": 30,
+    "asset_groups": 26,
+    "ycb_object_choices": 74,
+    "native_camera_previews": 29,
+    "ui_bundle_sha256": "5ef99371d3d69249c2c0ae469e3c4324f4a3413269db6631ede869c695de4707",
+    "scene_presets_sha256": "669dac46e4681bd961d10ade16a8b7ae0ea89180bd0fdd2c433b6eaddd66eaae",
+    "asset_catalog_sha256": "741da2e71e69f19d9ee378effbd8b69636af3406ed974c1a8dd3783076e7c1b3",
+    "ycb_catalog_sha256": "c6150906d56ffaead75c0f18acda646eb4387c631a94ef4538a0f48a08a5ba94"
+  },
+  "assets": {
+    "ycb_source": "https://huggingface.co/datasets/haosulab/ManiSkill2/resolve/main/data/mani_skill2_ycb.zip",
+    "upstream_archive_sha256": "1551724fd1ac7bad9807ebcf46dd4a788caed5c9499c1225b9bfa080ffbefcb3",
+    "native_model_definitions": 78,
+    "excluded_from_native_picking_task": [
+      "022_windex_bottle",
+      "028_skillet_lid",
+      "029_plate",
+      "059_chain"
+    ],
+    "weights_or_raw_meshes_bundled": false,
+    "download_log": "runs/workbench/v07-asset-download.log"
+  },
+  "checks": {
+    "python_regression": {
+      "passed": 72,
+      "skipped": 6,
+      "log": "runs/workbench/v07-final-regression.log"
+    },
+    "native_selected_ycb": {
+      "passed": 1,
+      "deselected": 7,
+      "geometry": true,
+      "instruction": true,
+      "seeded_rgb_and_state": true,
+      "log": "runs/workbench/v07-ycb-native.log"
+    },
+    "frontend_tests": {
+      "passed": 3,
+      "log": "runs/workbench/v07-ui-tests.log"
+    },
+    "browser": {
+      "robots": 12,
+      "scenes": 30,
+      "asset_groups": 26,
+      "robot_filter": true,
+      "asset_filter": true,
+      "backend_filter": true,
+      "preview_job": "b6107956368f42b881fd55c27cbec139",
+      "iiwa_door_job": "c4e1c7064fb048868253a55d0e21148b",
+      "ycb_object_job": "bec00acb03bd4483bc642a201281982d",
+      "object_selection": true,
+      "stale_scene_hidden": true,
+      "incompatible_model_replaced": true,
+      "json_export": true,
+      "mobile": true,
+      "page_errors": []
+    },
+    "wheel_install": {
+      "wheel_version": "0.7.0",
+      "node_on_path": false,
+      "scenes": 30,
+      "asset_groups": 26,
+      "ycb_choices": 74,
+      "native_previews": 29,
+      "sample_job": "ab904a87a50a48549d915d5075965bc6",
+      "native_robot_job": "e081d53f7e7c43f49c92b461205e9b49",
+      "managed_runtime_install": true,
+      "local_workspace": true
+    },
+    "checkout_managed_maniskill_install": {
+      "passed": true,
+      "source": "explicit local checkout URI",
+      "log": "runs/workbench/v07-browser-workspace/jobs/5613522156204ec98cb4463fdcde1684/run.log"
+    },
+    "lint_format_typecheck_build": "Passed Ruff, Prettier, TypeScript, Next.js export and Python wheel/source distribution checks."
+  },
+  "native_versions": {
+    "robosuite": {
+      "backend": "1.5.2",
+      "runtime": {
+        "mujoco": "3.3.7",
+        "numpy": "1.26.4",
+        "robosuite": "1.5.2"
+      }
+    },
+    "maniskill": {
+      "backend": "3.0.1",
+      "runtime": {
+        "sapien": "3.0.3",
+        "torch": "2.7.1+cu126",
+        "numpy": "2.5.5"
+      }
+    },
+    "robocasa": {
+      "backend": "1.0.1",
+      "runtime": {
+        "mujoco": "3.3.1",
+        "numpy": "2.2.5",
+        "robosuite": "1.5.2"
+      }
+    },
+    "libero": {
+      "backend": "0.1.5",
+      "runtime": {
+        "mujoco": "3.3.7",
+        "robosuite": "1.4.0",
+        "numpy": "1.26.4"
+      }
+    },
+    "gymnasium": {
+      "backend": "1.4.0",
+      "runtime": {}
+    }
+  },
+  "native_scenes": [
+    {
+      "id": "ur5e-lift",
+      "backend": "robosuite",
+      "task": "Lift",
+      "robots": [
+        "UR5e"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 7,
+      "state_dimensions": 53,
+      "episode_sha256": "c14bb19f03ce2cdac3399569e49d7e8c28976aeecd15334a8ff9d967073b3917",
+      "native_instruction": "Lift the cube off the table.",
+      "task_metadata": {
+        "asset_source": "robosuite native task",
+        "objects": []
+      },
+      "source_episode": "runs/workbench/v07-robosuite/task-000-seed-0.zip"
+    },
+    {
+      "id": "sawyer-stack",
+      "backend": "robosuite",
+      "task": "Stack",
+      "robots": [
+        "Sawyer"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 7,
+      "state_dimensions": 50,
+      "episode_sha256": "bddcbcf4d6766df5d099535566d242952f5ba0554d2c025609ae3e63547d5322",
+      "native_instruction": "Stack the small cube on top of the large cube.",
+      "task_metadata": {
+        "asset_source": "robosuite native task",
+        "objects": []
+      },
+      "source_episode": "runs/workbench/v07-robosuite/task-001-seed-0.zip"
+    },
+    {
+      "id": "dual-arm",
+      "backend": "robosuite",
+      "task": "TwoArmLift",
+      "robots": [
+        "UR5e",
+        "Sawyer"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 14,
+      "state_dimensions": 103,
+      "episode_sha256": "8c61ee6a6d7bde0b5ecaa4a336c72ecb1ea68f83daea3827420fa4011f18bca6",
+      "native_instruction": "Use both robot arms to lift the pot off the table.",
+      "task_metadata": {
+        "asset_source": "robosuite native task",
+        "objects": []
+      },
+      "source_episode": "runs/workbench/v07-robosuite/task-002-seed-0.zip"
+    },
+    {
+      "id": "iiwa-door",
+      "backend": "robosuite",
+      "task": "Door",
+      "robots": [
+        "IIWA"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 7,
+      "state_dimensions": 58,
+      "episode_sha256": "b090a9877550415ebd45d4b35ca10a25e0b7359dce91ed8988608b4f173fd038",
+      "native_instruction": "Turn the handle and open the door.",
+      "task_metadata": {
+        "asset_source": "robosuite native task",
+        "objects": []
+      },
+      "source_episode": "runs/workbench/v07-robosuite/task-003-seed-0.zip"
+    },
+    {
+      "id": "kinova-groceries",
+      "backend": "robosuite",
+      "task": "PickPlace",
+      "robots": [
+        "Kinova3"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 7,
+      "state_dimensions": 58,
+      "episode_sha256": "3776bdc800a0c5f1664a232c5489314162c6e26fc00582034454a2214753b929",
+      "native_instruction": "Place the milk, bread, cereal and can in their matching bins.",
+      "task_metadata": {
+        "asset_source": "robosuite native task",
+        "objects": [
+          {
+            "name": "Milk",
+            "type": "MilkObject"
+          },
+          {
+            "name": "Bread",
+            "type": "BreadObject"
+          },
+          {
+            "name": "Cereal",
+            "type": "CerealObject"
+          },
+          {
+            "name": "Can",
+            "type": "CanObject"
+          }
+        ]
+      },
+      "source_episode": "runs/workbench/v07-robosuite/task-004-seed-0.zip"
+    },
+    {
+      "id": "jaco-nut",
+      "backend": "robosuite",
+      "task": "NutAssembly",
+      "robots": [
+        "Jaco"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 7,
+      "state_dimensions": 58,
+      "episode_sha256": "3962eea9a54904c036565f8244fdd44f05a49d7442acbc82acc67608f9f867d2",
+      "native_instruction": "Place the square and round nuts on their matching pegs.",
+      "task_metadata": {
+        "asset_source": "robosuite native task",
+        "objects": []
+      },
+      "source_episode": "runs/workbench/v07-robosuite/task-005-seed-0.zip"
+    },
+    {
+      "id": "sawyer-tool-hang",
+      "backend": "robosuite",
+      "task": "ToolHang",
+      "robots": [
+        "Sawyer"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 7,
+      "state_dimensions": 50,
+      "episode_sha256": "afe5da63117e265aaf18920902c945d7fb9a11ddaed0ba3bbb95cfbd5be7f6bd",
+      "native_instruction": "Assemble the frame and hang the tool on it.",
+      "task_metadata": {
+        "asset_source": "robosuite native task",
+        "objects": []
+      },
+      "source_episode": "runs/workbench/v07-robosuite/task-006-seed-0.zip"
+    },
+    {
+      "id": "ur5e-wipe",
+      "backend": "robosuite",
+      "task": "Wipe",
+      "robots": [
+        "UR5e"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 6,
+      "state_dimensions": 41,
+      "episode_sha256": "99fa88836f17f39f5f31065fefddc32569d75347e119ed72294dfbe58a1a187f",
+      "native_instruction": "Wipe all marked dirt from the table.",
+      "task_metadata": {
+        "asset_source": "robosuite native task",
+        "objects": []
+      },
+      "source_episode": "runs/workbench/v07-robosuite/task-007-seed-0.zip"
+    },
+    {
+      "id": "baxter-handover",
+      "backend": "robosuite",
+      "task": "TwoArmHandover",
+      "robots": [
+        "Baxter"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 14,
+      "state_dimensions": 100,
+      "episode_sha256": "93ba46d2c9937a9a48e3ca01c9a06e6ccf23a12b009b6cf6cb4e0f4f70ee2642",
+      "native_instruction": "Transfer the hammer from one arm to the other.",
+      "task_metadata": {
+        "asset_source": "robosuite native task",
+        "objects": []
+      },
+      "source_episode": "runs/workbench/v07-robosuite/task-008-seed-0.zip"
+    },
+    {
+      "id": "dual-arm-peg",
+      "backend": "robosuite",
+      "task": "TwoArmPegInHole",
+      "robots": [
+        "IIWA",
+        "UR5e"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 12,
+      "state_dimensions": 87,
+      "episode_sha256": "25242ecec5ef300e5cf793b0456a4fad6f6964d8cd9abcb5865f7bbb1596dd92",
+      "native_instruction": "Use both arms to insert the peg into the hole.",
+      "task_metadata": {
+        "asset_source": "robosuite native task",
+        "objects": []
+      },
+      "source_episode": "runs/workbench/v07-robosuite/task-009-seed-0.zip"
+    },
+    {
+      "id": "ur5e-milk",
+      "backend": "robosuite",
+      "task": "PickPlaceMilk",
+      "robots": [
+        "UR5e"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 7,
+      "state_dimensions": 53,
+      "episode_sha256": "33fa01f7c6cd7d1c3a846e1b80e1b59d22f2b1b24a6421f64e3364e4dc17a683",
+      "native_instruction": "Place the milk in its matching bin.",
+      "task_metadata": {
+        "asset_source": "robosuite native task",
+        "objects": [
+          {
+            "name": "Milk",
+            "type": "MilkObject"
+          },
+          {
+            "name": "Bread",
+            "type": "BreadObject"
+          },
+          {
+            "name": "Cereal",
+            "type": "CerealObject"
+          },
+          {
+            "name": "Can",
+            "type": "CanObject"
+          }
+        ]
+      },
+      "source_episode": "runs/workbench/v07-robosuite/task-010-seed-0.zip"
+    },
+    {
+      "id": "ur5e-bread",
+      "backend": "robosuite",
+      "task": "PickPlaceBread",
+      "robots": [
+        "UR5e"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 7,
+      "state_dimensions": 53,
+      "episode_sha256": "cdeade41e5b578bf2c91474505f35141ea094d5ad49dff6c71a68a10f869bad7",
+      "native_instruction": "Place the bread in its matching bin.",
+      "task_metadata": {
+        "asset_source": "robosuite native task",
+        "objects": [
+          {
+            "name": "Milk",
+            "type": "MilkObject"
+          },
+          {
+            "name": "Bread",
+            "type": "BreadObject"
+          },
+          {
+            "name": "Cereal",
+            "type": "CerealObject"
+          },
+          {
+            "name": "Can",
+            "type": "CanObject"
+          }
+        ]
+      },
+      "source_episode": "runs/workbench/v07-robosuite/task-011-seed-0.zip"
+    },
+    {
+      "id": "ur5e-cereal",
+      "backend": "robosuite",
+      "task": "PickPlaceCereal",
+      "robots": [
+        "UR5e"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 7,
+      "state_dimensions": 53,
+      "episode_sha256": "8b644e0c3338276b76459e8219e76853767d9eceab76a36dc6a88d044cd0c12a",
+      "native_instruction": "Place the cereal in its matching bin.",
+      "task_metadata": {
+        "asset_source": "robosuite native task",
+        "objects": [
+          {
+            "name": "Milk",
+            "type": "MilkObject"
+          },
+          {
+            "name": "Bread",
+            "type": "BreadObject"
+          },
+          {
+            "name": "Cereal",
+            "type": "CerealObject"
+          },
+          {
+            "name": "Can",
+            "type": "CanObject"
+          }
+        ]
+      },
+      "source_episode": "runs/workbench/v07-robosuite/task-012-seed-0.zip"
+    },
+    {
+      "id": "ur5e-can",
+      "backend": "robosuite",
+      "task": "PickPlaceCan",
+      "robots": [
+        "UR5e"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 7,
+      "state_dimensions": 53,
+      "episode_sha256": "d688e76b5d8e147756d42fce62d1cc571c275aac3b23faa39bc415c65d0f6ee9",
+      "native_instruction": "Place the can in its matching bin.",
+      "task_metadata": {
+        "asset_source": "robosuite native task",
+        "objects": [
+          {
+            "name": "Milk",
+            "type": "MilkObject"
+          },
+          {
+            "name": "Bread",
+            "type": "BreadObject"
+          },
+          {
+            "name": "Cereal",
+            "type": "CerealObject"
+          },
+          {
+            "name": "Can",
+            "type": "CanObject"
+          }
+        ]
+      },
+      "source_episode": "runs/workbench/v07-robosuite/task-013-seed-0.zip"
+    },
+    {
+      "id": "maniskill-xarm",
+      "backend": "maniskill",
+      "task": "PickCube-v1",
+      "robots": [
+        "xarm6_robotiq"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 7,
+      "state_dimensions": 24,
+      "episode_sha256": "87ba2790fe141f2131c2483a22e248a46ae4b1a25e49a6b1efe6034848a8d6c2",
+      "native_instruction": "Pick up the red cube and move it to the green goal.",
+      "task_metadata": {
+        "native_task": "PickCube-v1",
+        "asset_ids": [],
+        "asset_subset": null,
+        "asset_source": "ManiSkill native task"
+      },
+      "source_episode": "runs/workbench/v07-maniskill-final/task-000-seed-0.zip"
+    },
+    {
+      "id": "so100-cube",
+      "backend": "maniskill",
+      "task": "PickCube-v1",
+      "robots": [
+        "so100"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 6,
+      "state_dimensions": 12,
+      "episode_sha256": "87459baae4f151e75c27b8d37a6a559c748b7024fa4f70e8681e1762e4c31fb5",
+      "native_instruction": "Pick up the cube and move it to the green goal.",
+      "task_metadata": {
+        "native_task": "PickCube-v1",
+        "asset_ids": [],
+        "asset_subset": null,
+        "asset_source": "ManiSkill native task"
+      },
+      "source_episode": "runs/workbench/v07-maniskill-final/task-001-seed-0.zip"
+    },
+    {
+      "id": "widowx-cube",
+      "backend": "maniskill",
+      "task": "PickCube-v1",
+      "robots": [
+        "widowxai"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 8,
+      "state_dimensions": 16,
+      "episode_sha256": "661e242f5a458a942e2bc0443f9ec8d2f5a0ef79f28d384f8403d2c598bc837b",
+      "native_instruction": "Pick up the cube and move it to the green goal.",
+      "task_metadata": {
+        "native_task": "PickCube-v1",
+        "asset_ids": [],
+        "asset_subset": null,
+        "asset_source": "ManiSkill native task"
+      },
+      "source_episode": "runs/workbench/v07-maniskill-final/task-002-seed-0.zip"
+    },
+    {
+      "id": "fetch-cube",
+      "backend": "maniskill",
+      "task": "PickCube-v1",
+      "robots": [
+        "fetch"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 13,
+      "state_dimensions": 30,
+      "episode_sha256": "7eae87e56531a0f19df5a870bbc41dce38896a76267fc2e2bb5fc91f5c2747e3",
+      "native_instruction": "Pick up the cube and move it to the green goal.",
+      "task_metadata": {
+        "native_task": "PickCube-v1",
+        "asset_ids": [],
+        "asset_subset": null,
+        "asset_source": "ManiSkill native task"
+      },
+      "source_episode": "runs/workbench/v07-maniskill-final/task-003-seed-0.zip"
+    },
+    {
+      "id": "panda-ycb",
+      "backend": "maniskill",
+      "task": "PickSingleYCB-v1",
+      "robots": [
+        "panda"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 8,
+      "state_dimensions": 18,
+      "episode_sha256": "fa20a426d2c3a6276f0d07eb9cf513e94bd31466c35111c02eed64c814ac1892",
+      "native_instruction": "Pick up the foam brick and move it to the green goal.",
+      "task_metadata": {
+        "native_task": "PickSingleYCB-v1",
+        "asset_ids": [
+          "061_foam_brick"
+        ],
+        "asset_subset": null,
+        "asset_source": "YCB via ManiSkill"
+      },
+      "source_episode": "runs/workbench/v07-maniskill-final/task-004-seed-0.zip"
+    },
+    {
+      "id": "ycb-mustard",
+      "backend": "maniskill",
+      "task": "PickSingleYCB-v1",
+      "robots": [
+        "panda"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 8,
+      "state_dimensions": 18,
+      "episode_sha256": "e3a28b9bff7c8ee8974c8308291e1010ea008e49d0b5be27cd671ad16c738e4a",
+      "native_instruction": "Pick up the mustard bottle and move it to the green goal.",
+      "task_metadata": {
+        "native_task": "RoboGoGoGoPickYCB-v0",
+        "asset_ids": [
+          "006_mustard_bottle"
+        ],
+        "asset_subset": [
+          "006_mustard_bottle"
+        ],
+        "asset_source": "YCB via ManiSkill"
+      },
+      "source_episode": "runs/workbench/v07-maniskill-final/task-005-seed-0.zip"
+    },
+    {
+      "id": "ycb-banana",
+      "backend": "maniskill",
+      "task": "PickSingleYCB-v1",
+      "robots": [
+        "panda"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 8,
+      "state_dimensions": 18,
+      "episode_sha256": "77116fc92a7a0c071f4c02e7fd4a756569b03c13384861dbe1dfb15b4766971d",
+      "native_instruction": "Pick up the banana and move it to the green goal.",
+      "task_metadata": {
+        "native_task": "RoboGoGoGoPickYCB-v0",
+        "asset_ids": [
+          "011_banana"
+        ],
+        "asset_subset": [
+          "011_banana"
+        ],
+        "asset_source": "YCB via ManiSkill"
+      },
+      "source_episode": "runs/workbench/v07-maniskill-final/task-006-seed-0.zip"
+    },
+    {
+      "id": "ycb-mug",
+      "backend": "maniskill",
+      "task": "PickSingleYCB-v1",
+      "robots": [
+        "panda"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 8,
+      "state_dimensions": 18,
+      "episode_sha256": "1851cb92ec8a60404c35c8da55b073a353f881366dca709c6bb6174bc459d3c9",
+      "native_instruction": "Pick up the mug and move it to the green goal.",
+      "task_metadata": {
+        "native_task": "RoboGoGoGoPickYCB-v0",
+        "asset_ids": [
+          "025_mug"
+        ],
+        "asset_subset": [
+          "025_mug"
+        ],
+        "asset_source": "YCB via ManiSkill"
+      },
+      "source_episode": "runs/workbench/v07-maniskill-final/task-007-seed-0.zip"
+    },
+    {
+      "id": "ycb-drill",
+      "backend": "maniskill",
+      "task": "PickSingleYCB-v1",
+      "robots": [
+        "panda"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 8,
+      "state_dimensions": 18,
+      "episode_sha256": "d1561436b190cf92fce4e144179c6fd617e9d5fc10df99044bd3ac75dadc1bed",
+      "native_instruction": "Pick up the power drill and move it to the green goal.",
+      "task_metadata": {
+        "native_task": "RoboGoGoGoPickYCB-v0",
+        "asset_ids": [
+          "035_power_drill"
+        ],
+        "asset_subset": [
+          "035_power_drill"
+        ],
+        "asset_source": "YCB via ManiSkill"
+      },
+      "source_episode": "runs/workbench/v07-maniskill-final/task-008-seed-0.zip"
+    },
+    {
+      "id": "robocasa-kitchen",
+      "backend": "robocasa",
+      "task": "OpenCabinet",
+      "robots": [
+        "PandaOmron"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 12,
+      "state_dimensions": 68,
+      "episode_sha256": "64cb9aa44765be8b35b4bf4a014157fe1ad1f486e29d41b2e774de7fdd11dd1a",
+      "native_instruction": "Open the cabinet door.",
+      "task_metadata": {
+        "layout_id": 1,
+        "style_id": 1
+      },
+      "source_episode": "runs/workbench/v07-robocasa/task-000-seed-0.zip"
+    },
+    {
+      "id": "kitchen-drawer",
+      "backend": "robocasa",
+      "task": "OpenDrawer",
+      "robots": [
+        "PandaOmron"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 12,
+      "state_dimensions": 68,
+      "episode_sha256": "8d84c1b2b06f02dfbc3710fffe231677d8f810dac9032c34208a4866b2389ecc",
+      "native_instruction": "Open the left drawer.",
+      "task_metadata": {
+        "layout_id": 1,
+        "style_id": 1
+      },
+      "source_episode": "runs/workbench/v07-robocasa/task-001-seed-0.zip"
+    },
+    {
+      "id": "kitchen-microwave",
+      "backend": "robocasa",
+      "task": "OpenMicrowave",
+      "robots": [
+        "PandaOmron"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 12,
+      "state_dimensions": 68,
+      "episode_sha256": "3c049899040ced3ca3d680cea6afc39d3d274c84b459bf2f996654c3634c3e35",
+      "native_instruction": "Open the microwave door.",
+      "task_metadata": {
+        "layout_id": 1,
+        "style_id": 1
+      },
+      "source_episode": "runs/workbench/v07-robocasa/task-002-seed-0.zip"
+    },
+    {
+      "id": "kitchen-stove",
+      "backend": "robocasa",
+      "task": "TurnOnStove",
+      "robots": [
+        "PandaOmron"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 12,
+      "state_dimensions": 68,
+      "episode_sha256": "8023094a5442d6d89b08afe8659c9d20598780c7ce45b09da29dfe8d69f1f87e",
+      "native_instruction": "Turn on the rear left burner of the stove.",
+      "task_metadata": {
+        "layout_id": 1,
+        "style_id": 1
+      },
+      "source_episode": "runs/workbench/v07-robocasa/task-003-seed-0.zip"
+    },
+    {
+      "id": "openvla-libero",
+      "backend": "libero",
+      "task": "libero_spatial/0",
+      "robots": [
+        "Panda"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 7,
+      "state_dimensions": 39,
+      "episode_sha256": "95da57938c9ef5dd76e9fbda38dc9124f7bffdcf298d5a6d66210d968fa0bbe8",
+      "native_instruction": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+      "task_metadata": {
+        "suite": "libero_spatial",
+        "task_index": 0,
+        "initial_state_index": 0,
+        "settle_steps": 10,
+        "settle_action": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "source_episode": "runs/workbench/v07-libero/task-000-seed-0.zip"
+    },
+    {
+      "id": "libero-spatial",
+      "backend": "libero",
+      "task": "libero_spatial/0",
+      "robots": [
+        "Panda"
+      ],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": false,
+      "action_dimensions": 7,
+      "state_dimensions": 39,
+      "episode_sha256": "4921c17202bea5abf51f2ca01c6e37146391848cf6b1b9d1b61ab76d209961b4",
+      "native_instruction": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+      "task_metadata": {
+        "suite": "libero_spatial",
+        "task_index": 0,
+        "initial_state_index": 0,
+        "settle_steps": 10,
+        "settle_action": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "source_episode": "runs/workbench/v07-libero/task-001-seed-0.zip"
+    },
+    {
+      "id": "pendulum",
+      "backend": "gymnasium",
+      "task": "Pendulum-v1",
+      "robots": [],
+      "seed": 0,
+      "steps": 3,
+      "status": "truncated",
+      "error": null,
+      "success": null,
+      "action_dimensions": 1,
+      "state_dimensions": 3,
+      "episode_sha256": "dc8f7d5bc6cfb624f488318de93791804e773df51f7b3f6bdf61467b148e9eb5",
+      "native_instruction": "Balance the pendulum upright.",
+      "task_metadata": {},
+      "source_episode": "runs/workbench/v07-gymnasium/task-000-seed-0.zip"
+    }
+  ],
+  "limits": [
+    "Native runs use seed 0, three zero-control actions and 256x256 camera capture. They verify physics/control/recording integration, not learned-policy task success.",
+    "Robot and task combinations outside the curated presets still require native compatibility checks. The OpenVLA adapter remains specific to LIBERO Spatial.",
+    "Object selection uses native ManiSkill YCB collision models and goal checks; the selected-object wrapper is an object-subset task variant, not an official benchmark evaluation.",
+    "ManiSkill RGB was verified on Linux NVIDIA RTX A6000 with existing graphics drivers; these additions were not validated on macOS or native Windows.",
+    "The library offers native scene presets and object choices. Arbitrary cross-backend mesh/robot conversion is not implemented.",
+    "Third-party meshes/textures remain in native local asset packs with their original source licenses; package assets are previews, identifiers and the existing portable recorded examples."
+  ]
+}

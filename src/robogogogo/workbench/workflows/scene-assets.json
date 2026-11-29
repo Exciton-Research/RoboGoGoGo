@@ -1,0 +1,315 @@
+[
+  {
+    "id": "blocks",
+    "name": "Blocks",
+    "kind": "Task objects",
+    "backends": [
+      "maniskill",
+      "robosuite"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://robosuite.ai/docs/modules/objects.html",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "pot",
+    "name": "Two-handled pot",
+    "kind": "Task objects",
+    "backends": [
+      "robosuite"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://robosuite.ai/docs/modules/objects.html",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "bowls",
+    "name": "Bowls",
+    "kind": "Task objects",
+    "backends": [
+      "libero"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://github.com/Lifelong-Robot-Learning/LIBERO",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "tableware",
+    "name": "Plates and ramekins",
+    "kind": "Task objects",
+    "backends": [
+      "libero"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://github.com/Lifelong-Robot-Learning/LIBERO",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "door",
+    "name": "Hinged door and handle",
+    "kind": "Articulated fixtures",
+    "backends": [
+      "robosuite"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://robosuite.ai/docs/modules/objects.html",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "milk",
+    "name": "Milk carton",
+    "kind": "Task objects",
+    "backends": [
+      "robosuite"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://robosuite.ai/docs/modules/objects.html",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "bread",
+    "name": "Bread",
+    "kind": "Task objects",
+    "backends": [
+      "robosuite"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://robosuite.ai/docs/modules/objects.html",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "cereal",
+    "name": "Cereal box",
+    "kind": "Task objects",
+    "backends": [
+      "robosuite"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://robosuite.ai/docs/modules/objects.html",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "can",
+    "name": "Can",
+    "kind": "Task objects",
+    "backends": [
+      "robosuite"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://robosuite.ai/docs/modules/objects.html",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "bins",
+    "name": "Sorting bins",
+    "kind": "Task objects",
+    "backends": [
+      "robosuite"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://robosuite.ai/docs/modules/objects.html",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "nuts",
+    "name": "Square and round nuts",
+    "kind": "Task objects",
+    "backends": [
+      "robosuite"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://robosuite.ai/docs/modules/objects.html",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "pegs",
+    "name": "Assembly pegs",
+    "kind": "Task objects",
+    "backends": [
+      "robosuite"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://robosuite.ai/docs/modules/objects.html",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "tool",
+    "name": "Hand tool",
+    "kind": "Task objects",
+    "backends": [
+      "robosuite"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://robosuite.ai/docs/modules/objects.html",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "frame",
+    "name": "Assembly frame",
+    "kind": "Task objects",
+    "backends": [
+      "robosuite"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://robosuite.ai/docs/modules/objects.html",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "wiping-pad",
+    "name": "Wiping pad",
+    "kind": "Task objects",
+    "backends": [
+      "robosuite"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://robosuite.ai/docs/modules/objects.html",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "table",
+    "name": "Work table",
+    "kind": "Task objects",
+    "backends": [
+      "robosuite"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://robosuite.ai/docs/modules/objects.html",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "hammer",
+    "name": "Hammer",
+    "kind": "Task objects",
+    "backends": [
+      "robosuite"
+    ],
+    "source": "Native simulator assets",
+    "download": "Included in the simulator or benchmark asset pack",
+    "url": "https://robosuite.ai/docs/modules/objects.html",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "ycb",
+    "name": "Scanned YCB collection",
+    "kind": "Scanned objects",
+    "backends": [
+      "maniskill"
+    ],
+    "source": "YCB via ManiSkill",
+    "download": "On demand with the YCB asset pack",
+    "url": "https://www.ycbbenchmarks.com/",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "mustard",
+    "name": "Scanned mustard bottle",
+    "kind": "Scanned objects",
+    "backends": [
+      "maniskill"
+    ],
+    "source": "YCB via ManiSkill",
+    "download": "On demand with the YCB asset pack",
+    "url": "https://www.ycbbenchmarks.com/",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "banana",
+    "name": "Scanned banana",
+    "kind": "Scanned objects",
+    "backends": [
+      "maniskill"
+    ],
+    "source": "YCB via ManiSkill",
+    "download": "On demand with the YCB asset pack",
+    "url": "https://www.ycbbenchmarks.com/",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "mug",
+    "name": "Scanned mug",
+    "kind": "Scanned objects",
+    "backends": [
+      "maniskill"
+    ],
+    "source": "YCB via ManiSkill",
+    "download": "On demand with the YCB asset pack",
+    "url": "https://www.ycbbenchmarks.com/",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "drill",
+    "name": "Scanned power drill",
+    "kind": "Scanned objects",
+    "backends": [
+      "maniskill"
+    ],
+    "source": "YCB via ManiSkill",
+    "download": "On demand with the YCB asset pack",
+    "url": "https://www.ycbbenchmarks.com/",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "cabinet",
+    "name": "Kitchen cabinet",
+    "kind": "Articulated fixtures",
+    "backends": [
+      "robocasa"
+    ],
+    "source": "Native simulator assets",
+    "download": "On demand with RoboCasa assets",
+    "url": "https://robocasa.ai/",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "drawer",
+    "name": "Kitchen drawer",
+    "kind": "Articulated fixtures",
+    "backends": [
+      "robocasa"
+    ],
+    "source": "Native simulator assets",
+    "download": "On demand with RoboCasa assets",
+    "url": "https://robocasa.ai/",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "microwave",
+    "name": "Microwave",
+    "kind": "Articulated fixtures",
+    "backends": [
+      "robocasa"
+    ],
+    "source": "Native simulator assets",
+    "download": "On demand with RoboCasa assets",
+    "url": "https://robocasa.ai/",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "stove",
+    "name": "Stove and burner controls",
+    "kind": "Articulated fixtures",
+    "backends": [
+      "robocasa"
+    ],
+    "source": "Native simulator assets",
+    "download": "On demand with RoboCasa assets",
+    "url": "https://robocasa.ai/",
+    "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  }
+]

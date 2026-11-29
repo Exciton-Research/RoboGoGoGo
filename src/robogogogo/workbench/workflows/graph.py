@@ -4,6 +4,7 @@ import copy
 import json
 import math
 import re
+from dataclasses import replace
 from importlib.resources import files
 
 from ..contracts import TaskConfig
@@ -46,6 +47,22 @@ def task_config(parameters):
         config = TaskConfig.from_dict(values[parameters["preset"]]["config"])
     if config.backend not in {"robosuite", "gymnasium", "libero", "maniskill", "robocasa"}:
         raise ValueError("Workflow tasks require a built-in simulator backend")
+    if "asset_ids" in parameters:
+        if config.backend != "maniskill" or config.task != "PickSingleYCB-v1":
+            raise ValueError("YCB object selection requires a ManiSkill PickSingleYCB scene")
+        selected = parameters["asset_ids"]
+        available = json.loads(files(__package__).joinpath("ycb-objects.json").read_text())
+        if (
+            not isinstance(selected, list)
+            or any(not isinstance(value, str) for value in selected)
+            or len(set(selected)) != len(selected)
+            or not set(selected) <= {row["id"] for row in available}
+        ):
+            raise ValueError("Choose distinct supported YCB object IDs")
+        kwargs = {key: value for key, value in config.kwargs.items() if key != "asset_ids"}
+        if selected:
+            kwargs["asset_ids"] = selected
+        config = replace(config, kwargs=kwargs)
     return config
 
 

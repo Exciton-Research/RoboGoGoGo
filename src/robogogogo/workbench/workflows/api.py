@@ -55,12 +55,17 @@ def create_app(*, workspace, checkout=None, static=None):
 
     @app.get("/api/workbench/catalog")
     async def catalog():
+        import json
+        from importlib.resources import files
+
         return dict(
             nodes=NODES,
             presets=presets(),
             templates=templates(),
             workspace=str(Path(workspace).resolve().parent),
             models=RECIPES,
+            assets=json.loads(files(__package__).joinpath("scene-assets.json").read_text()),
+            ycb_objects=json.loads(files(__package__).joinpath("ycb-objects.json").read_text()),
         )
 
     @app.get("/api/workbench/previews/{preset}")

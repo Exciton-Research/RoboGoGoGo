@@ -1,0 +1,19 @@
+{
+  "backend": "robosuite",
+  "task": "Door",
+  "instruction": "Turn the handle and open the door.",
+  "robots": [
+    "IIWA"
+  ],
+  "control_hz": 20,
+  "max_steps": 400,
+  "cameras": [
+    "agentview",
+    "robot0_eye_in_hand"
+  ],
+  "camera_size": [
+    256,
+    256
+  ],
+  "kwargs": {}
+}

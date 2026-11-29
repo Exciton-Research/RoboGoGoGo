@@ -1,0 +1,19 @@
+{
+  "backend": "robosuite",
+  "task": "PickPlace",
+  "instruction": "Place the milk, bread, cereal and can in their matching bins.",
+  "robots": [
+    "Kinova3"
+  ],
+  "control_hz": 20,
+  "max_steps": 400,
+  "cameras": [
+    "agentview",
+    "robot0_eye_in_hand"
+  ],
+  "camera_size": [
+    256,
+    256
+  ],
+  "kwargs": {}
+}

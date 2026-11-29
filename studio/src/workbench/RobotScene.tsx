@@ -20,6 +20,7 @@ export default function RobotScene({
   job,
   onPreset,
   onPreview,
+  onBrowse,
   expanded,
 }: {
   catalog: Catalog;
@@ -28,6 +29,7 @@ export default function RobotScene({
   expanded?: boolean;
   onPreset: (preset: string) => void;
   onPreview: (job: Job) => void;
+  onBrowse: () => void;
 }) {
   const task = graph.nodes.find((node) => node.type === "task");
   const recordedVla = graph.nodes.some(
@@ -37,10 +39,19 @@ export default function RobotScene({
     task?.parameters.preset ?? (recordedVla ? "openvla-libero" : "ur5e-lift"),
   );
   const preset = catalog.presets.find((value) => value.id === presetId);
-  const config = (task?.parameters.config ?? preset?.config ?? {}) as Record<
-    string,
-    unknown
-  >;
+  const baseConfig = (task?.parameters.config ??
+    preset?.config ??
+    {}) as Record<string, unknown>;
+  const config = { ...baseConfig };
+  if (Array.isArray(task?.parameters.asset_ids)) {
+    const kwargs = {
+      ...((baseConfig.kwargs ?? {}) as Record<string, unknown>),
+    };
+    delete kwargs.asset_ids;
+    if (task.parameters.asset_ids.length)
+      kwargs.asset_ids = task.parameters.asset_ids;
+    config.kwargs = kwargs;
+  }
   const modelNode = graph.nodes.find((node) => node.type === "model");
   const policy = graph.nodes.find((node) => node.type === "policy");
   const model = catalog.models.find(
@@ -145,7 +156,11 @@ export default function RobotScene({
     observation &&
     (!task ||
       (observation.task === config.task &&
-        observation.backend === config.backend));
+        observation.backend === config.backend &&
+        (observation.environment_config
+          ? sceneIdentity(observation.environment_config) ===
+            sceneIdentity(config)
+          : !Array.isArray(task.parameters.asset_ids))));
   const current = matches ? observation : undefined;
   const cameras = current ? Object.keys(current.images) : [];
   const selectedCamera = cameras.includes(camera)
@@ -153,7 +168,9 @@ export default function RobotScene({
     : (cameras[0] ?? "agentview");
   const image =
     current?.images[selectedCamera] ??
-    (!task?.parameters.config && !imageUnavailable
+    (!task?.parameters.config &&
+    !Array.isArray(task?.parameters.asset_ids) &&
+    !imageUnavailable
       ? `/api/workbench/previews/${presetId}`
       : undefined);
   const active =
@@ -163,7 +180,9 @@ export default function RobotScene({
   const nativeLive =
     current?.phase === "running" && frame?.job_status === "running";
   const phase = !current
-    ? "Recorded scene preview"
+    ? image
+      ? "Recorded scene preview"
+      : "Ready to create environment"
     : frame?.job_status === "failed"
       ? "Last observation · run failed"
       : current.phase === "running" && !nativeLive
@@ -278,6 +297,13 @@ export default function RobotScene({
           )}
         </div>
         <div className={styles.details}>
+          <button
+            className={styles.browse}
+            disabled={active}
+            onClick={onBrowse}
+          >
+            <Box size={13} /> Browse robots & assets
+          </button>
           <label>
             ENVIRONMENT
             <select
@@ -333,7 +359,9 @@ export default function RobotScene({
               runningMessage ||
               (current
                 ? "Camera and state come from the native simulation. Recorded episodes remain available below."
-                : "This is an actual recorded scene preview. Reset creates a fresh environment; Run workflow lets the policy control it.")}
+                : image
+                  ? "This is an actual recorded scene preview. Reset creates a fresh environment; Run workflow lets the policy control it."
+                  : "Reset & preview loads this robot and object configuration. Run workflow lets a compatible policy control it.")}
           </p>
         </div>
       </div>
@@ -385,5 +413,29 @@ export default function RobotScene({
         </div>
       )}
     </section>
+  );
+}
+
+function sceneIdentity(config: Record<string, unknown>) {
+  const stable = (value: unknown): unknown =>
+    Array.isArray(value)
+      ? value.map(stable)
+      : value && typeof value === "object"
+        ? Object.fromEntries(
+            Object.entries(value)
+              .sort(([a], [b]) => a.localeCompare(b))
+              .map(([key, item]) => [key, stable(item)]),
+          )
+        : value;
+  return JSON.stringify(
+    stable({
+      backend: config.backend,
+      task: config.task,
+      robots: config.robots ?? [],
+      cameras: config.cameras ?? [],
+      camera_size: config.camera_size ?? [128, 128],
+      control_hz: config.control_hz ?? 20,
+      kwargs: config.kwargs ?? {},
+    }),
   );
 }

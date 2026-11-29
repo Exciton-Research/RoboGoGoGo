@@ -41,6 +41,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import styles from "./workbench.module.css";
 import RobotScene from "./RobotScene";
+import SceneLibrary from "./SceneLibrary";
 import { api } from "./client";
 import type {
   Artifact,
@@ -154,6 +155,7 @@ function Editor() {
     { id: string; installed: boolean }[]
   >([]);
   const [showRuntimes, setShowRuntimes] = useState(false);
+  const [showLibrary, setShowLibrary] = useState(false);
   const [history, setHistory] = useState<Graph[]>([]);
   const [fitKey, setFitKey] = useState(0);
   const [view, setView] = useState<"split" | "scene" | "graph">("split");
@@ -472,6 +474,54 @@ function Editor() {
       </div>
     );
 
+  const selectPreset = (preset: string) => {
+    if (active) return;
+    const scene = catalog.presets.find((value) => value.id === preset);
+    if (!scene) return;
+    remember();
+    setJob(null);
+    setError("");
+    const existing = nodes.find((n) => n.data.kind === "task");
+    const workflowName =
+      (scene.config.task === "PickSingleYCB-v1"
+        ? "YCB object placement"
+        : scene.name) + " workflow";
+    const hasAdapter = nodes.some((n) => n.data.kind === "adapter");
+    const compatible =
+      scene.config.backend === "libero" &&
+      String(scene.config.task).startsWith("libero_spatial/") &&
+      JSON.stringify(scene.config.camera_size) === "[256,256]";
+    if (!existing || (hasAdapter && !compatible)) {
+      const base = structuredClone(
+        catalog.templates.find((t) => t.id === "policy")!.graph,
+      );
+      base.name = workflowName;
+      base.nodes.find((n) => n.type === "task")!.parameters = { preset };
+      loadGraph(base, catalog);
+      setNotice(
+        `Loaded ${scene.name}. Zero controls are selected for preview; choose a policy compatible with this robot to solve the task.`,
+      );
+    } else {
+      const previousScene = catalog.presets.find(
+        (value) => value.id === existing.data.parameters.preset,
+      );
+      if (
+        name === previousScene?.name + " workflow" ||
+        name === "Test a robot policy" ||
+        name === "YCB object placement workflow"
+      )
+        setName(workflowName);
+      setNodes((previous) =>
+        previous.map((n) =>
+          n.id === existing.id
+            ? { ...n, data: { ...n.data, parameters: { preset } } }
+            : n,
+        ),
+      );
+      setSelected(existing.id);
+    }
+  };
+
   return (
     <div className={styles.app}>
       <header className={styles.header}>
@@ -480,6 +530,9 @@ function Editor() {
         </a>
         <span className={styles.headerLabel}>ROBOT WORKFLOWS</span>
         <div className={styles.headerRight}>
+          <button disabled={active} onClick={() => setShowLibrary(true)}>
+            <Box size={15} /> Robots & assets
+          </button>
           <button
             onClick={async () => {
               setShowRuntimes((v) => !v);
@@ -501,6 +554,13 @@ function Editor() {
           </a>
         </div>
       </header>
+      {showLibrary && (
+        <SceneLibrary
+          catalog={catalog}
+          onSelect={selectPreset}
+          onClose={() => setShowLibrary(false)}
+        />
+      )}
       <div className={styles.workspace}>
         <aside className={styles.library}>
           <div className={styles.sideTitle}>START A WORKFLOW</div>
@@ -706,29 +766,8 @@ function Editor() {
               onPreview={(result) =>
                 setJobs((previous) => [result, ...previous])
               }
-              onPreset={(preset) => {
-                remember();
-                setJob(null);
-                const task = nodes.find((n) => n.data.kind === "task");
-                if (task) {
-                  setNodes((previous) =>
-                    previous.map((n) =>
-                      n.id === task.id
-                        ? { ...n, data: { ...n.data, parameters: { preset } } }
-                        : n,
-                    ),
-                  );
-                  setSelected(task.id);
-                } else {
-                  const base = structuredClone(
-                    catalog.templates.find((t) => t.id === "policy")!.graph,
-                  );
-                  base.nodes.find((n) => n.type === "task")!.parameters = {
-                    preset,
-                  };
-                  loadGraph(base, catalog);
-                }
-              }}
+              onPreset={selectPreset}
+              onBrowse={() => setShowLibrary(true)}
             />
           )}
           <div
@@ -1152,6 +1191,7 @@ function NodeSettings({
         <p className={styles.help}>
           {catalog.presets.find((v) => v.id === p.preset)?.description}
         </p>
+        <YCBObjectSettings parameters={p} catalog={catalog} update={update} />
         <p className={styles.help}>
           The first run prepares this simulator locally. RoboCasa downloads
           several GB; ManiSkill RGB needs a compatible NVIDIA GPU.
@@ -1350,5 +1390,64 @@ export default function WorkflowEditor() {
     <ReactFlowProvider>
       <Editor />
     </ReactFlowProvider>
+  );
+}
+
+function YCBObjectSettings({
+  parameters,
+  catalog,
+  update,
+}: {
+  parameters: Parameters;
+  catalog: Catalog;
+  update: (changes: Parameters) => void;
+}) {
+  const config = (parameters.config ??
+    catalog.presets.find((value) => value.id === parameters.preset)?.config ??
+    {}) as Parameters;
+  if (config.backend !== "maniskill" || config.task !== "PickSingleYCB-v1")
+    return null;
+  const kwargs = (config.kwargs ?? {}) as Parameters;
+  const ids = (parameters.asset_ids ?? kwargs.asset_ids ?? []) as string[];
+  const generic = catalog.presets.find(
+    (value) =>
+      value.config.backend === "maniskill" &&
+      value.config.task === "PickSingleYCB-v1" &&
+      JSON.stringify(value.config.robots) === JSON.stringify(config.robots) &&
+      !((value.config.kwargs ?? {}) as Parameters).asset_ids,
+  );
+  return (
+    <>
+      <label className={styles.field}>
+        YCB object
+        <select
+          aria-label="YCB object"
+          value={ids.length === 1 ? ids[0] : ids.length ? "subset" : ""}
+          onChange={(event) =>
+            update({
+              asset_ids: event.target.value ? [event.target.value] : [],
+              ...(!parameters.config && generic ? { preset: generic.id } : {}),
+            })
+          }
+        >
+          <option value="">Sample any supported object by seed</option>
+          {ids.length > 1 && (
+            <option value="subset" disabled>
+              Custom object subset
+            </option>
+          )}
+          {catalog.ycb_objects.map((value) => (
+            <option key={value.id} value={value.id}>
+              {value.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className={styles.help}>
+        {catalog.ycb_objects.length} scanned objects with native collision
+        geometry. Reset & preview loads the chosen object; the actual object ID
+        and instruction are recorded.
+      </p>
+    </>
   );
 }

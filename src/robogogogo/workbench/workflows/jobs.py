@@ -39,7 +39,9 @@ class JobManager:
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
         self.checkout = Path(checkout).resolve() if checkout else None
-        self.package_source = None
+        # Editable checkouts can expose src/*.egg-info before their installed
+        # dist-info, hiding direct_url.json. The explicit checkout is authoritative.
+        self.package_source = self.checkout.as_uri() if self.checkout else None
         if not self.checkout:
             import shutil
             from importlib import metadata
@@ -282,7 +284,7 @@ class JobManager:
             config.backend,
         ]
         if config.backend == "maniskill":
-            command += list(config.robots)
+            command += [*config.robots, "--task", config.task]
         self._command(
             identity,
             node,

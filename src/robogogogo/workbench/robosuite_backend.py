@@ -106,7 +106,11 @@ class RobosuiteEnvironment:
         return self._observation(raw)
 
     def _task_metadata(self):
-        return {}
+        objects = getattr(self.env, "objects", [])
+        return {
+            "asset_source": "robosuite native task",
+            "objects": [{"name": obj.name, "type": type(obj).__name__} for obj in objects],
+        }
 
     def _resolve_instruction(self):
         pass

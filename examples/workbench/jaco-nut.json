@@ -1,0 +1,19 @@
+{
+  "backend": "robosuite",
+  "task": "NutAssembly",
+  "instruction": "Place the square and round nuts on their matching pegs.",
+  "robots": [
+    "Jaco"
+  ],
+  "control_hz": 20,
+  "max_steps": 400,
+  "cameras": [
+    "agentview",
+    "robot0_eye_in_hand"
+  ],
+  "camera_size": [
+    256,
+    256
+  ],
+  "kwargs": {}
+}

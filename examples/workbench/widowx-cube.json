@@ -1,0 +1,21 @@
+{
+  "backend": "maniskill",
+  "task": "PickCube-v1",
+  "instruction": "Pick up the cube and move it to the green goal.",
+  "robots": [
+    "widowxai"
+  ],
+  "control_hz": 20,
+  "max_steps": 400,
+  "cameras": [
+    "base_camera"
+  ],
+  "camera_size": [
+    256,
+    256
+  ],
+  "kwargs": {
+    "control_mode": "pd_joint_delta_pos",
+    "sim_backend": "physx_cpu"
+  }
+}

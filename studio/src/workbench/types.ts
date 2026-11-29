@@ -28,10 +28,24 @@ export type Preset = {
   id: string;
   name: string;
   description: string;
+  category: string;
+  assets: string[];
+  requirements: string;
   config: Parameters;
 };
 export type Catalog = {
   workspace: string;
+  ycb_objects: { id: string; name: string }[];
+  assets: {
+    id: string;
+    name: string;
+    kind: string;
+    backends: string[];
+    source: string;
+    download: string;
+    url: string;
+    note: string;
+  }[];
   models: {
     id: string;
     name: string;
@@ -66,6 +80,8 @@ export type Job = {
 };
 
 export type SceneObservation = {
+  environment_config?: Parameters;
+  task_metadata?: Parameters;
   phase: string;
   backend: string;
   task: string;
