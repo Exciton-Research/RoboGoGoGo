@@ -6,10 +6,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from robogogogo.perception.recovery import SurfaceCloud, detect, foreground, fuse
+from robogogogo.perception.recovery import SurfaceCloud, detect, foreground
 from robogogogo.planning.motion import PlanningError
 from robogogogo.recovery_planning import RecoveryPlanner
-from robogogogo.studio.schemas import PlanTask
 
 
 def example(name):
@@ -112,58 +111,6 @@ def test_camera_support_positions_are_not_snapped_to_registry_centers():
     grasp.supports = np.empty((0, 5))
     with pytest.raises(PlanningError, match="verifiable physical support"):
         planner.support_candidates(grasp, session)
-
-
-def test_synchronization_and_camera_configuration_guards():
-    cloud = CAMERA.observe()
-    late = SurfaceCloud(cloud.points, cloud.normals, cloud.colors, 0.1, 0.002, "late")
-    with pytest.raises(ValueError, match="synchronized"):
-        fuse([cloud, late])
-    with pytest.raises(ValueError, match="coordinated recovery"):
-        PlanTask(camera_recovery=True)
-
-
-def test_studio_uses_rgb_only_and_records_the_proposals():
-    from types import SimpleNamespace
-
-    cv = pytest.importorskip("cv2")
-    from robogogogo.studio.perception import update_recovery_observation
-
-    image = np.random.default_rng(19).integers(0, 256, (96, 192, 3), dtype=np.uint8)
-    right = np.zeros_like(image)
-    right[:, :-24] = image[:, 24:]
-    cameras = [
-        dict(name=n, width=192, height=96, vertical_fov_degrees=60.0)
-        for n in ("head_left", "head_right")
-    ]
-    poses = {
-        n: dict(position=[x, 0, 0], rotation=np.eye(3).tolist())
-        for n, x in [("head_left", 0.0), ("head_right", 0.064)]
-    }
-    frames = {
-        n: cv.imencode(".png", cv.cvtColor(img, cv.COLOR_RGB2BGR))[1].tobytes()
-        for n, img in [("head_left", image), ("head_right", right)]
-    }
-    observation = dict(time=0.0, camera_poses=poses)
-    # Deliberately no renderer depths, material, object state, or support registry.
-    from robogogogo.perception import SceneMemory
-
-    planner = SimpleNamespace(observation=None, memory=SceneMemory())
-    m = SimpleNamespace(recovery=SimpleNamespace(planner=planner), grippers={})
-    workspace = SimpleNamespace(
-        task_service=SimpleNamespace(manipulation=m),
-        session=None,
-        episode=SimpleNamespace(cameras=cameras, images=[frames], observations=[observation]),
-    )
-    update_recovery_observation(workspace, 0)
-    assert planner.observation.source == "calibrated_rgb_stereo"
-    assert planner.observation.diagnostics["visible_points"] > 0
-    assert observation["recovery_perception"]["supports"]
-    assert not planner.observation.grasps
-    workspace.episode.cameras = []
-    update_recovery_observation(workspace, 0)
-    assert not planner.observation.supports
-    assert "head_left" in planner.observation.diagnostics["error"]
 
 
 def test_rectified_stereo_extrinsics_backproject_in_world_coordinates():

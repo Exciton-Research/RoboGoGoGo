@@ -1405,11 +1405,11 @@ function Editor() {
                   animated: liveEdge,
                   style: {
                     stroke: liveEdge
-                      ? "#edbd70"
+                      ? "var(--accent)"
                       : sourceStatus === "succeeded" &&
                           targetStatus === "succeeded"
-                        ? "#88b99a"
-                        : "#708578",
+                        ? "var(--success)"
+                        : "var(--text-dim)",
                     strokeWidth: liveEdge ? 3 : 2,
                   },
                 };
@@ -1431,15 +1431,18 @@ function Editor() {
               forceColorMode="dark"
               deleteKeyCode={["Backspace", "Delete"]}
               defaultEdgeOptions={{
-                style: { stroke: "#7e9087", strokeWidth: 2 },
+                style: { stroke: "var(--stroke-strong)", strokeWidth: 2 },
               }}
             >
-              <Background color="#39413e" gap={22} size={1.2} />
+              <Background color="var(--stroke)" gap={22} size={1.2} />
               <Controls
                 showInteractive={false}
                 fitViewOptions={{ padding: 40, maxZoom: 1 }}
               />
-              <MiniMap nodeColor="#5b776a" maskColor="rgba(17,22,20,.7)" />
+              <MiniMap
+                nodeColor="var(--text-dim)"
+                maskColor="rgba(15,17,22,.8)"
+              />
             </ReactFlow>
             <div className={styles.canvasHint}>
               Drag nodes to arrange · connect matching ports · select a node to

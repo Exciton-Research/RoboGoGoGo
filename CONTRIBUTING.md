@@ -1,44 +1,28 @@
 # Contributing
 
-Thanks for contributing to robogogogo. Start with the [README](README.md),
-[Studio walkthrough](docs/getting-started.md), and [development guide](docs/development.md).
+Start with the [README](README.md), [workflow guide](docs/visual-workflows.md)
+and [development guide](docs/development.md).
 
-## Scope
+Changes should support general robot simulation, policy evaluation, reusable data
+collection and their shared workflow interface. Keep robot, task, simulator,
+policy and dataset contracts explicit. Document which native combinations have
+been verified and distinguish scripted checks from learned policy results.
 
-Product changes target RG Mobile Duo and its versioned robot contract. Keep
-simulation, measured hardware telemetry, and the command test backend distinct.
-Training, learned inference, physical execution, and hardware qualification are
-still integration work; do not present a numerical regression as a hardware
-certificate. Use small fixtures for isolated mathematical tests.
+For bugs, include the triggering command or UI action, expected/actual behavior,
+platform, versions and a minimal reproduction. Remove credentials, private paths
+and personal data before attaching logs or recordings.
 
-## Issues and pull requests
+For changes, create a local environment with `pip install -e '.[dev]'`, run the
+relevant checks in the development guide, and update documentation when behavior
+or commands change. Frontend changes also require rebuilding the tracked UI
+archive. Dependency changes require reviewing the lockfile and regenerating
+third-party notices.
 
-For a bug, include the command or UI action that triggers it, expected and actual
-behavior, OS/architecture, Python/Node versions, and a minimal reproduction. Remove
-credentials, private paths, personal data, and measured deployment details before
-attaching logs or recordings. Use the [security policy](SECURITY.md) for suspected
-vulnerabilities.
+Do not commit recordings, model checkpoints, downloaded assets, credentials or
+local environments. Follow the [security policy](SECURITY.md) for vulnerabilities.
+Do not add GitHub Actions workflows.
 
-For a pull request:
-
-1. Install with `bash scripts/setup.sh --dev`.
-2. Keep the change focused and describe the concrete resulting behavior.
-3. Add regression coverage for meaningful behavior changes. Run the relevant
-   Python tests, Ruff, frontend tests, formatting, type checking, and production
-   build as described in the development guide. Full numerical tests can take
-   several minutes due to JAX compilation and simulation.
-4. Update docs when commands, controls, limitations, or data contracts change.
-5. If npm dependencies change, commit the lockfile and regenerate
-   `THIRD_PARTY_NOTICES.md` with `npm run notices --prefix studio`.
-
-Do not commit local recordings, credentials, generated UI assets, dependency
-directories, or downloaded vendor CAD. Preserve attribution and licensing for any
-third-party material you add.
-
-## License
-
-The project's original code, documentation, screenshots, and robot design assets
-are licensed under [Apache-2.0](LICENSE). Contributions intentionally submitted
-for inclusion are provided under that license as described in its contribution
-terms. Only submit material you have the right to contribute. Third-party
-components retain their own licenses; see [the notices](THIRD_PARTY_NOTICES.md).
+The project's original work is licensed under [Apache-2.0](LICENSE).
+Contributions are provided under that license as described in its contribution
+terms. Preserve third-party attribution and licenses; see
+[the notices](THIRD_PARTY_NOTICES.md).

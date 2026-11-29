@@ -43,7 +43,7 @@ const sections = [
   "Upstream wording is preserved. Line endings are normalized to LF and trailing spaces are removed for a clean source diff.",
   `Dependency lockfile SHA-256: \`${createHash("sha256").update(lockText).digest("hex")}\`. Any lockfile change requires regeneration and review.`,
   "The project's original work is Apache-2.0. The third-party components below retain their own licenses; this file does not relicense them.",
-  "This inventory covers Studio's direct browser libraries, fonts, supporting JavaScript, and the license/notice files shipped in Next.js's vendored compiler/runtime tree. Some vendored modules are build-time or platform-specific and may not occur in a particular browser bundle. Their notices are retained conservatively. Native build tools and Python dependencies are not redistributed as part of the static UI; their installed distributions carry their own notices.",
+  "This inventory covers the frontend's direct browser libraries, fonts, supporting JavaScript, and the license/notice files shipped in Next.js's vendored compiler/runtime tree. Some vendored modules are build-time or platform-specific and may not occur in a particular browser bundle. Their notices are retained conservatively. Native build tools and Python dependencies are not redistributed as part of the static UI; their installed distributions carry their own notices.",
 ];
 
 async function notice(directory, relative, heading) {

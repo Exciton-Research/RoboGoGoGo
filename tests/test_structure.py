@@ -81,10 +81,3 @@ def test_contact_driven_recipes(material, recipe):
     exported = lab.export()
     assert len(exported["frames"]) == 140
     assert exported["dt_s"] == 0.0001
-
-
-def test_standalone_structural_api_is_removed():
-    from fixtures.api import create_app
-
-    app = create_app()
-    assert not any(path.startswith("/api/structure") for path in app.openapi()["paths"])

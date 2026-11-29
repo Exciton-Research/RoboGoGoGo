@@ -10,7 +10,6 @@ import pytest
 
 from robogogogo.planning import Capsule, CollisionWorld, SphereObstacle
 from robogogogo.planning.collision import CollisionViolation
-from robogogogo.studio.schemas import PlanTask
 
 # Load the runnable benchmark and its adjacent fixture without a package install.
 DIRECTORY = Path(__file__).parent / "fixtures"
@@ -102,8 +101,3 @@ def test_open_command_removes_stale_closing_drive_without_teleporting_jaws():
     np.testing.assert_array_equal(grasp.contact.width, before)
     assert grasp.contact.drive_width[0] == before[0]
     assert grasp.contact.structure.drive_width[0] == before[0]
-
-
-def test_recovery_requires_force_feedback():
-    with pytest.raises(ValueError, match="adaptive force feedback"):
-        PlanTask(recovery_behaviors=True, adaptive_grasp=False)

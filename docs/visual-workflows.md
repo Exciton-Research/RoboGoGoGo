@@ -1,6 +1,6 @@
 # Visual robotics workflows
 
-RoboGoGoGo 0.9 combines a native robot scene with a node canvas backed by actual Python execution. Its purpose
+RoboGoGoGo 0.10 combines a native robot scene with a node canvas backed by actual Python execution. Its purpose
 is to make simulation, policy testing, inspection, and data collection accessible
 from one local application. The UI uses Next.js and React Flow; Python handles
 jobs, simulator environments, recording, and exports.
@@ -14,15 +14,15 @@ process management is not supported by this release. From a clean virtualenv:
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git'
-robogo
+robogogogo
 ```
 
 A release wheel, when provided, can instead be installed with
-`pip install ./robogogogo-0.9.0-py3-none-any.whl`. Both the wheel and source
+`pip install ./robogogogo-0.10.0-py3-none-any.whl`. Both the wheel and source
 package include a prebuilt frontend, a recorded sample, and starter workflows.
 No Node.js or npm is needed to install or run the editor.
 
-From a checkout, `./robogo` creates `.venv-launcher`, installs the app locally,
+From a checkout, `./robogogogo` creates `.venv-launcher`, installs the app locally,
 and launches it. It selects an available Python 3.12/3.13, or uses installed `uv`
 to obtain Python 3.12. Set `PYTHON` to select an interpreter explicitly. This
 bootstrap writes only into the repository, without system Python changes.
@@ -30,9 +30,9 @@ bootstrap writes only into the repository, without system Python changes.
 The application opens `http://127.0.0.1:8765/workbench/`. Options:
 
 ```sh
-robogo --no-browser --port 8765
-robogo --workspace ./my-workspace
-robogo --check
+robogogogo --no-browser --port 8765
+robogogogo --workspace ./my-workspace
+robogogogo --check
 ```
 
 For a server, keep it bound to localhost and forward the port over SSH, for
@@ -46,8 +46,6 @@ Shared navigation provides **Workbench**, **Robots & assets**, **Runs**,
 **Examples** and **Help**. The library and run list open within the editor.
 Jobs continue while visiting other pages; returning restores the selected run.
 Examples opens starter graphs for review without executing them.
-The Panda demo and prototype tools are optional entries under Examples, with
-setup instructions when their service is unavailable.
 [Navigation and service guide](app-navigation.md).
 
 ## Workspace layout

@@ -1,23 +1,11 @@
-"""The installed product admits one embodiment, independent of numerical fixtures."""
+"""Retained numerical robot identities and their legacy dataset contracts."""
 
 import json
 import zipfile
-from importlib.metadata import version
 
 import pytest
 
 from robogogogo.learning.datasets import inspect_dataset
-from robogogogo.studio.api import create_app
-
-
-def test_api_reports_the_installed_package_version(tmp_path):
-    assert create_app(project_dir=tmp_path).openapi()["info"]["version"] == version("robogogogo")
-
-
-def test_unsupported_product_routes_are_absent(tmp_path):
-    paths = set(create_app(project_dir=tmp_path).openapi()["paths"])
-    assert "/api/robot" not in paths
-    assert not any(path.startswith(("/api/tasks/", "/api/structure")) for path in paths)
 
 
 @pytest.mark.parametrize("robot", [None, {"id": "other", "revision": "concept-1"}])
@@ -57,17 +45,3 @@ def test_learning_rejects_reordered_robot_joints(tmp_path):
         archive.writestr("episode.json", json.dumps(manifest))
     with pytest.raises(ValueError, match="joint ordering"):
         inspect_dataset(path)
-
-
-def test_mobile_trajectory_preserves_robot_identity(tmp_path):
-    import numpy as np
-
-    from robogogogo.robot.definition import ROBOT_ID, ROBOT_REVISION
-    from robogogogo.studio.workspace import Studio
-
-    studio = Studio(tmp_path)
-    path = studio.session.export(tmp_path / "trajectory.npz")
-    with np.load(path, allow_pickle=False) as archive:
-        metadata = json.loads(str(archive["metadata"]))
-    assert metadata["scene"] == "mobile_dual_arm"
-    assert metadata["robot"] == dict(id=ROBOT_ID, revision=ROBOT_REVISION)

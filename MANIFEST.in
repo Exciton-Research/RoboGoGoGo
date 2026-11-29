@@ -1,6 +1,6 @@
 include LICENSE NOTICE THIRD_PARTY_NOTICES.md README.md CONTRIBUTING.md SECURITY.md
-include robogo scripts/launch-workbench.py scripts/bundle-workbench.py
-include scripts/setup.sh scripts/setup-workbench.sh scripts/check_release.py
+include Makefile robogogogo scripts/launch-workbench.py scripts/bundle-workbench.py
+include scripts/setup-workbench.sh scripts/check_release.py
 include studio/package.json studio/package-lock.json studio/next.config.ts studio/tsconfig.json studio/next-env.d.ts
 recursive-include studio/app *.tsx *.css
 recursive-include studio/src *.ts *.tsx *.css

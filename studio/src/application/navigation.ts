@@ -1,47 +1,11 @@
-export type Feature = "workbench" | "panda" | "prototype";
 export type AppInfo = {
   product: string;
-  service: Feature;
+  service: "workbench";
   label: string;
   home: string;
   version: string;
-  features: Feature[];
+  features: "workbench"[];
 };
-
-const source = "git+https://github.com/Exciton-Research/RoboGoGoGo.git";
-export const TOOLS = {
-  workbench: {
-    title: "Workflow workbench",
-    path: "/workbench/",
-    port: 8765,
-    description:
-      "Build robot workflows, run compatible policies, inspect recordings and export datasets.",
-    commands: [`pip install 'robogogogo @ ${source}'`, "robogo"],
-  },
-  panda: {
-    title: "Standalone Panda demo",
-    path: "/examples/panda/",
-    port: 8766,
-    description:
-      "A scripted grasp-and-place example with object imports, manual controls and local recording.",
-    commands: [
-      `pip install 'robogogogo[studio,demo] @ ${source}'`,
-      "robogogogo-demo --setup",
-      "robogogogo-demo",
-    ],
-  },
-  prototype: {
-    title: "RG Mobile Duo prototype",
-    path: "/simulation/",
-    port: 8767,
-    description:
-      "Explore the reference mobile dual-arm design, simulation, telemetry and command-test tools.",
-    commands: [
-      `pip install 'robogogogo[studio] @ ${source}'`,
-      "JAX_PLATFORMS=cpu robogogogo-studio",
-    ],
-  },
-} as const;
 
 export const PRIMARY_NAVIGATION = [
   { id: "workbench", label: "Workbench", href: "/workbench/" },

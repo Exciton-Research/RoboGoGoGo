@@ -7,9 +7,6 @@ import sys
 from dataclasses import asdict, replace
 
 import pytest
-from fastapi.testclient import TestClient
-from fixtures.api import create_app
-from test_vla import png_observation
 
 from robogogogo.robot.profile import RobotProfile
 from robogogogo.runtime.workflow import RobotWorkflow
@@ -91,60 +88,6 @@ def test_read_only_calibrated_telemetry_cannot_enable_physical_execution(tmp_pat
     assert not workflow.snapshot(hardware)["hardware"]["calibrated"]
     hardware["backend"] = "other_robot"
     assert not workflow.snapshot(hardware)["hardware"]["connected"]
-
-
-def test_dual_arm_capture_save_validate_and_reload_workflow(tmp_path):
-    with TestClient(create_app(project_dir=tmp_path, initial_scene="mobile_dual_arm")) as client:
-        snapshot = client.get("/api/snapshot").json()
-        assert snapshot["model"]["scene"] == "mobile_dual_arm"
-        assert len(snapshot["model"]["arms"]) == 2
-        workflow = client.get("/api/workflow").json()
-        assert workflow["robot"]["model"] is None
-        assert not workflow["physical_execution_enabled"]
-        cameras = snapshot["episode"]["cameras"]
-        assert len(cameras) == 4
-
-        def capture():
-            state = client.get("/api/snapshot").json()
-            response = client.post(
-                "/api/episodes/observe",
-                json={
-                    "sequence": state["sequence"],
-                    "images": {c["name"]: png_observation() for c in cameras},
-                },
-            )
-            response.raise_for_status()
-            return response.json()["observation"]
-
-        index = capture()
-        client.post(
-            "/api/episodes/act",
-            json={
-                "delta": [0.0] * snapshot["model"]["dof"],
-                "observation": index,
-                "control_ticks": 1,
-                "source": "manual",
-            },
-        ).raise_for_status()
-        capture()
-        saved = client.post("/api/episodes/save").json()
-        assert saved["environment"] == "simulation"
-        report = client.post(f"/api/data/{saved['id']}/validate", json={})
-        report.raise_for_status()
-        assert report.json()["transitions"] == 1
-        assert len(report.json()["cameras"]) == 4
-        assert report.json()["environment"] == "simulation"
-        assert not report.json()["physical_deployment_ready"]
-        assert client.post("/api/data/not-an-id/validate", json={}).status_code == 422
-        assert (
-            client.post(
-                "/api/data/00000000-0000-0000-0000-000000000000/validate", json={}
-            ).status_code
-            == 404
-        )
-    workflow = RobotWorkflow(tmp_path)
-    assert workflow.episodes.list()[0]["id"] == saved["id"]
-    assert workflow.validate_episode(saved["id"])["sha256"] == report.json()["sha256"]
 
 
 def test_malformed_dataset_is_reported_as_validation_error(tmp_path):

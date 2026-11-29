@@ -1,7 +1,7 @@
 {
-  "name": "robogogogo-studio",
+  "name": "robogogogo",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.10.0",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -14,7 +14,6 @@
   },
   "scripts": {
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "screenshots": "node scripts/capture-docs.mjs",
     "dev": "next dev --hostname 127.0.0.1 --port 3000",
     "build": "npm run notices:check && next build --webpack && node scripts/package-static.mjs",
     "notices": "node scripts/generate-notices.mjs",
@@ -30,14 +29,12 @@
     "lucide-react": "^0.468.0",
     "next": "^16.0.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "three": "^0.181.0"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "@types/three": "^0.181.0",
     "playwright": "^1.65.1",
     "prettier": "^3.9.10",
     "typescript": "^5.9.0"

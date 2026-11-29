@@ -1,13 +1,13 @@
 .app {
   height: calc(100dvh - var(--application-nav-height));
   min-height: 600px;
-  background: #191e1c;
-  color: #e3e8e3;
+  background: var(--surface-1);
+  color: var(--text);
   font-size: 13px;
   display: flex;
   flex-direction: column;
-  --border: #343e38;
-  --muted: #94a499;
+  --border: var(--surface-3);
+  --muted: var(--text-muted);
 }
 .app button,
 .app input,
@@ -26,7 +26,7 @@
   transition: background 0.15s;
 }
 .app button:hover {
-  background: #354039;
+  background: var(--surface-3);
 }
 .app button:disabled {
   opacity: 0.4;
@@ -34,54 +34,20 @@
 .app input,
 .app select,
 .app textarea {
-  background: #202823;
-  border: 1px solid #455148;
+  background: var(--surface-2);
+  border: 1px solid var(--stroke-strong);
   border-radius: 5px;
   padding: 10px;
   width: 100%;
 }
 .app input:focus,
 .app textarea:focus {
-  outline: 1px solid #d9966a;
+  outline: 1px solid var(--accent);
 }
 .app a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-.header {
-  height: 56px;
-  flex-shrink: 0;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  padding: 0 25px;
-  gap: 25px;
-  background: #202622;
-}
-.brand {
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: -1px;
-}
-.brand span {
-  color: #e4a378;
-}
-.brandDot {
-  font-size: 9px;
-  padding-left: 7px;
-}
-.headerLabel {
-  font: 10px var(--mono);
-  letter-spacing: 2px;
-  color: var(--muted);
-}
-.headerRight {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  color: #b9c6bd;
 }
 .workspace {
   display: grid;
@@ -95,7 +61,7 @@
   display: flex;
   flex-direction: column;
   border-right: 1px solid var(--border);
-  background: #202622;
+  background: var(--surface-1);
 }
 .workflowName {
   padding: 18px 17px 14px;
@@ -113,7 +79,7 @@
   padding: 0 17px 16px;
 }
 .setupButtons button {
-  border: 1px solid #46594b;
+  border: 1px solid var(--stroke-strong);
   font-size: 10px;
   padding: 7px;
   flex: 1;
@@ -129,11 +95,11 @@
 .sidebarTabs button {
   font-size: 11px;
   padding: 8px 5px;
-  color: #a7bcad;
+  color: var(--text-secondary);
 }
 .sidebarTabs button[aria-selected="true"] {
-  background: #354839;
-  color: #e1f1e5;
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 .sidebarContent {
   flex: 1;
@@ -152,7 +118,7 @@
   min-height: 0;
   overflow: auto;
   border-left: 1px solid var(--border);
-  background: #222e26;
+  background: var(--surface-2);
 }
 .graphTitle strong {
   display: block;
@@ -162,7 +128,7 @@
 .graphTitle span {
   display: block;
   font: 9px var(--mono);
-  color: #91a497;
+  color: var(--text-muted);
   margin-top: 7px;
 }
 .sideTitle {
@@ -191,8 +157,8 @@
   align-items: flex-start;
   flex-direction: column;
   text-align: left;
-  background: #29332c;
-  border: 1px solid #3b483e;
+  background: var(--surface-3);
+  border: 1px solid var(--stroke);
   padding: 12px 11px;
 }
 .templates strong {
@@ -202,7 +168,7 @@
 .templates span {
   font-size: 11px;
   line-height: 1.55;
-  color: #9eb0a2;
+  color: var(--text-muted);
 }
 .nodeLibrary {
   display: grid;
@@ -215,7 +181,7 @@
 }
 .nodeLibrary button svg:last-child {
   margin-left: auto;
-  color: #7e9184;
+  color: var(--text-muted);
 }
 .nodeLibrary span {
   font-size: 12px;
@@ -248,12 +214,12 @@
   padding-top: 5px;
 }
 .recent .activeRun {
-  background: #303c33;
+  background: var(--surface-3);
 }
 .localNote {
   margin-top: auto;
   padding-top: 15px;
-  color: #819589;
+  color: var(--text-muted);
   font-size: 10px;
   line-height: 1.7;
 }
@@ -274,6 +240,8 @@
 }
 .toolbar > div:first-child {
   min-width: 100px;
+  flex: 1;
+  max-width: 420px;
 }
 .toolbar input {
   background: transparent;
@@ -285,7 +253,7 @@
 }
 .saved {
   display: block;
-  color: #7e9485;
+  color: var(--text-muted);
   font-size: 10px;
   padding-top: 6px;
 }
@@ -301,20 +269,20 @@
   padding: 9px;
 }
 .tools .runButton {
-  background: #d79970;
-  color: #172119;
+  background: var(--accent);
+  color: var(--on-accent);
   margin-left: 5px;
   font-weight: 700;
   padding: 10px 13px;
 }
 .tools .runButton:hover {
-  background: #edb48e;
+  background: var(--accent-hover);
 }
 .canvas {
   position: relative;
   flex: 1;
   min-height: 260px;
-  background: #191f1b;
+  background: var(--surface-1);
 }
 .canvasHint {
   position: absolute;
@@ -322,50 +290,51 @@
   left: 75px;
   right: 20px;
   pointer-events: none;
-  color: #7c9383;
+  color: var(--text-muted);
   font: 10px var(--mono);
   line-height: 1.6;
 }
 .canvas :global(.react-flow__controls) {
   box-shadow: none;
-  border: 1px solid #455248;
-  background: #27322b;
+  border: 1px solid var(--stroke-strong);
+  background: var(--surface-2);
 }
 .canvas :global(.react-flow__controls-button) {
-  border-color: #455248;
-  background: #27322b;
-  color: #bfcfc2;
+  border-color: var(--stroke-strong);
+  background: var(--surface-2);
+  color: var(--text-secondary);
   width: 28px;
   height: 28px;
   border-radius: 0;
   padding: 5px;
 }
 .canvas :global(.react-flow__minimap) {
-  background: #263129;
-  border: 1px solid #3e4f42;
+  background: var(--surface-2);
+  border: 1px solid var(--stroke);
   width: 125px;
   height: 78px;
   margin-bottom: 45px;
 }
 .canvas :global(.react-flow__attribution) {
-  background: #202a23;
-  color: #99ae9f;
+  background: var(--surface-2);
+  color: var(--text-muted);
   font-size: 9px;
 }
 .node {
   width: 240px;
   min-height: 145px;
-  background: #27312a;
-  border: 1px solid #4b5b4e;
+  background: var(--surface-2);
+  border: 1px solid var(--stroke-strong);
   border-top: 3px solid;
   border-radius: 9px;
-  box-shadow: 0 6px 20px #080c0960;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--canvas) 37.6%, transparent);
   padding: 17px 16px 10px;
   font-size: 12px;
 }
 .node.selected {
-  outline: 2px solid #cba278;
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
+  outline-color: var(--accent);
 }
 .nodeHeading {
   display: flex;
@@ -378,7 +347,7 @@
 }
 .node > p {
   font-size: 10px;
-  color: #a1b5a7;
+  color: var(--text-muted);
   line-height: 1.5;
   margin: 12px 0 13px;
   white-space: nowrap;
@@ -391,7 +360,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #65776a;
+  background: var(--text-dim);
   margin-top: 3px;
 }
 .nodeHeading .nodeStatus {
@@ -399,15 +368,16 @@
   margin-top: 0;
 }
 .nodeStatus.running {
-  background: #e2ad72;
-  box-shadow: 0 0 0 4px #e2ad721e;
+  background: var(--accent-text);
+  box-shadow: 0 0 0 4px
+    color-mix(in srgb, var(--accent-text) 11.8%, transparent);
   animation: pulse 1.4s infinite;
 }
 .nodeStatus.queued {
-  background: #b9a676;
+  background: var(--accent);
 }
 .nodeStatus.succeeded {
-  background: #8bc39b;
+  background: var(--text-muted);
 }
 .nodeStatus.failed,
 .nodeStatus.interrupted {
@@ -415,18 +385,19 @@
 }
 .nodeStatus.cancelled,
 .nodeStatus.blocked {
-  background: #9a9e9b;
+  background: var(--text-muted);
 }
 .ports {
   display: flex;
   justify-content: space-between;
   font: 9px var(--mono);
-  color: #aabfb0;
+  color: var(--text-secondary);
 }
 .ports > div > div {
   height: 25px;
   display: flex;
   align-items: center;
+  position: relative;
 }
 .ports > div:last-child > div {
   justify-content: flex-end;
@@ -434,11 +405,11 @@
 .ports :global(.react-flow__handle) {
   width: 10px;
   height: 10px;
-  border: 2px solid #27312a;
+  border: 2px solid var(--surface-2);
 }
 .runPanel {
   border-top: 1px solid var(--border);
-  background: #222b25;
+  background: var(--surface-2);
   min-height: 140px;
   max-height: 340px;
   overflow: auto;
@@ -460,7 +431,7 @@
 }
 .runHeading > strong > small {
   font: 10px var(--mono);
-  color: #9cb2a2;
+  color: var(--text-muted);
   margin-left: 6px;
 }
 .runHeading > div {
@@ -468,7 +439,7 @@
 }
 .runHeading button {
   font-size: 11px;
-  color: #b6c8bc;
+  color: var(--text-secondary);
 }
 .emptyRun {
   display: flex;
@@ -480,11 +451,11 @@
 .emptyRun p {
   font-size: 11px;
   line-height: 1.6;
-  color: #9bb1a2;
+  color: var(--text-muted);
   max-width: 390px;
 }
 .emptyRun button {
-  border: 1px solid #536b59;
+  border: 1px solid var(--stroke-strong);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -499,8 +470,8 @@
   justify-content: flex-start;
   text-align: left;
   align-items: flex-start;
-  background: #29372d;
-  border: 1px solid #3b5141;
+  background: var(--surface-3);
+  border: 1px solid var(--stroke);
   max-width: 270px;
 }
 .outputs strong {
@@ -511,31 +482,33 @@
 .outputs small {
   display: block;
   font-size: 10px;
-  color: #9db5a5;
+  color: var(--text-muted);
   max-width: 210px;
   margin-top: 5px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .outputs .activeOutput {
-  border-color: #b79b77;
+  border-color: var(--accent);
 }
 .outputs .playbackButton {
   align-items: center;
-  color: #bdd8c3;
+  color: var(--text-secondary);
   font-size: 11px;
 }
 .log {
   max-height: 150px;
   overflow: auto;
-  background: #141c17;
-  border: 1px solid #3a4c3e;
+  background: var(--surface-0);
+  border: 1px solid var(--stroke);
   border-radius: 5px;
   padding: 13px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font: 10px/1.7 var(--mono);
-  color: #aec2b5;
+  color: var(--text-secondary);
+  min-height: 90px;
+  margin-top: 7px;
 }
 .inspector {
   padding: 0;
@@ -548,7 +521,7 @@
 }
 .nodeId {
   font: 10px var(--mono);
-  color: #899d8e;
+  color: var(--text-muted);
   margin-bottom: 28px;
 }
 .field {
@@ -557,7 +530,7 @@
   gap: 9px;
   font-size: 11px;
   margin: 20px 0;
-  color: #b6c7bb;
+  color: var(--text-secondary);
 }
 .field input,
 .field select {
@@ -567,14 +540,14 @@
 .help {
   font-size: 11px;
   line-height: 1.8;
-  color: #96ae9d;
+  color: var(--text-muted);
   overflow-wrap: anywhere;
 }
 .advanced {
   font-size: 11px;
   margin-top: 25px;
   line-height: 1.7;
-  color: #a4b7aa;
+  color: var(--text-secondary);
 }
 .advanced summary {
   cursor: pointer;
@@ -587,7 +560,7 @@
   margin-bottom: 8px;
 }
 .advanced > button {
-  border: 1px solid #647461;
+  border: 1px solid var(--text-dim);
 }
 .checkbox {
   display: flex;
@@ -598,22 +571,22 @@
 }
 .checkbox input {
   width: 16px;
-  accent-color: #a4ba95;
+  accent-color: var(--text-muted);
 }
 .inspectorEmpty {
   padding-top: 40px;
-  color: #7d9684;
+  color: var(--text-muted);
 }
 .inspectorEmpty h2 {
   margin-top: 20px;
-  color: #c6d5ca;
+  color: var(--text-secondary);
   font-size: 20px;
 }
 .inspectorEmpty p,
 .inspectorEmpty li {
   font-size: 12px;
   line-height: 1.9;
-  color: #98b0a0;
+  color: var(--text-muted);
 }
 .inspectorEmpty ol {
   padding: 15px 0 15px 18px;
@@ -622,25 +595,25 @@
   margin-bottom: 8px;
 }
 .inspector .delete {
-  color: #d49b8d;
   font-size: 11px;
   padding: 8px 0;
   margin-top: 30px;
+  color: var(--danger);
 }
 .result {
-  border-top: 1px solid #45564a;
+  border-top: 1px solid var(--stroke-strong);
   margin-top: 25px;
   padding-top: 20px;
 }
 .result > strong {
   text-transform: uppercase;
   font: 10px var(--mono);
-  color: #b9d3bf;
+  color: var(--text-secondary);
 }
 .result p {
   font-size: 11px;
   line-height: 1.6;
-  color: #a2b8aa;
+  color: var(--text-muted);
   overflow-wrap: anywhere;
 }
 .result > a,
@@ -649,7 +622,7 @@
   padding: 10px 0;
   gap: 6px;
   font-size: 11px;
-  color: #bad7c4;
+  color: var(--text-secondary);
 }
 .banner {
   display: flex;
@@ -657,21 +630,22 @@
   align-items: center;
   gap: 12px;
   padding: 11px 17px;
-  color: #acd6b7;
-  background: #2c4434;
-  border-bottom: 1px solid #41674b;
+  border-bottom: 1px solid var(--stroke-strong);
   font-size: 12px;
   line-height: 1.6;
   max-height: 120px;
   overflow: auto;
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: var(--success);
 }
 .banner button {
   padding: 2px;
 }
 .banner.error {
-  background: #50362c;
-  color: #f0bca3;
-  border-color: #6a4a37;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger);
 }
 .environmentPanel {
   position: fixed;
@@ -681,13 +655,13 @@
   width: 370px;
   max-width: calc(100vw - 30px);
   padding: 22px;
-  background: #29392d;
-  border: 1px solid #58765e;
+  background: var(--surface-3);
+  border: 1px solid var(--text-dim);
   border-radius: 10px;
   box-shadow: 0 10px 50px #0008;
 }
 .environmentPanel > p {
-  color: #a1bca8;
+  color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.7;
 }
@@ -695,21 +669,21 @@
   display: flex;
   justify-content: space-between;
   padding: 12px 0;
-  border-bottom: 1px solid #405745;
+  border-bottom: 1px solid var(--stroke-strong);
   font-size: 12px;
 }
 .environmentPanel > div > strong {
   font-size: 11px;
-  color: #afcbb6;
+  color: var(--text-secondary);
   font-weight: 500;
 }
 .preview {
   position: fixed;
   inset: 25px;
   z-index: 40;
-  border: 1px solid #789a7c;
-  background: #182a1d;
-  box-shadow: 0 0 0 100vmax #07130dcc;
+  border: 1px solid var(--text-muted);
+  background: var(--surface-1);
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--canvas) 80%, transparent);
   display: flex;
   flex-direction: column;
   border-radius: 10px;
@@ -724,7 +698,7 @@
 }
 .preview span {
   font-size: 11px;
-  color: #a7c0ad;
+  color: var(--text-secondary);
 }
 .preview a {
   margin-left: auto;
@@ -734,15 +708,15 @@
   width: 100%;
   height: 100%;
   border: 0;
-  background: #f4f3ee;
+  background: var(--accent-text);
 }
 .loading {
   height: 100vh;
   display: grid;
   place-content: center;
   gap: 15px;
-  background: #1c2720;
-  color: #c4d7ca;
+  background: var(--surface-1);
+  color: var(--text-secondary);
   text-align: center;
 }
 .loading strong {
@@ -753,13 +727,13 @@
 }
 .loading button {
   padding: 12px;
-  background: #a5c4ad;
+  background: var(--text-secondary);
   border: 0;
   border-radius: 5px;
 }
 .app button:focus-visible,
 .app a:focus-visible {
-  outline: 2px solid #deb48b;
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 @keyframes pulse {
@@ -880,10 +854,6 @@
   width: 125px;
   height: 78px;
 }
-.toolbar > div:first-child {
-  flex: 1;
-  max-width: 420px;
-}
 .environmentPanel code {
   display: block;
   font-size: 10px;
@@ -911,30 +881,30 @@
   padding: 8px;
   font-size: 11px;
   line-height: 1.6;
-  background: #1f2922;
-  border-color: #82744f;
+  background: var(--surface-2);
+  border-color: var(--accent);
   cursor: text;
 }
 .goalEditor {
   padding: 12px;
-  border: 1px solid #536447;
+  border: 1px solid var(--stroke-strong);
   border-radius: 6px;
   margin: 18px 0;
-  background: #29372c;
+  background: var(--surface-3);
 }
 .goalEditor small {
   font: 9px var(--mono);
-  color: #b5c6a9;
+  color: var(--text-secondary);
 }
 .goalEditor p {
   font-size: 11px;
   line-height: 1.7;
   margin: 8px 0 12px;
-  color: #c4d5c4;
+  color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
 .goalEditor button {
-  border: 1px solid #7a825e;
+  border: 1px solid var(--text-dim);
   font-size: 11px;
   width: 100%;
 }
@@ -943,22 +913,19 @@
   flex: 1;
   min-width: 0;
 }
-.ports > div > div {
-  position: relative;
-}
 .node.running {
-  border-color: #e9b362;
-  background: #374031;
+  border-color: var(--accent);
+  background: var(--accent-soft);
   box-shadow:
-    0 0 0 2px #e9b36277,
-    0 0 26px #dca94d22;
+    0 0 0 2px #4f8cff55,
+    0 0 24px #4f8cff1a;
 }
 .node.failed {
-  border-color: #dc8c79;
-  background: #3b2c29;
+  border-color: var(--danger);
+  background: var(--danger-soft);
 }
 .node.succeeded {
-  border-color: #6e9e7e;
+  border-color: var(--success);
 }
 .nodeRunBadge {
   position: absolute;
@@ -969,24 +936,25 @@
   gap: 5px;
   padding: 5px 8px;
   border-radius: 5px;
-  background: #e9b362;
-  color: #20291d;
   font: 9px var(--mono);
-  box-shadow: 0 2px 8px #141e1270;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--surface-0) 43.9%, transparent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .nodeExecution {
   min-height: 32px;
   margin-top: 8px;
-  border-top: 1px solid #50604a66;
+  border-top: 1px solid
+    color-mix(in srgb, var(--stroke-strong) 40%, transparent);
   padding-top: 7px;
 }
 .nodeExecution strong {
   display: block;
   font: 9px var(--mono);
-  color: #c4d2be;
+  color: var(--text-secondary);
 }
 .node.running .nodeExecution strong {
-  color: #f5d59a;
+  color: var(--accent-text);
 }
 .node.failed .nodeExecution strong {
   color: #f3b4a5;
@@ -997,7 +965,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 9px;
-  color: #a9bdac;
+  color: var(--text-secondary);
   margin-top: 5px;
 }
 .runProgress {
@@ -1005,7 +973,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 14px 0 6px;
-  color: #edc38b;
+  color: var(--accent-text);
 }
 .runProgress > div {
   flex: 1;
@@ -1021,13 +989,13 @@
 .runProgress span {
   display: block;
   font: 10px/1.7 var(--mono);
-  color: #b2c4af;
+  color: var(--text-secondary);
   margin: 5px 0;
 }
 .runProgress progress {
   width: 100%;
   height: 6px;
-  accent-color: #edbd70;
+  accent-color: var(--accent-text);
 }
 .logHeading {
   display: flex;
@@ -1035,15 +1003,11 @@
   align-items: center;
   margin-top: 12px;
   font: 9px var(--mono);
-  color: #a6bca9;
+  color: var(--text-secondary);
 }
 .logHeading button {
   font-size: 10px;
   padding: 3px;
-}
-.log {
-  min-height: 90px;
-  margin-top: 7px;
 }
 .spin {
   animation: workingSpin 1.2s linear infinite;
@@ -1067,10 +1031,10 @@
   padding: 3px 0;
   margin: -3px 0 7px;
   font-size: 9px;
-  color: #c2c9a2;
+  color: var(--text-secondary);
 }
 .resetGoal {
   width: 100%;
-  border: 1px solid #7a825e;
+  border: 1px solid var(--text-dim);
   font-size: 11px !important;
 }

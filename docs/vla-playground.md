@@ -8,7 +8,7 @@ and dataset export use the same workflow system.
 
 ## Try the robot immediately
 
-Start `./robogo` from a checkout, or install the Python package and run `robogo`.
+Start `./robogogogo` from a checkout, or install the Python package and run `robogogogo`.
 Open `http://127.0.0.1:8765/workbench/`.
 
 Open **Workflows** in the left sidebar. Choose **Watch a real pretrained VLA rollout**, then **Run workflow** and

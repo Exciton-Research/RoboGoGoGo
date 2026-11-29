@@ -4,9 +4,6 @@ import runpy
 from pathlib import Path
 
 import numpy as np
-import pytest
-
-from robogogogo.studio.schemas import PlanTask
 
 BENCH = runpy.run_path(str(Path(__file__).parent / "fixtures/structural_handover.py"))
 
@@ -53,14 +50,6 @@ def test_structural_envelope_contains_all_nodes_and_pose_setter_moves_nodes():
     np.testing.assert_allclose(bound[3], points.min(0))
     np.testing.assert_allclose(bound[4], points.max(0))
     assert session.payload_model is None
-
-
-def test_structural_task_requires_material():
-    with pytest.raises(ValueError, match="deformable material"):
-        PlanTask(kind="handover", structural_dynamics=True)
-    assert PlanTask(
-        kind="handover", structural_dynamics=True, object_material="soft_foam"
-    ).structural_dynamics
 
 
 def test_lifted_elastomer_handover_retains_connected_object():

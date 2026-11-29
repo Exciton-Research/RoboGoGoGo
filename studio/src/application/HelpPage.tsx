@@ -94,14 +94,6 @@ export default function HelpPage() {
             </p>
           </article>
           <article className={styles.answer}>
-            <h3>What is the Panda example?</h3>
-            <p>
-              The standalone Panda demo is an optional scripted grasp-and-place
-              tool. It has its own object editor and recordings. It is one
-              example within the broader project.
-            </p>
-          </article>
-          <article className={styles.answer}>
             <h3>Can I leave the workbench during a run?</h3>
             <p>
               Yes. Jobs continue in the local server. Returning restores the
@@ -117,11 +109,10 @@ export default function HelpPage() {
           From a checkout, use the local launcher. It creates its own Python
           environment and serves the bundled frontend.
         </p>
-        <CopyCommands commands={["./robogo"]} />
+        <CopyCommands commands={["./robogogogo"]} />
         <p className={styles.secondary}>
-          The main workbench uses port 8765. The optional Panda demo uses 8766,
-          and the prototype Studio uses 8767. Each launcher also accepts{" "}
-          <code>--port</code>.
+          The workbench uses port 8765. Use <code>--port</code> to choose
+          another port, or run <code>make robogogogo PORT=8876</code>.
         </p>
       </section>
       <section className={styles.section}>

@@ -4,9 +4,9 @@
   display: flex;
   align-items: center;
   gap: 30px;
-  background: #202823;
-  border-bottom: 1px solid #3a463e;
-  color: #e5ede7;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--stroke);
+  color: var(--text);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -18,7 +18,7 @@
   white-space: nowrap;
 }
 .brand span {
-  color: #e4a378;
+  color: var(--accent);
 }
 .navigation nav {
   display: flex;
@@ -29,14 +29,14 @@
 .navigation nav a {
   padding: 11px 13px;
   border-radius: 6px;
-  color: #b9c9be;
+  color: var(--text-secondary);
   font-size: 14px;
   white-space: nowrap;
 }
 .navigation nav a:hover,
 .navigation nav a[aria-current] {
-  background: #34483b;
-  color: #f0f6f1;
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 .navigationMeta {
   margin-left: auto;
@@ -46,7 +46,7 @@
 }
 .service {
   font-size: 12px;
-  color: #a7b9ad;
+  color: var(--text-secondary);
 }
 .source {
   padding: 8px;
@@ -54,7 +54,7 @@
 }
 .activeRuns {
   font-size: 13px;
-  color: #f1ca8e;
+  color: var(--accent-text);
   white-space: nowrap;
 }
 .menuButton {
@@ -64,8 +64,8 @@
 }
 .page {
   min-height: calc(100dvh - var(--application-nav-height));
-  background: #19221d;
-  color: #e5eee7;
+  background: var(--surface-1);
+  color: var(--text);
   padding: 42px max(24px, calc((100vw - 1200px) / 2)) 64px;
   font-size: 16px;
   line-height: 1.6;
@@ -96,7 +96,7 @@
 .page button:focus-visible,
 .navigation a:focus-visible,
 .navigation button:focus-visible {
-  outline: 2px solid #efb37d;
+  outline: 2px solid var(--accent-text);
   outline-offset: 3px;
 }
 .intro {
@@ -104,19 +104,19 @@
   margin-bottom: 36px;
 }
 .intro > p {
-  color: #b6c7bc;
+  color: var(--text-secondary);
   max-width: 70ch;
 }
 .eyebrow {
   font: 12px var(--mono);
   letter-spacing: 1.5px;
-  color: #dbb88e;
+  color: var(--accent-text);
 }
 .section {
   margin-top: 40px;
 }
 .section > p {
-  color: #b6c7bc;
+  color: var(--text-secondary);
   max-width: 75ch;
 }
 .grid {
@@ -128,12 +128,12 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .card {
-  border: 1px solid #425448;
+  border: 1px solid var(--stroke-strong);
   border-radius: 10px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: #243229;
+  background: var(--surface-2);
   min-width: 0;
 }
 .card > img {
@@ -141,7 +141,7 @@
   height: 180px;
   display: block;
   object-fit: cover;
-  border-bottom: 1px solid #425448;
+  border-bottom: 1px solid var(--stroke-strong);
 }
 .cardContent {
   padding: 22px;
@@ -151,7 +151,7 @@
   flex: 1;
 }
 .cardContent p {
-  color: #bacac0;
+  color: var(--text-secondary);
   font-size: 15px;
   flex: 1;
   margin: 0;
@@ -161,7 +161,7 @@
 }
 .tag {
   font-size: 12px;
-  color: #d6c198;
+  color: var(--accent-text);
 }
 .primary,
 .secondaryButton {
@@ -175,18 +175,18 @@
   width: fit-content;
 }
 .primary {
-  background: #d6ab7c;
-  color: #18241c;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .primary:hover {
-  background: #edc294;
+  background: var(--accent-hover);
 }
 .secondaryButton {
-  border: 1px solid #688571;
-  color: #d4e2d8;
+  border: 1px solid var(--text-dim);
+  color: var(--text);
 }
 .secondaryButton:hover {
-  background: #344c3c;
+  background: var(--stroke);
 }
 .actions {
   display: flex;
@@ -195,7 +195,7 @@
   align-items: center;
 }
 .breadcrumb {
-  color: #b6cbbd;
+  color: var(--text-secondary);
   font-size: 14px;
   display: inline-block;
   margin-bottom: 24px;
@@ -203,18 +203,18 @@
 .setup,
 .connection {
   max-width: 900px;
-  border: 1px solid #465f4d;
+  border: 1px solid var(--stroke-strong);
   padding: 28px;
   border-radius: 10px;
-  background: #223228;
+  background: var(--surface-2);
 }
 .setup > p {
-  color: #bdcec2;
+  color: var(--text-secondary);
 }
 .commands {
   margin: 20px 0;
-  background: #152019;
-  border: 1px solid #425d49;
+  background: var(--surface-0);
+  border: 1px solid var(--stroke-strong);
   border-radius: 7px;
   padding: 16px;
 }
@@ -228,18 +228,18 @@
 .commands button {
   font-size: 14px;
   padding: 8px 12px;
-  color: #dde9df;
-  border: 1px solid #5f8069;
+  color: var(--text);
+  border: 1px solid var(--text-dim);
   border-radius: 5px;
 }
 .commands span {
   font-size: 13px;
   margin-left: 12px;
-  color: #c1d6c7;
+  color: var(--text-secondary);
 }
 .secondary {
   font-size: 14px;
-  color: #aabfb0;
+  color: var(--text-secondary);
   margin: 18px 0 0;
 }
 .steps {
@@ -249,7 +249,7 @@
   padding: 0 0 18px 7px;
 }
 .steps p {
-  color: #b5c8bb;
+  color: var(--text-secondary);
   margin: 5px 0 0;
 }
 .helpGrid {
@@ -259,10 +259,10 @@
 }
 .answer {
   padding: 20px 0;
-  border-top: 1px solid #3a4b40;
+  border-top: 1px solid var(--stroke);
 }
 .answer p {
-  color: #b9cbbf;
+  color: var(--text-secondary);
   margin-bottom: 0;
 }
 .prototypeLinks {
@@ -273,7 +273,7 @@
 }
 .prototypeLinks a {
   padding: 9px 13px;
-  border: 1px solid #526d5c;
+  border: 1px solid var(--stroke-strong);
   border-radius: 5px;
   font-size: 14px;
 }
@@ -314,8 +314,8 @@
     left: 0;
     right: 0;
     height: auto;
-    background: #24342a;
-    border-bottom: 1px solid #58725f;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--text-dim);
     padding: 10px 14px;
   }
   .navigation nav.open {

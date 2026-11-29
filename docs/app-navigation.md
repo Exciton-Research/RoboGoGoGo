@@ -1,72 +1,48 @@
-# App navigation and local services
+# Application navigation
 
-RoboGoGoGo opens the general robotics workbench at `/workbench/`. Shared
-navigation is available on every app page:
+Start `./robogogogo` or `make robogogogo` from a checkout. An installed Python
+package provides the `robogogogo` command. All three open the same application
+at `http://127.0.0.1:8765/workbench/`.
 
-- **Workbench:** left settings, center React Flow graph, right robot scene.
-- **Robots & assets:** scene/object library within the current workspace.
+- **Workbench:** settings on the left, React Flow graph in the center, robot scene on the right.
+- **Robots & assets:** native scene and object library within the current workspace.
 - **Runs:** jobs, logs, recordings and exports.
-- **Examples:** recorded rollouts, motion checks, local model workflows,
-  data collection, and optional Panda/prototype tools.
+- **Examples:** recorded VLA, motion check, local OpenVLA and data collection workflows.
 - **Help:** first-run steps, controller explanations and setup guides.
 
 Robots & assets and Runs keep the editor open. Jobs run in the Python service.
 Leaving for Examples or Help does not cancel them; returning restores the selected
 job, logs, cancel control and camera updates. The header links to active jobs.
-Draft changes flush to browser storage on navigation, including recent edits
+Draft edits flush to browser storage on navigation, including recent changes
 that precede the normal save debounce.
 
-Example cards open a starter graph for review. They do not start installation,
-download a model, or execute a run. A `?template=` link is consumed once so a
-later refresh preserves edits instead of resetting the graph.
+Example cards open a starter graph for review. They do not install environments,
+download a model or execute a run. A `?template=` link is consumed once so a later
+refresh preserves edits instead of resetting the graph.
 
-## Local services
+The frontend reads `/api/app` for application details and active-run navigation.
+This endpoint does not create a simulator or load a model. The Python package
+includes the frontend archive, so running the app does not require Node.js.
 
-The interfaces share navigation and the packaged frontend. Native backends stay
-with their own local services:
-
-| Service | Launcher | Default port | Home |
-|---|---|---|---|
-| Main workbench | `robogo` | 8765 | `/workbench/` |
-| Standalone Panda | `robogogogo-demo` | 8766 | `/examples/panda/` |
-| Prototype Studio | `robogogogo-studio` | 8767 | `/simulation/` |
-
-Every launcher accepts `--port`; explicit custom ports remain supported. Before
-0.9 all three defaulted to 8765. Separate defaults let them run alongside one
-another. Root URLs redirect to each service's own home.
-The setup page starts the small prototype simulation with `JAX_PLATFORMS=cpu`
-so it leaves the GPU available for policy inference.
-
-The frontend reads `/api/app` before mounting tools that need a service's APIs.
-This endpoint does not create a simulator or load a model. An unavailable tool
-shows its launch commands and address. Its page does not poll unavailable Panda,
-prototype, telemetry or execution APIs. Panda availability also checks whether
-its native packages are installed.
-
-The Panda service retains its object library, import controls and recordings.
-The prototype retains `/simulation/`, `/workflow/`, `/hardware/` and `/execution/`.
-These are optional reference-design tools. Their workflow overview is distinct
-from the general workbench's node graph.
-
-## Start an optional tool
-
-Use a local Python virtual environment. The pages include optional dependency
-and explicit asset setup commands. See [Panda setup](demo.md) and
-[prototype setup](installation.md). Complete Python packages include the frontend;
-only frontend development/builds need Node.js. A clean Git/Python install uses
-the tracked UI archive for all three services, extracting it into the local
-workspace when generated frontend files are absent.
-
-Run directories, model caches, episode formats and workflow JSON remain unchanged.
-This organization does not add policy architectures or make a scripted example
-follow arbitrary language goals.
-
-For remote use, forward each service you start, for example:
+## Commands
 
 ```sh
-ssh -L 8765:127.0.0.1:8765 -L 8766:127.0.0.1:8766 -L 8767:127.0.0.1:8767 your-server
+make robogogogo PORT=8876 ARGS="--no-browser"
+make setup
+make check
+make help
 ```
 
-Then use the corresponding localhost address in your browser.
+Run `robogogogo --help` for launcher options. For a remote server, forward its
+port, for example `ssh -L 8765:127.0.0.1:8765 your-server`.
 
-![Examples grouped into workbench workflows and optional standalone tools](images/application-examples.png)
+## Migration
+
+The application command changed from `robogo` to `robogogogo` in 0.10. The
+standalone Panda and Mobile Duo prototype apps, launchers and pages were removed.
+Panda remains a robot choice in the native simulator integrations. Use the
+workbench for all current policy evaluation and data collection workflows.
+
+Existing workbench jobs, workflow JSON, recordings and model caches retain their
+locations and formats. Historical validation records describe their recorded
+versions and do not advertise current application features.

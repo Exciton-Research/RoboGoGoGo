@@ -6,14 +6,12 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
 
 from robogogogo import spatial as sp
 from robogogogo.control import inverse_kinematics_targets
 from robogogogo.embodiment import resolve_arms
 from robogogogo.robot.cameras import mounted_rig, world_camera_pose
 from robogogogo.robot.mobile_design import mobile_arm_definitions, mobile_dual_arm_urdf, mobile_home
-from robogogogo.studio.api import create_app
 from robogogogo.urdf import loads
 
 
@@ -95,32 +93,6 @@ def test_arm_only_ik_does_not_drive_base_torso_or_wheels(model):
     frozen = np.flatnonzero(np.asarray(mask) == 0)
     np.testing.assert_array_equal(q[frozen], model.home[frozen])
     assert np.max(error) < 0.005
-
-
-def test_default_studio_mobile_postures_dynamics_checkpoint_and_task_boundary(tmp_path):
-    with TestClient(create_app(project_dir=tmp_path)) as client:
-        snapshot = client.get("/api/snapshot").json()
-        assert snapshot["model"]["scene"] == "mobile_dual_arm"
-        assert snapshot["model"]["dof"] == 31
-        assert [len(a["joint_indices"]) for a in snapshot["model"]["arms"]] == [7, 7]
-        assert len(snapshot["episode"]["cameras"]) == 4
-        result = client.post("/api/command", json={"op": "posture", "posture": "low"})
-        result.raise_for_status()
-        goal = result.json()["state"]["goal"]
-        assert goal != snapshot["state"]["q"]
-        client.post("/api/command", json={"op": "step"}).raise_for_status()
-        after = client.post("/api/command", json={"op": "step"}).json()
-        assert np.isfinite(after["state"]["q"]).all()
-        assert after["state"]["q"] != snapshot["state"]["q"]
-        assert client.post("/api/projects", json={"name": "Mobile concept"}).status_code == 422
-        after = client.post("/api/command", json={"op": "cancel_plan"}).json()
-        saved = client.post("/api/projects", json={"name": "Mobile concept"}).json()
-        project = saved["project"]
-        assert all(a["root"] for a in project["arms"])
-        restored = client.post(f"/api/projects/{project['id']}/load").json()
-        np.testing.assert_allclose(restored["state"]["goal"], after["state"]["goal"])
-        blocked = client.post("/api/tasks/plan", json={"kind": "handover"})
-        assert blocked.status_code in (404, 405)
 
 
 def test_compact_humanlike_shoulder_has_coincident_three_axes(model):

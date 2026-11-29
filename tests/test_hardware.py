@@ -4,8 +4,6 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
-from fastapi.testclient import TestClient
-from fixtures.api import create_app
 
 from robogogogo.hardware import CameraSample, HardwareService, JointSample, SDKBackend
 from robogogogo.hardware.ros2 import ROS2Backend, camera_sample, joint_sample
@@ -142,39 +140,6 @@ def test_ros_converters_keep_names_timestamps_and_missing_velocity():
         )
     with pytest.raises(ValueError):
         ROS2Backend(cameras={"bad/name": "/camera"})
-
-
-def test_hardware_api_is_read_only_and_separate_from_simulation(tmp_path):
-    feed = Feed()
-    app = create_app(project_dir=tmp_path, hardware_backends={"lab_robot": lambda: feed})
-    with TestClient(app) as client:
-        before = client.get("/api/snapshot").json()
-        assert client.get("/api/hardware").json()["backends"] == ["lab_robot"]
-        assert client.post("/api/hardware/connect", json={"backend": "unknown"}).status_code == 422
-        assert (
-            client.post("/api/hardware/connect", json={"backend": "lab_robot"}).status_code == 200
-        )
-        feed.sink.joints(joint())
-        feed.sink.camera(camera())
-        feed.sink.camera(camera(name="wrist_right"))
-        state = client.get("/api/hardware").json()
-        assert len(state["cameras"]) == 2 and state["joints"]["position"] == [0.1, -0.2]
-        response = client.get("/api/hardware/cameras/head_left")
-        assert response.content == PNG and response.headers["cache-control"] == "no-store"
-        assert client.post("/api/hardware/act", json={}).status_code in (404, 405)
-        assert (
-            client.post(
-                "/api/hardware/connect",
-                json={"backend": "lab_robot"},
-                headers={"origin": "https://untrusted.example"},
-            ).status_code
-            == 403
-        )
-        after = client.get("/api/snapshot").json()
-        assert before["model"] == after["model"]
-        client.post("/api/hardware/disconnect", json={})
-        assert client.get("/api/hardware/cameras/head_left").status_code == 404
-    assert feed.closed
 
 
 def test_cleanup_failure_disconnects_telemetry_and_reports_fault():

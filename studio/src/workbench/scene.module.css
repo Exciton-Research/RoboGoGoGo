@@ -2,20 +2,20 @@
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  background: #222e26;
-  color: #d8e7dd;
+  background: var(--surface-2);
+  color: var(--text);
 }
 .heading {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   padding: 15px 14px;
-  border-bottom: 1px solid #3b4c40;
+  border-bottom: 1px solid var(--stroke);
   gap: 8px;
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #222e26;
+  background: var(--surface-2);
 }
 .heading > div {
   display: flex;
@@ -30,7 +30,7 @@
 }
 .heading button {
   font-size: 10px;
-  border: 1px solid #4c6655;
+  border: 1px solid var(--stroke-strong);
   padding: 6px 8px;
   white-space: nowrap;
   flex-shrink: 0;
@@ -40,12 +40,12 @@
   font: 9px var(--mono);
   padding: 4px 7px;
   border-radius: 4px;
-  background: #354b3b;
-  color: #a7c4af;
+  background: var(--stroke);
+  color: var(--text-secondary);
 }
 .live {
-  background: #407651;
-  color: #e0ffe6;
+  background: var(--success-soft);
+  color: var(--success);
 }
 .body {
   display: flex;
@@ -61,19 +61,20 @@
   max-height: 480px;
   flex-shrink: 0;
   overflow: hidden;
-  border: 1px solid #4a5f4e;
+  border: 1px solid var(--stroke-strong);
   border-radius: 7px;
-  background: #101c14;
+  background: var(--surface-0);
 }
 .controlStatus {
   padding: 12px;
-  border: 1px solid #8b7852;
+  border: 1px solid var(--accent);
   border-radius: 7px;
-  background: #353b2c;
+  background: var(--surface-2);
+  border-color: var(--stroke-strong);
 }
 .controlStatus small {
   display: block;
-  color: #bccab9;
+  color: var(--text-secondary);
   font: 9px var(--mono);
 }
 .controlStatus strong {
@@ -85,7 +86,7 @@
   font-size: 11px;
   line-height: 1.6;
   margin: 7px 0;
-  color: #c7d2c6;
+  color: var(--text-secondary);
 }
 .controlStatus > div {
   display: flex;
@@ -96,8 +97,9 @@
 .controlStatus button {
   padding: 7px 9px;
   font-size: 10px;
-  border: 1px solid #8b9275;
+  border: 1px solid var(--text-dim);
   border-radius: 4px;
+  border-color: var(--stroke-strong);
 }
 .camera > img {
   width: 100%;
@@ -110,8 +112,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: #102318e8;
-  color: #bed3c5;
+  background: color-mix(in srgb, var(--surface-0) 91%, transparent);
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   gap: 7px;
@@ -126,7 +128,7 @@
   right: 8px;
   top: 8px;
   font-size: 10px !important;
-  background: #213e2ee8 !important;
+  background: color-mix(in srgb, var(--surface-3) 91%, transparent) !important;
   width: auto !important;
   max-width: 70%;
   padding: 6px !important;
@@ -138,7 +140,7 @@
 .details small {
   font: 9px var(--mono);
   letter-spacing: 0.7px;
-  color: #95b5a0;
+  color: var(--text-muted);
 }
 .environmentName strong {
   display: block;
@@ -149,7 +151,7 @@
 }
 .environmentName span {
   font: 10px var(--mono);
-  color: #9fbcaa;
+  color: var(--text-secondary);
 }
 .goal {
   margin-top: 20px;
@@ -158,16 +160,16 @@
   font-size: 12px;
   line-height: 1.7;
   margin: 7px 0 16px;
-  color: #d0e1d6;
+  color: var(--text);
 }
 .model {
   display: flex;
   align-items: center;
   gap: 9px;
   padding: 11px;
-  border: 1px solid #45614d;
+  border: 1px solid var(--stroke-strong);
   border-radius: 5px;
-  background: #2c3d31;
+  background: var(--surface-3);
 }
 .model strong {
   display: block;
@@ -178,14 +180,14 @@
 .model span {
   display: block;
   font-size: 10px;
-  color: #9ebbab;
+  color: var(--text-muted);
   line-height: 1.6;
   margin-top: 4px;
 }
 .status {
   font-size: 10px;
   line-height: 1.7;
-  color: #97b6a2;
+  color: var(--text-muted);
   margin: 14px 0 0;
   overflow-wrap: anywhere;
 }
@@ -196,14 +198,14 @@
   display: block;
   font: 10px var(--mono);
   line-height: 1.7;
-  color: #a8cbb6;
+  color: var(--text-secondary);
   margin-top: 7px;
   overflow-wrap: anywhere;
 }
 .override {
   font-size: 11px;
   line-height: 1.5;
-  color: #d9b288;
+  color: var(--warning);
 }
 .placeholder {
   height: 100%;
@@ -214,7 +216,7 @@
   gap: 12px;
   padding: 20px;
   text-align: center;
-  color: #91b39c;
+  color: var(--text-muted);
 }
 .placeholder strong {
   font-size: 14px;
@@ -232,12 +234,12 @@
   align-items: center;
   gap: 8px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #405744;
+  border-bottom: 1px solid var(--stroke-strong);
   font-size: 10px;
   flex-wrap: wrap;
 }
 .replay button {
-  border: 1px solid #62826d;
+  border: 1px solid var(--text-dim);
   font-size: 10px;
   white-space: nowrap;
   padding: 7px !important;
@@ -247,7 +249,7 @@
   flex: 1;
   min-width: 60px;
   width: 60px;
-  accent-color: #aacaae;
+  accent-color: var(--text-secondary);
 }
 .replay select {
   font-size: 10px !important;
@@ -255,12 +257,13 @@
 }
 .goalReached {
   padding: 8px 10px;
-  color: #d6f9df;
-  background: #3f694b;
-  border: 1px solid #6b9977;
+  border: 1px solid var(--text-dim);
   border-radius: 4px;
   font-size: 11px;
   margin: 10px 0;
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: var(--success);
 }
 @media (max-width: 1200px) {
   .heading {
@@ -288,9 +291,10 @@
 
 .frameStatus {
   font: 10px/1.6 var(--mono);
-  color: #b7d9bd;
-  border: 1px solid #44624b;
+  border: 1px solid var(--stroke-strong);
   border-radius: 4px;
   padding: 8px 10px;
-  background: #263c2c;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: var(--accent);
 }

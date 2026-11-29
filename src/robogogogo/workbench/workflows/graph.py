@@ -12,34 +12,34 @@ from ..contracts import TaskConfig
 SCHEMA = "robogogogo-workflow-v1"
 # Port names are also their artifact types; one value per input.
 NODES = {
-    "goal": dict(name="Goal", inputs=[], outputs=["goal"], color="#c5ae78"),
-    "model": dict(name="Load VLA model", inputs=[], outputs=["model"], color="#b194d4"),
+    "goal": dict(name="Goal", inputs=[], outputs=["goal"], color="#e7b567"),
+    "model": dict(name="Load VLA model", inputs=[], outputs=["model"], color="#b7a3ff"),
     "adapter": dict(
         name="Robot action adapter",
         inputs=["model", "task", "goal"],
         optional_inputs=["goal"],
         outputs=["policy"],
-        color="#c1a679",
+        color="#73bcec",
     ),
-    "viewer": dict(name="Robot viewer", inputs=["scene"], outputs=["viewer"], color="#7da58b"),
-    "task": dict(name="Robot & environment", inputs=[], outputs=["task", "scene"], color="#678cba"),
+    "viewer": dict(name="Robot viewer", inputs=["scene"], outputs=["viewer"], color="#72bbdb"),
+    "task": dict(name="Robot & environment", inputs=[], outputs=["task", "scene"], color="#76a9ff"),
     "policy": dict(
         name="Robot policy",
         inputs=["goal"],
         optional_inputs=["goal"],
         outputs=["policy"],
-        color="#b194d4",
+        color="#b7a3ff",
     ),
     "rollout": dict(
         name="Run simulation",
         inputs=["task", "policy"],
         outputs=["run", "episodes"],
-        color="#db9267",
+        color="#4f8cff",
     ),
-    "sample": dict(name="Recorded sample", inputs=[], outputs=["run", "episodes"], color="#7da58b"),
-    "report": dict(name="Inspect episode", inputs=["run"], outputs=["report"], color="#7da58b"),
+    "sample": dict(name="Recorded sample", inputs=[], outputs=["run", "episodes"], color="#72bbdb"),
+    "report": dict(name="Inspect episode", inputs=["run"], outputs=["report"], color="#72bbdb"),
     "dataset": dict(
-        name="Export LeRobot", inputs=["episodes"], outputs=["dataset"], color="#c5ab64"
+        name="Export LeRobot", inputs=["episodes"], outputs=["dataset"], color="#b9a4f5"
     ),
 }
 
@@ -145,7 +145,9 @@ def validate_graph(value):
                 raise ValueError(f"{identity}: policy timeout must be between 1 and 3600 seconds")
             policy = params.setdefault("kind", "zero")
             if policy not in ("motion", "zero", "random", "python", "lerobot"):
-                raise ValueError(f"{identity}: choose motion, zero, random, Python or LeRobot policy")
+                raise ValueError(
+                    f"{identity}: choose motion, zero, random, Python or LeRobot policy"
+                )
             if policy == "python" and not re.fullmatch(
                 r"[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*:[a-zA-Z_]\w*", params.get("factory", "")
             ):
@@ -249,6 +251,7 @@ def validate_graph(value):
 
 def templates():
     examples = {p["id"]: p["config"]["instruction"] for p in presets()}
+
     def node(identity, node_type, x, y, **params):
         return dict(id=identity, type=node_type, position=dict(x=x, y=y), parameters=params)
 

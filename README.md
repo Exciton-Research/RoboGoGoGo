@@ -14,13 +14,13 @@ Install directly from this repository:
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git'
-robogo
+robogogogo
 ```
 
 Or, from a checkout, run one command:
 
 ```sh
-./robogo
+./robogogogo
 ```
 
 The checkout launcher creates its own local environment. Both methods open
@@ -74,7 +74,7 @@ current stage, elapsed time and simulation steps, with logs opened automatically
 Native camera frames update during execution; recorded playback is also available
 after the run.
 
-`robogo --no-browser` prints the URL for remote/server use; `--port` changes the
+`robogogogo --no-browser` prints the URL for remote/server use; `--port` changes the
 port and `--workspace` changes where runs, environments and downloads are stored.
 See [the visual workflow guide](docs/visual-workflows.md) for policy integration,
 installation details, data locations, and current scope.
@@ -200,31 +200,25 @@ requirements differ. Dataset exports keep each robot and control contract
 separate. The [full workflow](docs/platform.md) explains model integration,
 custom backends, inspection, and verification.
 
-## Optional standalone examples
+## Make commands
 
-The main application is the general-purpose workflow workbench. These additional
-interfaces are available under **Examples** and use separate local services:
+From this checkout:
 
-| Tool | Launcher | Default address |
-|---|---|---|
-| Workflow workbench | `robogo` | `http://127.0.0.1:8765/workbench/` |
-| Standalone Panda demo | `robogogogo-demo` | `http://127.0.0.1:8766/examples/panda/` |
-| RG Mobile Duo prototype Studio | `robogogogo-studio` | `http://127.0.0.1:8767/simulation/` |
+```sh
+make robogogogo  # Prepare the local environment and launch the workbench
+make setup       # Prepare the local environment without starting a server
+make check       # Show installed simulator/model environments
+make help        # List commands and options
+```
 
-Every launcher accepts `--port`. Existing explicit ports and prototype URLs
-(`/simulation/`, `/workflow/`, `/hardware/`, `/execution/`) remain supported.
-A page explains which optional service to start when its backend is unavailable.
-It does not try to run against an unrelated backend.
+`make run` and `make workbench` are aliases. Set `PORT=8876` to change the port,
+or `ARGS="--no-browser"` for a server session. Set `PYTHON=/path/to/python3.12`
+to choose an interpreter. The checkout launcher manages its environment locally.
 
-**Standalone Panda demo:** scripted contact-based grasping, nine textured YCB
-objects, local object imports, manual controls, recording and replay. Optional
-OWLv2 supplies object detection; the grasping controller is scripted. See the
-[demo guide](docs/demo.md) and [simulation video](docs/videos/panda-grasp-place.mp4).
-
-**RG Mobile Duo prototype:** the earlier reference mobile dual-arm design,
-JAX simulation, read-only telemetry, and command-lifecycle tests. It is a design
-and integration workspace; the physical robot has not been commissioned. See
-the [prototype guide](docs/prototype-studio.md) and [optional tool setup](docs/installation.md).
+The application and installed command are both **robogogogo**. The earlier
+standalone Panda demo and Mobile Duo prototype apps have been removed. Panda
+robot scenes remain available through the general simulator integrations.
+Existing workbench workspaces, recordings and downloaded model caches are preserved.
 
 ## Guides
 
@@ -235,8 +229,6 @@ the [prototype guide](docs/prototype-studio.md) and [optional tool setup](docs/i
 - [Local VLA models and robot conversion](docs/vla-playground.md)
 - [Policy integration and datasets](docs/platform.md)
 - [Simulator integrations and native requirements](docs/integrations.md)
-- [Optional standalone Panda example](docs/demo.md)
-- [Optional prototype Studio](docs/prototype-studio.md)
 
 ## Development
 
@@ -258,7 +250,7 @@ Python frontend. Run the relevant Python/frontend checks and
 
 The project's original source code, documentation, screenshots, and robot design
 assets are licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for the project
-notice and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for Studio's upstream
+notice and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the frontend's upstream
 software and font licenses. Third-party materials retain their own licenses;
 vendor product references do not grant rights to vendor trademarks or CAD.
 

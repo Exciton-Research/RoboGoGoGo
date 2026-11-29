@@ -19,7 +19,7 @@ def main():
     env = os.environ.copy()
     env.update(TMPDIR=str(cache / "tmp"), PIP_CACHE_DIR=str(cache / "pip-cache"))
     signature = hashlib.sha256((root / "pyproject.toml").read_bytes()).hexdigest()
-    marker = environment / ".robogo-installed"
+    marker = environment / ".robogogogo-installed"
     if not python.is_file():
         print("Creating a local RoboGoGoGo environment…", flush=True)
         subprocess.run([sys.executable, "-m", "venv", str(environment)], check=True, env=env)

@@ -1,10 +1,12 @@
 # Articulated mobile dual-arm reference design
 
-For installation and an illustrated tour of the controls, start with the
-[installation guide](installation.md) and [Studio walkthrough](getting-started.md).
+For library development, start with the
+[library development guide](development.md). The earlier standalone prototype
+app has been removed; this document describes retained reference geometry and
+numerical libraries.
 The supported robot revision is `engineering-11`; sections explicitly labeled
 with earlier engineering revisions below are historical design evidence. In the
-current Studio, cable routing/electrical detail is deferred, and no validated
+reference model, cable routing/electrical detail is deferred, and no validated
 harness fit or fatigue claim is made. Earlier cable-clamp geometry and its payload
 reserve numbers must not be interpreted as current hardware qualification.
 
@@ -14,7 +16,7 @@ continuous-torque reserve, below the 15% design target. This is an unresolved
 design limit, separate from simulation collision clearance and electrical
 qualification; it does not establish dynamic or thermal payload capacity.
 
-Robogogogo now defaults to an original mobile robot concept inspired by the
+This retained numerical reference describes a mobile robot concept inspired by the
 architecture described for [DYNA Taku](https://www.dyna.co/dyna-2.1): four steerable
 wheels, an articulated lower body and two seven-joint arms. This is not Taku CAD
 or a reconstruction of its proprietary mechanism. Our torso joint layout,
@@ -22,16 +24,8 @@ dimensions, masses, inertias and limits are illustrative engineering assumptions
 
 ## Inspect the mechanism
 
-Run `python -m robogogogo.server`, open `/simulation/`, and select the Robot tab.
-The articulated mobile concept is the default scene. Choose Standing, Low or
-Reach to plan and start posture motion. Pause before editing a new pose. Torso
-joint goals allow individual torso exploration. Wheel-drive buttons command forward/reverse,
-lateral motion and yaw immediately for three simulation seconds;
-Brake requests zero wheel speed. Pause freezes time and clears the drive lease. Existing arm controls manipulate
-only the seven joints of each arm, not the shared torso or base.
-
 The generated [URDF](../examples/robots/mobile_dual_arm.urdf) contains the mechanism
-and simple visual geometry. Studio adds cosmetic shells and gripper fingers.
+and simple visual geometry.
 The generator in `robot/mobile_design.py` is the source of truth; `mobile_home`
 defines the standing posture and alternative torso configurations.
 
@@ -140,8 +134,6 @@ z = 0.22 m relative to the torso frame. Its home pose places elbows below the
 shoulders, with the forearms reaching forward. Upper-arm and forearm lengths
 remain 0.32 m and 0.28 m. The distal three-joint assembly is shortened to
 0.11 m, with corresponding COM and cylindrical inertia approximations updated.
-Studio renders smooth rounded sleeves, enclosed elbow caps and compact wrist
-cuffs instead of exposed industrial link boxes and stacked motor housings.
 These are reference-inspired proportions, not measured vendor geometry. Shells
 remain presentation geometry rather than validated collision meshes. Existing
 saved joint angles retain their names but produce the revised geometry.
@@ -153,7 +145,7 @@ The mobile Session checks both commanded joint paths and every predicted physics
 substep before committing a control tick. This covers torso presets, arm goals,
 IK solutions, recorded policy actions, restored checkpoints, and arm motion induced
 by wheel driving. Unsafe goals are rejected without replacing the current goal;
-unsafe predictions clear drive, pause Studio, and leave state, elapsed time and
+unsafe predictions clear drive, stop the numerical session, and leave state, elapsed time and
 trajectory history unchanged. Reset is required after an execution fault.
 
 Explicit capsules cover upper arms, forearms, elbow caps, compact wrists, grippers,
@@ -171,7 +163,7 @@ the depth limit is rejected. Continuous wheel angles are supported without angle
 wrapping; prismatic bounds remain finite. This checks the simulation's piecewise
 joint-space motion, not unmodeled continuous-time impacts or compliant deformation.
 
-Studio reports the closest checked capsule pair and clearance. Arm and torso goals
+The numerical guard reports the closest checked capsule pair and clearance. Arm and torso goals
 now use a bounded planner: try the direct path, then a collision-checked neutral
 retreat, then deterministic seeded RRT-Connect. The search has a 12-second budget;
 invalid endpoints or exhausted searches preserve the previous goal. Wheels, base
@@ -188,25 +180,6 @@ Recorded joint-delta policy actions retain their direct-path semantics and canno
 interrupt an active plan. They are not silently replaced with detours, which would
 mislabel the recorded actions. This planner covers arm/torso self-collision proxies,
 not unknown environmental obstacles, carried objects, navigation, or physical safety.
-
-
-### Studio control behavior
-
-Move arm, Move torso, posture and Cartesian movement buttons plan and start execution
-in one command. Wheel buttons start a three-simulation-second drive immediately.
-Pause freezes simulation and clears drive; Resume continues the arm queue. Reset
-clears faults and returns to home. An active arm plan disables wheel buttons until
-completion or cancellation. The displayed base position and speed confirm motion.
-
-The arm/torso controller now solves the coupled base/wheel acceleration before
-computing holding torques. This compensates tire-induced inertial loads rather than
-assuming a stationary base. Motor limits and independent collision/support guards
-still apply; the correction does not bypass rejected states.
-
-The three rule-based recording fixtures use checked elbow-flexion targets for this
-robot. Their position-IK baseline accepts continuous wheel-coordinate bounds but
-only commands arm joints. Debug movement ends the current recording; start a new
-episode before collecting another rule-based run.
 
 
 ## Coordinated whole-body reaching
@@ -246,20 +219,6 @@ service panels follow their actual link frames. These are illustrative rendering
 details, not a new collision mesh, measured actuator design, or manufacturing CAD.
 Camera field-of-view guidelines are visible by default and have a separate camera
 toggle in the viewport; coordinate axes are controlled independently.
-
-
-### Editing a gesture
-
-Joint and torso fields edit a pending pose. A debounced read-only preview computes
-kinematics and shows an outline over the current robot: green for a clear endpoint,
-red for a collision/support violation. An endpoint check does not prove the motion
-path is clear. Apply pose plans and executes the complete guarded path; Discard
-edits restores the current goal. Pause retains draft edits. Finish or cancel any
-active trajectory before applying a replacement pose, and let velocities settle.
-
-The draft cannot move base/wheel/head coordinates or modify the live robot,
-recordings, or controller state. Its outline is hidden from RGB/depth capture;
-recorded observations always depict the actual simulated robot.
 
 
 ## Historical engineering notes (engineering-3)
@@ -305,23 +264,6 @@ Recorded torque is delivered motor torque, excluding passive friction, at the
 last substep of each control sample. Exported drive revision and provenance
 identify these assumptions; prior robot-revision datasets are rejected.
 
-### Exterior and Engineering views
-
-Studio has explicit **Exterior** and **Engineering** buttons. Exterior displays
-removable shells over the dimensioned modules. Engineering exposes catalog
-actuators, custom output shafts, structural rails and cable passages. Structural
-rails and flange details are concept geometry, not load-qualified manufactured
-parts. Both views use the same physics transforms; there is no independent joint
-animation. RGB/depth observations retain the exterior, regardless of inspection
-mode. External cable loops remain visible in both modes and camera observations.
-
-The rear decorative grille remains removed. Module covers are fitted around the
-selected external dimensions; internal gearbox teeth are not invented from
-unknown manufacturer internals. Conservative module collision envelopes check
-adjacent drives and reject incompatible poses; containing structural shells are
-excluded from their own internal collision pairs. This does not certify every
-mechanical interface or the full nominal joint range.
-
 ### Link-mounted grouped harness (engineering-3)
 
 The former per-motor arches are replaced by three dress-pack spans per arm:
@@ -335,7 +277,7 @@ Each endpoint has an explicit host link and local anchor. Split clamps have a
 30 mm bore, and aluminum standoffs connect the fixtures to those host links. Their
 estimated masses are aggregated into the host COM and inertia with parallel-axis
 terms. Fixtures, bracket cradles and retained panel connectors share geometry
-between Studio and collision checks. The actuator-side pigtail locations still
+for the numerical reference and collision checks. The actuator-side pigtail locations still
 require vendor CAD: panel connectors must not be mistaken for verified PCB sockets.
 
 Cubic curves retain fixed length and link-attached endpoint tangents. Unreachable

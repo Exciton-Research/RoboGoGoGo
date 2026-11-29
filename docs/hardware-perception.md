@@ -1,8 +1,8 @@
 # Calibrated hardware perception
 
-See [installation](installation.md) for the local runtime and the
-[illustrated hardware screen](getting-started.md#8-understand-the-hardware-screen)
-for its initial disconnected state.
+This document describes retained Python libraries for calibrated read-only
+hardware input. The earlier prototype hardware page and HTTP routes have been
+removed; this is not a screen in the main workflow application.
 
 This path consumes real robot telemetry, camera calibration, and acquisition
 clocks. It never substitutes simulation poses or generated depth. A missing or
@@ -108,27 +108,18 @@ frames and old scene memory cannot be carried across revisions.
 
 ## Connect ROS 2 or an SDK
 
-```bash
-python -m robogogogo.server --port 8765 \
-  --ros-joints /joint_states \
-  --ros-camera head_left=/head/left/image/compressed \
-  --ros-camera head_right=/head/right/image/compressed \
-  --ros-camera wrist_left=/wrist/left/image/compressed \
-  --ros-camera wrist_right=/wrist/right/image/compressed \
-  --ros-camera-info head_left=/head/left/camera_info \
-  --ros-camera-info head_right=/head/right/camera_info \
-  --ros-camera-info wrist_left=/wrist/left/camera_info \
-  --ros-camera-info wrist_right=/wrist/right/camera_info \
-  --hardware-profile /path/robot-profile.json
-```
+Construct a `robogogogo.robot.ros2.ROS2Backend` or SDK callback backend in
+Python and register it with `HardwareService`. Supply measured profiles through
+its `perception_profiles` argument. The retired app's server flags are no longer
+available.
 
 Camera names must exactly match the profile. Binning/cropping in `CameraInfo` is
 rejected until the driver supplies an adjusted full-frame calibration. Live
 `CameraInfo` validates a profile; it never silently overwrites measured extrinsics.
 A mismatch latches a fault and invalidates memory until reconnect.
 
-SDK integrations pass `hardware_profiles={"lab_robot": profile}` alongside the
-existing `hardware_backends` factory map to `create_app`. `CalibrationProfile.load`
+SDK integrations pass `perception_profiles={"lab_robot": profile}` alongside the
+backend factory map to `HardwareService`. `CalibrationProfile.load`
 loads the profile. A custom callback backend can send `CameraInfoSample` through
 `sink.calibration`; an SDK reader using a deployment-locked profile can omit
 `require_camera_info`. Both routes use the same synchronizer and geometry checks.
@@ -221,26 +212,16 @@ No accepted depth means no invented geometry: existing memory ages and expires.
 No synchronized observations means memory is marked stale, not advanced using a
 fabricated timestamp.
 
-## Studio and downstream consumers
+## Library consumers
 
-Hardware → **Calibration & synchronization** shows revision/digest, clock/world
-frames, skew, joint/TF brackets, localization chain/health and memory epoch/reset
-reason, camera mount details, rejected/dropped samples, and
-memory uncertainty. Preview freshness and fusion readiness are separate states.
-`GET /api/hardware/scene` exports the bounded world-frame samples, per-sample
-uncertainty, confidence, last-seen times, calibration digest, and whether the current
-bundle produced depth and its `localization_epoch`. It returns HTTP 409 if the
-session is unconfigured, faulted, localization is unavailable/stale, or the scene
-is older than 0.5 s. This is a read-only geometry API, not action authorization.
+`robogogogo.robot.service.HardwareService` accepts explicitly supplied telemetry
+backends and profiles. Its `snapshot()`, `scene()` and `image()` methods expose
+validated read-only data to a caller. `close()` releases its resources. The
+caller supplies an audit directory when provenance capture is needed.
 
-Per-connection audit directories under `runs/studio/hardware/` hold the exact
-profile, URDF, digest manifest, and rotating JSONL records (10 MB × 3 files).
-Records include source image hashes/timestamps, interpolated joints, optical poses,
-localization edge brackets, world-from-base poses, memory epochs, rejection reasons,
-and memory statistics. Images are not stored: this is provenance,
-not a complete replay dataset. Archived profiles retain their original URDF path;
-use the manifest's archived URDF with the `CalibrationProfile(document, robot_xml)`
-constructor to reproduce its digest independently of that original path.
+See the hardware and perception tests for SDK contracts, calibration, clock,
+localization and invalid-input cases. No application route is supplied by these
+libraries, and read-only geometry does not authorize robot actions.
 
 ## Validation boundary
 

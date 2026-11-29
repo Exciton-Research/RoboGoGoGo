@@ -6,17 +6,11 @@ import zipfile
 from importlib.resources import files
 from pathlib import Path
 
-PACKAGED_FRONTEND = Path(__file__).parent / "web"
 REQUIRED_PAGES = (
     "index.html",
     "workbench/index.html",
     "examples/index.html",
-    "examples/panda/index.html",
     "help/index.html",
-    "simulation/index.html",
-    "workflow/index.html",
-    "hardware/index.html",
-    "execution/index.html",
 )
 
 
@@ -46,12 +40,3 @@ def static_directory(workspace):
         if not _complete(target):
             raise OSError("The bundled UI is incomplete; reinstall a complete release.")
     return target
-
-
-def frontend_directory(workspace, supplied=None):
-    """Respect explicit developer assets, otherwise use built assets or the bundle."""
-    if supplied is not None:
-        return Path(supplied)
-    if _complete(PACKAGED_FRONTEND):
-        return PACKAGED_FRONTEND
-    return static_directory(workspace)

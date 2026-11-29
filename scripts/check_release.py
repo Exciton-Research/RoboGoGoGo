@@ -1,4 +1,4 @@
-"""Inspect built Studio wheels/sdists for legal files, assets, and private-file leaks.
+"""Inspect built workbench wheels/sdists for legal files, assets, and private-file leaks.
 
 Run after `npm run build --prefix studio` and `python -m build`.
 No archive extraction, network access, or publication occurs here.
@@ -73,16 +73,19 @@ def check_metadata(data):
 def check_web(names, read, prefix):
     for page in (
         "index.html",
+        "workbench/index.html",
+        "examples/index.html",
+        "help/index.html",
+    ):
+        require(prefix + page in names, f"Missing workbench page: {prefix}{page}")
+    for retired in (
+        "examples/panda/index.html",
         "simulation/index.html",
         "workflow/index.html",
         "hardware/index.html",
         "execution/index.html",
-        "workbench/index.html",
-        "examples/index.html",
-        "examples/panda/index.html",
-        "help/index.html",
     ):
-        require(prefix + page in names, f"Missing Studio page: {prefix}{page}")
+        require(prefix + retired not in names, f"Retired standalone page in release: {retired}")
     check_legal(names, read, prefix)
     for thumbnail in ("openvla", "dual-arm", "xarm"):
         name = prefix + f"examples/{thumbnail}.jpg"
@@ -126,10 +129,33 @@ def check_wheel(path):
     with zipfile.ZipFile(path) as archive:
         names = set(archive.namelist())
         check_names(names)
+        require(
+            not any(
+                n.startswith(("robogogogo/demo/", "robogogogo/studio/"))
+                or n == "robogogogo/server.py"
+                for n in names
+            ),
+            "Retired standalone backend in wheel",
+        )
         metadata_files = [n for n in names if n.endswith(".dist-info/METADATA")]
         require(len(metadata_files) == 1, "Wheel requires exactly one METADATA file")
         metadata_name = metadata_files[0]
         check_metadata(archive.read(metadata_name))
+        import configparser
+
+        entries = configparser.ConfigParser()
+        entries.read_string(
+            archive.read(metadata_name.removesuffix("METADATA") + "entry_points.txt").decode()
+        )
+        commands = dict(entries["console_scripts"])
+        require(
+            commands
+            == {
+                "robogogogo": "robogogogo.__main__:main",
+                "robogogogo-workbench": "robogogogo.workbench.__main__:main",
+            },
+            "Unexpected public launch commands",
+        )
         check_legal(names, archive.read, metadata_name.removesuffix("METADATA") + "licenses/")
         if "robogogogo/web/index.html" in names:
             check_web(names, archive.read, "robogogogo/web/")
@@ -164,17 +190,28 @@ def check_sdist(path):
         if "src/robogogogo/web/index.html" in names:
             check_web(names, read, "src/robogogogo/web/")
         check_workflows(names, read, "src/robogogogo/workbench/workflows/")
+        require(
+            not any(
+                n.startswith(("src/robogogogo/demo/", "src/robogogogo/studio/"))
+                or n in ("src/robogogogo/server.py", "robogo", "scripts/setup.sh")
+                for n in names
+            ),
+            "Retired standalone code/launcher in source archive",
+        )
         for name in (
             "README.md",
+            "Makefile",
             "CONTRIBUTING.md",
             "SECURITY.md",
-            "scripts/setup.sh",
+            "robogogogo",
+            "scripts/launch-workbench.py",
+            "scripts/setup-workbench.sh",
             "scripts/check_release.py",
-            "studio/src/App.tsx",
+            "studio/src/workbench/WorkflowEditor.tsx",
             "studio/package-lock.json",
             "studio/scripts/generate-notices.mjs",
             "docs/installation.md",
-            "docs/getting-started.md",
+            "docs/visual-workflows.md",
             "studio/public/examples/openvla.jpg",
             "studio/public/examples/dual-arm.jpg",
             "studio/public/examples/xarm.jpg",
@@ -195,7 +232,7 @@ def main():
         for path, check in [(p, check_wheel) for p in wheels] + [(p, check_sdist) for p in sdists]:
             check(path)
             print(
-                f"Validated {path.name}: license metadata, legal notices, Studio assets, and file inventory"
+                f"Validated {path.name}: license metadata, legal notices, workbench assets, and file inventory"
             )
     except (ValueError, KeyError, OSError, zipfile.BadZipFile, tarfile.TarError) as error:
         parser.exit(1, f"Release check failed: {error}\n")

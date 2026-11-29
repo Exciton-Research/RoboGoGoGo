@@ -10,7 +10,6 @@ from robogogogo.active_perception import ActivePerception
 from robogogogo.perception import RecoveryObservation
 from robogogogo.planning import SphereObstacle
 from robogogogo.planning.motion import PlanningError
-from robogogogo.studio.schemas import PlanTask
 
 for name in ("camera_recovery", "recovery_search", "active_perception_demo"):
     filename = "active_perception" if name == "active_perception_demo" else name
@@ -92,11 +91,6 @@ def test_capture_timeout_and_view_budget_do_not_authorize_release():
         r.view.begin(m, session, world, "searching_helper")
 
 
-def test_active_perception_requires_camera_recovery():
-    with pytest.raises(ValueError, match="camera-based"):
-        PlanTask(active_perception=True)
-
-
 def test_wrist_motion_reveals_missing_grasp_flank_and_completes_recovery():
     result = DEMO.run()
     assert result["initial_grasps"] == 0
@@ -154,16 +148,6 @@ def test_motorized_head_moves_with_native_dynamics_and_preserves_arm_joints():
     assert settled
     np.testing.assert_allclose(session.state.q[:6], before[:6], atol=1e-6)
     assert np.linalg.norm(np.asarray(session.state.q)[-2:] - before[-2:]) > 0.1
-
-
-def test_motorized_studio_rig_keeps_two_arm_groups(tmp_path):
-    from fixtures.workspace import Studio
-
-    workspace = Studio(tmp_path, scene="dual_arm_head")
-    assert len(workspace.session.arms) == 2
-    assert workspace.session.model.home.shape == (14,)
-    assert all(max(arm.joint_indices) < 12 for arm in workspace.session.arms)
-    assert len(workspace.episode.cameras) == 4
 
 
 def test_camera_motion_reveals_support_behind_a_real_rendered_occluder():

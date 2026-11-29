@@ -1,7 +1,5 @@
 "use client";
 
-import { useAppRuntime } from "./AppRuntime";
-import { TOOLS } from "./navigation";
 import styles from "./application.module.css";
 
 const examples = [
@@ -44,11 +42,10 @@ const examples = [
 ];
 
 export default function ExamplesPage() {
-  const { info } = useAppRuntime();
   return (
     <main className={styles.page}>
       <section className={styles.intro}>
-        <span className={styles.eyebrow}>EXAMPLES & OPTIONAL TOOLS</span>
+        <span className={styles.eyebrow}>WORKFLOW EXAMPLES</span>
         <h1>Choose a starting point.</h1>
         <p>
           The workflow workbench is the main application. Start with a
@@ -73,36 +70,6 @@ export default function ExamplesPage() {
                   href={`/workbench/?template=${example.id}`}
                 >
                   {example.action}
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className={styles.section} aria-label="Standalone examples">
-        <h2>Standalone examples</h2>
-        <p>
-          These tools have their own local services. Their pages show setup
-          instructions when they are not available in the service you are using.
-        </p>
-        <div className={`${styles.grid} ${styles.twoColumns}`}>
-          {(["panda", "prototype"] as const).map((feature) => (
-            <article className={styles.card} key={feature}>
-              <div className={styles.cardContent}>
-                <span className={styles.tag}>
-                  {info?.features.includes(feature)
-                    ? "Available in this service"
-                    : "Optional local service"}
-                </span>
-                <h3>{TOOLS[feature].title}</h3>
-                <p>{TOOLS[feature].description}</p>
-                <a
-                  className={styles.secondaryButton}
-                  href={TOOLS[feature].path}
-                >
-                  {feature === "panda"
-                    ? "Open Panda example"
-                    : "Open prototype tools"}
                 </a>
               </div>
             </article>

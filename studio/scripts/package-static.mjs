@@ -19,7 +19,7 @@ for (const filename of legalFiles) {
 }
 await rm(destination, { recursive: true, force: true });
 await cp(source, destination, { recursive: true });
-console.log(`Next.js Studio packaged into ${destination}`);
+console.log(`Next.js frontend packaged into ${destination}`);
 
 const { spawnSync } = await import("node:child_process");
 const bundled = spawnSync(

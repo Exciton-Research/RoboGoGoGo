@@ -3,7 +3,7 @@ import RuntimeGate from "../../src/application/RuntimeGate";
 
 export default function Workbench() {
   return (
-    <RuntimeGate feature="workbench">
+    <RuntimeGate>
       <WorkflowEditor />
     </RuntimeGate>
   );

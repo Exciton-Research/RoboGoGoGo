@@ -1,0 +1,71 @@
+{
+  "schema": "robogogogo-workbench-validation-v1",
+  "version": "0.10.0",
+  "date_utc": "2026-11-29",
+  "scope": "Single application entry point, removal of retired standalone applications, Make commands, graphite/blue UI, packaging and preserved workbench workflows.",
+  "public_commands": [
+    "robogogogo",
+    "robogogogo-workbench"
+  ],
+  "ui_bundle_sha256": "e2a959be56da1bf4d8a21cfb332cb43113bd5cfdb231fcf7592016077afbf450",
+  "checks": {
+    "workbench_regressions": {
+      "passed": 87,
+      "skipped": 6,
+      "subtests_passed": 4,
+      "log": "runs/workbench/focus-main-final-tests.log"
+    },
+    "retained_library_regressions": {
+      "passed": 79,
+      "log": "runs/workbench/focus-library-tests.log"
+    },
+    "frontend_tests": {
+      "passed": 7,
+      "log": "runs/workbench/focus-ui-final-tests.log"
+    },
+    "browser": {
+      "shared_navigation": true,
+      "graphite_and_blue_theme": true,
+      "four_workbench_examples": true,
+      "standalone_apps_absent": true,
+      "library": true,
+      "help_command_renamed": true,
+      "recorded_job": "a75f1043cf994aeb97a90190e4fb23ea",
+      "recorded_steps": 86,
+      "recorded_native_success": true,
+      "selected_run_restored": true,
+      "mobile_navigation": true,
+      "page_errors": []
+    },
+    "clean_python_wheel": {
+      "version": "0.10.0",
+      "node_on_path": false,
+      "generated_frontend_present": false,
+      "public_command": "robogogogo",
+      "retired_apps_absent": true,
+      "all_main_routes": true,
+      "thumbnails": true,
+      "recorded_job": "97f5c145bd3049ab8046dfd8f1eb4ae4",
+      "recorded_steps": 86,
+      "recorded_native_success": true
+    },
+    "key_color_contrast_pairs": {
+      "text/surface": 13.15,
+      "muted/surface": 6.99,
+      "dim/canvas": 5.42,
+      "onaccent/accent": 5.81,
+      "success/successbg": 6.56
+    },
+    "typescript": "passed",
+    "production_build": "passed",
+    "local_documentation_links": "passed",
+    "make_setup_and_launch": "passed",
+    "wheel_sdist_inventory": "passed"
+  },
+  "limits": [
+    "The recorded OpenVLA check replays an existing successful episode; it is not a new policy benchmark.",
+    "The six skipped checks require optional native simulator/model dependencies or explicit opt-in.",
+    "Key text/button contrast pairs were checked; this is not an accessibility audit of every UI state.",
+    "Retained numerical and hardware libraries do not provide separate app pages. Native Panda robot integrations remain available."
+  ]
+}

@@ -3,9 +3,9 @@
   max-height: calc(100dvh - 40px);
   margin: auto;
   padding: 0;
-  color: #deebe1;
-  background: #202b24;
-  border: 1px solid #617b65;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--text-dim);
   border-radius: 12px;
   box-shadow: 0 20px 100px #0009;
 }
@@ -17,11 +17,11 @@
   margin: 0;
   padding: 12px 26px;
   font-size: 14px;
-  background: #354333;
-  color: #deebdf;
+  background: var(--surface-3);
+  color: var(--text);
 }
 .library::backdrop {
-  background: #07130edb;
+  background: color-mix(in srgb, var(--canvas) 85.9%, transparent);
 }
 .library header {
   display: flex;
@@ -29,10 +29,10 @@
   justify-content: space-between;
   gap: 20px;
   padding: 23px 26px 16px;
-  border-bottom: 1px solid #405146;
+  border-bottom: 1px solid var(--stroke);
 }
 .library header span {
-  color: #a9c2ad;
+  color: var(--text-secondary);
   font: 10px var(--mono);
   letter-spacing: 1.5px;
 }
@@ -43,12 +43,12 @@
   letter-spacing: -0.5px;
 }
 .library header p {
-  color: #9fb6a5;
+  color: var(--text-muted);
   font-size: 12px;
   margin: 0;
 }
 .library header button {
-  border: 1px solid #526a59;
+  border: 1px solid var(--stroke-strong);
   padding: 6px;
 }
 .navigation {
@@ -65,23 +65,23 @@
 }
 .navigation button {
   font-size: 12px;
-  border: 1px solid #485e4d;
+  border: 1px solid var(--stroke-strong);
   padding: 9px 15px;
 }
 .navigation button[aria-selected="true"] {
-  background: #47624c;
-  color: #eaffed;
-  border-color: #86a68a;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 .search {
   display: flex;
   align-items: center;
   gap: 9px;
   padding-left: 10px;
-  border: 1px solid #536d5b;
+  border: 1px solid var(--stroke-strong);
   border-radius: 6px;
   min-width: 270px;
-  color: #95b49e;
+  color: var(--text-muted);
 }
 .search input {
   border: 0;
@@ -95,7 +95,7 @@
   gap: 9px;
   flex-wrap: wrap;
   padding: 0 26px 13px;
-  border-bottom: 1px solid #3b5042;
+  border-bottom: 1px solid var(--stroke);
 }
 .filters select {
   width: auto;
@@ -105,7 +105,7 @@
 }
 .filters button {
   font-size: 11px;
-  color: #a8c2af;
+  color: var(--text-secondary);
 }
 .content {
   overflow: auto;
@@ -114,7 +114,7 @@
 }
 .count {
   margin: 0 0 17px;
-  color: #9cb5a2;
+  color: var(--text-muted);
   font-size: 11px;
 }
 .grid {
@@ -124,17 +124,17 @@
 }
 .card {
   min-width: 0;
-  border: 1px solid #465e4c;
+  border: 1px solid var(--stroke-strong);
   border-radius: 9px;
   overflow: hidden;
-  background: #29372d;
+  background: var(--surface-3);
   display: flex;
   flex-direction: column;
 }
 .thumbnail {
   height: 185px;
-  background: #15221a;
-  color: #839f8b;
+  background: var(--surface-1);
+  color: var(--text-muted);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -158,7 +158,7 @@
 }
 .card small {
   font: 9px var(--mono);
-  color: #aac3b0;
+  color: var(--text-secondary);
 }
 .card h3 {
   font-weight: 500;
@@ -167,30 +167,30 @@
 }
 .card p {
   font-size: 11px;
-  color: #b0c6b6;
+  color: var(--text-secondary);
   line-height: 1.7;
   margin: 0 0 12px;
 }
 .card .requirements {
-  color: #d4b896;
+  color: var(--accent-text);
   font: 9px var(--mono);
   margin-top: 12px;
 }
 .card a {
-  color: #b7d8c0;
+  color: var(--text-secondary);
   font-size: 10px;
   margin: 3px 0 14px;
 }
 .card button {
-  background: #bdd1b5;
-  color: #172c1c;
+  background: var(--text-secondary);
+  color: var(--surface-1);
   font-size: 11px;
   width: 100%;
   margin-top: auto;
   padding: 9px;
 }
 .card button:hover {
-  background: #d1e5c9;
+  background: var(--text);
 }
 .tags {
   display: flex;
@@ -201,21 +201,21 @@
 .tags span {
   font-size: 9px;
   padding: 4px 6px;
-  background: #354b3a;
-  color: #c1d8c7;
-  border: 1px solid #4f6b56;
+  background: var(--stroke);
+  color: var(--text-secondary);
+  border: 1px solid var(--stroke-strong);
   border-radius: 4px;
 }
 .library footer {
   padding: 13px 26px;
-  color: #97b39f;
+  color: var(--text-muted);
   font-size: 10px;
   line-height: 1.6;
-  border-top: 1px solid #405647;
+  border-top: 1px solid var(--stroke-strong);
 }
 .empty {
   padding: 35px 10px;
-  color: #acc5b4;
+  color: var(--text-secondary);
   text-align: center;
   font-size: 13px;
 }

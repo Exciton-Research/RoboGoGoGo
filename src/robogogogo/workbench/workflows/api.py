@@ -277,7 +277,7 @@ def create_app(*, workspace, checkout=None, static=None):
         @app.get("/workbench/")
         def missing_ui():
             return JSONResponse(
-                {"detail": "Launch ./robogo to load the bundled workflow editor."}, status_code=503
+                {"detail": "Launch ./robogogogo to load the bundled workflow editor."}, status_code=503
             )
 
     return app
