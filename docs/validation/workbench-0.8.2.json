@@ -1,0 +1,440 @@
+{
+  "schema": "robogogogo-motion-control-validation-v1",
+  "version": "0.8.2",
+  "date_utc": "2026-11-29",
+  "scope": "Visible robot motion defaults, explicit baseline/learned control selection, native action transport and complete RoboCasa asset preparation.",
+  "ui_bundle_sha256": "3edfdf1f5a44b473707e062d8d543215001500a7e35fe9c5de22b92c7e087e19",
+  "checks": {
+    "python": {
+      "passed": 89,
+      "skipped": 1,
+      "log": "runs/workbench/motion-final-tests.log"
+    },
+    "native_regressions": {
+      "passed": 6,
+      "deselected": 3,
+      "log": "runs/workbench/motion-native-tests.log"
+    },
+    "frontend_tests": {
+      "passed": 8,
+      "log": "runs/workbench/motion-ui-tests.log"
+    },
+    "browser": {
+      "scene_picker_uses_motion_check": true,
+      "zero_mode_explicit": true,
+      "motion_switch_works": true,
+      "custom_goal_preserved": true,
+      "compatible_vla_switch_works": true,
+      "freeform_goal_valid": true,
+      "xarm": {
+        "job": "0dc9d93774b741db981464e8d14b4c20",
+        "frames": 2,
+        "steps": [
+          61,
+          100
+        ],
+        "highlighted": true,
+        "native_success": false,
+        "final_step": 100,
+        "policy": {
+          "family": "motion-check",
+          "uses_instruction": false,
+          "instruction_override": "Pick up the red cube and move it to the green goal.",
+          "effective_instruction": "Pick up the red cube and move it to the green goal.",
+          "native_task_instruction": "Pick up the red cube and move it to the green goal.",
+          "success_scope": "native simulator task; user goal is not independently evaluated"
+        }
+      },
+      "dual_arm": {
+        "job": "1667abbb05ae49dc80a9eb51af24707c",
+        "frames": 5,
+        "steps": [
+          19,
+          47,
+          67,
+          91,
+          100
+        ],
+        "highlighted": true,
+        "native_success": false,
+        "final_step": 100,
+        "policy": {
+          "family": "motion-check",
+          "uses_instruction": false,
+          "instruction_override": "Try a different instruction with another robot.",
+          "effective_instruction": "Try a different instruction with another robot.",
+          "native_task_instruction": "Use both robot arms to lift the pot off the table.",
+          "success_scope": "native simulator task; user goal is not independently evaluated"
+        }
+      },
+      "openvla": {
+        "job": "69dceb7f4a314e80b01af3ac8669a7b8",
+        "frames": 57,
+        "steps": [
+          1,
+          2,
+          3,
+          5,
+          7,
+          8,
+          10,
+          11,
+          13,
+          14,
+          15,
+          16,
+          18,
+          19,
+          21,
+          23,
+          24,
+          26,
+          28,
+          29,
+          31,
+          33,
+          34,
+          36,
+          37,
+          39,
+          40,
+          41,
+          43,
+          44,
+          46,
+          48,
+          49,
+          51,
+          52,
+          54,
+          55,
+          57,
+          58,
+          60,
+          61,
+          63,
+          65,
+          67,
+          68,
+          70,
+          71,
+          73,
+          74,
+          76,
+          78,
+          79,
+          81,
+          82,
+          84,
+          85,
+          86
+        ],
+        "highlighted": true,
+        "native_success": true,
+        "final_step": 86,
+        "policy": {
+          "family": "openvla",
+          "checkpoint_revision": "962318cec55ac10993ff0f5f43eda9a270b4c873",
+          "code_repository": "openvla/openvla-7b",
+          "code_revision": "47a0ec7fc4ec123775a391911046cf33cf9ed83f",
+          "unnorm_key": "libero_spatial",
+          "device": "cuda",
+          "torch": "2.7.1+cu126",
+          "adapter": "openvla-libero-v1",
+          "uses_proprioception": false,
+          "image_conversion": "top-left agentview horizontal flip; reference JPEG/Lanczos3/0.9 center crop",
+          "action_conversion": "native OSC delta; binary gripper rescale and polarity inversion",
+          "instruction_override": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "effective_instruction": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "native_task_instruction": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "success_scope": "native simulator task; user goal is not independently evaluated"
+        }
+      },
+      "mobile": true,
+      "page_errors": []
+    },
+    "installed_browser": {
+      "installed_ui": true,
+      "unused_model_does_not_claim_control": true,
+      "openvla_scene_loads_model_workflow": true,
+      "incompatible_scene_selects_motion_check": true,
+      "custom_goal_preserved": true,
+      "baseline_goal_help_explicit": true,
+      "page_errors": []
+    },
+    "installed_wheel": {
+      "wheel": "0.8.2",
+      "node_on_path": false,
+      "job": "d6dac692b9804de685d5a6ad5c2c23c2",
+      "robot": [
+        "UR5e"
+      ],
+      "native_steps": 40,
+      "real_motion": true,
+      "state_delta": 4.721182823181152,
+      "camera_delta": 1.1527506510416667,
+      "policy_family": "motion-check",
+      "uses_instruction": false,
+      "managed_runtime_upgrade": true
+    },
+    "typescript": "passed",
+    "prettier": "passed",
+    "ruff": "passed",
+    "wheel_sdist_inventory": "passed"
+  },
+  "paired_native_motion_checks": {
+    "robot_types": [
+      "Baxter",
+      "IIWA",
+      "Jaco",
+      "Kinova3",
+      "PandaOmron",
+      "Sawyer",
+      "UR5e",
+      "fetch",
+      "panda",
+      "so100",
+      "widowxai",
+      "xarm6_robotiq"
+    ],
+    "presets": 13,
+    "episodes": 26,
+    "seed": 0,
+    "steps_per_episode": 40,
+    "comparison": "Same initial state, zero controls versus scripted motion controls; compare final native state and RGB.",
+    "results": [
+      {
+        "preset": "ur5e-lift",
+        "backend": "robosuite",
+        "status": "passed",
+        "robots": [
+          "UR5e"
+        ],
+        "steps": 40,
+        "max_abs_action": 0.14999998530980233,
+        "matched_zero_max_state_difference": 1.047961711883545,
+        "matched_zero_camera_mae": {
+          "agentview": 0.56939697265625,
+          "robot0_eye_in_hand": 12.38323974609375
+        },
+        "actions": 7,
+        "recording": "runs/workbench/motion-native-robosuite-2d0f59/ur5e-lift/motion/task-000-seed-0.zip"
+      },
+      {
+        "preset": "sawyer-stack",
+        "backend": "robosuite",
+        "status": "passed",
+        "robots": [
+          "Sawyer"
+        ],
+        "steps": 40,
+        "max_abs_action": 0.14999998530980233,
+        "matched_zero_max_state_difference": 0.9613671898841858,
+        "matched_zero_camera_mae": {
+          "agentview": 2.0538533528645835,
+          "robot0_eye_in_hand": 23.411295572916668
+        },
+        "actions": 7,
+        "recording": "runs/workbench/motion-native-robosuite-2d0f59/sawyer-stack/motion/task-000-seed-0.zip"
+      },
+      {
+        "preset": "dual-arm",
+        "backend": "robosuite",
+        "status": "passed",
+        "robots": [
+          "UR5e",
+          "Sawyer"
+        ],
+        "steps": 40,
+        "max_abs_action": 0.14999998530980233,
+        "matched_zero_max_state_difference": 1.0559319257736206,
+        "matched_zero_camera_mae": {
+          "agentview": 20.756917317708332
+        },
+        "actions": 14,
+        "recording": "runs/workbench/motion-native-robosuite-2d0f59/dual-arm/motion/task-000-seed-0.zip"
+      },
+      {
+        "preset": "iiwa-door",
+        "backend": "robosuite",
+        "status": "passed",
+        "robots": [
+          "IIWA"
+        ],
+        "steps": 40,
+        "max_abs_action": 0.14999998530980233,
+        "matched_zero_max_state_difference": 0.745027482509613,
+        "matched_zero_camera_mae": {
+          "agentview": 6.1337432861328125,
+          "robot0_eye_in_hand": 23.067835489908855
+        },
+        "actions": 7,
+        "recording": "runs/workbench/motion-native-robosuite-2d0f59/iiwa-door/motion/task-000-seed-0.zip"
+      },
+      {
+        "preset": "kinova-groceries",
+        "backend": "robosuite",
+        "status": "passed",
+        "robots": [
+          "Kinova3"
+        ],
+        "steps": 40,
+        "max_abs_action": 0.14999998530980233,
+        "matched_zero_max_state_difference": 1.4643800258636475,
+        "matched_zero_camera_mae": {
+          "agentview": 1.9923909505208333,
+          "robot0_eye_in_hand": 47.69060770670573
+        },
+        "actions": 7,
+        "recording": "runs/workbench/motion-native-robosuite-2d0f59/kinova-groceries/motion/task-000-seed-0.zip"
+      },
+      {
+        "preset": "jaco-nut",
+        "backend": "robosuite",
+        "status": "passed",
+        "robots": [
+          "Jaco"
+        ],
+        "steps": 40,
+        "max_abs_action": 0.14999998530980233,
+        "matched_zero_max_state_difference": 1.4560761451721191,
+        "matched_zero_camera_mae": {
+          "agentview": 1.6307322184244792,
+          "robot0_eye_in_hand": 20.583958943684895
+        },
+        "actions": 7,
+        "recording": "runs/workbench/motion-native-robosuite-2d0f59/jaco-nut/motion/task-000-seed-0.zip"
+      },
+      {
+        "preset": "baxter-handover",
+        "backend": "robosuite",
+        "status": "passed",
+        "robots": [
+          "Baxter"
+        ],
+        "steps": 40,
+        "max_abs_action": 0.14999998530980233,
+        "matched_zero_max_state_difference": 0.5565463900566101,
+        "matched_zero_camera_mae": {
+          "agentview": 6.964040120442708
+        },
+        "actions": 14,
+        "recording": "runs/workbench/motion-native-robosuite-2d0f59/baxter-handover/motion/task-000-seed-0.zip"
+      },
+      {
+        "preset": "maniskill-xarm",
+        "backend": "maniskill",
+        "status": "passed",
+        "robots": [
+          "xarm6_robotiq"
+        ],
+        "steps": 40,
+        "max_abs_action": 0.14999998530980233,
+        "matched_zero_max_state_difference": 0.1404723823070526,
+        "matched_zero_camera_mae": {
+          "base_camera": 4.519978841145833
+        },
+        "actions": 7,
+        "recording": "runs/workbench/motion-native-maniskill-d0df95/maniskill-xarm/motion/task-000-seed-0.zip"
+      },
+      {
+        "preset": "so100-cube",
+        "backend": "maniskill",
+        "status": "passed",
+        "robots": [
+          "so100"
+        ],
+        "steps": 40,
+        "max_abs_action": 0.14999998530980233,
+        "matched_zero_max_state_difference": 0.15989145636558533,
+        "matched_zero_camera_mae": {
+          "base_camera": 3.059270222981771
+        },
+        "actions": 6,
+        "recording": "runs/workbench/motion-native-maniskill-d0df95/so100-cube/motion/task-000-seed-0.zip"
+      },
+      {
+        "preset": "widowx-cube",
+        "backend": "maniskill",
+        "status": "passed",
+        "robots": [
+          "widowxai"
+        ],
+        "steps": 40,
+        "max_abs_action": 0.14999998530980233,
+        "matched_zero_max_state_difference": 0.14066827297210693,
+        "matched_zero_camera_mae": {
+          "base_camera": 3.1106770833333335
+        },
+        "actions": 8,
+        "recording": "runs/workbench/motion-native-maniskill-d0df95/widowx-cube/motion/task-000-seed-0.zip"
+      },
+      {
+        "preset": "fetch-cube",
+        "backend": "maniskill",
+        "status": "passed",
+        "robots": [
+          "fetch"
+        ],
+        "steps": 40,
+        "max_abs_action": 0.14999998530980233,
+        "matched_zero_max_state_difference": 0.46053454279899597,
+        "matched_zero_camera_mae": {
+          "base_camera": 3.5320943196614585
+        },
+        "actions": 13,
+        "recording": "runs/workbench/motion-native-maniskill-d0df95/fetch-cube/motion/task-000-seed-0.zip"
+      },
+      {
+        "preset": "ycb-banana",
+        "backend": "maniskill",
+        "status": "passed",
+        "robots": [
+          "panda"
+        ],
+        "steps": 40,
+        "max_abs_action": 0.14999998530980233,
+        "matched_zero_max_state_difference": 0.145414337515831,
+        "matched_zero_camera_mae": {
+          "base_camera": 6.4601084391276045
+        },
+        "actions": 8,
+        "recording": "runs/workbench/motion-native-maniskill-d0df95/ycb-banana/motion/task-000-seed-0.zip"
+      },
+      {
+        "preset": "robocasa-kitchen",
+        "backend": "robocasa",
+        "status": "passed",
+        "robots": [
+          "PandaOmron"
+        ],
+        "steps": 40,
+        "max_abs_action": 0.14999998530980233,
+        "matched_zero_max_state_difference": 2.224576711654663,
+        "matched_zero_camera_mae": {
+          "robot0_agentview_left": 41.45257568359375
+        },
+        "actions": 12,
+        "recording": "runs/workbench/motion-native-robocasa-3671b9/robocasa-kitchen/motion/task-000-seed-0.zip"
+      }
+    ]
+  },
+  "robocasa_assets": {
+    "placeholder_directory_skip_fixed": true,
+    "completed_extraction_receipts_required": true,
+    "missing_packs_installed": [
+      "fixtures_lw",
+      "objs_aigen"
+    ],
+    "download_and_extraction_progress": true,
+    "native_kitchen_rerun": "passed",
+    "log": "runs/workbench/motion-robocasa-prepare.log"
+  },
+  "limits": [
+    "Motion checks are bounded test signals that ignore the instruction. They demonstrate native simulation/control transport, not task-solving competence.",
+    "Paired native checks cover seed 0 in one representative scene per robot type, plus the dual-arm scene; they are not a full task benchmark.",
+    "The learned OpenVLA check is one seed in LIBERO Spatial task 0, completed at step 86. It does not establish goal following on unrelated tasks or robots.",
+    "Other learned policies require a matching model, robot, observation preprocessing and native controller contract.",
+    "Previously saved zero-control workflows retain their selection and show an explicit zero-control status with a motion-check switch."
+  ]
+}

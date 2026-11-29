@@ -53,6 +53,7 @@ import RobotScene from "./RobotScene";
 import SceneLibrary from "./SceneLibrary";
 import { api } from "./client";
 import { taskGoal, withDefaultGoal } from "./goals";
+import { controlSummary, openVlaWorkflow } from "./controls";
 import type {
   Artifact,
   Catalog,
@@ -514,7 +515,7 @@ function Editor() {
         : kind === "goal"
           ? { text: "Pick up the object and place it at the target." }
           : kind === "policy"
-            ? { kind: "zero" }
+            ? { kind: "motion" }
             : kind === "rollout"
               ? { steps: 40, seeds: [0] }
               : kind === "dataset"
@@ -609,7 +610,9 @@ function Editor() {
             ? "LeRobot checkpoint"
             : p.kind === "random"
               ? "Random actions · baseline"
-              : "Zero actions · baseline";
+              : p.kind === "motion"
+                ? "Motion check · ignores goal"
+                : "Zero actions · baseline";
     else if (node.data.kind === "rollout")
       subtitle = `${p.steps ?? 40} steps · ${(p.seeds as number[] | undefined)?.length ?? 1} seed(s)`;
     else if (node.data.kind === "sample")
@@ -770,6 +773,22 @@ function Editor() {
       scene.config.backend === "libero" &&
       String(scene.config.task).startsWith("libero_spatial/") &&
       JSON.stringify(scene.config.camera_size) === "[256,256]";
+    const context = taskGoal(graph, existing?.id);
+    if (
+      preset === "openvla-libero" &&
+      !hasAdapter &&
+      (!context.policy ||
+        ["motion", "zero", "random"].includes(
+          String(context.policy.parameters.kind),
+        ))
+    ) {
+      const goal =
+        context.goal && context.text !== nativeGoal(context.goal.id)
+          ? context.text
+          : String(scene.config.instruction ?? "");
+      loadGraph(openVlaWorkflow(catalog, scene.config, goal), catalog);
+      return;
+    }
     if (!existing || (hasAdapter && !compatible)) {
       const base = structuredClone(
         catalog.templates.find((t) => t.id === "policy")!.graph,
@@ -777,10 +796,12 @@ function Editor() {
       base.name = workflowName;
       base.nodes.find((n) => n.type === "task")!.parameters = { preset };
       base.nodes.find((n) => n.type === "goal")!.parameters.text =
-        scene.config.instruction;
+        context.goal && context.text !== nativeGoal(context.goal.id)
+          ? context.text
+          : scene.config.instruction;
       loadGraph(base, catalog);
       setNotice(
-        `Loaded ${scene.name}. Zero controls are selected for preview; choose a policy compatible with this robot to solve the task.`,
+        `Loaded ${scene.name} with a scripted motion check. Choose a compatible Python or LeRobot policy to follow your goal.`,
       );
     } else {
       const context = taskGoal(graph, existing.id);
@@ -814,6 +835,42 @@ function Editor() {
         ),
       );
       setSelected(existing.id);
+      setSidebarTab("settings");
+    }
+  };
+
+  const selectControl = (kind: "motion" | "openvla" | "configure") => {
+    if (active) return;
+    const task = graph.nodes.find((node) => node.type === "task");
+    const context = taskGoal(graph, task?.id);
+    if (kind === "configure") {
+      setSelected(context.policy?.id ?? null);
+      setSidebarTab("settings");
+      return;
+    }
+    remember();
+    if (kind === "openvla" && task) {
+      const config = (task.parameters.config ??
+        catalog.presets.find((value) => value.id === task.parameters.preset)
+          ?.config ??
+        {}) as Parameters;
+      clearResult();
+      loadGraph(openVlaWorkflow(catalog, config, context.text), catalog);
+    } else if (kind === "motion" && context.policy?.type === "policy") {
+      setNodes((previous) =>
+        previous.map((node) =>
+          node.id === context.policy?.id
+            ? {
+                ...node,
+                data: {
+                  ...node.data,
+                  parameters: { ...node.data.parameters, kind: "motion" },
+                },
+              }
+            : node,
+        ),
+      );
+      setSelected(context.policy.id);
       setSidebarTab("settings");
     }
   };
@@ -952,6 +1009,19 @@ function Editor() {
                           graph.nodes.some((node) => node.type === "sample") &&
                           !graph.nodes.some((node) => node.type === "rollout")
                         }
+                        goalControl={(() => {
+                          const targetId = graph.edges.find(
+                            (edge) =>
+                              edge.source === selectNode.id &&
+                              edge.target_port === "goal",
+                          )?.target;
+                          const target = graph.nodes.find(
+                            (node) => node.id === targetId,
+                          );
+                          return target?.type === "adapter"
+                            ? "openvla"
+                            : (target?.parameters.kind as string | undefined);
+                        })()}
                       />
                       {selectedRun && (
                         <div className={styles.result}>
@@ -1448,6 +1518,7 @@ function Editor() {
               setShowLog(true);
               followLog.current = true;
             }}
+            onSelectControl={selectControl}
           />
         </aside>
       </div>
@@ -1525,6 +1596,7 @@ function NodeSettings({
   goalInputRef,
   nativeGoalText,
   recordedOnly,
+  goalControl,
 }: {
   node: GraphNode;
   catalog: Catalog;
@@ -1534,6 +1606,7 @@ function NodeSettings({
   goalInputRef: RefObject<HTMLTextAreaElement | null>;
   nativeGoalText: string;
   recordedOnly: boolean;
+  goalControl?: string;
 }) {
   const p = node.parameters;
   const [jsonText, setJsonText] = useState("");
@@ -1586,8 +1659,9 @@ function NodeSettings({
               policy observation and saved with the recording.
             </p>
             <p className={styles.help}>
-              The model will attempt your instruction when you run. Edits apply
-              to the next run. Zero and random controls ignore language.
+              {controlSummary(goalControl).baseline
+                ? `${controlSummary(goalControl).title}. This controller ignores the goal. Select a compatible learned policy to attempt your instruction.`
+                : "The policy receives your instruction when you run. Edits apply to the next run."}
             </p>
           </>
         )}
@@ -1792,6 +1866,9 @@ function NodeSettings({
             value={String(p.kind ?? "zero")}
             onChange={(e) => update({ kind: e.target.value })}
           >
+            <option value="motion">
+              Motion check · scripted movement (ignores goal)
+            </option>
             <option value="zero">Zero actions · baseline</option>
             <option value="random">Random actions · baseline</option>
             <option value="python">My Python policy</option>
@@ -1850,12 +1927,13 @@ function NodeSettings({
             </p>
           </>
         )}
-        {["zero", "random", undefined].includes(
+        {["motion", "zero", "random", undefined].includes(
           p.kind as string | undefined,
         ) && (
           <p className={styles.help}>
-            A baseline checks simulation and data recording. Connect your own
-            policy to evaluate task-solving behavior.
+            {controlSummary(p.kind as string | undefined).detail} Choose a
+            Python policy, LeRobot checkpoint or the compatible OpenVLA workflow
+            to follow language instructions.
           </p>
         )}
       </>

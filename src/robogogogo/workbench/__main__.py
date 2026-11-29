@@ -37,7 +37,7 @@ def main(argv=None):
     )
     run.add_argument("--record", action=argparse.BooleanOptionalAction, default=True)
     policies = run.add_mutually_exclusive_group()
-    policies.add_argument("--policy", default="random", help="random, zero, or module:factory")
+    policies.add_argument("--policy", default="random", help="motion, random, zero, or module:factory")
     policies.add_argument(
         "--policy-command",
         nargs=argparse.REMAINDER,

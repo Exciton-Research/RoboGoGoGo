@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bot, Camera, RotateCcw, Cpu, Box } from "lucide-react";
 import { api } from "./client";
 import { taskGoal } from "./goals";
+import { controlSummary } from "./controls";
 import type { Catalog, Graph, Job, SceneUpdate, Recording } from "./types";
 import styles from "./scene.module.css";
 
@@ -20,11 +21,13 @@ export default function RobotScene({
   graph,
   job,
   onPreview,
+  onSelectControl,
 }: {
   catalog: Catalog;
   graph: Graph;
   job: Job | null;
   onPreview: (job: Job) => void;
+  onSelectControl: (kind: "motion" | "openvla" | "configure") => void;
 }) {
   const task = graph.nodes.find((node) => node.type === "task");
   const recordedVla = graph.nodes.some(
@@ -47,8 +50,22 @@ export default function RobotScene({
       kwargs.asset_ids = task.parameters.asset_ids;
     config.kwargs = kwargs;
   }
-  const modelNode = graph.nodes.find((node) => node.type === "model");
-  const policy = graph.nodes.find((node) => node.type === "policy");
+  const connected = taskGoal(graph, task?.id).policy;
+  const modelId = graph.edges.find(
+    (edge) => edge.target === connected?.id && edge.target_port === "model",
+  )?.source;
+  const modelNode = graph.nodes.find(
+    (node) => node.id === modelId && node.type === "model",
+  );
+  const policy = connected?.type === "policy" ? connected : undefined;
+  const control = controlSummary(
+    connected?.type === "adapter"
+      ? "openvla"
+      : (policy?.parameters.kind as string | undefined),
+  );
+  const canUseOpenVla =
+    config.backend === "libero" &&
+    String(config.task).startsWith("libero_spatial/");
   const model = catalog.models.find(
     (item) =>
       item.id === (modelNode?.parameters.recipe ?? "openvla-libero-spatial"),
@@ -231,11 +248,13 @@ export default function RobotScene({
         ? "Your Python policy"
         : policy?.parameters.kind === "random"
           ? "Random actions · baseline"
-          : policy
-            ? "Zero actions · baseline"
-            : recordedVla
-              ? "OpenVLA 7B · recorded example"
-              : "Recorded sample";
+          : policy?.parameters.kind === "motion"
+            ? "Motion check · scripted movement"
+            : policy
+              ? "Zero actions · baseline"
+              : recordedVla
+                ? "OpenVLA 7B · recorded example"
+                : "Recorded sample";
   const runningMessage = source
     ? Object.values(source.nodes).find((value) => value.status === "running")
         ?.message
@@ -273,6 +292,42 @@ export default function RobotScene({
         </button>
       </div>
       <div className={styles.body}>
+        {(policy || modelNode) && (
+          <div
+            className={styles.controlStatus}
+            aria-label="Selected robot control"
+          >
+            <small>SELECTED CONTROL</small>
+            <strong>{control.title}</strong>
+            <p>{control.detail}</p>
+            {control.baseline && (
+              <div>
+                {policy?.parameters.kind !== "motion" && (
+                  <button
+                    disabled={active}
+                    onClick={() => onSelectControl("motion")}
+                  >
+                    Try motion check
+                  </button>
+                )}
+                {canUseOpenVla && (
+                  <button
+                    disabled={active}
+                    onClick={() => onSelectControl("openvla")}
+                  >
+                    Use pretrained OpenVLA
+                  </button>
+                )}
+                <button
+                  disabled={active}
+                  onClick={() => onSelectControl("configure")}
+                >
+                  Choose policy
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         <div className={styles.camera}>
           {image ? (
             <img

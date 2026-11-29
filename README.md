@@ -51,11 +51,16 @@ supports LIBERO Spatial; other models use a matching Python or LeRobot bridge.
 [Robot scene and local VLA guide](docs/vla-playground.md).
 
 **Test a robot policy** covers other robot presets and your own policies.
+It starts with a **Motion check**: smooth native controls that make robot
+movement visible. This is a scripted simulation check and ignores the goal.
+The robot panel always identifies the selected control. **Zero actions** holds
+the robot still; it does not load a model. For language following, select your
+Python/LeRobot policy, or **Use pretrained OpenVLA** for a LIBERO Spatial scene.
 Choose **Pendulum · CPU check** for a live check without a GPU.
 Drag nodes, connect matching ports, edit settings, and inspect the outputs.
 Workflows export/import as JSON; drafts save in your browser and run history
 persists on disk. **Collect a reusable dataset** also exports through LeRobot.
-Zero and random controls are pipeline baselines, not task-solving policies.
+Motion, zero and random controls are pipeline baselines, not task-solving policies.
 
 Every starter workflow includes a **Goal** node with an example instruction.
 Type directly in its card or click **Edit goal** in the environment settings

@@ -32,8 +32,24 @@ The native controller is part of each scene's contract. For example, the verifie
 UR5e wiping scene has six actions, Baxter handover has fourteen, SO100 has six,
 WidowX AI has eight, and Fetch has thirteen. Shared vector dimensions alone do
 not make policies interchangeable. Selecting a scene incompatible with the
-provided OpenVLA adapter loads a basic policy workflow and explains that a
-matching policy is required. Zero controls provide an execution check.
+provided OpenVLA adapter loads a **Motion check** workflow. It sends smooth,
+bounded native controls so movement is visible, and explicitly ignores language.
+The panel identifies the selected control and provides **Choose policy**.
+**Zero actions** deliberately holds the robot still. Existing saved zero-action
+workflows retain their selection; **Try motion check** switches them with one
+click. A compatible learned policy is needed to attempt a language goal.
+
+For LIBERO Spatial, **Use pretrained OpenVLA** builds the model/adapter workflow,
+keeps your goal and task, and selects the required 256-pixel cameras. Selecting
+the **LIBERO Spatial · OpenVLA** scene also loads that model workflow when the
+current workflow uses a baseline. Other embodiments need their own compatible
+Python or LeRobot policy; choosing a robot does not supply a trained model.
+
+[Motion validation](validation/workbench-0.8.2.json) records paired zero/motion
+runs across all 12 robot types and the completed default OpenVLA task. These
+motion checks verify action execution and cameras; they do not solve the scene's
+language task. RoboCasa setup checks completed asset-pack extraction receipts,
+since the SDK's bundled directories contain only part of the required assets.
 
 ## Choose a scanned household object
 

@@ -27,7 +27,10 @@ goal** alongside the robot camera. Native benchmark checks remain available in
 the detailed episode inspector and saved metadata. Native
 rewards and success flags continue to evaluate the configured simulator task.
 A model can receive a valid goal without being capable of completing it.
-Zero and random baselines ignore language.
+Motion, zero and random baselines ignore language. The **Selected control**
+panel identifies them explicitly. A Goal supplies text to a connected policy;
+adding one does not load a trained model. Use a compatible Python/LeRobot
+policy, or **Use pretrained OpenVLA** for LIBERO Spatial, to attempt the goal.
 
 Recorded-demo workflows also include a Goal for drafting. Their recording and
 playback keep the original instruction and actions; select a live workflow to

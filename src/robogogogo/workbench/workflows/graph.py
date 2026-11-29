@@ -144,8 +144,8 @@ def validate_graph(value):
             ):
                 raise ValueError(f"{identity}: policy timeout must be between 1 and 3600 seconds")
             policy = params.setdefault("kind", "zero")
-            if policy not in ("zero", "random", "python", "lerobot"):
-                raise ValueError(f"{identity}: choose zero, random, Python or LeRobot policy")
+            if policy not in ("motion", "zero", "random", "python", "lerobot"):
+                raise ValueError(f"{identity}: choose motion, zero, random, Python or LeRobot policy")
             if policy == "python" and not re.fullmatch(
                 r"[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*:[a-zA-Z_]\w*", params.get("factory", "")
             ):
@@ -276,7 +276,7 @@ def templates():
         name="Test a robot policy",
         nodes=[
             node("task", "task", 20, 30, preset="ur5e-lift"),
-            node("policy", "policy", 20, 250, kind="zero"),
+            node("policy", "policy", 20, 250, kind="motion"),
             node("simulate", "rollout", 350, 130, seeds=[0], steps=40),
             node("inspect", "report", 680, 130),
             node("goal", "goal", 20, 490, text=examples["ur5e-lift"]),

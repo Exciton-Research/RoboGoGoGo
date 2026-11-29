@@ -13,6 +13,8 @@ from test_workbench import observation, spec, write_episode
 from robogogogo.workbench.backends import make_environment
 from robogogogo.workbench.contracts import TaskConfig
 from robogogogo.workbench.lerobot_export import export_dataset
+from robogogogo.workbench.policies import make_policy
+from robogogogo.workbench.workflows.graph import presets
 
 
 @pytest.mark.skipif(
@@ -79,6 +81,41 @@ def test_native_camera_survives_collection_of_old_reset_contexts():
                 # Zero controls can settle slightly; noise/invalid buffers cannot
                 # resemble the unchanged scene across the full camera image.
                 assert np.mean(np.abs(image.astype(float) - initial)) < 10
+    finally:
+        env.close()
+
+
+@pytest.mark.skipif(
+    not os.environ.get("ROBOGOGOGO_TEST_ROBOSUITE"), reason="Enable native robosuite checks"
+)
+@pytest.mark.parametrize("preset", ["ur5e-lift", "dual-arm"])
+def test_motion_check_changes_each_robot_and_camera_against_matched_zero_controls(preset):
+    pytest.importorskip("robosuite")
+    config = TaskConfig.from_dict(next(row["config"] for row in presets() if row["id"] == preset))
+    env = make_environment(replace(config, max_steps=40))
+    finals = {}
+    try:
+        for kind in ["zero", "motion"]:
+            initial = frame = env.reset(0)
+            controller = make_policy(kind, env.spec, seed=0)
+            for _ in range(40):
+                frame = env.step(controller.act(frame, instruction=config.instruction)).observation
+            finals[kind] = (initial, frame)
+        np.testing.assert_allclose(
+            finals["zero"][0].state, finals["motion"][0].state, atol=1e-5, rtol=0
+        )
+        delta = np.abs(finals["motion"][1].state - finals["zero"][1].state)
+        for index in range(len(config.robots)):
+            fields = [
+                i
+                for i, name in enumerate(env.spec.state_names)
+                if name.startswith(f"robot{index}_")
+            ]
+            assert delta[fields].max() > 0.001
+        for camera in env.spec.camera_shapes:
+            a = finals["motion"][1].images[camera].astype(float)
+            b = finals["zero"][1].images[camera].astype(float)
+            assert np.abs(a - b).mean() > 0.05
     finally:
         env.close()
 

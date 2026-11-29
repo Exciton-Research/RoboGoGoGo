@@ -3,7 +3,9 @@
 import hashlib
 import json
 import os
+import sys
 import tempfile
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -61,10 +63,12 @@ def download_assets(backend, names):
             folder = Path(entry["folder"])
             receipt = folder.parent / f".robogogogo-{name}-downloaded"
             if not receipt.exists() or not folder.is_dir() or not any(folder.iterdir()):
+                print(f"[assets] Downloading RoboCasa {name}", file=sys.stderr, flush=True)
                 folder.parent.mkdir(parents=True, exist_ok=True)
                 with tempfile.TemporaryDirectory(prefix=".download-", dir=folder.parent) as temp:
                     archive = Path(temp) / "assets.zip"
                     digest = hashlib.sha256()
+                    downloaded, last_progress = 0, time.monotonic()
                     with (
                         urllib.request.urlopen(entry["url"], timeout=120) as source,
                         archive.open("wb") as target,
@@ -72,17 +76,41 @@ def download_assets(backend, names):
                         while block := source.read(1024 * 1024):
                             target.write(block)
                             digest.update(block)
+                            downloaded += len(block)
+                            if time.monotonic() - last_progress >= 2:
+                                print(
+                                    f"[assets] {name}: {downloaded / 1024**2:.0f} MiB downloaded",
+                                    file=sys.stderr,
+                                    flush=True,
+                                )
+                                last_progress = time.monotonic()
+                    print(
+                        f"[assets] Extracting {name} ({downloaded / 1024**2:.0f} MiB)",
+                        file=sys.stderr,
+                        flush=True,
+                    )
                     with zipfile.ZipFile(archive) as package:
                         base = folder.parent.resolve()
-                        for member in package.infolist():
+                        members = package.infolist()
+                        for member in members:
                             if not (base / member.filename).resolve().is_relative_to(base):
                                 raise ValueError("Asset archive contains an invalid member path")
                         # Extraction validates each member's CRC; failures propagate.
-                        package.extractall(folder.parent)
+                        last_progress = time.monotonic()
+                        for index, member in enumerate(members, 1):
+                            package.extract(member, folder.parent)
+                            if time.monotonic() - last_progress >= 2:
+                                print(
+                                    f"[assets] {name}: extracted {index}/{len(members)} entries",
+                                    file=sys.stderr,
+                                    flush=True,
+                                )
+                                last_progress = time.monotonic()
                     if not folder.is_dir() or not any(folder.iterdir()):
                         raise OSError(f"RoboCasa asset archive did not produce {name}")
                     receipt.write_text(
                         json.dumps(dict(url=entry["url"], sha256=digest.hexdigest())) + "\n"
                     )
+                print(f"[assets] {name} ready", file=sys.stderr, flush=True)
         return dict(backend=backend, assets=names)
     raise ValueError(f"Unknown asset backend: {backend}")

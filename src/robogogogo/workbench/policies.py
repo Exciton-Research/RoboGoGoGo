@@ -17,12 +17,39 @@ class BaselinePolicy:
     def __init__(self, spec, *, seed, random):
         self.spec, self.random = spec, random
         self.rng = np.random.default_rng(seed)
+        self.metadata = {
+            "family": "random-baseline" if random else "zero-baseline",
+            "uses_instruction": False,
+        }
 
     def act(self, observation, *, instruction):
         if self.random:
             return self.rng.uniform(self.spec.action_low, self.spec.action_high)
         return np.clip(
             np.zeros(len(self.spec.action_names)), self.spec.action_low, self.spec.action_high
+        )
+
+
+class MotionCheckPolicy:
+    """Bounded smooth test signals for simulation; never a task-solving policy."""
+
+    metadata = {"family": "motion-check", "uses_instruction": False}
+
+    def __init__(self, spec):
+        self.spec = spec
+        low, high = np.asarray(spec.action_low), np.asarray(spec.action_high)
+        self.center = np.clip(np.zeros(len(low)), low, high)
+        self.amplitude = 0.15 * (high - low) / 2
+        self.phase = np.arange(len(low)) * 0.35
+
+    def act(self, observation, *, instruction):
+        signal = np.sin(2 * np.pi * observation.timestamp / 4 + self.phase + 0.4)
+        return self.spec.validate_action(
+            np.clip(
+                self.center + self.amplitude * signal,
+                self.spec.action_low,
+                self.spec.action_high,
+            )
         )
 
 
@@ -164,9 +191,11 @@ class ProcessPolicy:
 
 
 def make_policy(identifier, spec, *, seed):
+    if identifier == "motion":
+        return MotionCheckPolicy(spec)
     if identifier in ("random", "zero"):
         return BaselinePolicy(spec, seed=seed, random=identifier == "random")
     module, separator, factory = identifier.partition(":")
     if not separator or not module or not factory:
-        raise ValueError("Policy must be random, zero, or module:factory")
+        raise ValueError("Policy must be motion, random, zero, or module:factory")
     return getattr(importlib.import_module(module), factory)(spec, seed=seed)

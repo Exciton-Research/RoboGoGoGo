@@ -1,0 +1,80 @@
+import type { Catalog, Graph, Parameters } from "./types";
+
+export function openVlaWorkflow(
+  catalog: Catalog,
+  config: Parameters,
+  goal: string,
+): Graph {
+  if (
+    config.backend !== "libero" ||
+    !String(config.task).startsWith("libero_spatial/")
+  )
+    throw new Error(
+      "The supplied OpenVLA checkpoint requires a LIBERO Spatial scene.",
+    );
+  const graph = structuredClone(
+    catalog.templates.find((value) => value.id === "vla")!.graph,
+  );
+  graph.nodes.find((node) => node.type === "task")!.parameters = {
+    config: {
+      ...config,
+      camera_size: [256, 256],
+      control_hz: 20,
+      kwargs: {
+        settle_steps: 10,
+        settle_action: [0, 0, 0, 0, 0, 0, -1],
+        ...((config.kwargs as Parameters) ?? {}),
+      },
+    },
+  };
+  graph.nodes.find((node) => node.type === "goal")!.parameters.text =
+    goal || String(config.instruction ?? "");
+  return graph;
+}
+
+export function controlSummary(kind?: string) {
+  switch (kind) {
+    case "motion":
+      return {
+        title: "Motion check · scripted movement",
+        detail:
+          "Moves the native controls with a smooth test signal. Ignores the goal.",
+        baseline: true,
+      };
+    case "zero":
+    case undefined:
+      return {
+        title: "Zero actions · holds the robot still",
+        detail:
+          "Sends zero commands. No learned model is loaded, and the goal is ignored.",
+        baseline: true,
+      };
+    case "random":
+      return {
+        title: "Random actions · simulation baseline",
+        detail: "Samples native controls at random. Ignores the goal.",
+        baseline: true,
+      };
+    case "openvla":
+      return {
+        title: "OpenVLA · language-conditioned policy",
+        detail:
+          "Runs the selected checkpoint locally with your goal and camera observations.",
+        baseline: false,
+      };
+    case "lerobot":
+      return {
+        title: "LeRobot checkpoint",
+        detail:
+          "Runs your checkpoint with its saved robot and control contract.",
+        baseline: false,
+      };
+    default:
+      return {
+        title: "Your Python policy",
+        detail:
+          "Runs your policy factory with the native observations and instruction.",
+        baseline: false,
+      };
+  }
+}

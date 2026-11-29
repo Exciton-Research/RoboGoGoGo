@@ -41,14 +41,10 @@ def main():
         if required:
             download_assets(backend, required)
     elif backend == "robocasa":
-        from robocasa.scripts.download_kitchen_assets import DOWNLOAD_ASSET_REGISTRY
-
         required = ["tex", "fixtures_lw", "objs_lw", "objs_objaverse", "objs_aigen"]
-        missing = [
-            name for name in required if not Path(DOWNLOAD_ASSET_REGISTRY[name]["folder"]).is_dir()
-        ]
-        if missing:
-            download_assets(backend, missing)
+        # Wheels include partial fixture/object directories. Only the downloader's
+        # completed-extraction receipt distinguishes them from installed packs.
+        download_assets(backend, required)
     else:
         raise ValueError("Unknown asset backend")
 
