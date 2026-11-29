@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robogogogo"
-version = "0.5.0"
+version = "0.6.0"
 description = "Extensible robotics simulation, policy evaluation, and synchronized data collection"
 readme = "README.md"
 license = "Apache-2.0"
@@ -26,6 +26,7 @@ robocasa = [
   "robosuite @ git+https://github.com/ARISE-Initiative/robosuite.git@5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
 ]
 harness = ["vla-eval==0.9.0"]
+openvla = ["torch==2.7.1", "torchvision==0.22.1", "transformers==4.40.1", "timm==0.9.10", "accelerate>=0.26,<1", "tensorflow-cpu==2.18.0; sys_platform != 'darwin'", "tensorflow==2.18.0; sys_platform == 'darwin'", "sentencepiece>=0.1.99,<0.3"]
 lerobot = ["lerobot[dataset]==0.7.0"]
 
 [project.scripts]
@@ -41,7 +42,7 @@ Repository = "https://github.com/Exciton-Research/robogogogo"
 Issues = "https://github.com/Exciton-Research/robogogogo/issues"
 
 [tool.setuptools.package-data]
-robogogogo = ["assets/*.urdf", "web/*", "web/assets/*", "workbench/*.html", "workbench/workflows/*.json", "workbench/workflows/*.zip"]
+robogogogo = ["assets/*.urdf", "web/*", "web/assets/*", "workbench/*.html", "workbench/workflows/*.json", "workbench/workflows/*.zip", "workbench/workflows/previews/*.jpg"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

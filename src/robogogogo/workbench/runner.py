@@ -25,6 +25,7 @@ def run_suite(
     policy_timeout=60,
     record=True,
     max_steps=None,
+    live_output=None,
 ):
     if not configs or not seeds or any(type(seed) is not int or seed < 0 for seed in seeds):
         raise ValueError("Provide task configurations and nonnegative integer seeds")
@@ -39,6 +40,11 @@ def run_suite(
     output = Path(output)
     # A run is immutable evidence; choose a new directory when rerunning it.
     output.mkdir(parents=True, exist_ok=False)
+    publisher = None
+    if live_output is not None:
+        from .live import ScenePublisher
+
+        publisher = ScenePublisher(live_output)
     try:
         tool_version = metadata.version("robogogogo")
     except metadata.PackageNotFoundError:
@@ -84,6 +90,10 @@ def run_suite(
                 observation.validate(env.spec)
                 if not np.isclose(observation.timestamp, 0, atol=1e-8, rtol=0):
                     raise ValueError("Reset must return simulation timestamp zero")
+                if publisher:
+                    publisher.publish(
+                        env.spec, observation, phase="loading_policy", seed=seed, force=True
+                    )
                 if policy_command:
                     log = (output / f"{name}-policy.log").open("w")
                     controller = ProcessPolicy(
@@ -104,6 +114,15 @@ def run_suite(
                         ),
                     )
                 row["status"] = "running"
+                if publisher:
+                    publisher.publish(
+                        env.spec,
+                        observation,
+                        phase="running",
+                        seed=seed,
+                        policy=getattr(controller, "metadata", {}),
+                        force=True,
+                    )
                 for step in range(config.max_steps):
                     action = env.spec.validate_action(
                         controller.act(observation, instruction=env.spec.config.instruction)
@@ -131,6 +150,21 @@ def run_suite(
                     row["total_reward"] += result.reward
                     row["success"] = result.success
                     observation = result.observation
+                    if publisher:
+                        publisher.publish(
+                            env.spec,
+                            observation,
+                            phase="complete"
+                            if (result.terminated or result.truncated)
+                            else "running",
+                            step=step + 1,
+                            seed=seed,
+                            action=action,
+                            reward=float(result.reward),
+                            success=result.success,
+                            policy=getattr(controller, "metadata", {}),
+                            force=result.terminated or result.truncated,
+                        )
                     if result.terminated or result.truncated:
                         row["status"] = "terminated" if result.terminated else "truncated"
                         break

@@ -11,7 +11,12 @@ from ..contracts import TaskConfig
 SCHEMA = "robogogogo-workflow-v1"
 # Port names are also their artifact types; one value per input.
 NODES = {
-    "task": dict(name="Simulation task", inputs=[], outputs=["task"], color="#678cba"),
+    "model": dict(name="Load VLA model", inputs=[], outputs=["model"], color="#b194d4"),
+    "adapter": dict(
+        name="Robot action adapter", inputs=["model", "task"], outputs=["policy"], color="#c1a679"
+    ),
+    "viewer": dict(name="Robot viewer", inputs=["scene"], outputs=["viewer"], color="#7da58b"),
+    "task": dict(name="Robot & environment", inputs=[], outputs=["task", "scene"], color="#678cba"),
     "policy": dict(name="Robot policy", inputs=[], outputs=["policy"], color="#b194d4"),
     "rollout": dict(
         name="Run simulation",
@@ -79,6 +84,19 @@ def validate_graph(value):
             raise ValueError(f"{identity}: node position must be finite")
         if kind == "task":
             task_config(params)
+        elif kind == "model":
+            from .models import recipe
+
+            recipe(params)
+            if params.get("device", "cuda") not in ("cuda", "cpu"):
+                raise ValueError("Select CPU or CUDA for model inference")
+        elif kind == "adapter":
+            if params.get("profile", "openvla-libero") != "openvla-libero":
+                raise ValueError("Choose the supported OpenVLA LIBERO conversion profile")
+            if "instruction" in params and (
+                not isinstance(params["instruction"], str) or len(params["instruction"]) > 1000
+            ):
+                raise ValueError("Instruction must be a string of up to 1000 characters")
         elif kind == "policy":
             timeout = params.get("timeout", 600)
             if (
@@ -114,6 +132,9 @@ def validate_graph(value):
             steps = params.setdefault("steps", 40)
             if type(steps) is not int or not 1 <= steps <= 10000:
                 raise ValueError(f"{identity}: steps must be between 1 and 10000")
+        elif kind == "sample":
+            if params.get("sample", "ur5e") not in ("ur5e", "openvla"):
+                raise ValueError("Choose a bundled recorded sample")
         elif kind == "dataset":
             if type(params.get("videos", False)) is not bool:
                 raise ValueError(f"{identity}: videos must be true or false")
@@ -150,6 +171,22 @@ def validate_graph(value):
             raise ValueError(
                 f"{NODES[node['type']]['name']} ({identity}): connect {', '.join(sorted(missing))}"
             )
+    from .models import recipe, validate_pair
+
+    for identity, node in by_id.items():
+        if node["type"] == "adapter":
+            model = by_id[incoming[identity]["model"]]
+            task = by_id[incoming[identity]["task"]]
+            if model["type"] != "model" or task["type"] != "task":
+                raise ValueError("Adapters require a model loader and robot/environment node")
+            validate_pair(recipe(model["parameters"]), task_config(task["parameters"]))
+        if node["type"] == "rollout":
+            policy_source = by_id[incoming[identity]["policy"]]
+            if (
+                policy_source["type"] == "adapter"
+                and incoming[policy_source["id"]]["task"] != incoming[identity]["task"]
+            ):
+                raise ValueError("Connect the same robot/environment to the adapter and simulation")
     remaining = {identity: len(values) for identity, values in incoming.items()}
     queue = [identity for identity in by_id if not remaining[identity]]
     order = []
@@ -162,7 +199,7 @@ def validate_graph(value):
                 queue.append(child)
     if len(order) != len(nodes):
         raise ValueError("Workflow contains a cycle; connect nodes in execution order")
-    if not any(node["type"] in ("rollout", "report", "dataset") for node in nodes):
+    if not any(node["type"] in ("rollout", "report", "dataset", "viewer") for node in nodes):
         raise ValueError("Add a simulation, inspection or export node to execute")
     return graph, order
 
@@ -208,6 +245,35 @@ def templates():
     collect["nodes"][3]["position"]["y"] = 40
     collect["nodes"].append(node("export", "dataset", 680, 270, videos=False))
     collect["edges"].append(edge("simulate", "episodes", "export"))
+    vla = dict(
+        schema=SCHEMA,
+        name="Run pretrained OpenVLA locally",
+        nodes=[
+            node("task", "task", 20, 30, preset="openvla-libero"),
+            node("model", "model", 20, 280, recipe="openvla-libero-spatial", device="cuda"),
+            node("adapter", "adapter", 350, 220, profile="openvla-libero"),
+            node("simulate", "rollout", 680, 100, steps=220, seeds=[0]),
+            node("viewer", "viewer", 350, 10),
+            node("inspect", "report", 1010, 100),
+        ],
+        edges=[
+            edge("task", "task", "adapter"),
+            edge("task", "task", "simulate"),
+            edge("task", "scene", "viewer"),
+            edge("model", "model", "adapter"),
+            edge("adapter", "policy", "simulate"),
+            edge("simulate", "run", "inspect"),
+        ],
+    )
+    recorded_vla = dict(
+        schema=SCHEMA,
+        name="Watch a real pretrained VLA rollout",
+        nodes=[
+            node("sample", "sample", 40, 130, sample="openvla"),
+            node("inspect", "report", 390, 130),
+        ],
+        edges=[edge("sample", "run", "inspect")],
+    )
     return [
         dict(
             id="sample",
@@ -223,5 +289,15 @@ def templates():
             id="dataset",
             description="Run multiple seeds and export aligned data through the LeRobot SDK.",
             graph=collect,
+        ),
+        dict(
+            id="vla",
+            description="A robot, physical scene and published Hugging Face VLA running on your GPU. First model download is ~15 GB.",
+            graph=vla,
+        ),
+        dict(
+            id="vla-demo",
+            description="Recorded OpenVLA controls the real LIBERO simulation and reaches the task goal. No model download or GPU needed for playback.",
+            graph=recorded_vla,
         ),
     ]

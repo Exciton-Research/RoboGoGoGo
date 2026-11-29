@@ -1,0 +1,389 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Bot, Camera, RotateCcw, Cpu, Box } from "lucide-react";
+import { api } from "./client";
+import type { Catalog, Graph, Job, SceneUpdate, Recording } from "./types";
+import styles from "./scene.module.css";
+
+const ACTIVE = ["running", "queued"];
+const cameraName = (value: string) =>
+  value === "agentview" || value === "base_camera"
+    ? "Scene camera"
+    : value.includes("eye_in_hand")
+      ? "Wrist camera"
+      : value.replaceAll("_", " ");
+
+export default function RobotScene({
+  catalog,
+  graph,
+  job,
+  onPreset,
+  onPreview,
+  expanded,
+}: {
+  catalog: Catalog;
+  graph: Graph;
+  job: Job | null;
+  expanded?: boolean;
+  onPreset: (preset: string) => void;
+  onPreview: (job: Job) => void;
+}) {
+  const task = graph.nodes.find((node) => node.type === "task");
+  const recordedVla = graph.nodes.some(
+    (n) => n.type === "sample" && n.parameters.sample === "openvla",
+  );
+  const presetId = String(
+    task?.parameters.preset ?? (recordedVla ? "openvla-libero" : "ur5e-lift"),
+  );
+  const preset = catalog.presets.find((value) => value.id === presetId);
+  const config = (task?.parameters.config ?? preset?.config ?? {}) as Record<
+    string,
+    unknown
+  >;
+  const modelNode = graph.nodes.find((node) => node.type === "model");
+  const policy = graph.nodes.find((node) => node.type === "policy");
+  const model = catalog.models.find(
+    (item) =>
+      item.id === (modelNode?.parameters.recipe ?? "openvla-libero-spatial"),
+  );
+  const [previewJob, setPreviewJob] = useState<Job | null>(null);
+  const [frame, setFrame] = useState<SceneUpdate | null>(null);
+  const [camera, setCamera] = useState("");
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  const [recordings, setRecordings] = useState<Recording[]>([]);
+  const [recordingPath, setRecordingPath] = useState("");
+  const [playIndex, setPlayIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const playingFetch = useRef(false);
+  const [imageUnavailable, setImageUnavailable] = useState(false);
+  const source =
+    previewJob && (!job || previewJob.created_at > job.created_at)
+      ? previewJob
+      : job;
+
+  useEffect(() => {
+    setFrame(null);
+    setCamera("");
+    setError("");
+    setImageUnavailable(false);
+  }, [presetId, task?.parameters.config]);
+  useEffect(() => {
+    if (!source) return;
+    let live = true;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const refresh = async () => {
+      try {
+        const value = await api<SceneUpdate>(`/jobs/${source.id}/scene`);
+        if (!live) return;
+        if (value.available) setFrame(value);
+        if (!ACTIVE.includes(value.job_status)) {
+          if (timer) clearInterval(timer);
+          if (previewJob?.id === source.id) {
+            const finished = await api<Job>(`/jobs/${source.id}`);
+            if (live) {
+              setPreviewJob(finished);
+              if (finished.error) setError(finished.error);
+            }
+          }
+        }
+      } catch (e) {
+        if (live) setError((e as Error).message);
+      }
+    };
+    void refresh();
+    timer = setInterval(refresh, 500);
+    return () => {
+      live = false;
+      if (timer) clearInterval(timer);
+    };
+  }, [source?.id, source?.status]);
+
+  useEffect(() => {
+    setPlaying(false);
+    setPlayIndex(0);
+    setRecordingPath("");
+    setRecordings([]);
+    if (source && !ACTIVE.includes(source.status)) {
+      api<Recording[]>(`/jobs/${source.id}/recordings`)
+        .then(setRecordings)
+        .catch(() => {});
+    }
+  }, [source?.id, source?.status]);
+  const selectedRecording =
+    recordings.find((r) => r.path === recordingPath) ?? recordings[0];
+  const seek = async (index: number) => {
+    if (!source || !selectedRecording || playingFetch.current) return;
+    playingFetch.current = true;
+    try {
+      const packet = await api<SceneUpdate>(
+        `/jobs/${source.id}/frame?path=${encodeURIComponent(selectedRecording.path)}&index=${index}`,
+      );
+      setFrame(packet);
+      setPlayIndex(index);
+    } catch (e) {
+      setError((e as Error).message);
+      setPlaying(false);
+    } finally {
+      playingFetch.current = false;
+    }
+  };
+  useEffect(() => {
+    if (!playing || !selectedRecording) return;
+    const timer = setInterval(() => {
+      if (playIndex >= selectedRecording.steps) {
+        setPlaying(false);
+        return;
+      }
+      void seek(playIndex + 1);
+    }, 1000 / selectedRecording.hz);
+    return () => clearInterval(timer);
+  }, [playing, playIndex, selectedRecording?.path]);
+  const observation = frame?.observation;
+  const matches =
+    observation &&
+    (!task ||
+      (observation.task === config.task &&
+        observation.backend === config.backend));
+  const current = matches ? observation : undefined;
+  const cameras = current ? Object.keys(current.images) : [];
+  const selectedCamera = cameras.includes(camera)
+    ? camera
+    : (cameras[0] ?? "agentview");
+  const image =
+    current?.images[selectedCamera] ??
+    (!task?.parameters.config && !imageUnavailable
+      ? `/api/workbench/previews/${presetId}`
+      : undefined);
+  const active =
+    pending ||
+    !!(job && ACTIVE.includes(job.status)) ||
+    !!(previewJob && ACTIVE.includes(previewJob.status));
+  const nativeLive =
+    current?.phase === "running" && frame?.job_status === "running";
+  const phase = !current
+    ? "Recorded scene preview"
+    : frame?.job_status === "failed"
+      ? "Last observation · run failed"
+      : current.phase === "running" && !nativeLive
+        ? "Last simulation observation"
+        : ((
+            {
+              running: "Live simulation",
+              ready: "Fresh reset observation",
+              playback: "Recorded playback",
+              loading_policy: "Loading local policy",
+              complete: "Rollout finished",
+              recorded: "Recorded episode",
+              error: "Simulation error",
+            } as Record<string, string>
+          )[current.phase] ?? current.phase);
+  const robots =
+    current?.robots ?? (config.robots as string[] | undefined) ?? [];
+  const instruction = current?.instruction ?? String(config.instruction ?? "");
+  const modelLabel = modelNode
+    ? modelNode.parameters.local_path
+      ? "Your local OpenVLA checkpoint"
+      : modelNode.parameters.repository
+        ? String(modelNode.parameters.repository)
+        : (model?.name ?? "VLA checkpoint")
+    : policy?.parameters.kind === "lerobot"
+      ? "Your LeRobot checkpoint"
+      : policy?.parameters.kind === "python"
+        ? "Your Python policy"
+        : policy?.parameters.kind === "random"
+          ? "Random actions · baseline"
+          : policy
+            ? "Zero actions · baseline"
+            : recordedVla
+              ? "OpenVLA 7B · recorded example"
+              : "Recorded sample";
+  const runningMessage = source
+    ? Object.values(source.nodes).find((value) => value.status === "running")
+        ?.message
+    : undefined;
+  const reset = async () => {
+    setError("");
+    setPending(true);
+    try {
+      const result = await api<Job>(
+        "/preview",
+        task?.parameters ?? { preset: presetId },
+      );
+      setPreviewJob(result);
+      onPreview(result);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <section
+      className={`${styles.scene} ${expanded ? styles.expanded : ""}`}
+      aria-label="Robot and environment"
+    >
+      <div className={styles.heading}>
+        <div>
+          <Bot size={17} />
+          <strong>Robot & environment</strong>
+          <span className={nativeLive ? styles.live : styles.phase}>
+            {phase}
+          </span>
+        </div>
+        <button disabled={active} onClick={reset}>
+          <RotateCcw size={13} />
+          Reset & preview
+        </button>
+      </div>
+      <div className={styles.body}>
+        <div className={styles.camera}>
+          {image ? (
+            <img
+              src={image}
+              alt={`${robots.join(" + ") || "Robot"} in its native ${String(config.task ?? "simulation")} environment`}
+              onError={() => setImageUnavailable(true)}
+            />
+          ) : (
+            <div className={styles.placeholder}>
+              <Box size={34} />
+              <strong>{robots.join(" + ") || "Robot environment"}</strong>
+              <span>Create the environment to see its native cameras.</span>
+            </div>
+          )}
+          <div className={styles.cameraLabel}>
+            <Camera size={12} />
+            {cameraName(selectedCamera)}
+            {current && (
+              <span>
+                {current.simulation_time.toFixed(2)} s · step {current.step}/
+                {current.max_steps}
+              </span>
+            )}
+          </div>
+          {cameras.length > 1 && (
+            <select
+              aria-label="Robot camera"
+              value={selectedCamera}
+              onChange={(e) => setCamera(e.target.value)}
+            >
+              {cameras.map((name) => (
+                <option key={name} value={name}>
+                  {cameraName(name)}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+        <div className={styles.details}>
+          <label>
+            ENVIRONMENT
+            <select
+              aria-label="Robot environment"
+              value={task?.parameters.config ? "custom" : presetId}
+              onChange={(e) => onPreset(e.target.value)}
+            >
+              <option disabled value="custom">
+                Custom robot/environment
+              </option>
+              {catalog.presets.map((value) => (
+                <option key={value.id} value={value.id}>
+                  {value.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className={styles.goal}>
+            <small>TASK GOAL</small>
+            <p>{instruction}</p>
+          </div>
+          {current?.success === true && (
+            <div className={styles.goalReached}>
+              {current.phase === "playback" || current.phase === "recorded"
+                ? "Recorded task goal reached"
+                : "Native task goal reached"}
+            </div>
+          )}
+          <div className={styles.model}>
+            <Cpu size={15} />
+            <div>
+              <strong>{modelLabel}</strong>
+              <span>
+                {modelNode
+                  ? `${String(modelNode.parameters.device ?? "cuda").toUpperCase()} · local inference · ${model?.approximate_download_gb ?? "~15"} GB first download`
+                  : "Runs on this machine"}
+              </span>
+            </div>
+          </div>
+          {!!current?.policy?.instruction_override && (
+            <p className={styles.override}>
+              Model instruction: {String(current.policy.instruction_override)}
+            </p>
+          )}
+          {current?.action && (
+            <div className={styles.action}>
+              <small>NATIVE ROBOT ACTION</small>
+              <code>{current.action.map((v) => v.toFixed(3)).join("  ")}</code>
+            </div>
+          )}
+          <p className={styles.status}>
+            {error ||
+              runningMessage ||
+              (current
+                ? "Camera and state come from the native simulation. Recorded episodes remain available below."
+                : "This is an actual recorded scene preview. Reset creates a fresh environment; Run workflow lets the policy control it.")}
+          </p>
+        </div>
+      </div>
+      {!!selectedRecording && (
+        <div className={styles.replay} aria-label="Robot recording playback">
+          <button
+            onClick={async () => {
+              if (playing) {
+                setPlaying(false);
+                return;
+              }
+              if (playIndex >= selectedRecording.steps) await seek(0);
+              setPlaying(true);
+            }}
+          >
+            {playing ? "Pause recording" : "Play recording"}
+          </button>
+          <input
+            aria-label="Robot recording frame"
+            type="range"
+            min={0}
+            max={selectedRecording.steps}
+            value={playIndex}
+            onChange={(e) => {
+              setPlaying(false);
+              void seek(Number(e.target.value));
+            }}
+          />
+          <span>
+            {playIndex}/{selectedRecording.steps}
+          </span>
+          {recordings.length > 1 && (
+            <select
+              aria-label="Recorded episode"
+              value={selectedRecording.path}
+              onChange={(e) => {
+                setPlaying(false);
+                setPlayIndex(0);
+                setRecordingPath(e.target.value);
+              }}
+            >
+              {recordings.map((r) => (
+                <option key={r.path} value={r.path}>
+                  {r.task} · seed {r.seed}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

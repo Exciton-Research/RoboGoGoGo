@@ -12,6 +12,7 @@ EXTRAS = {
     "robosuite": "workbench",
     "gymnasium": "workbench",
     "lerobot": "lerobot",
+    "openvla": "openvla",
     "lerobot-cuda": "lerobot",
     "libero": "libero",
     "maniskill": "maniskill",
@@ -62,7 +63,9 @@ def install(backend, directory):
         if backend == "robocasa":
             command += ["torchvision==0.22.1"]
         pip_install(*command, "--index-url", index)
-    if backend == "lerobot-cuda":
+    if backend == "openvla" and sys.platform == "darwin":
+        pip_install("torch==2.7.1", "torchvision==0.22.1")
+    elif backend in ("lerobot-cuda", "openvla"):
         pip_install(
             "torch==2.7.1",
             "torchvision==0.22.1",

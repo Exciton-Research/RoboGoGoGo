@@ -111,6 +111,7 @@ class LiberoEnvironment:
         states = suite.get_task_init_states(index)
         initial_index = kwargs.pop("init_state_index", seed % len(states))
         settle = kwargs.pop("settle_steps", 10)
+        settle_action = kwargs.pop("settle_action", None)
         if type(initial_index) is not int or not 0 <= initial_index < len(states):
             raise ValueError("Invalid LIBERO initial state index")
         if type(settle) is not int or not 0 <= settle <= 100:
@@ -136,8 +137,18 @@ class LiberoEnvironment:
         self.env.env.reset()
         raw = self.env.set_init_state(np.asarray(states[initial_index]))
         low, high = self.env.env.action_spec
+        initial_action = (
+            np.zeros_like(low) if settle_action is None else np.asarray(settle_action, dtype=float)
+        )
+        if (
+            initial_action.shape != low.shape
+            or not np.isfinite(initial_action).all()
+            or (initial_action < low).any()
+            or (initial_action > high).any()
+        ):
+            raise ValueError("LIBERO settle_action must match the native action space")
         for _ in range(settle):
-            raw, _, _, _ = self.env.step(np.zeros_like(low))
+            raw, _, _, _ = self.env.step(initial_action)
         self.steps, self.ended = 0, False
         ratio = self.env.env.control_timestep / self.env.env.model_timestep
         if not np.isclose(ratio, round(ratio), atol=1e-8, rtol=0):
@@ -167,6 +178,7 @@ class LiberoEnvironment:
                 "task_index": index,
                 "initial_state_index": initial_index,
                 "settle_steps": settle,
+                "settle_action": initial_action.tolist(),
             },
             camera_shapes={name: (*c.camera_size, 3) for name in c.cameras},
             runtime_versions={

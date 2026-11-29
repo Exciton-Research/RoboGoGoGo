@@ -20,3 +20,13 @@ Scans are centered/rotated and textures resized for use in the workbench. Their
 source, credit, changes, and digests are retained in the local object manifests
 and episode metadata. Screenshots and videos depicting these assets include third-party
 material under that license; the project license does not relicense the scans.
+
+The bundled OpenVLA example is a recording of local inference using the published
+MIT-licensed checkpoint openvla/openvla-7b-finetuned-libero-spatial:
+https://huggingface.co/openvla/openvla-7b-finetuned-libero-spatial
+No model weights are distributed. The LIBERO observation/action conversion
+follows the OpenVLA reference evaluator: https://github.com/openvla/openvla
+Native scene previews and recorded frames depict the selected simulator's robot
+and benchmark assets. Those third-party materials retain their source licenses;
+the project license does not relicense them. See docs/vla-playground.md for
+checkpoint revisions, recording provenance and the single-trial scope.

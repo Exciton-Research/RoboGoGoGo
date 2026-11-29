@@ -19,6 +19,8 @@ import {
 } from "@xyflow/react";
 import {
   Box,
+  Cpu,
+  Camera,
   Bot,
   Play,
   Film,
@@ -38,6 +40,8 @@ import {
 } from "lucide-react";
 import "@xyflow/react/dist/style.css";
 import styles from "./workbench.module.css";
+import RobotScene from "./RobotScene";
+import { api } from "./client";
 import type {
   Artifact,
   Catalog,
@@ -50,6 +54,9 @@ import type {
 
 const ICONS: Record<string, typeof Box> = {
   task: Box,
+  model: Cpu,
+  adapter: Settings2,
+  viewer: Camera,
   policy: Bot,
   rollout: Play,
   sample: FileVideo,
@@ -66,28 +73,6 @@ type NodeData = Record<string, unknown> & {
   status?: string;
 };
 type FlowNode = Node<NodeData>;
-
-async function api<T>(path: string, body?: unknown): Promise<T> {
-  const response = await fetch(
-    `/api/workbench${path}`,
-    body === undefined
-      ? {}
-      : {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        },
-  );
-  if (!response.ok) {
-    const value = await response.json().catch(() => ({}));
-    throw new Error(
-      typeof value.detail === "string"
-        ? value.detail
-        : `Request failed (${response.status})`,
-    );
-  }
-  return response.json() as Promise<T>;
-}
 
 function WorkflowNode({ data, selected }: NodeProps<FlowNode>) {
   const Icon = ICONS[data.kind] ?? Box;
@@ -171,6 +156,7 @@ function Editor() {
   const [showRuntimes, setShowRuntimes] = useState(false);
   const [history, setHistory] = useState<Graph[]>([]);
   const [fitKey, setFitKey] = useState(0);
+  const [view, setView] = useState<"split" | "scene" | "graph">("split");
   const inputRef = useRef<HTMLInputElement>(null);
   const loaded = useRef(false);
 
@@ -251,7 +237,14 @@ function Editor() {
           /* A damaged browser draft should not prevent startup. */
         }
         try {
-          loadGraph(draft ?? value.templates[0].graph, value);
+          loadGraph(
+            draft ??
+              (
+                value.templates.find((t) => t.id === "vla") ??
+                value.templates[0]
+              ).graph,
+            value,
+          );
         } catch {
           loadGraph(value.templates[0].graph, value);
         }
@@ -387,7 +380,11 @@ function Editor() {
             ? { steps: 40, seeds: [0] }
             : kind === "dataset"
               ? { videos: false }
-              : {};
+              : kind === "model"
+                ? { recipe: "openvla-libero-spatial", device: "cuda" }
+                : kind === "adapter"
+                  ? { profile: "openvla-libero" }
+                  : {};
     setNodes((previous) => [
       ...previous,
       {
@@ -444,9 +441,18 @@ function Editor() {
     else if (node.data.kind === "rollout")
       subtitle = `${p.steps ?? 40} steps · ${(p.seeds as number[] | undefined)?.length ?? 1} seed(s)`;
     else if (node.data.kind === "sample")
-      subtitle = "Recorded UR5e · no simulator needed";
+      subtitle =
+        p.sample === "openvla"
+          ? "Recorded OpenVLA · native task success"
+          : "Recorded UR5e · no simulator needed";
     else if (node.data.kind === "report")
       subtitle = "RGB playback + state + actions";
+    else if (node.data.kind === "model")
+      subtitle = "Hugging Face / local checkpoint";
+    else if (node.data.kind === "adapter")
+      subtitle = "Vision + language → native robot actions";
+    else if (node.data.kind === "viewer")
+      subtitle = "Native robot scene and cameras";
     else subtitle = "Aligned frames · local export";
     return {
       ...node,
@@ -499,19 +505,30 @@ function Editor() {
         <aside className={styles.library}>
           <div className={styles.sideTitle}>START A WORKFLOW</div>
           <div className={styles.templates}>
-            {catalog.templates.map((template) => (
-              <button
-                key={template.id}
-                onClick={() => {
-                  remember();
-                  setJob(null);
-                  loadGraph(template.graph, catalog);
-                }}
-              >
-                <strong>{template.graph.name}</strong>
-                <span>{template.description}</span>
-              </button>
-            ))}
+            {[...catalog.templates]
+              .sort((a, b) => {
+                const order = [
+                  "vla-demo",
+                  "vla",
+                  "policy",
+                  "dataset",
+                  "sample",
+                ];
+                return order.indexOf(a.id) - order.indexOf(b.id);
+              })
+              .map((template) => (
+                <button
+                  key={template.id}
+                  onClick={() => {
+                    remember();
+                    setJob(null);
+                    loadGraph(template.graph, catalog);
+                  }}
+                >
+                  <strong>{template.graph.name}</strong>
+                  <span>{template.description}</span>
+                </button>
+              ))}
           </div>
           <div className={styles.sideTitle}>
             ADD A NODE <span>Click to place</span>
@@ -587,6 +604,17 @@ function Editor() {
               <span className={styles.saved}>Draft saved in this browser</span>
             </div>
             <div className={styles.tools}>
+              <select
+                aria-label="Workspace view"
+                value={view}
+                onChange={(e) =>
+                  setView(e.target.value as "split" | "scene" | "graph")
+                }
+              >
+                <option value="split">Scene + graph</option>
+                <option value="scene">Robot scene</option>
+                <option value="graph">Node graph</option>
+              </select>
               <button
                 title="Undo edit"
                 disabled={!history.length}
@@ -669,7 +697,45 @@ function Editor() {
               </button>
             </div>
           )}
-          <div className={styles.canvas} data-testid="workflow-canvas">
+          {view !== "graph" && (
+            <RobotScene
+              catalog={catalog}
+              graph={graph}
+              job={job}
+              expanded={view === "scene"}
+              onPreview={(result) =>
+                setJobs((previous) => [result, ...previous])
+              }
+              onPreset={(preset) => {
+                remember();
+                setJob(null);
+                const task = nodes.find((n) => n.data.kind === "task");
+                if (task) {
+                  setNodes((previous) =>
+                    previous.map((n) =>
+                      n.id === task.id
+                        ? { ...n, data: { ...n.data, parameters: { preset } } }
+                        : n,
+                    ),
+                  );
+                  setSelected(task.id);
+                } else {
+                  const base = structuredClone(
+                    catalog.templates.find((t) => t.id === "policy")!.graph,
+                  );
+                  base.nodes.find((n) => n.type === "task")!.parameters = {
+                    preset,
+                  };
+                  loadGraph(base, catalog);
+                }
+              }}
+            />
+          )}
+          <div
+            className={styles.canvas}
+            data-testid="workflow-canvas"
+            style={view === "scene" ? { display: "none" } : undefined}
+          >
             <ReactFlow
               key={fitKey}
               nodes={decoratedNodes}
@@ -951,6 +1017,115 @@ function NodeSettings({
     setJsonText(p.config ? JSON.stringify(p.config, null, 2) : "");
     setJsonError("");
   }, [node.id, p.config]);
+  if (node.type === "model")
+    return (
+      <>
+        <label className={styles.field}>
+          VLA model
+          <select
+            aria-label="VLA model"
+            value={String(p.recipe ?? "openvla-libero-spatial")}
+            onChange={(e) => update({ recipe: e.target.value })}
+          >
+            {catalog.models.map((model) => (
+              <option key={model.id} value={model.id}>
+                {model.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className={styles.help}>
+          Downloads a real pretrained checkpoint from Hugging Face, then runs
+          inference locally. OpenVLA is ~15 GB and needs a compatible CUDA GPU
+          with roughly 20 GB free VRAM.
+        </p>
+        <label className={styles.field}>
+          Your Hugging Face OpenVLA model (optional)
+          <input
+            placeholder="owner/model-name"
+            value={String(p.repository ?? "")}
+            onChange={(e) => update({ repository: e.target.value })}
+          />
+        </label>
+        <label className={styles.field}>
+          Model revision
+          <input
+            placeholder="main (resolved to an immutable commit)"
+            value={String(p.revision ?? "")}
+            onChange={(e) => update({ revision: e.target.value || "main" })}
+          />
+        </label>
+        <p className={styles.help}>
+          Your checkpoint must use the OpenVLA architecture and LIBERO Spatial
+          action statistics. Other architectures can use a compatible LeRobot or
+          Python policy node.
+        </p>
+        <label className={styles.field}>
+          Local checkpoint directory (optional)
+          <input
+            value={String(p.local_path ?? "")}
+            placeholder="Use an existing OpenVLA checkpoint"
+            onChange={(e) => update({ local_path: e.target.value })}
+          />
+        </label>
+        <label className={styles.field}>
+          Inference device
+          <select
+            aria-label="VLA inference device"
+            value={String(p.device ?? "cuda")}
+            onChange={(e) => update({ device: e.target.value })}
+          >
+            <option value="cuda">CUDA GPU</option>
+            <option value="cpu">CPU (large memory requirement; slow)</option>
+          </select>
+        </label>
+        <p className={styles.help}>
+          The reviewed inference code and published weights are pinned
+          separately. This loader supports the OpenVLA architecture; it does not
+          execute arbitrary checkpoint repository code.
+        </p>
+      </>
+    );
+  if (node.type === "adapter")
+    return (
+      <>
+        <label className={styles.field}>
+          Robot conversion profile
+          <select
+            aria-label="Robot conversion profile"
+            value="openvla-libero"
+            disabled
+          >
+            <option value="openvla-libero">OpenVLA → LIBERO Spatial OSC</option>
+          </select>
+        </label>
+        <p className={styles.help}>
+          Matches the native robot, camera preprocessing, action normalization
+          and gripper polarity. Connect the same robot/environment to this
+          adapter and the simulation.
+        </p>
+        <label className={styles.field}>
+          Model instruction (optional)
+          <textarea
+            value={String(p.instruction ?? "")}
+            placeholder="Defaults to the benchmark task instruction"
+            onChange={(e) => update({ instruction: e.target.value })}
+          />
+        </label>
+        <p className={styles.help}>
+          An override changes what the model is asked to do. The native
+          benchmark goal remains unchanged and both instructions are recorded.
+        </p>
+      </>
+    );
+  if (node.type === "viewer")
+    return (
+      <p className={styles.help}>
+        Shows the real native robot/environment cameras in the scene panel above
+        the graph. Reset creates the environment without downloading a model or
+        stepping a policy.
+      </p>
+    );
   if (node.type === "task")
     return (
       <>
@@ -1125,11 +1300,24 @@ function NodeSettings({
     );
   if (node.type === "sample")
     return (
-      <p className={styles.help}>
-        A bundled recording from a real robosuite UR5e run. It demonstrates
-        camera and state playback without installing a simulator. It is recorded
-        data, not a fresh simulation.
-      </p>
+      <>
+        <label className={styles.field}>
+          Recorded demonstration
+          <select
+            aria-label="Recorded demonstration"
+            value={String(p.sample ?? "ur5e")}
+            onChange={(e) => update({ sample: e.target.value })}
+          >
+            <option value="ur5e">UR5e · zero-control pipeline check</option>
+            <option value="openvla">OpenVLA · successful LIBERO rollout</option>
+          </select>
+        </label>
+        <p className={styles.help}>
+          Actual recorded simulator data. The OpenVLA example reached its native
+          task goal after 86 actions in one recorded trial. Playback requires no
+          model download or GPU and is not a fresh inference run.
+        </p>
+      </>
     );
   if (node.type === "report")
     return (

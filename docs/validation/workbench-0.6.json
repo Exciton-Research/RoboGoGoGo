@@ -1,0 +1,117 @@
+{
+  "schema": "robogogogo-visual-workflow-validation-v1",
+  "version": "0.6.0",
+  "date_utc": "2026-11-29",
+  "scope": "Native robot scene, local pretrained OpenVLA inference, explicit conversion, portable playback and Python-only installation.",
+  "ui": {
+    "bundle_sha256": "56eea51833ed134dc3bf4852f22f04fd6de6c535528f6a3b80d1c04ae8ef7a73",
+    "openvla_sample_sha256": "dc066f5de1d55ad7ddd9773944380bb99cabfe2c26c4a48402c9a49999946c03",
+    "native_preview_count": 7
+  },
+  "pretrained_trial": {
+    "model": "openvla/openvla-7b-finetuned-libero-spatial",
+    "weights_revision": "962318cec55ac10993ff0f5f43eda9a270b4c873",
+    "code_repository": "openvla/openvla-7b",
+    "code_revision": "47a0ec7fc4ec123775a391911046cf33cf9ed83f",
+    "backend": "LIBERO",
+    "task": "libero_spatial/0",
+    "initial_state_index": 0,
+    "seed": 0,
+    "robot": "Panda",
+    "gpu": "NVIDIA RTX A6000",
+    "precision": "bfloat16",
+    "steps": 86,
+    "native_success": true,
+    "reward": 1.0,
+    "status": "terminated",
+    "wall_seconds_including_model_load": 81.8856052190531,
+    "simulated_action_seconds": 4.3,
+    "control_hz": 20,
+    "settle_steps": 10,
+    "settle_action": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1
+    ],
+    "camera_size": [
+      256,
+      256
+    ],
+    "cameras": [
+      "agentview",
+      "robot0_eye_in_hand"
+    ],
+    "original_episode_sha256": "60e26f656c065d0caab423d470d5ef305318c69bd64321a02ecc6e5c25300b96",
+    "distributed_metadata_changes": "Machine-local policy executable and checkpoint paths replaced with portable names. Frame/trajectory bytes unchanged; original hash retained.",
+    "runtime": {
+      "torch": "2.7.1+cu126",
+      "torchvision": "0.22.1+cu126",
+      "transformers": "4.40.1",
+      "tensorflow-cpu": "2.18.0",
+      "timm": "0.9.10",
+      "accelerate": "0.34.2"
+    },
+    "log": "runs/workbench/openvla-native-full/summary.json",
+    "interpretation": "One task, one initial state, one seed. End-to-end integration evidence, not a benchmark success-rate estimate."
+  },
+  "checks": {
+    "python_regression": {
+      "passed": 63,
+      "skipped": 5,
+      "log": "runs/workbench/v06-regression.log",
+      "note": "Skipped native tests need their respective environments; LIBERO native checks ran separately."
+    },
+    "native_libero_regression": {
+      "passed": 2,
+      "deselected": 8,
+      "log": "runs/workbench/v06-native-libero.log"
+    },
+    "browser": {
+      "sample_job": "84bfa7dd11834a73895f083021129b39",
+      "native_preview_job": "cfc72800496a410f906fe0f8feabbc3f",
+      "model_workflow_job": "ca0857609421439e80a7a5031d57f098",
+      "loading_observed": true,
+      "live_observed": true,
+      "inline_playback": true,
+      "restart_playback": true,
+      "camera_switch": true,
+      "mobile": true,
+      "page_errors": []
+    },
+    "browser_model_execution": {
+      "steps": 4,
+      "errors": 0,
+      "status": "truncated",
+      "native_success": false,
+      "note": "Short workflow smoke intentionally stops after four actions; separate 86-action example reaches the goal."
+    },
+    "wheel_install": {
+      "wheel_version": "0.6.0",
+      "node_on_path": false,
+      "sample_job": "c0791546e626435d9f4ed1d3828f0090",
+      "sample_native_success_frame": 86,
+      "native_cpu_job": "e293bd75aaeb42119a283e8f244a0514",
+      "managed_runtime_install": true,
+      "model_download_for_replay": false,
+      "previews": true,
+      "local_workspace": true
+    },
+    "frontend_tests": {
+      "passed": 3,
+      "log": "runs/workbench/v06-ui-tests.log"
+    },
+    "lint_format_typecheck_build": "Passed Ruff, Prettier, TypeScript and Next.js static build. Wheel and source distribution validated with scripts/check_release.py."
+  },
+  "limits": [
+    "The supplied model recipe and conversion support OpenVLA with LIBERO Spatial. Other VLA architectures and robot embodiments need their own compatible processor/action adapter.",
+    "CPU and macOS OpenVLA inference are selectable but unvalidated here; GPU inference was validated on Linux RTX A6000.",
+    "Live scene is native camera/state streaming during execution; reset preview closes its simulator after taking a native observation. No persistent manual 3D editor in this scene.",
+    "Nine built-in node types; no external node plugin discovery, remote workers, workflow loops or model training.",
+    "Model weights, Python runtimes, assets and recordings remain local. Existing graphics drivers/system libraries are required.",
+    "Full legacy numerical suite and all backend combinations were not rerun for this release."
+  ]
+}

@@ -1,6 +1,7 @@
 """Local visual workflow service. Simulator code runs in isolated child processes."""
 
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -8,8 +9,9 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from .graph import NODES, presets, templates, validate_graph
+from .graph import NODES, SCHEMA, presets, templates, validate_graph
 from .jobs import JobManager
+from .models import RECIPES
 
 
 def create_app(*, workspace, checkout=None, static=None):
@@ -58,7 +60,23 @@ def create_app(*, workspace, checkout=None, static=None):
             presets=presets(),
             templates=templates(),
             workspace=str(Path(workspace).resolve().parent),
+            models=RECIPES,
         )
+
+    @app.get("/api/workbench/previews/{preset}")
+    def preview_image(preset: str):
+        from importlib.resources import files
+
+        from fastapi.responses import Response
+
+        if preset not in {p["id"] for p in presets()}:
+            raise HTTPException(404, "Unknown robot/environment")
+        path = files(__package__).joinpath("previews", preset + ".jpg")
+        if not path.is_file():
+            raise HTTPException(
+                404, "Preview not available; create the environment to see its native camera"
+            )
+        return Response(path.read_bytes(), media_type="image/jpeg")
 
     @app.get("/api/workbench/runtimes")
     def runtimes(request: Request):
@@ -97,6 +115,120 @@ def create_app(*, workspace, checkout=None, static=None):
     def cancel(identity: str, request: Request):
         find(request, identity)
         return manager(request).cancel(identity)
+
+    @app.post("/api/workbench/preview", status_code=202)
+    async def preview(request: Request):
+        try:
+            params = await request.json()
+            graph = dict(
+                schema=SCHEMA,
+                name="Preview robot environment",
+                nodes=[
+                    dict(id="task", type="task", parameters=params, position=dict(x=0, y=0)),
+                    dict(id="viewer", type="viewer", parameters={}, position=dict(x=300, y=0)),
+                ],
+                edges=[
+                    dict(
+                        id="scene-preview",
+                        source="task",
+                        target="viewer",
+                        source_port="scene",
+                        target_port="scene",
+                    )
+                ],
+            )
+            return manager(request).submit(graph)
+        except (ValueError, TypeError, KeyError) as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @lru_cache(maxsize=4)
+    def recording(path):
+        from ..episodes import Episode
+
+        return Episode(path)
+
+    def episode_paths(job):
+        return [
+            item
+            for row in job["nodes"].values()
+            for item in row["artifacts"]
+            if item["kind"] == "episode"
+        ]
+
+    @app.get("/api/workbench/jobs/{identity}/recordings")
+    def recordings(identity: str, request: Request):
+        job = find(request, identity)
+        root = manager(request).root / identity
+        values = []
+        for item in episode_paths(job):
+            episode = recording(root / item["path"])
+            values.append(
+                dict(
+                    path=item["path"],
+                    label=item["label"],
+                    steps=episode.steps,
+                    hz=episode.spec.config.control_hz,
+                    seed=episode.manifest["seed"],
+                    task=episode.spec.config.task,
+                    success=episode.summary()["success"],
+                )
+            )
+        return values
+
+    @app.get("/api/workbench/jobs/{identity}/frame")
+    def recorded_frame(identity: str, path: str, index: int, request: Request):
+        from ..live import scene_packet
+
+        job = find(request, identity)
+        if path not in {item["path"] for item in episode_paths(job)}:
+            raise HTTPException(404, "Recording not found")
+        root = manager(request).root / identity
+        target = (root / path).resolve()
+        if not target.is_relative_to(root):
+            raise HTTPException(404, "Recording not found")
+        episode = recording(target)
+        if not 0 <= index <= episode.steps:
+            raise HTTPException(422, "Frame is outside the recording")
+        previous = index - 1
+        packet = scene_packet(
+            episode.spec,
+            episode.observation(index),
+            phase="playback",
+            step=index,
+            seed=episode.manifest["seed"],
+            action=episode.data["action"][previous] if index else None,
+            reward=float(episode.data["reward"][previous]) if index else None,
+            success=bool(episode.data["success"][previous])
+            if index and episode.data["success_known"][previous]
+            else None,
+            policy=episode.manifest["policy"].get("runtime", {})
+            if isinstance(episode.manifest["policy"], dict)
+            else {},
+        )
+        packet["max_steps"] = episode.steps
+        return dict(available=True, job_status=job["status"], observation=packet)
+
+    @app.get("/api/workbench/jobs/{identity}/scene")
+    def scene(identity: str, request: Request):
+        job = find(request, identity)
+        root = manager(request).root / identity
+        paths = [
+            p
+            for pattern in ("*/scene.json", "*/run/live.json")
+            for p in root.glob(pattern)
+            if p.resolve().is_relative_to(root) and p.stat().st_size < 8_000_000
+        ]
+        if not paths:
+            return dict(available=False, job_status=job["status"])
+        path = max(paths, key=lambda p: p.stat().st_mtime_ns)
+        import json
+
+        return dict(
+            available=True,
+            job_status=job["status"],
+            node=path.relative_to(root).parts[0],
+            observation=json.loads(path.read_text()),
+        )
 
     @app.get("/api/workbench/jobs/{identity}/log")
     def log(identity: str, request: Request):

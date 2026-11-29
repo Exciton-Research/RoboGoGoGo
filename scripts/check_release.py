@@ -5,6 +5,7 @@ No archive extraction, network access, or publication occurs here.
 """
 
 import argparse
+import io
 import tarfile
 import tomllib
 import zipfile
@@ -90,6 +91,21 @@ def check_web(names, read, prefix):
         )
 
 
+def check_workflows(names, read, prefix):
+    source = ROOT / "src/robogogogo/workbench/workflows"
+    for resource in ("ui.zip", "sample.zip", "openvla-sample.zip", "presets.json"):
+        name = prefix + resource
+        require(name in names, f"Missing workbench resource: {name}")
+        require(read(name) == (source / resource).read_bytes(), f"Stale workbench resource: {name}")
+    for preview in (source / "previews").glob("*.jpg"):
+        name = prefix + "previews/" + preview.name
+        require(name in names, f"Missing robot scene preview: {name}")
+        require(read(name) == preview.read_bytes(), f"Stale robot scene preview: {name}")
+    with zipfile.ZipFile(io.BytesIO(read(prefix + "ui.zip"))) as frontend:
+        require("workbench/index.html" in frontend.namelist(), "Bundled UI has no workbench route")
+        check_legal(set(frontend.namelist()), frontend.read, "")
+
+
 def check_wheel(path):
     with zipfile.ZipFile(path) as archive:
         names = set(archive.namelist())
@@ -100,6 +116,7 @@ def check_wheel(path):
         check_metadata(archive.read(metadata_name))
         check_legal(names, archive.read, metadata_name.removesuffix("METADATA") + "licenses/")
         check_web(names, archive.read, "robogogogo/web/")
+        check_workflows(names, archive.read, "robogogogo/workbench/workflows/")
 
 
 def check_sdist(path):
@@ -128,6 +145,7 @@ def check_sdist(path):
         require("PKG-INFO" in names, "Source release is missing PKG-INFO")
         check_metadata(read("PKG-INFO"))
         check_web(names, read, "src/robogogogo/web/")
+        check_workflows(names, read, "src/robogogogo/workbench/workflows/")
         for name in (
             "README.md",
             "CONTRIBUTING.md",

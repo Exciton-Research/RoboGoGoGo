@@ -1,6 +1,6 @@
 # Visual robotics workflows
 
-RoboGoGoGo 0.5 adds a node canvas backed by actual Python execution. Its purpose
+RoboGoGoGo 0.6 combines a native robot scene with a node canvas backed by actual Python execution. Its purpose
 is to make simulation, policy testing, inspection, and data collection accessible
 from one local application. The UI uses Next.js and React Flow; Python handles
 jobs, simulator environments, recording, and exports.
@@ -18,7 +18,7 @@ robogo
 ```
 
 A release wheel, when provided, can instead be installed with
-`pip install ./robogogogo-0.5.0-py3-none-any.whl`. Both the wheel and source
+`pip install ./robogogogo-0.6.0-py3-none-any.whl`. Both the wheel and source
 package include a prebuilt frontend, a recorded sample, and starter workflows.
 No Node.js or npm is needed to install or run the editor.
 
@@ -42,16 +42,19 @@ multi-user hosting service.
 
 ## First run
 
-1. Choose **Explore a recorded episode**, then **Run workflow**. The sample is
-   recorded robosuite UR5e data; this workflow requires no simulator or GPU.
-2. Open **Playback** to scrub cameras, robot state, actions, and metadata.
-3. Choose **Test a robot policy**. Select the task node to choose a robot/task.
-   **Pendulum · CPU check** is a small live check without GPU rendering.
-4. Select the policy and rollout nodes to configure controls, steps and seeds.
-5. Run. The application installs a missing runtime and downloads required assets
-   in the background, then executes the simulator. Progress appears per node;
-   detailed installer/simulator output is available in **Run log**.
-6. Open the inspector output or download a portable episode archive.
+1. Choose **Watch a real pretrained VLA rollout**, then **Run workflow** and
+   **Play recording** in the robot scene. No GPU or simulator is required.
+2. Choose **Run pretrained OpenVLA locally**. **Reset & preview** creates the
+   native robot scene without model weights. **Run workflow** downloads and runs
+   the compatible model locally. See the [VLA guide](vla-playground.md) for its
+   hardware requirements and supported model/robot conversion.
+3. Choose **Test a robot policy** for other robot/task presets and policies.
+   **Pendulum · CPU check** runs without GPU rendering.
+4. Select nodes to configure the model, adapter, controls, steps and seeds.
+5. Progress appears per node; detailed installer/simulator/model output appears
+   in **Run log**. Cameras update during the rollout.
+6. Replay the completed episode in the scene or open the detailed inspector.
+   Download portable recordings or connect the dataset export node.
 
 Simulator installation requires internet access and can take several minutes.
 LIBERO assets are hundreds of MB; RoboCasa's kitchen and object packs occupy
@@ -64,7 +67,10 @@ See [backend details](integrations.md) for native requirements.
 
 | Node | Inputs | Outputs | Behavior |
 |---|---|---|---|
-| Simulation task | — | `task` | A preset or custom TaskConfig JSON |
+| Robot & environment | — | `task`, `scene` | Prepare a preset/custom native environment and reset observation |
+| Load VLA model | — | `model` | Download a compatible Hugging Face checkpoint or select local weights |
+| Robot action adapter | `model`, `task` | `policy` | Match observation preprocessing and native robot actions |
+| Robot viewer | `scene` | `viewer` | Expose the native reset scene |
 | Robot policy | — | `policy` | Zero/random baseline, Python factory, or LeRobot checkpoint |
 | Run simulation | `task`, `policy` | `run`, `episodes` | Fresh seeded runs in the native simulator |
 | Recorded sample | — | `run`, `episodes` | Copies the bundled real recording into this run |
@@ -124,6 +130,7 @@ Installed packages default to `~/.local/share/robogogogo`. Checkout launches use
 - `jobs/<run-id>/<node-id>/run/` stores portable simulation episodes and summaries.
 - `jobs/<run-id>/<node-id>/report.html` stores playback.
 - `jobs/<run-id>/<node-id>/dataset/` stores LeRobot export files.
+- `models/` caches model weights and source metadata.
 - `environments/` holds managed runtime environments for installed packages.
 - `packages/` retains a locally installed wheel for future runtime setup.
 
@@ -156,9 +163,9 @@ job cancellation, persistence/recovery and API boundaries. Release verification
 also exercises actual native rollouts, browser playback/settings, workflow JSON
 export, responsive layout, and an installed wheel.
 
-This first version supplies the six node types above, local execution and JSON
+This version supplies the nine node types above, local execution and JSON
 sharing. Custom installed node plugins, remote workers, arbitrary workflow loops,
 and training orchestration are not implemented. It is not yet an ecosystem on
 the scale of n8n or ComfyUI.
 
-[Release validation](validation/workbench-0.5.json) records the executed checks.
+[Release validation](validation/workbench-0.6.json) records the executed checks.

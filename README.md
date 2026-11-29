@@ -1,8 +1,8 @@
 # robogogogo
 
 A visual robotics workbench for **testing policies in physical simulation** and
-**collecting synchronized robot data**. Connect task, policy, simulation, playback,
-and dataset nodes in a workflow editor. Tasks, robot embodiments, simulator
+**collecting synchronized robot data**. See the robot in its native environment, load a VLA locally from Hugging Face,
+and connect model, conversion, simulation, playback and dataset nodes. Tasks, robot embodiments, simulator
 backends, policy runtimes, and dataset formats have separate interfaces.
 
 ## Install and open the visual editor
@@ -29,12 +29,22 @@ Node.js, npm, or a Next.js build. Only frontend development needs Node.js.
 An existing compatible Python interpreter is required; the checkout launcher can
 also use `uv` to obtain Python 3.12 if `uv` is installed.
 
-Start with **Explore a recorded episode** and click **Run workflow**. This uses
-real bundled UR5e recording data and needs no simulator installation or GPU.
-Then choose **Test a robot policy** to execute a fresh simulation. The editor
-installs the selected simulator into a separate local environment when needed.
-Choose **Pendulum · CPU check** in the task node for a live check without a GPU.
+Start with **Watch a real pretrained VLA rollout**, click **Run workflow**, then
+**Play recording**. The bundled OpenVLA example controls the native LIBERO robot
+and reaches its task goal; replay needs no simulator or GPU. The robot scene
+stays visible beside the workflow graph.
 
+Choose **Run pretrained OpenVLA locally** to run new inference on your GPU.
+**Reset & preview** creates the physical environment without downloading weights.
+**Run workflow** installs the isolated simulator/model environments and downloads
+the published checkpoint (~15 GB; allow at least 20 GB free VRAM for CUDA).
+Select the model node for a compatible Hugging Face or local OpenVLA checkpoint,
+and the adapter node for its observation/action conversion. The supplied adapter
+supports LIBERO Spatial; other models use a matching Python or LeRobot bridge.
+[Robot scene and local VLA guide](docs/vla-playground.md).
+
+**Test a robot policy** covers other robot presets and your own policies.
+Choose **Pendulum · CPU check** for a live check without a GPU.
 Drag nodes, connect matching ports, edit settings, and inspect the outputs.
 Workflows export/import as JSON; drafts save in your browser and run history
 persists on disk. **Collect a reusable dataset** also exports through LeRobot.
@@ -45,7 +55,7 @@ port and `--workspace` changes where runs, environments and downloads are stored
 See [the visual workflow guide](docs/visual-workflows.md) for policy integration,
 installation details, data locations, and current scope.
 
-![Visual workflow editor connecting task, policy, simulation and playback nodes](docs/images/visual-workflow.png)
+![Robot scene beside a local VLA workflow](docs/images/vla-workbench.png)
 
 ## Python integrations
 
@@ -64,6 +74,9 @@ The backend-neutral workbench currently provides:
   WebSocket evaluation, repeated trials, and portable episode collection.
 - **Gymnasium integration:** bounded continuous vector actions with explicit
   state/image selection and action semantics.
+- **Local VLA playground:** visible native robot cameras, a Hugging Face/local
+  model loader, explicit observation/action conversion, and a tested OpenVLA
+  LIBERO Spatial pairing. A recorded successful single trial ships for replay.
 - **Policy integration:** in-process Python factories or an isolated model
   process. A LeRobot checkpoint bridge checks the robot/control contract and
   loads the checkpoint's saved preprocessing and postprocessing.

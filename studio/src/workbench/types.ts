@@ -32,6 +32,14 @@ export type Preset = {
 };
 export type Catalog = {
   workspace: string;
+  models: {
+    id: string;
+    name: string;
+    repository: string;
+    approximate_download_gb: number;
+    recommended_vram_gb: number;
+    url: string;
+  }[];
   nodes: Record<string, NodeDefinition>;
   presets: Preset[];
   templates: { id: string; description: string; graph: Graph }[];
@@ -55,4 +63,40 @@ export type Job = {
   graph: Graph;
   created_at: number;
   nodes: Record<string, NodeRun>;
+};
+
+export type SceneObservation = {
+  phase: string;
+  backend: string;
+  task: string;
+  robots: string[];
+  instruction: string;
+  seed: number;
+  step: number;
+  max_steps: number;
+  simulation_time: number;
+  updated_at: number;
+  images: Record<string, string>;
+  state: number[];
+  state_names: string[];
+  action: number[] | null;
+  reward: number | null;
+  success: boolean | null;
+  policy: Record<string, unknown> | null;
+};
+export type SceneUpdate = {
+  available: boolean;
+  job_status: string;
+  node?: string;
+  observation?: SceneObservation;
+};
+
+export type Recording = {
+  path: string;
+  label: string;
+  steps: number;
+  hz: number;
+  seed: number;
+  task: string;
+  success: boolean | null;
 };

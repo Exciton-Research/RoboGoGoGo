@@ -1,5 +1,40 @@
 [
   {
+    "id": "openvla-libero",
+    "name": "LIBERO Spatial \u00b7 OpenVLA",
+    "description": "Native benchmark robot and 256px cameras matched to the published OpenVLA checkpoint.",
+    "config": {
+      "backend": "libero",
+      "task": "libero_spatial/0",
+      "instruction": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+      "robots": [
+        "Panda"
+      ],
+      "cameras": [
+        "agentview",
+        "robot0_eye_in_hand"
+      ],
+      "kwargs": {
+        "settle_steps": 10,
+        "settle_action": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1
+        ]
+      },
+      "control_hz": 20,
+      "max_steps": 100,
+      "camera_size": [
+        256,
+        256
+      ]
+    }
+  },
+  {
     "id": "ur5e-lift",
     "name": "UR5e \u00b7 Lift",
     "description": "Lift a block with a six-axis industrial arm.",

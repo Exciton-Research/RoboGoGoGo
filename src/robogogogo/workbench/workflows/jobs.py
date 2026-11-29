@@ -25,6 +25,7 @@ RUNTIMES = {
     "maniskill": ("runs/workbench/.venv-maniskill", "mani-skill"),
     "robocasa": ("runs/workbench/.venv-robocasa", "robocasa"),
     "lerobot": (".venv-lerobot", "lerobot"),
+    "openvla": ("runs/workbench/.venv-openvla", "transformers"),
     "lerobot-cuda": ("runs/workbench/.venv-lerobot-cuda", "lerobot"),
 }
 
@@ -306,15 +307,110 @@ class JobManager:
         kind, params = node["type"], node["parameters"]
         nid = node["id"]
         if kind == "task":
-            return {"task": task_config(params)}
+            config = task_config(params)
+            self._ensure_runtime(identity, nid, config.backend)
+            self._assets(identity, nid, config)
+            task_path = folder / "task.json"
+            task_path.write_text(json.dumps(config.to_dict(), indent=2))
+            scene_path = folder / "scene.json"
+            self._command(
+                identity,
+                nid,
+                [
+                    self.python(config.backend),
+                    "-m",
+                    "robogogogo.workbench.workflows.scene",
+                    "--config",
+                    str(task_path),
+                    "--output",
+                    str(scene_path),
+                    "--seed",
+                    str(node.get("preview_seed", 0)),
+                ],
+                f"Creating {', '.join(config.robots) or config.backend} in {config.task}",
+            )
+            return {"task": config, "scene": scene_path}
+        if kind == "viewer":
+            self._artifact(identity, nid, inputs["scene"], "Robot environment", "scene")
+            return {"viewer": inputs["scene"]}
+        if kind == "model":
+            from .models import recipe
+
+            item = recipe(params)
+            if params.get("device", "cuda") == "cuda" and sys.platform != "linux":
+                raise ValueError(
+                    "This CUDA model recipe requires a Linux NVIDIA GPU host; select CPU or connect to a GPU server"
+                )
+            self._ensure_runtime(identity, nid, item["runtime"])
+            if params.get("device", "cuda") == "cuda":
+                self._command(
+                    identity,
+                    nid,
+                    [
+                        self.python(item["runtime"]),
+                        "-c",
+                        "import torch; assert torch.cuda.is_available(), 'CUDA is unavailable: select CPU or use a compatible NVIDIA GPU host'; print(torch.cuda.get_device_name(0))",
+                    ],
+                    "Checking local CUDA availability before downloading model weights",
+                )
+            parameters_path = folder / "parameters.json"
+            parameters_path.write_text(json.dumps(params))
+            manifest_path = folder / "model.json"
+            self._command(
+                identity,
+                nid,
+                [
+                    self.python(item["runtime"]),
+                    "-m",
+                    "robogogogo.workbench.workflows.model_download",
+                    "--parameters",
+                    str(parameters_path),
+                    "--cache",
+                    str(self.root.parent / "models"),
+                    "--output",
+                    str(manifest_path),
+                ],
+                f"Loading {item['name']} · first download approximately {item['approximate_download_gb']} GB",
+            )
+            value = json.loads(manifest_path.read_text())
+            self._artifact(identity, nid, manifest_path, "Model provenance", "json")
+            return {"model": {**value, "device": params.get("device", "cuda")}}
+        if kind == "adapter":
+            from .models import validate_pair
+
+            model, config = inputs["model"], inputs["task"]
+            validate_pair(model["recipe"], config)
+            return {
+                "policy": dict(
+                    kind="openvla",
+                    checkpoint=model["checkpoint"],
+                    revision=model["recipe"]["revision"],
+                    device=model["device"],
+                    instruction=params.get("instruction", ""),
+                )
+            }
         if kind == "policy":
             return {"policy": params}
         if kind == "sample":
             output = folder / "run"
             output.mkdir()
-            archive = output / "recorded-ur5e.zip"
-            archive.write_bytes(files(__package__).joinpath("sample.zip").read_bytes())
+            archive = output / (
+                "recorded-openvla.zip" if params.get("sample") == "openvla" else "recorded-ur5e.zip"
+            )
+            sample_name = (
+                "openvla-sample.zip" if params.get("sample") == "openvla" else "sample.zip"
+            )
+            archive.write_bytes(files(__package__).joinpath(sample_name).read_bytes())
             episode = Episode(archive)
+            from ..live import ScenePublisher
+
+            ScenePublisher(folder / "scene.json").publish(
+                episode.spec,
+                episode.observation(0),
+                phase="recorded",
+                seed=episode.manifest["seed"],
+                force=True,
+            )
             row = dict(
                 task=episode.spec.config.task,
                 backend=episode.spec.config.backend,
@@ -357,11 +453,29 @@ class JobManager:
                 str(output),
                 "--max-steps",
                 str(params["steps"]),
+                "--live-output",
+                str(output / "live.json"),
             ]
             for seed in params["seeds"]:
                 command += ["--seed", str(seed)]
             command += ["--policy-timeout", str(policy.get("timeout", 600))]
-            if policy["kind"] == "lerobot":
+            if policy["kind"] == "openvla":
+                self._ensure_runtime(identity, nid, "openvla")
+                command += [
+                    "--policy-command",
+                    self.python("openvla"),
+                    "-m",
+                    "robogogogo.workbench.openvla_policy",
+                    "--checkpoint",
+                    policy["checkpoint"],
+                    "--device",
+                    policy["device"],
+                ]
+                if policy.get("revision"):
+                    command += ["--revision", policy["revision"]]
+                if policy.get("instruction"):
+                    command += ["--instruction", policy["instruction"]]
+            elif policy["kind"] == "lerobot":
                 model_runtime = (
                     "lerobot-cuda" if policy.get("device", "cpu") == "cuda" else "lerobot"
                 )
@@ -428,9 +542,47 @@ class JobManager:
         with self.lock:
             self.jobs[identity]["status"] = "running"
             self._save(self.jobs[identity])
+        active = {
+            nid for nid in order if nodes[nid]["type"] in ("rollout", "report", "dataset", "viewer")
+        }
+        for nid in reversed(order):
+            if any(edge["source"] == nid and edge["target"] in active for edge in graph["edges"]):
+                active.add(nid)
+        ancestors = {}
+        for nid in order:
+            parents = {edge["source"] for edge in graph["edges"] if edge["target"] == nid}
+            ancestors[nid] = parents | set().union(*(ancestors[parent] for parent in parents))
+        terminals = {
+            nid for nid in order if nodes[nid]["type"] in ("rollout", "report", "dataset", "viewer")
+        }
+        targets = {
+            nid: {target for target in terminals if nid == target or nid in ancestors[target]}
+            for nid in order
+        }
         try:
             for nid in order:
                 self._check_cancelled(identity)
+                if nid not in active:
+                    self._update(
+                        identity, nid, status="skipped", message="Not connected to an output"
+                    )
+                    continue
+                viable = any(
+                    not any(
+                        self.jobs[identity]["nodes"][parent]["status"]
+                        in ("failed", "blocked", "cancelled")
+                        for parent in ancestors[target]
+                    )
+                    for target in targets[nid]
+                )
+                if not viable:
+                    self._update(
+                        identity,
+                        nid,
+                        status="blocked",
+                        message="A required environment or upstream node failed",
+                    )
+                    continue
                 edges = [edge for edge in graph["edges"] if edge["target"] == nid]
                 if any(edge["source"] not in outputs for edge in edges):
                     self._update(identity, nid, status="blocked", message="An upstream node failed")
@@ -445,7 +597,20 @@ class JobManager:
                     identity, nid, status="running", message="Running", started_at=time.time()
                 )
                 try:
-                    outputs[nid] = self._execute(identity, nodes[nid], inputs, folder)
+                    node = nodes[nid]
+                    if node["type"] == "task":
+                        connected = [
+                            nodes[e["target"]]
+                            for e in graph["edges"]
+                            if e["source"] == nid and nodes[e["target"]]["type"] == "rollout"
+                        ]
+                        node = {
+                            **node,
+                            "preview_seed": connected[0]["parameters"]["seeds"][0]
+                            if connected
+                            else 0,
+                        }
+                    outputs[nid] = self._execute(identity, node, inputs, folder)
                     self._update(
                         identity,
                         nid,

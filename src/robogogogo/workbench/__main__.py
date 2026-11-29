@@ -29,6 +29,9 @@ def main(argv=None):
     run.add_argument("--seed", type=int, action="append")
     run.add_argument("--output", type=Path, required=True)
     run.add_argument("--max-steps", type=int)
+    run.add_argument(
+        "--live-output", type=Path, help="Publish current RGB/state to an atomic scene JSON file"
+    )
     run.add_argument("--record", action=argparse.BooleanOptionalAction, default=True)
     policies = run.add_mutually_exclusive_group()
     policies.add_argument("--policy", default="random", help="random, zero, or module:factory")
@@ -115,6 +118,7 @@ def main(argv=None):
                 policy_timeout=args.policy_timeout,
                 record=args.record,
                 max_steps=args.max_steps,
+                live_output=args.live_output,
             )
             print(json.dumps(result, indent=2, allow_nan=False))
             return 1 if result["errors"] else 0
