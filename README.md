@@ -41,10 +41,23 @@ for AllenAI evaluation. [Backend setup and runnable examples](docs/integrations.
 
 ## Run the general workbench
 
-Use Python 3.12+ and repository-local environments:
+Python dependencies are declared in [`pyproject.toml`](pyproject.toml), including
+optional dependency groups for each simulator, the harness, and LeRobot. A
+`requirements.txt` is not needed: pip installs these groups directly from the
+project metadata. The setup script creates a virtual environment and installs
+the selected group; you do not need to create or activate an environment first.
+
+From a fresh checkout, with Python 3.12+ already available:
 
 ```sh
-PYTHON=python3.12 bash scripts/setup-workbench.sh --dev
+git clone https://github.com/Exciton-Research/RoboGoGoGo.git
+cd RoboGoGoGo
+PYTHON=python3.12 bash scripts/setup-workbench.sh
+```
+
+This creates `.venv-workbench` for robosuite. Run its commands directly:
+
+```sh
 .venv-workbench/bin/robogogogo-workbench catalog robosuite
 MUJOCO_GL=egl .venv-workbench/bin/robogogogo-workbench run \
   --config examples/workbench/lift-ur5e.json \
@@ -59,6 +72,22 @@ MUJOCO_GL=egl .venv-workbench/bin/robogogogo-workbench run \
 Open the generated HTML report in a browser. Omit `MUJOCO_GL=egl` on macOS;
 it selects headless EGL rendering on Linux. Zero/random policies are integration
 baselines, not task-solving models. Each run uses a new output directory.
+
+For a manual installation of the same default simulator environment:
+
+```sh
+python3.12 -m venv .venv-workbench
+.venv-workbench/bin/python -m pip install -e '.[workbench]'
+.venv-workbench/bin/robogogogo-workbench backends
+```
+
+Add `--dev` to the setup script for development tools, or `--harness` for AllenAI
+evaluation. Other simulator installations use `--backend=libero`,
+`--backend=maniskill`, or `--backend=robocasa` and create separate environments
+under `runs/workbench/.venv-<backend>`. Their asset downloads and GPU requirements
+are documented in the [integration guide](docs/integrations.md). Install each
+simulator in its own environment because their dependency versions differ.
+The command-line workbench does not require Node.js or the Next.js frontend.
 
 To enable local LeRobot export and checkpoint inference:
 
