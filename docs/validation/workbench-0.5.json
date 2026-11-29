@@ -1,0 +1,75 @@
+{
+  "schema": "robogogogo-visual-workflow-validation-v1",
+  "version": "0.5.0",
+  "date_utc": "2026-11-29",
+  "scope": "Local visual workflow editor, actual simulation/data execution, and Python-only installation.",
+  "ui": {
+    "framework": "Next.js / React / React Flow",
+    "bundle_sha256": "6f220532d36c5c71632d98ab77639f6ab138a99a74eb5a35c313483a2be7b971",
+    "sample_sha256": "37bd0eff7d567fb111f8c1c85679643b821d8cf46905a923407d7ebc8870c013"
+  },
+  "checks": {
+    "python_regression": {
+      "passed": 49,
+      "skipped": 6,
+      "log": "runs/workbench/workflow-regression-shipping.log",
+      "note": "Skips select other native simulator/model environments."
+    },
+    "final_core_and_workflow": {
+      "passed": 39,
+      "log": "runs/workbench/workflow-core-shipping.log"
+    },
+    "existing_ui_tests": {
+      "passed": 3,
+      "log": "runs/workbench/workflow-ui-tests.log"
+    },
+    "browser": {
+      "sample": "passed",
+      "native_robot_workflow": "e7e73178d4c349868402f6036f4728aa",
+      "settings": "passed",
+      "playback": "passed",
+      "json_export": "passed",
+      "mobile": "passed",
+      "page_errors": []
+    },
+    "typed_connection_and_import": {
+      "passed": true,
+      "log": "runs/workbench/workflow-connect.log"
+    },
+    "wheel_install": {
+      "passed": true,
+      "node_on_path": false,
+      "sample_playback": true,
+      "managed_python_download": true,
+      "python_version": "3.12.16",
+      "uv_version": "0.13.10",
+      "managed_simulator_install": true,
+      "live_cpu_rollout": true,
+      "log": "runs/workbench/workflow-wheel-release-smoke.log"
+    },
+    "native_dataset_workflow": {
+      "status": "succeeded",
+      "nodes": {
+        "task": "succeeded",
+        "policy": "succeeded",
+        "simulate": "succeeded",
+        "inspect": "succeeded",
+        "export": "succeeded"
+      },
+      "seeds": [
+        0,
+        1
+      ],
+      "steps_per_episode": 3,
+      "log": "runs/workbench/workflow-collection.log"
+    },
+    "lint_format_typecheck_build": "Passed Ruff, Prettier, TypeScript, Next.js export, Python wheel/sdist, legal notices and artifact inventory."
+  },
+  "limits": [
+    "Six built-in node types; no external node-plugin discovery, remote workers, training orchestration or loops.",
+    "Linux and macOS; Windows requires WSL2. GPU rendering still needs compatible existing drivers.",
+    "Baseline runs verify execution and data alignment; no learned-policy task success is claimed.",
+    "CUDA model environment selection is implemented; this release check did not download or evaluate a GPU VLA checkpoint.",
+    "Full legacy numerical suite was not rerun."
+  ]
+}

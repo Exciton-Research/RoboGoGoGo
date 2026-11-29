@@ -20,3 +20,15 @@ for (const filename of legalFiles) {
 await rm(destination, { recursive: true, force: true });
 await cp(source, destination, { recursive: true });
 console.log(`Next.js Studio packaged into ${destination}`);
+
+const { spawnSync } = await import("node:child_process");
+const bundled = spawnSync(
+  process.env.PYTHON ?? "python3",
+  [
+    fileURLToPath(
+      new URL("../../scripts/bundle-workbench.py", import.meta.url),
+    ),
+  ],
+  { stdio: "inherit" },
+);
+if (bundled.status !== 0) process.exit(bundled.status ?? 1);

@@ -6,6 +6,9 @@ five concepts separate: **task, robot, simulator backend, policy, and dataset**.
 The Panda browser demo and mobile Studio are examples with their own contracts;
 they do not constrain the new `robogogogo.workbench` package.
 
+The [visual workflow editor](visual-workflows.md) provides a node-based interface
+for this pipeline, including managed setup, execution and playback.
+
 ## Available integrations
 
 | Component | Current support |

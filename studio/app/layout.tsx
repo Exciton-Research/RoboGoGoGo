@@ -10,7 +10,7 @@ import "../src/styles.css";
 export const metadata: Metadata = {
   title: "robogogogo · Robot workbench",
   description:
-    "A contact-driven Panda grasp-and-place simulation with live camera views and a local robotics workspace.",
+    "A visual robotics workflow editor for simulation, policy evaluation, episode playback, and dataset collection.",
   icons: { icon: "/favicon.svg" },
 };
 export default function RootLayout({

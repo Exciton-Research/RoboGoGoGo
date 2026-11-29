@@ -1,0 +1,489 @@
+"""Persistent local jobs, isolated simulator processes, and artifact provenance."""
+
+import copy
+import json
+import os
+import signal
+import subprocess
+import sys
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from importlib.resources import files
+from pathlib import Path
+
+from ..episodes import Episode
+from ..report import create_report
+from .graph import task_config, validate_graph
+
+ACTIVE = {"queued", "running"}
+RUNTIMES = {
+    "robosuite": (".venv-workbench", "robosuite"),
+    "gymnasium": (".venv-workbench", "gymnasium"),
+    "libero": ("runs/workbench/.venv-libero", "hf-libero"),
+    "maniskill": ("runs/workbench/.venv-maniskill", "mani-skill"),
+    "robocasa": ("runs/workbench/.venv-robocasa", "robocasa"),
+    "lerobot": (".venv-lerobot", "lerobot"),
+    "lerobot-cuda": ("runs/workbench/.venv-lerobot-cuda", "lerobot"),
+}
+
+
+class Cancelled(Exception):
+    pass
+
+
+class JobManager:
+    def __init__(self, root, *, checkout=None):
+        self.root = Path(root).resolve()
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.checkout = Path(checkout).resolve() if checkout else None
+        self.package_source = None
+        if not self.checkout:
+            import shutil
+            from importlib import metadata
+            from urllib.parse import unquote, urlparse
+
+            direct = metadata.distribution("robogogogo").read_text("direct_url.json")
+            if direct:
+                origin = json.loads(direct)
+                parsed = urlparse(origin["url"])
+                source = Path(unquote(parsed.path))
+                if parsed.scheme == "file" and source.suffix == ".whl":
+                    cached = self.root.parent / "packages" / source.name
+                    cached.parent.mkdir(exist_ok=True)
+                    if source.is_file() and source.resolve() != cached.resolve():
+                        shutil.copy2(source, cached)
+                    if cached.is_file():
+                        self.package_source = cached.as_uri()
+        self.lock = threading.RLock()
+        self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="workbench")
+        self.jobs, self.cancelled, self.processes = {}, set(), {}
+        self.closed = False
+        # A second server must not overwrite the first server's running jobs.
+        import fcntl
+
+        self.lease = (self.root / ".server.lock").open("a")
+        try:
+            fcntl.flock(self.lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            self.lease.close()
+            self.executor.shutdown(wait=False)
+            raise RuntimeError("A workbench is already using this workspace") from None
+        for path in sorted(self.root.glob("*/job.json")):
+            try:
+                job = json.loads(path.read_text())
+                if job["id"] != path.parent.name or uuid.UUID(job["id"]).hex != job["id"]:
+                    continue
+                if job["status"] in ACTIVE:
+                    job["status"], job["error"] = (
+                        "interrupted",
+                        "The workbench stopped before this run finished. Run the workflow again.",
+                    )
+                    for node in job["nodes"].values():
+                        if node["status"] in ACTIVE:
+                            node["status"] = "interrupted"
+                self.jobs[job["id"]] = job
+                self._save(job)
+            except (ValueError, KeyError, OSError):
+                continue
+
+    def _save(self, job):
+        directory = self.root / job["id"]
+        directory.mkdir(exist_ok=True)
+        temp = directory / "job.json.tmp"
+        temp.write_text(json.dumps(job, indent=2, allow_nan=False) + "\n")
+        temp.replace(directory / "job.json")
+
+    def list(self):
+        with self.lock:
+            return [
+                copy.deepcopy(job)
+                for job in sorted(self.jobs.values(), key=lambda j: j["created_at"], reverse=True)[
+                    :100
+                ]
+            ]
+
+    def get(self, identity):
+        with self.lock:
+            if identity not in self.jobs:
+                raise KeyError("Run not found")
+            return copy.deepcopy(self.jobs[identity])
+
+    def submit(self, graph):
+        graph, order = validate_graph(graph)
+        with self.lock:
+            if self.closed:
+                raise RuntimeError("Workbench is shutting down")
+            if sum(job["status"] in ACTIVE for job in self.jobs.values()) >= 8:
+                raise ValueError("Eight workflows are queued; wait for one to finish")
+            identity = uuid.uuid4().hex
+            job = dict(
+                id=identity,
+                name=graph["name"],
+                graph=graph,
+                status="queued",
+                error=None,
+                created_at=time.time(),
+                finished_at=None,
+                nodes={
+                    node["id"]: dict(status="queued", message="Waiting", artifacts=[])
+                    for node in graph["nodes"]
+                },
+            )
+            self.jobs[identity] = job
+            self._save(job)
+            self.executor.submit(self._run, identity, graph, order)
+            return copy.deepcopy(job)
+
+    def cancel(self, identity):
+        with self.lock:
+            job = self.jobs[identity]
+            if job["status"] in ACTIVE:
+                self.cancelled.add(identity)
+                process = self.processes.get(identity)
+                if process is not None:
+                    self._kill(process)
+            return copy.deepcopy(job)
+
+    @staticmethod
+    def _kill(process):
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+            process.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+        except ProcessLookupError:
+            pass
+
+    def _check_cancelled(self, identity):
+        if identity in self.cancelled:
+            raise Cancelled("Run cancelled")
+
+    def _update(self, identity, node, **values):
+        with self.lock:
+            self.jobs[identity]["nodes"][node].update(values)
+            self._save(self.jobs[identity])
+
+    def _command(self, identity, node, command, message):
+        self._check_cancelled(identity)
+        self._update(identity, node, message=message)
+        directory = self.root / identity
+        env = os.environ.copy()
+        env.update(
+            PYTHON=sys.executable,
+            PYTHONUNBUFFERED="1",
+            OPENBLAS_NUM_THREADS="1",
+            OMP_NUM_THREADS="1",
+            NUMBA_NUM_THREADS="1",
+            HF_HOME=str(self.root / "huggingface"),
+            TMPDIR=str(self.root / "tmp"),
+            NUMBA_CACHE_DIR=str(self.root / "numba-cache"),
+        )
+        if self.checkout:
+            env["PYTHONPATH"] = str(self.checkout / "src") + (
+                os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
+            )
+        if self.package_source:
+            env["ROBOGOGOGO_PACKAGE_SOURCE"] = self.package_source
+        if not self.checkout:
+            env.update(
+                MS_ASSET_DIR=str(self.root.parent / "assets/maniskill"),
+                LIBERO_CONFIG_PATH=str(self.root.parent / "assets/libero-config"),
+                ROBOGOGOGO_LIBERO_ASSETS=str(self.root.parent / "assets/libero"),
+            )
+        if sys.platform.startswith("linux"):
+            env.setdefault("MUJOCO_GL", "egl")
+        Path(env["TMPDIR"]).mkdir(exist_ok=True)
+        with (directory / "run.log").open("a") as log:
+            log.write(f"\n{message}\n")
+            log.flush()
+            with self.lock:
+                self._check_cancelled(identity)
+                process = subprocess.Popen(
+                    command,
+                    cwd=self.checkout or Path.cwd(),
+                    env=env,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    start_new_session=True,
+                )
+                self.processes[identity] = process
+            try:
+                code = process.wait()
+            finally:
+                with self.lock:
+                    self.processes.pop(identity, None)
+        self._check_cancelled(identity)
+        if code:
+            raise RuntimeError(f"{message} failed (exit {code}). Open the run log for details.")
+
+    def python(self, backend):
+        managed = self.root.parent / "environments" / backend / "bin/python"
+        if managed.is_file():
+            return str(managed)
+        if self.checkout:
+            candidate = self.checkout / RUNTIMES[backend][0] / "bin/python"
+            if candidate.is_file():
+                return str(candidate)
+        return sys.executable
+
+    def _ready(self, backend):
+        from importlib import metadata
+
+        package = RUNTIMES[backend][1]
+        code = (
+            "import json; from importlib.metadata import version; "
+            f"print(json.dumps([version({package!r}), version('robogogogo')]))"
+        )
+        try:
+            result = subprocess.run(
+                [self.python(backend), "-c", code], capture_output=True, text=True, timeout=8
+            )
+            if result.returncode:
+                return False
+            _, app_version = json.loads(result.stdout)
+            return app_version == metadata.version("robogogogo")
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            return False
+
+    def runtimes(self):
+        return [dict(id=name, installed=self._ready(name)) for name in RUNTIMES]
+
+    def _ensure_runtime(self, identity, node, backend):
+        if self._ready(backend):
+            return
+        self._command(
+            identity,
+            node,
+            [
+                sys.executable,
+                "-m",
+                "robogogogo.workbench.workflows.environment",
+                backend,
+                str(self.root.parent / "environments" / backend),
+            ],
+            f"Installing {backend} in a managed local environment; first setup may take several minutes",
+        )
+
+    def _assets(self, identity, node, config):
+        if config.backend not in ("libero", "maniskill", "robocasa"):
+            return
+        # Query native paths in the isolated environment; no simulator imports in the UI server.
+        command = [
+            self.python(config.backend),
+            "-m",
+            "robogogogo.workbench.workflows.prepare",
+            config.backend,
+        ]
+        if config.backend == "maniskill":
+            command += list(config.robots)
+        self._command(
+            identity,
+            node,
+            command,
+            f"Preparing {config.backend} assets; existing downloads are reused",
+        )
+
+    def _artifact(self, identity, node, path, label, kind):
+        relative = Path(path).resolve().relative_to(self.root / identity).as_posix()
+        item = dict(
+            label=label,
+            kind=kind,
+            path=relative,
+            url=f"/api/workbench/jobs/{identity}/artifacts/{relative}",
+        )
+        with self.lock:
+            self.jobs[identity]["nodes"][node]["artifacts"].append(item)
+            self._save(self.jobs[identity])
+        return item
+
+    def _execute(self, identity, node, inputs, folder):
+        kind, params = node["type"], node["parameters"]
+        nid = node["id"]
+        if kind == "task":
+            return {"task": task_config(params)}
+        if kind == "policy":
+            return {"policy": params}
+        if kind == "sample":
+            output = folder / "run"
+            output.mkdir()
+            archive = output / "recorded-ur5e.zip"
+            archive.write_bytes(files(__package__).joinpath("sample.zip").read_bytes())
+            episode = Episode(archive)
+            row = dict(
+                task=episode.spec.config.task,
+                backend=episode.spec.config.backend,
+                robots=list(episode.spec.config.robots),
+                seed=episode.manifest["seed"],
+                episode=archive.name,
+                steps=episode.steps,
+                success=episode.summary()["success"],
+                status="recorded",
+                error=None,
+            )
+            (output / "summary.json").write_text(
+                json.dumps(
+                    dict(
+                        episodes=[row],
+                        completed=1,
+                        errors=0,
+                        success_rate=None,
+                        source="bundled recorded sample",
+                    )
+                )
+            )
+            self._artifact(identity, nid, archive, "Recorded episode", "episode")
+            return dict(run=output, episodes=[archive])
+        if kind == "rollout":
+            config, policy = inputs["task"], inputs["policy"]
+            self._ensure_runtime(identity, nid, config.backend)
+            self._assets(identity, nid, config)
+            path = folder / "task.json"
+            path.write_text(json.dumps(config.to_dict(), indent=2))
+            output = folder / "run"
+            command = [
+                self.python(config.backend),
+                "-m",
+                "robogogogo.workbench",
+                "run",
+                "--config",
+                str(path),
+                "--output",
+                str(output),
+                "--max-steps",
+                str(params["steps"]),
+            ]
+            for seed in params["seeds"]:
+                command += ["--seed", str(seed)]
+            command += ["--policy-timeout", str(policy.get("timeout", 600))]
+            if policy["kind"] == "lerobot":
+                model_runtime = (
+                    "lerobot-cuda" if policy.get("device", "cpu") == "cuda" else "lerobot"
+                )
+                self._ensure_runtime(identity, nid, model_runtime)
+                command += [
+                    "--policy-command",
+                    self.python(model_runtime),
+                    "-m",
+                    "robogogogo.workbench.lerobot_policy",
+                    "--checkpoint",
+                    policy["checkpoint"],
+                    "--contract",
+                    policy["dataset"],
+                    "--device",
+                    policy.get("device", "cpu"),
+                ]
+            else:
+                command += [
+                    "--policy",
+                    policy.get("factory") if policy["kind"] == "python" else policy["kind"],
+                ]
+            self._command(
+                identity,
+                nid,
+                command,
+                f"Simulating {config.task} · {params['steps']} steps × {len(params['seeds'])} seeds",
+            )
+            archives = sorted(output.glob("*.zip"))
+            for archive in archives:
+                Episode(archive)
+                self._artifact(identity, nid, archive, archive.name, "episode")
+            self._artifact(identity, nid, output / "summary.json", "Run summary", "json")
+            return dict(run=output, episodes=archives)
+        if kind == "report":
+            output = folder / "report.html"
+            create_report(inputs["run"], output)
+            self._artifact(identity, nid, output, "Open playback", "report")
+            return dict(report=output)
+        if kind == "dataset":
+            if not inputs["episodes"]:
+                raise ValueError("No recorded episodes to export")
+            self._ensure_runtime(identity, nid, "lerobot")
+            output = folder / "dataset"
+            command = [
+                self.python("lerobot"),
+                "-m",
+                "robogogogo.workbench",
+                "export-lerobot",
+                *map(str, inputs["episodes"]),
+                "--output",
+                str(output),
+            ]
+            if params.get("videos"):
+                command += ["--videos"]
+            self._command(identity, nid, command, "Exporting an aligned LeRobot dataset locally")
+            self._artifact(identity, nid, output / "robogogogo.json", "Dataset provenance", "json")
+            self._artifact(identity, nid, output / "meta/info.json", "Dataset metadata", "json")
+            return dict(dataset=output)
+        raise ValueError(f"Unknown node {kind}")
+
+    def _run(self, identity, graph, order):
+        nodes = {node["id"]: node for node in graph["nodes"]}
+        outputs = {}
+        with self.lock:
+            self.jobs[identity]["status"] = "running"
+            self._save(self.jobs[identity])
+        try:
+            for nid in order:
+                self._check_cancelled(identity)
+                edges = [edge for edge in graph["edges"] if edge["target"] == nid]
+                if any(edge["source"] not in outputs for edge in edges):
+                    self._update(identity, nid, status="blocked", message="An upstream node failed")
+                    continue
+                inputs = {
+                    edge["target_port"]: outputs[edge["source"]][edge["source_port"]]
+                    for edge in edges
+                }
+                folder = self.root / identity / nid
+                folder.mkdir()
+                self._update(
+                    identity, nid, status="running", message="Running", started_at=time.time()
+                )
+                try:
+                    outputs[nid] = self._execute(identity, nodes[nid], inputs, folder)
+                    self._update(
+                        identity,
+                        nid,
+                        status="succeeded",
+                        message="Complete",
+                        finished_at=time.time(),
+                    )
+                except Cancelled:
+                    raise
+                except Exception as error:
+                    self._update(
+                        identity, nid, status="failed", message=str(error), finished_at=time.time()
+                    )
+            failed = any(row["status"] == "failed" for row in self.jobs[identity]["nodes"].values())
+            status, error = (
+                ("failed", "One or more nodes failed. Select the node and open the run log.")
+                if failed
+                else ("succeeded", None)
+            )
+        except Cancelled:
+            status, error = "cancelled", "Cancelled by the user"
+        except Exception as exc:
+            status, error = "failed", str(exc)
+        with self.lock:
+            self.jobs[identity].update(status=status, error=error, finished_at=time.time())
+            for row in self.jobs[identity]["nodes"].values():
+                if row["status"] in ACTIVE:
+                    row.update(
+                        status="cancelled" if status == "cancelled" else "blocked",
+                        message=error or "Not executed",
+                    )
+            self._save(self.jobs[identity])
+
+    def close(self):
+        with self.lock:
+            self.closed = True
+            ids = [identity for identity, job in self.jobs.items() if job["status"] in ACTIVE]
+        for identity in ids:
+            self.cancel(identity)
+        self.executor.shutdown(wait=True, cancel_futures=False)
+        self.lease.close()

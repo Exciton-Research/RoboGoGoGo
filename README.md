@@ -1,8 +1,53 @@
 # robogogogo
 
-A robotics workbench for **testing policies in physical simulation** and
-**collecting synchronized robot data**. Tasks, robot embodiments, simulator
+A visual robotics workbench for **testing policies in physical simulation** and
+**collecting synchronized robot data**. Connect task, policy, simulation, playback,
+and dataset nodes in a workflow editor. Tasks, robot embodiments, simulator
 backends, policy runtimes, and dataset formats have separate interfaces.
+
+## Install and open the visual editor
+
+Use Python **3.12 or 3.13** on Linux or macOS (WSL2 on Windows).
+Install directly from this repository:
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git'
+robogo
+```
+
+Or, from a checkout, run one command:
+
+```sh
+./robogo
+```
+
+The checkout launcher creates its own local environment. Both methods open
+**http://127.0.0.1:8765/workbench/**. The frontend is bundled: users do not need
+Node.js, npm, or a Next.js build. Only frontend development needs Node.js.
+An existing compatible Python interpreter is required; the checkout launcher can
+also use `uv` to obtain Python 3.12 if `uv` is installed.
+
+Start with **Explore a recorded episode** and click **Run workflow**. This uses
+real bundled UR5e recording data and needs no simulator installation or GPU.
+Then choose **Test a robot policy** to execute a fresh simulation. The editor
+installs the selected simulator into a separate local environment when needed.
+Choose **Pendulum · CPU check** in the task node for a live check without a GPU.
+
+Drag nodes, connect matching ports, edit settings, and inspect the outputs.
+Workflows export/import as JSON; drafts save in your browser and run history
+persists on disk. **Collect a reusable dataset** also exports through LeRobot.
+Zero and random controls are pipeline baselines, not task-solving policies.
+
+`robogo --no-browser` prints the URL for remote/server use; `--port` changes the
+port and `--workspace` changes where runs, environments and downloads are stored.
+See [the visual workflow guide](docs/visual-workflows.md) for policy integration,
+installation details, data locations, and current scope.
+
+![Visual workflow editor connecting task, policy, simulation and playback nodes](docs/images/visual-workflow.png)
+
+## Python integrations
 
 The backend-neutral workbench currently provides:
 

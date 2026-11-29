@@ -1,0 +1,1166 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ReactFlow,
+  ReactFlowProvider,
+  Background,
+  Controls,
+  MiniMap,
+  Handle,
+  Position,
+  addEdge,
+  useNodesState,
+  useEdgesState,
+  type Node,
+  type NodeProps,
+  type Connection,
+  type Edge,
+} from "@xyflow/react";
+import {
+  Box,
+  Bot,
+  Play,
+  Film,
+  Database,
+  FileVideo,
+  Plus,
+  Download,
+  Upload,
+  Square,
+  X,
+  Check,
+  RotateCcw,
+  Trash2,
+  ExternalLink,
+  ChevronDown,
+  Settings2,
+} from "lucide-react";
+import "@xyflow/react/dist/style.css";
+import styles from "./workbench.module.css";
+import type {
+  Artifact,
+  Catalog,
+  Graph,
+  GraphNode,
+  Job,
+  NodeDefinition,
+  Parameters,
+} from "./types";
+
+const ICONS: Record<string, typeof Box> = {
+  task: Box,
+  policy: Bot,
+  rollout: Play,
+  sample: FileVideo,
+  report: Film,
+  dataset: Database,
+};
+const ACTIVE = ["queued", "running"];
+const STORAGE = "robogogogo.visual-workflow.v1";
+type NodeData = Record<string, unknown> & {
+  kind: string;
+  parameters: Parameters;
+  definition: NodeDefinition;
+  subtitle: string;
+  status?: string;
+};
+type FlowNode = Node<NodeData>;
+
+async function api<T>(path: string, body?: unknown): Promise<T> {
+  const response = await fetch(
+    `/api/workbench${path}`,
+    body === undefined
+      ? {}
+      : {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        },
+  );
+  if (!response.ok) {
+    const value = await response.json().catch(() => ({}));
+    throw new Error(
+      typeof value.detail === "string"
+        ? value.detail
+        : `Request failed (${response.status})`,
+    );
+  }
+  return response.json() as Promise<T>;
+}
+
+function WorkflowNode({ data, selected }: NodeProps<FlowNode>) {
+  const Icon = ICONS[data.kind] ?? Box;
+  return (
+    <div
+      className={`${styles.node} ${selected ? styles.selected : ""}`}
+      style={{ borderTopColor: data.definition.color }}
+    >
+      <div className={styles.nodeHeading}>
+        <span style={{ color: data.definition.color }}>
+          <Icon size={19} />
+        </span>
+        <strong>{data.definition.name}</strong>
+        <span
+          className={`${styles.nodeStatus} ${styles[data.status ?? "idle"] ?? ""}`}
+          title={data.status ?? "Not run"}
+        />
+      </div>
+      <p>{data.subtitle}</p>
+      <div className={styles.ports}>
+        <div>
+          {data.definition.inputs.map((port, i) => (
+            <div key={port}>
+              <Handle
+                type="target"
+                position={Position.Left}
+                id={port}
+                style={{ top: 103 + i * 25, background: data.definition.color }}
+              />
+              <span>{port}</span>
+            </div>
+          ))}
+        </div>
+        <div>
+          {data.definition.outputs.map((port, i) => (
+            <div key={port}>
+              <span>{port}</span>
+              <Handle
+                type="source"
+                position={Position.Right}
+                id={port}
+                style={{ top: 103 + i * 25, background: data.definition.color }}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+const nodeTypes = { workflow: WorkflowNode };
+
+function exportGraph(graph: Graph) {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(graph, null, 2)], { type: "application/json" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${graph.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || "workflow"}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function Editor() {
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [name, setName] = useState("My robot workflow");
+  const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [job, setJob] = useState<Job | null>(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [log, setLog] = useState("");
+  const [showLog, setShowLog] = useState(false);
+  const [preview, setPreview] = useState<Artifact | null>(null);
+  const [runtimes, setRuntimes] = useState<
+    { id: string; installed: boolean }[]
+  >([]);
+  const [showRuntimes, setShowRuntimes] = useState(false);
+  const [history, setHistory] = useState<Graph[]>([]);
+  const [fitKey, setFitKey] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const loaded = useRef(false);
+
+  const graph = useMemo<Graph>(
+    () => ({
+      schema: "robogogogo-workflow-v1",
+      name,
+      nodes: nodes.map((n) => ({
+        id: n.id,
+        type: n.data.kind,
+        position: n.position,
+        parameters: n.data.parameters,
+      })),
+      edges: edges.map((e) => ({
+        id: e.id,
+        source: e.source,
+        target: e.target,
+        source_port: e.sourceHandle ?? "",
+        target_port: e.targetHandle ?? "",
+      })),
+    }),
+    [name, nodes, edges],
+  );
+
+  const loadGraph = useCallback(
+    (value: Graph, definitions: Catalog) => {
+      if (
+        !Array.isArray(value.nodes) ||
+        !Array.isArray(value.edges) ||
+        value.schema !== "robogogogo-workflow-v1"
+      )
+        throw new Error("This file is not a RoboGoGoGo workflow.");
+      if (value.nodes.some((n) => !definitions.nodes[n.type]))
+        throw new Error("The workflow contains an unsupported node type.");
+      setName(value.name);
+      setSelected(null);
+      setNodes(
+        value.nodes.map((n) => ({
+          id: n.id,
+          type: "workflow",
+          position: n.position,
+          data: {
+            kind: n.type,
+            parameters: n.parameters,
+            definition: definitions.nodes[n.type],
+            subtitle: "",
+          },
+        })),
+      );
+      setEdges(
+        value.edges.map((e) => ({
+          id: e.id,
+          source: e.source,
+          target: e.target,
+          sourceHandle: e.source_port,
+          targetHandle: e.target_port,
+          type: "smoothstep",
+        })),
+      );
+      setError("");
+      setNotice("");
+      setFitKey((k) => k + 1);
+    },
+    [setNodes, setEdges],
+  );
+
+  useEffect(() => {
+    let live = true;
+    api<Catalog>("/catalog")
+      .then((value) => {
+        if (!live) return;
+        setCatalog(value);
+        let draft: Graph | null = null;
+        try {
+          const saved = localStorage.getItem(STORAGE);
+          if (saved) draft = JSON.parse(saved) as Graph;
+        } catch {
+          /* A damaged browser draft should not prevent startup. */
+        }
+        try {
+          loadGraph(draft ?? value.templates[0].graph, value);
+        } catch {
+          loadGraph(value.templates[0].graph, value);
+        }
+        loaded.current = true;
+      })
+      .catch((e) => {
+        if (live) setError(String(e.message));
+      });
+    api<Job[]>("/jobs")
+      .then((value) => {
+        if (live) setJobs(value);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [loadGraph]);
+
+  useEffect(() => {
+    if (!loaded.current) return;
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(STORAGE, JSON.stringify(graph));
+      } catch {
+        setNotice("Browser storage is full. Export the workflow to save it.");
+      }
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [graph]);
+
+  useEffect(() => {
+    if (!job || !ACTIVE.includes(job.status)) return;
+    let live = true;
+    const timer = setInterval(() => {
+      api<Job>(`/jobs/${job.id}`)
+        .then((value) => {
+          if (!live) return;
+          setJob(value);
+          if (!ACTIVE.includes(value.status)) {
+            api<Job[]>("/jobs")
+              .then(setJobs)
+              .catch(() => {});
+            if (value.error) setError(value.error);
+          }
+        })
+        .catch((e) => {
+          if (live) setError(e.message);
+        });
+    }, 1000);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [job?.id, job?.status]);
+
+  useEffect(() => {
+    if (!showLog || !job) return;
+    let live = true;
+    const update = () =>
+      api<{ text: string }>(`/jobs/${job.id}/log`)
+        .then((value) => {
+          if (live) setLog(value.text);
+        })
+        .catch(() => {});
+    void update();
+    const timer = setInterval(update, 1500);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [showLog, job?.id]);
+
+  const remember = () => setHistory((values) => [...values.slice(-29), graph]);
+  const selectNode = nodes.find((n) => n.id === selected);
+  const selectedRun = selected ? job?.nodes[selected] : null;
+  const active = busy || !!(job && ACTIVE.includes(job.status));
+  const artifacts = job
+    ? Object.values(job.nodes).flatMap((value) => value.artifacts)
+    : [];
+  const run = async (value = graph) => {
+    setError("");
+    setNotice("");
+    setBusy(true);
+    setPreview(null);
+    try {
+      const result = await api<Job>("/jobs", value);
+      setJob(result);
+      setJobs((previous) => [result, ...previous]);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const validate = async () => {
+    try {
+      await api("/validate", graph);
+      setError("");
+      setNotice("Connections and settings are valid. Ready to run.");
+    } catch (e) {
+      setError((e as Error).message);
+      setNotice("");
+    }
+  };
+  const updateParams = (changes: Parameters) => {
+    remember();
+    setJob(null);
+    setNodes((previous) =>
+      previous.map((n) =>
+        n.id === selected
+          ? {
+              ...n,
+              data: {
+                ...n.data,
+                parameters: { ...n.data.parameters, ...changes },
+              },
+            }
+          : n,
+      ),
+    );
+  };
+  const addNode = (kind: string) => {
+    if (!catalog) return;
+    remember();
+    setJob(null);
+    const id = `${kind}-${crypto.randomUUID().slice(0, 8)}`;
+    const parameters: Parameters =
+      kind === "task"
+        ? { preset: "ur5e-lift" }
+        : kind === "policy"
+          ? { kind: "zero" }
+          : kind === "rollout"
+            ? { steps: 40, seeds: [0] }
+            : kind === "dataset"
+              ? { videos: false }
+              : {};
+    setNodes((previous) => [
+      ...previous,
+      {
+        id,
+        type: "workflow",
+        position: {
+          x: 80 + (previous.length % 3) * 310,
+          y: 70 + Math.floor(previous.length / 3) * 210,
+        },
+        data: {
+          kind,
+          definition: catalog.nodes[kind],
+          parameters,
+          subtitle: "",
+        },
+      },
+    ]);
+    setSelected(id);
+  };
+  const validConnection = (connection: Connection | Edge) =>
+    connection.source !== connection.target &&
+    !!connection.sourceHandle &&
+    connection.sourceHandle === connection.targetHandle &&
+    !edges.some(
+      (e) =>
+        e.target === connection.target &&
+        e.targetHandle === connection.targetHandle,
+    );
+  const connect = (connection: Connection) => {
+    if (!validConnection(connection)) return;
+    remember();
+    setJob(null);
+    setEdges((previous) =>
+      addEdge({ ...connection, type: "smoothstep" }, previous),
+    );
+  };
+  const decoratedNodes = nodes.map((node) => {
+    const p = node.data.parameters;
+    let subtitle = "";
+    if (node.data.kind === "task")
+      subtitle = p.config
+        ? "Custom simulation task"
+        : (catalog?.presets.find((v) => v.id === p.preset)?.name ??
+          "Choose a task");
+    else if (node.data.kind === "policy")
+      subtitle =
+        p.kind === "python"
+          ? String(p.factory || "Your Python policy")
+          : p.kind === "lerobot"
+            ? "LeRobot checkpoint"
+            : p.kind === "random"
+              ? "Random actions · baseline"
+              : "Zero actions · baseline";
+    else if (node.data.kind === "rollout")
+      subtitle = `${p.steps ?? 40} steps · ${(p.seeds as number[] | undefined)?.length ?? 1} seed(s)`;
+    else if (node.data.kind === "sample")
+      subtitle = "Recorded UR5e · no simulator needed";
+    else if (node.data.kind === "report")
+      subtitle = "RGB playback + state + actions";
+    else subtitle = "Aligned frames · local export";
+    return {
+      ...node,
+      selected: node.id === selected,
+      data: { ...node.data, subtitle, status: job?.nodes[node.id]?.status },
+    };
+  });
+
+  if (!catalog)
+    return (
+      <div className={styles.loading}>
+        <strong>RoboGoGoGo</strong>
+        <p>{error || "Opening your workspace…"}</p>
+        {error && (
+          <button onClick={() => window.location.reload()}>Retry</button>
+        )}
+      </div>
+    );
+
+  return (
+    <div className={styles.app}>
+      <header className={styles.header}>
+        <a className={styles.brand} href="/workbench/">
+          robo<span>go</span>gogo<span className={styles.brandDot}>●</span>
+        </a>
+        <span className={styles.headerLabel}>ROBOT WORKFLOWS</span>
+        <div className={styles.headerRight}>
+          <button
+            onClick={async () => {
+              setShowRuntimes((v) => !v);
+              try {
+                setRuntimes(await api("/runtimes"));
+              } catch (e) {
+                setError((e as Error).message);
+              }
+            }}
+          >
+            <Settings2 size={15} /> Environments
+          </button>
+          <a
+            href="https://github.com/Exciton-Research/RoboGoGoGo"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Source <ExternalLink size={13} />
+          </a>
+        </div>
+      </header>
+      <div className={styles.workspace}>
+        <aside className={styles.library}>
+          <div className={styles.sideTitle}>START A WORKFLOW</div>
+          <div className={styles.templates}>
+            {catalog.templates.map((template) => (
+              <button
+                key={template.id}
+                onClick={() => {
+                  remember();
+                  setJob(null);
+                  loadGraph(template.graph, catalog);
+                }}
+              >
+                <strong>{template.graph.name}</strong>
+                <span>{template.description}</span>
+              </button>
+            ))}
+          </div>
+          <div className={styles.sideTitle}>
+            ADD A NODE <span>Click to place</span>
+          </div>
+          <div className={styles.nodeLibrary}>
+            {Object.entries(catalog.nodes).map(([kind, definition]) => {
+              const Icon = ICONS[kind] ?? Box;
+              return (
+                <button key={kind} onClick={() => addNode(kind)}>
+                  <Icon size={18} color={definition.color} />
+                  <span>{definition.name}</span>
+                  <Plus size={14} />
+                </button>
+              );
+            })}
+          </div>
+          <div className={styles.recent}>
+            <div className={styles.sideTitle}>
+              RECENT RUNS{" "}
+              <button
+                title="Refresh runs"
+                onClick={() =>
+                  api<Job[]>("/jobs")
+                    .then(setJobs)
+                    .catch((e) => setError(e.message))
+                }
+              >
+                <RotateCcw size={13} />
+              </button>
+            </div>
+            {jobs.length ? (
+              jobs.slice(0, 12).map((value) => (
+                <button
+                  key={value.id}
+                  className={job?.id === value.id ? styles.activeRun : ""}
+                  onClick={() => {
+                    loadGraph(value.graph, catalog);
+                    setJob(value);
+                    setShowLog(false);
+                  }}
+                >
+                  <span
+                    className={`${styles.nodeStatus} ${styles[value.status] ?? ""}`}
+                  />
+                  <span>
+                    {value.name}
+                    <small>
+                      {new Date(value.created_at * 1000).toLocaleString()}
+                    </small>
+                  </span>
+                </button>
+              ))
+            ) : (
+              <p>Your runs and outputs will appear here.</p>
+            )}
+          </div>
+          <div className={styles.localNote}>
+            Runs stay on this machine.
+            <br />
+            Simulators install only when needed.
+          </div>
+        </aside>
+        <main className={styles.main}>
+          <div className={styles.toolbar}>
+            <div>
+              <input
+                aria-label="Workflow name"
+                title={name}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={120}
+              />
+              <span className={styles.saved}>Draft saved in this browser</span>
+            </div>
+            <div className={styles.tools}>
+              <button
+                title="Undo edit"
+                disabled={!history.length}
+                onClick={() => {
+                  const previous = history.at(-1);
+                  if (previous) {
+                    loadGraph(previous, catalog);
+                    setHistory((v) => v.slice(0, -1));
+                    setJob(null);
+                  }
+                }}
+              >
+                <RotateCcw size={15} />
+              </button>
+              <button
+                onClick={() => exportGraph(graph)}
+                title="Export workflow JSON"
+              >
+                <Download size={16} />
+              </button>
+              <button
+                onClick={() => inputRef.current?.click()}
+                title="Import workflow JSON"
+              >
+                <Upload size={16} />
+              </button>
+              <button onClick={validate}>
+                <Check size={15} /> Validate
+              </button>
+              <button
+                className={styles.runButton}
+                disabled={active}
+                onClick={() => void run()}
+              >
+                <Play size={15} fill="currentColor" />
+                {active ? "Running…" : "Run workflow"}
+              </button>
+            </div>
+          </div>
+          <input
+            hidden
+            ref={inputRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              try {
+                if (file.size > 1024 * 1024)
+                  throw new Error("Workflow exceeds 1 MB");
+                const value = JSON.parse(await file.text()) as Graph;
+                await api("/validate", value);
+                remember();
+                loadGraph(value, catalog);
+                setJob(null);
+                setNotice(
+                  "Workflow imported. Review its settings before running.",
+                );
+              } catch (err) {
+                setError((err as Error).message);
+              } finally {
+                e.target.value = "";
+              }
+            }}
+          />
+          {(error || notice) && (
+            <div
+              role={error ? "alert" : "status"}
+              className={`${styles.banner} ${error ? styles.error : ""}`}
+            >
+              <span>{error || notice}</span>
+              <button
+                aria-label="Dismiss message"
+                onClick={() => {
+                  setError("");
+                  setNotice("");
+                }}
+              >
+                <X size={15} />
+              </button>
+            </div>
+          )}
+          <div className={styles.canvas} data-testid="workflow-canvas">
+            <ReactFlow
+              key={fitKey}
+              nodes={decoratedNodes}
+              edges={edges.map((edge) => ({
+                ...edge,
+                animated: job?.nodes[edge.target]?.status === "running",
+              }))}
+              nodeTypes={nodeTypes}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              onConnect={connect}
+              isValidConnection={validConnection}
+              onNodeClick={(_, node) => setSelected(node.id)}
+              onPaneClick={() => setSelected(null)}
+              fitView
+              fitViewOptions={{ padding: 0.25, maxZoom: 1 }}
+              minZoom={0.25}
+              maxZoom={1.7}
+              forceColorMode="dark"
+              deleteKeyCode={["Backspace", "Delete"]}
+              defaultEdgeOptions={{
+                style: { stroke: "#7e9087", strokeWidth: 2 },
+              }}
+            >
+              <Background color="#39413e" gap={22} size={1.2} />
+              <Controls showInteractive={false} />
+              <MiniMap nodeColor="#5b776a" maskColor="rgba(17,22,20,.7)" />
+            </ReactFlow>
+            <div className={styles.canvasHint}>
+              Drag nodes to arrange · connect matching ports · select a node to
+              configure
+            </div>
+          </div>
+          <section className={styles.runPanel} aria-label="Run outputs">
+            <div className={styles.runHeading}>
+              <strong>
+                {job ? (
+                  <>
+                    <span
+                      className={`${styles.nodeStatus} ${styles[job.status] ?? ""}`}
+                    />
+                    {job.name} <small>{job.status}</small>
+                  </>
+                ) : (
+                  "From a graph to a real robot experiment"
+                )}
+              </strong>
+              <div>
+                {job && (
+                  <button onClick={() => setShowLog((v) => !v)}>
+                    Run log <ChevronDown size={14} />
+                  </button>
+                )}
+                {job && ACTIVE.includes(job.status) && (
+                  <button
+                    onClick={() =>
+                      api<Job>(`/jobs/${job.id}/cancel`, {})
+                        .then(setJob)
+                        .catch((e) => setError(e.message))
+                    }
+                  >
+                    <Square size={13} /> Cancel
+                  </button>
+                )}
+              </div>
+            </div>
+            {!job && (
+              <div className={styles.emptyRun}>
+                <p>
+                  Start with recorded data, or connect a task and policy to run
+                  a fresh simulation.
+                </p>
+                <button
+                  onClick={() => {
+                    const value = catalog.templates[0].graph;
+                    loadGraph(value, catalog);
+                    void run(value);
+                  }}
+                >
+                  <Film size={15} /> Try the recorded sample
+                </button>
+              </div>
+            )}
+            {job && (
+              <div className={styles.outputs}>
+                {Object.entries(job.nodes).map(([id, value]) => (
+                  <button
+                    key={id}
+                    className={selected === id ? styles.activeOutput : ""}
+                    onClick={() => setSelected(id)}
+                  >
+                    <span
+                      className={`${styles.nodeStatus} ${styles[value.status] ?? ""}`}
+                    />
+                    <span>
+                      <strong>
+                        {catalog.nodes[
+                          job.graph.nodes.find((n) => n.id === id)?.type ?? ""
+                        ]?.name ?? id}
+                      </strong>
+                      <small>{value.message}</small>
+                    </span>
+                  </button>
+                ))}
+                {artifacts
+                  .filter((a) => a.kind === "report")
+                  .map((a) => (
+                    <button
+                      key={a.url}
+                      className={styles.playbackButton}
+                      onClick={() => setPreview(a)}
+                    >
+                      <Film size={17} /> Open playback
+                    </button>
+                  ))}
+              </div>
+            )}
+            {showLog && (
+              <pre className={styles.log}>
+                {log || "No process log yet. Node outputs are shown above."}
+              </pre>
+            )}
+          </section>
+        </main>
+        <aside className={styles.inspector}>
+          <div className={styles.sideTitle}>NODE SETTINGS</div>
+          {selectNode ? (
+            <>
+              <h2>{catalog.nodes[selectNode.data.kind].name}</h2>
+              <p className={styles.nodeId}>{selectNode.id}</p>
+              <NodeSettings
+                node={graph.nodes.find((n) => n.id === selected)!}
+                catalog={catalog}
+                update={updateParams}
+              />
+              {selectedRun && (
+                <div className={styles.result}>
+                  <strong>{selectedRun.status}</strong>
+                  <p>{selectedRun.message}</p>
+                  {selectedRun.artifacts.map((a) =>
+                    a.kind === "report" ? (
+                      <button key={a.url} onClick={() => setPreview(a)}>
+                        <Film size={15} /> Open playback
+                      </button>
+                    ) : (
+                      <a
+                        key={a.url}
+                        href={a.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <Download size={14} />
+                        {a.label}
+                      </a>
+                    ),
+                  )}
+                </div>
+              )}
+              <button
+                className={styles.delete}
+                onClick={() => {
+                  remember();
+                  setNodes((v) => v.filter((n) => n.id !== selected));
+                  setEdges((v) =>
+                    v.filter(
+                      (e) => e.source !== selected && e.target !== selected,
+                    ),
+                  );
+                  setSelected(null);
+                  setJob(null);
+                }}
+              >
+                <Trash2 size={14} /> Remove node
+              </button>
+            </>
+          ) : (
+            <div className={styles.inspectorEmpty}>
+              <Settings2 size={28} />
+              <h2>Build your experiment</h2>
+              <p>
+                Select a node to choose a robot, configure your policy, or set
+                rollout seeds.
+              </p>
+              <ol>
+                <li>Choose a starter workflow.</li>
+                <li>Edit nodes and connect ports.</li>
+                <li>Run and inspect the outputs.</li>
+              </ol>
+              <p>
+                Zero and random policies check the pipeline; they do not
+                demonstrate task-solving performance.
+              </p>
+            </div>
+          )}
+        </aside>
+      </div>
+      {showRuntimes && (
+        <div className={styles.environmentPanel}>
+          <div className={styles.runHeading}>
+            <strong>Local environments</strong>
+            <button
+              aria-label="Close environments"
+              onClick={() => setShowRuntimes(false)}
+            >
+              <X size={16} />
+            </button>
+          </div>
+          <p>
+            Missing environments are installed on the first run. Large assets
+            and model checkpoints can take several minutes.
+          </p>
+          <p>
+            Workspace: <code>{catalog.workspace}</code>
+          </p>
+          {runtimes.length ? (
+            runtimes.map((r) => (
+              <div key={r.id}>
+                <span>{r.id}</span>
+                <strong>
+                  {r.installed ? "Installed" : "Install on first use"}
+                </strong>
+              </div>
+            ))
+          ) : (
+            <p>Checking environments…</p>
+          )}
+        </div>
+      )}
+      {preview && (
+        <div
+          className={styles.preview}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Episode playback"
+        >
+          <div>
+            <strong>Episode playback</strong>
+            <span>
+              Recorded observations · playback does not control a robot
+            </span>
+            <a href={preview.url} target="_blank" rel="noreferrer">
+              <ExternalLink size={16} /> Open separately
+            </a>
+            <button
+              aria-label="Close playback"
+              onClick={() => setPreview(null)}
+            >
+              <X size={20} />
+            </button>
+          </div>
+          <iframe
+            title="Recorded episode playback"
+            src={preview.url}
+            sandbox="allow-scripts allow-same-origin"
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NodeSettings({
+  node,
+  catalog,
+  update,
+}: {
+  node: GraphNode;
+  catalog: Catalog;
+  update: (changes: Parameters) => void;
+}) {
+  const p = node.parameters;
+  const [jsonText, setJsonText] = useState("");
+  const [jsonError, setJsonError] = useState("");
+  const [seedText, setSeedText] = useState("");
+  useEffect(() => {
+    setSeedText(((p.seeds as number[]) ?? [0]).join(", "));
+  }, [node.id, p.seeds]);
+  useEffect(() => {
+    setJsonText(p.config ? JSON.stringify(p.config, null, 2) : "");
+    setJsonError("");
+  }, [node.id, p.config]);
+  if (node.type === "task")
+    return (
+      <>
+        <label className={styles.field}>
+          Task preset
+          <select
+            aria-label="Task preset"
+            value={p.config ? "custom" : String(p.preset ?? "ur5e-lift")}
+            onChange={(e) => {
+              if (e.target.value !== "custom")
+                update({ preset: e.target.value, config: undefined });
+            }}
+          >
+            <option value="custom" disabled>
+              Custom configuration
+            </option>
+            {catalog.presets.map((value) => (
+              <option key={value.id} value={value.id}>
+                {value.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className={styles.help}>
+          {catalog.presets.find((v) => v.id === p.preset)?.description}
+        </p>
+        <p className={styles.help}>
+          The first run prepares this simulator locally. RoboCasa downloads
+          several GB; ManiSkill RGB needs a compatible NVIDIA GPU.
+        </p>
+        <details className={styles.advanced}>
+          <summary>Custom task configuration</summary>
+          <p>Use the same TaskConfig JSON as the Python workbench.</p>
+          <textarea
+            aria-label="Custom task JSON"
+            spellCheck={false}
+            value={jsonText}
+            placeholder="Paste a TaskConfig JSON object"
+            onChange={(e) => setJsonText(e.target.value)}
+          />
+          <button
+            onClick={() => {
+              try {
+                const value = JSON.parse(jsonText) as unknown;
+                if (!value || typeof value !== "object" || Array.isArray(value))
+                  throw new Error("Use a JSON object");
+                update({ config: value });
+                setJsonError("");
+              } catch (e) {
+                setJsonError((e as Error).message);
+              }
+            }}
+          >
+            Apply configuration
+          </button>
+          {jsonError && <p role="alert">{jsonError}</p>}
+        </details>
+      </>
+    );
+  if (node.type === "policy")
+    return (
+      <>
+        <label className={styles.field}>
+          Policy
+          <select
+            aria-label="Policy"
+            value={String(p.kind ?? "zero")}
+            onChange={(e) => update({ kind: e.target.value })}
+          >
+            <option value="zero">Zero actions · baseline</option>
+            <option value="random">Random actions · baseline</option>
+            <option value="python">My Python policy</option>
+            <option value="lerobot">LeRobot checkpoint</option>
+          </select>
+        </label>
+        {p.kind === "python" && (
+          <>
+            <label className={styles.field}>
+              Python factory
+              <input
+                placeholder="my_policy:create_policy"
+                value={String(p.factory ?? "")}
+                onChange={(e) => update({ factory: e.target.value })}
+              />
+            </label>
+            <p className={styles.help}>
+              Install your policy module in the simulator environment. The
+              factory receives the environment specification and seed; its
+              policy implements act(observation, instruction=...).
+            </p>
+          </>
+        )}
+        {p.kind === "lerobot" && (
+          <>
+            <label className={styles.field}>
+              Checkpoint path or model ID
+              <input
+                value={String(p.checkpoint ?? "")}
+                onChange={(e) => update({ checkpoint: e.target.value })}
+              />
+            </label>
+            <label className={styles.field}>
+              Training dataset contract
+              <input
+                placeholder="/path/to/robogogogo.json"
+                value={String(p.dataset ?? "")}
+                onChange={(e) => update({ dataset: e.target.value })}
+              />
+            </label>
+            <label className={styles.field}>
+              Model device
+              <select
+                aria-label="Model device"
+                value={String(p.device ?? "cpu")}
+                onChange={(e) => update({ device: e.target.value })}
+              >
+                <option value="cpu">CPU</option>
+                <option value="cuda">CUDA GPU</option>
+              </select>
+            </label>
+            <p className={styles.help}>
+              Uses the checkpoint’s saved processors and verifies its
+              robot/action contract. Referenced remote checkpoints may download
+              model weights.
+            </p>
+          </>
+        )}
+        {["zero", "random", undefined].includes(
+          p.kind as string | undefined,
+        ) && (
+          <p className={styles.help}>
+            A baseline checks simulation and data recording. Connect your own
+            policy to evaluate task-solving behavior.
+          </p>
+        )}
+      </>
+    );
+  if (node.type === "rollout")
+    return (
+      <>
+        <label className={styles.field}>
+          Steps per episode
+          <input
+            type="number"
+            min={1}
+            max={10000}
+            value={Number(p.steps ?? 40)}
+            onChange={(e) => update({ steps: Number(e.target.value) })}
+          />
+        </label>
+        <label className={styles.field}>
+          Seeds, separated by commas
+          <input
+            value={seedText}
+            onChange={(e) => setSeedText(e.target.value)}
+            onBlur={() =>
+              update({
+                seeds: seedText
+                  .split(",")
+                  .map((v) => v.trim())
+                  .filter(Boolean)
+                  .map(Number),
+              })
+            }
+          />
+        </label>
+        <p className={styles.help}>
+          Each seed produces its own episode with RGB, robot state, actions,
+          native outcomes and provenance. Existing results are preserved.
+        </p>
+      </>
+    );
+  if (node.type === "sample")
+    return (
+      <p className={styles.help}>
+        A bundled recording from a real robosuite UR5e run. It demonstrates
+        camera and state playback without installing a simulator. It is recorded
+        data, not a fresh simulation.
+      </p>
+    );
+  if (node.type === "report")
+    return (
+      <p className={styles.help}>
+        Creates an offline inspector with camera playback, state traces, actions
+        and episode metadata. Open it from the node’s output after running.
+      </p>
+    );
+  return (
+    <>
+      <label className={styles.checkbox}>
+        <input
+          type="checkbox"
+          checked={!!p.videos}
+          onChange={(e) => update({ videos: e.target.checked })}
+        />
+        Encode camera videos
+      </label>
+      <p className={styles.help}>
+        Exports through the official LeRobot SDK. Current and next observations
+        stay aligned with actions. Dataset files stay local; nothing is
+        uploaded.
+      </p>
+    </>
+  );
+}
+
+export default function WorkflowEditor() {
+  return (
+    <ReactFlowProvider>
+      <Editor />
+    </ReactFlowProvider>
+  );
+}

@@ -243,3 +243,5 @@ __marimo__/
 .streamlit/secrets.toml
 .next/
 studio/out/
+
+.venv-launcher/

@@ -1,0 +1,175 @@
+[
+  {
+    "id": "ur5e-lift",
+    "name": "UR5e \u00b7 Lift",
+    "description": "Lift a block with a six-axis industrial arm.",
+    "config": {
+      "backend": "robosuite",
+      "task": "Lift",
+      "robots": [
+        "UR5e"
+      ],
+      "instruction": "Lift the cube off the table.",
+      "control_hz": 20,
+      "max_steps": 400,
+      "cameras": [
+        "agentview",
+        "robot0_eye_in_hand"
+      ],
+      "camera_size": [
+        128,
+        128
+      ]
+    }
+  },
+  {
+    "id": "sawyer-stack",
+    "name": "Sawyer \u00b7 Stack",
+    "description": "Stack blocks with a seven-axis arm.",
+    "config": {
+      "backend": "robosuite",
+      "task": "Stack",
+      "robots": [
+        "Sawyer"
+      ],
+      "instruction": "Stack the small cube on top of the large cube.",
+      "control_hz": 20,
+      "max_steps": 600,
+      "cameras": [
+        "agentview",
+        "robot0_eye_in_hand"
+      ],
+      "camera_size": [
+        128,
+        128
+      ]
+    }
+  },
+  {
+    "id": "dual-arm",
+    "name": "UR5e + Sawyer \u00b7 Lift",
+    "description": "Coordinate two different robot arms.",
+    "config": {
+      "backend": "robosuite",
+      "task": "TwoArmLift",
+      "robots": [
+        "UR5e",
+        "Sawyer"
+      ],
+      "instruction": "Use both robot arms to lift the pot off the table.",
+      "control_hz": 20,
+      "max_steps": 500,
+      "cameras": [
+        "agentview"
+      ],
+      "camera_size": [
+        128,
+        128
+      ],
+      "kwargs": {
+        "env_configuration": "opposed"
+      }
+    }
+  },
+  {
+    "id": "maniskill-xarm",
+    "name": "xArm6 \u00b7 Pick cube",
+    "description": "Pick-and-place in ManiSkill. CUDA rendering required.",
+    "config": {
+      "backend": "maniskill",
+      "task": "PickCube-v1",
+      "instruction": "Pick up the red cube and move it to the green goal.",
+      "robots": [
+        "xarm6_robotiq"
+      ],
+      "cameras": [
+        "base_camera"
+      ],
+      "kwargs": {
+        "control_mode": "pd_joint_delta_pos",
+        "sim_backend": "physx_cpu"
+      },
+      "control_hz": 20,
+      "max_steps": 100,
+      "camera_size": [
+        128,
+        128
+      ]
+    }
+  },
+  {
+    "id": "libero-spatial",
+    "name": "LIBERO \u00b7 Spatial",
+    "description": "Language-conditioned tasks with official benchmark initial states.",
+    "config": {
+      "backend": "libero",
+      "task": "libero_spatial/0",
+      "instruction": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+      "robots": [
+        "Panda"
+      ],
+      "cameras": [
+        "agentview",
+        "robot0_eye_in_hand"
+      ],
+      "kwargs": {},
+      "control_hz": 20,
+      "max_steps": 100,
+      "camera_size": [
+        128,
+        128
+      ]
+    }
+  },
+  {
+    "id": "robocasa-kitchen",
+    "name": "RoboCasa \u00b7 Kitchen",
+    "description": "Mobile manipulation in a kitchen. First setup downloads several GB.",
+    "config": {
+      "backend": "robocasa",
+      "task": "OpenCabinet",
+      "instruction": "Open the cabinet door.",
+      "robots": [
+        "PandaOmron"
+      ],
+      "cameras": [
+        "robot0_agentview_left"
+      ],
+      "kwargs": {
+        "layout_ids": [
+          1
+        ],
+        "style_ids": [
+          1
+        ],
+        "generative_textures": null
+      },
+      "control_hz": 20,
+      "max_steps": 100,
+      "camera_size": [
+        128,
+        128
+      ]
+    }
+  },
+  {
+    "id": "pendulum",
+    "name": "Pendulum \u00b7 CPU check",
+    "description": "A small state-only check that runs without a GPU.",
+    "config": {
+      "backend": "gymnasium",
+      "task": "Pendulum-v1",
+      "instruction": "Balance the pendulum upright.",
+      "control_hz": 20,
+      "max_steps": 200,
+      "kwargs": {
+        "action_semantics": {
+          "representation": "motor torque",
+          "units": [
+            "N m"
+          ]
+        }
+      }
+    }
+  }
+]

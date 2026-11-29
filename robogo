@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# A checkout launches without npm, system installs, or virtualenv activation.
+set -euo pipefail
+robogo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -n "${PYTHON:-}" ]]; then
+  exec "$PYTHON" "$robogo_root/scripts/launch-workbench.py" "$@"
+fi
+for robogo_python in python3.12 python3.13 "$robogo_root/.venv-workbench/bin/python" python3; do
+  if command -v "$robogo_python" >/dev/null 2>&1 && "$robogo_python" -c 'import sys; raise SystemExit(not ((3,12) <= sys.version_info[:2] < (3,14)))' 2>/dev/null; then
+    exec "$robogo_python" "$robogo_root/scripts/launch-workbench.py" "$@"
+  fi
+done
+if command -v uv >/dev/null 2>&1; then
+  export UV_PYTHON_INSTALL_DIR="$robogo_root/runs/launcher/python"
+  export UV_CACHE_DIR="$robogo_root/runs/launcher/uv-cache"
+  exec uv run --no-project --python 3.12 "$robogo_root/scripts/launch-workbench.py" "$@"
+fi
+echo "RoboGoGoGo needs Python 3.12 or 3.13. Install one, or install uv and run ./robogo again." >&2
+exit 2

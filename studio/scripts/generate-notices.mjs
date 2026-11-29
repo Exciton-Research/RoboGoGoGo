@@ -18,6 +18,19 @@ const legalName = /^(?:licen[sc]e|notice|copying|copyright)(?:[._-].*)?$/i;
 const packages = [
   ...new Set([
     ...Object.keys(manifest.dependencies),
+    "@xyflow/system",
+    "classcat",
+    "react-compiler-runtime",
+    "zustand",
+    "d3-drag",
+    "d3-interpolate",
+    "d3-selection",
+    "d3-zoom",
+    "d3-dispatch",
+    "d3-color",
+    "d3-transition",
+    "d3-ease",
+    "d3-timer",
     "scheduler",
     "styled-jsx",
     "@swc/helpers",
@@ -60,11 +73,26 @@ for (const name of packages) {
   const filenames = (await readdir(directory))
     .filter((name) => legalName.test(name))
     .sort();
-  if (!filenames.length)
+  // The compiler runtime is part of React and its npm tarball omits the root
+  // LICENSE referenced by its source headers. Preserve the shared upstream
+  // React license already shipped with the matching installed React package.
+  const sharedReactLicense =
+    name === "react-compiler-runtime" && !filenames.length;
+  if (!filenames.length && !sharedReactLicense)
     throw new Error(`No upstream license found for ${name}`);
   sections.push(
     `## ${name} ${info.version}\n\nDeclared license: ${info.license}. Source: https://www.npmjs.com/package/${name}/v/${info.version}`,
   );
+  if (sharedReactLicense) {
+    sections.push(
+      "The runtime tarball references React's shared root MIT license. The following text is preserved from the installed react/LICENSE.",
+    );
+    await notice(
+      path.join(studio, "node_modules/react"),
+      "LICENSE",
+      "react-compiler-runtime (shared React license)",
+    );
+  }
   for (const filename of filenames) await notice(directory, filename, name);
 }
 

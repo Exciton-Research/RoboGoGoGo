@@ -1,0 +1,227 @@
+"""Portable, typed robotics workflows. Validation runs before any installation."""
+
+import copy
+import json
+import math
+import re
+from importlib.resources import files
+
+from ..contracts import TaskConfig
+
+SCHEMA = "robogogogo-workflow-v1"
+# Port names are also their artifact types; one value per input.
+NODES = {
+    "task": dict(name="Simulation task", inputs=[], outputs=["task"], color="#678cba"),
+    "policy": dict(name="Robot policy", inputs=[], outputs=["policy"], color="#b194d4"),
+    "rollout": dict(
+        name="Run simulation",
+        inputs=["task", "policy"],
+        outputs=["run", "episodes"],
+        color="#db9267",
+    ),
+    "sample": dict(name="Recorded sample", inputs=[], outputs=["run", "episodes"], color="#7da58b"),
+    "report": dict(name="Inspect episode", inputs=["run"], outputs=["report"], color="#7da58b"),
+    "dataset": dict(
+        name="Export LeRobot", inputs=["episodes"], outputs=["dataset"], color="#c5ab64"
+    ),
+}
+
+
+def presets():
+    return json.loads(files(__package__).joinpath("presets.json").read_text())
+
+
+def task_config(parameters):
+    if "config" in parameters:
+        config = TaskConfig.from_dict(parameters["config"])
+    else:
+        values = {item["id"]: item for item in presets()}
+        if parameters.get("preset") not in values:
+            raise ValueError("Choose a simulation task")
+        config = TaskConfig.from_dict(values[parameters["preset"]]["config"])
+    if config.backend not in {"robosuite", "gymnasium", "libero", "maniskill", "robocasa"}:
+        raise ValueError("Workflow tasks require a built-in simulator backend")
+    return config
+
+
+def validate_graph(value):
+    """Return a normalized copy and its execution order, or an actionable error."""
+    graph = copy.deepcopy(value)
+    if not isinstance(graph, dict) or graph.get("schema") != SCHEMA:
+        raise ValueError(f"Expected workflow schema {SCHEMA}")
+    if not isinstance(graph.get("name"), str) or not 1 <= len(graph["name"].strip()) <= 120:
+        raise ValueError("Give the workflow a name of 1–120 characters")
+    nodes, edges = graph.get("nodes"), graph.get("edges")
+    if not isinstance(nodes, list) or not 1 <= len(nodes) <= 64:
+        raise ValueError("A workflow needs 1–64 nodes")
+    if not isinstance(edges, list) or len(edges) > 128:
+        raise ValueError("A workflow supports up to 128 connections")
+    by_id = {}
+    for node in nodes:
+        if not isinstance(node, dict) or not re.fullmatch(
+            r"[a-zA-Z0-9_-]{1,64}", node.get("id", "")
+        ):
+            raise ValueError("Node IDs must contain letters, numbers, underscores or hyphens")
+        identity = node["id"]
+        if identity in by_id:
+            raise ValueError(f"Duplicate node ID: {identity}")
+        kind = node.get("type")
+        if kind not in NODES:
+            raise ValueError(f"Unknown node type: {kind}")
+        params = node.setdefault("parameters", {})
+        if not isinstance(params, dict):
+            raise ValueError(f"{identity}: node parameters must be an object")
+        position = node.setdefault("position", dict(x=0, y=0))
+        if not isinstance(position, dict) or any(
+            type(position.get(k)) not in (int, float) or not math.isfinite(position[k])
+            for k in ("x", "y")
+        ):
+            raise ValueError(f"{identity}: node position must be finite")
+        if kind == "task":
+            task_config(params)
+        elif kind == "policy":
+            timeout = params.get("timeout", 600)
+            if (
+                type(timeout) not in (int, float)
+                or not math.isfinite(timeout)
+                or not 1 <= timeout <= 3600
+            ):
+                raise ValueError(f"{identity}: policy timeout must be between 1 and 3600 seconds")
+            policy = params.setdefault("kind", "zero")
+            if policy not in ("zero", "random", "python", "lerobot"):
+                raise ValueError(f"{identity}: choose zero, random, Python or LeRobot policy")
+            if policy == "python" and not re.fullmatch(
+                r"[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*:[a-zA-Z_]\w*", params.get("factory", "")
+            ):
+                raise ValueError(f"{identity}: Python policy needs module:factory")
+            if policy == "lerobot":
+                if any(
+                    not isinstance(params.get(k), str) or not params[k].strip()
+                    for k in ("checkpoint", "dataset")
+                ):
+                    raise ValueError(f"{identity}: LeRobot needs a checkpoint and dataset path")
+                if params.get("device", "cpu") not in ("cpu", "cuda"):
+                    raise ValueError(f"{identity}: choose cpu or cuda for model inference")
+        elif kind == "rollout":
+            seeds = params.setdefault("seeds", [0])
+            if (
+                not isinstance(seeds, list)
+                or not 1 <= len(seeds) <= 32
+                or any(type(s) is not int or s < 0 or s >= 2**32 for s in seeds)
+                or len(set(seeds)) != len(seeds)
+            ):
+                raise ValueError(f"{identity}: use 1–32 distinct nonnegative seeds below 2^32")
+            steps = params.setdefault("steps", 40)
+            if type(steps) is not int or not 1 <= steps <= 10000:
+                raise ValueError(f"{identity}: steps must be between 1 and 10000")
+        elif kind == "dataset":
+            if type(params.get("videos", False)) is not bool:
+                raise ValueError(f"{identity}: videos must be true or false")
+        by_id[identity] = node
+    incoming = {identity: {} for identity in by_id}
+    outgoing = {identity: [] for identity in by_id}
+    edge_ids = set()
+    for edge in edges:
+        if not isinstance(edge, dict):
+            raise ValueError("Connections must be objects")
+        source, target = edge.get("source"), edge.get("target")
+        if source not in by_id or target not in by_id:
+            raise ValueError("A connection refers to a missing node")
+        if source == target:
+            raise ValueError("A node cannot connect to itself")
+        output, port = edge.get("source_port"), edge.get("target_port")
+        if (
+            output not in NODES[by_id[source]["type"]]["outputs"]
+            or port not in NODES[by_id[target]["type"]]["inputs"]
+            or output != port
+        ):
+            raise ValueError(f"Incompatible connection: {source}.{output} → {target}.{port}")
+        if port in incoming[target]:
+            raise ValueError(f"{target}: input {port} already has a connection")
+        edge_id = edge.setdefault("id", f"{source}-{output}-{target}-{port}")
+        if not isinstance(edge_id, str) or edge_id in edge_ids:
+            raise ValueError("Connection IDs must be distinct strings")
+        edge_ids.add(edge_id)
+        incoming[target][port] = source
+        outgoing[source].append(target)
+    for identity, node in by_id.items():
+        missing = set(NODES[node["type"]]["inputs"]) - incoming[identity].keys()
+        if missing:
+            raise ValueError(
+                f"{NODES[node['type']]['name']} ({identity}): connect {', '.join(sorted(missing))}"
+            )
+    remaining = {identity: len(values) for identity, values in incoming.items()}
+    queue = [identity for identity in by_id if not remaining[identity]]
+    order = []
+    while queue:
+        identity = queue.pop(0)
+        order.append(identity)
+        for child in outgoing[identity]:
+            remaining[child] -= 1
+            if remaining[child] == 0:
+                queue.append(child)
+    if len(order) != len(nodes):
+        raise ValueError("Workflow contains a cycle; connect nodes in execution order")
+    if not any(node["type"] in ("rollout", "report", "dataset") for node in nodes):
+        raise ValueError("Add a simulation, inspection or export node to execute")
+    return graph, order
+
+
+def templates():
+    def node(identity, node_type, x, y, **params):
+        return dict(id=identity, type=node_type, position=dict(x=x, y=y), parameters=params)
+
+    def edge(source, port, target):
+        return dict(
+            id=f"{source}-{port}-{target}",
+            source=source,
+            target=target,
+            source_port=port,
+            target_port=port,
+        )
+
+    sample = dict(
+        schema=SCHEMA,
+        name="Explore a recorded episode",
+        nodes=[node("sample", "sample", 40, 130), node("inspect", "report", 390, 130)],
+        edges=[edge("sample", "run", "inspect")],
+    )
+    live = dict(
+        schema=SCHEMA,
+        name="Test a robot policy",
+        nodes=[
+            node("task", "task", 20, 30, preset="ur5e-lift"),
+            node("policy", "policy", 20, 250, kind="zero"),
+            node("simulate", "rollout", 350, 130, seeds=[0], steps=40),
+            node("inspect", "report", 680, 130),
+        ],
+        edges=[
+            edge("task", "task", "simulate"),
+            edge("policy", "policy", "simulate"),
+            edge("simulate", "run", "inspect"),
+        ],
+    )
+    collect = copy.deepcopy(live)
+    collect["name"] = "Collect a reusable dataset"
+    collect["nodes"][1]["parameters"]["kind"] = "random"
+    collect["nodes"][2]["parameters"]["seeds"] = [0, 1]
+    collect["nodes"][3]["position"]["y"] = 40
+    collect["nodes"].append(node("export", "dataset", 680, 270, videos=False))
+    collect["edges"].append(edge("simulate", "episodes", "export"))
+    return [
+        dict(
+            id="sample",
+            description="No simulator or GPU needed. Inspect real recorded RGB and robot state.",
+            graph=sample,
+        ),
+        dict(
+            id="policy",
+            description="Choose a robot, connect a policy and run a fresh simulation.",
+            graph=live,
+        ),
+        dict(
+            id="dataset",
+            description="Run multiple seeds and export aligned data through the LeRobot SDK.",
+            graph=collect,
+        ),
+    ]
