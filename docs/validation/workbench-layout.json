@@ -1,0 +1,49 @@
+{
+  "schema": "robogogogo-workbench-layout-validation-v1",
+  "date_utc": "2026-11-29",
+  "ui_bundle_sha256": "76327743d5a12afd5bf31bcb6cce302480ce8c24d66f2b606d59ce2513305544",
+  "layout": "Left workflow and node settings; center React Flow canvas; right native robot viewer.",
+  "browser": {
+    "columns": {
+      "settings": {
+        "x": 0,
+        "y": 56,
+        "width": 300,
+        "height": 944
+      },
+      "flow": {
+        "x": 300,
+        "y": 135,
+        "width": 852,
+        "height": 725
+      },
+      "robot": {
+        "x": 1152,
+        "y": 56,
+        "width": 448,
+        "height": 944
+      }
+    },
+    "node_selection_opens_left_settings": true,
+    "node_library": true,
+    "templates": true,
+    "recent_runs": true,
+    "right_playback": true,
+    "desktop_1100": true,
+    "mobile": true,
+    "page_errors": []
+  },
+  "viewport_checks": [
+    "1600x1000: three columns, no page overflow, all initial nodes visible",
+    "1100x800: three columns without overlap",
+    "390x844: stacked panels without horizontal overflow"
+  ],
+  "checks": {
+    "typescript": "passed",
+    "prettier": "passed",
+    "frontend_tests": 3,
+    "static_build": "passed",
+    "wheel_and_sdist_inventory": "passed"
+  },
+  "scope": "UI layout, selection and recorded playback. Simulator and policy inference code unchanged."
+}

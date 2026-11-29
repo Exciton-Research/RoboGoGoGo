@@ -18,18 +18,12 @@ export default function RobotScene({
   catalog,
   graph,
   job,
-  onPreset,
   onPreview,
-  onBrowse,
-  expanded,
 }: {
   catalog: Catalog;
   graph: Graph;
   job: Job | null;
-  expanded?: boolean;
-  onPreset: (preset: string) => void;
   onPreview: (job: Job) => void;
-  onBrowse: () => void;
 }) {
   const task = graph.nodes.find((node) => node.type === "task");
   const recordedVla = graph.nodes.some(
@@ -240,10 +234,7 @@ export default function RobotScene({
   };
 
   return (
-    <section
-      className={`${styles.scene} ${expanded ? styles.expanded : ""}`}
-      aria-label="Robot and environment"
-    >
+    <section className={styles.scene} aria-label="Robot and environment">
       <div className={styles.heading}>
         <div>
           <Bot size={17} />
@@ -296,31 +287,65 @@ export default function RobotScene({
             </select>
           )}
         </div>
-        <div className={styles.details}>
-          <button
-            className={styles.browse}
-            disabled={active}
-            onClick={onBrowse}
-          >
-            <Box size={13} /> Browse robots & assets
-          </button>
-          <label>
-            ENVIRONMENT
-            <select
-              aria-label="Robot environment"
-              value={task?.parameters.config ? "custom" : presetId}
-              onChange={(e) => onPreset(e.target.value)}
+        {!!selectedRecording && (
+          <div className={styles.replay} aria-label="Robot recording playback">
+            <button
+              onClick={async () => {
+                if (playing) {
+                  setPlaying(false);
+                  return;
+                }
+                if (playIndex >= selectedRecording.steps) await seek(0);
+                setPlaying(true);
+              }}
             >
-              <option disabled value="custom">
-                Custom robot/environment
-              </option>
-              {catalog.presets.map((value) => (
-                <option key={value.id} value={value.id}>
-                  {value.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              {playing ? "Pause recording" : "Play recording"}
+            </button>
+            <input
+              aria-label="Robot recording frame"
+              type="range"
+              min={0}
+              max={selectedRecording.steps}
+              value={playIndex}
+              onChange={(e) => {
+                setPlaying(false);
+                void seek(Number(e.target.value));
+              }}
+            />
+            <span>
+              {playIndex}/{selectedRecording.steps}
+            </span>
+            {recordings.length > 1 && (
+              <select
+                aria-label="Recorded episode"
+                value={selectedRecording.path}
+                onChange={(e) => {
+                  setPlaying(false);
+                  setPlayIndex(0);
+                  setRecordingPath(e.target.value);
+                }}
+              >
+                {recordings.map((r) => (
+                  <option key={r.path} value={r.path}>
+                    {r.task} · seed {r.seed}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+        )}
+        <div className={styles.details}>
+          <div className={styles.environmentName}>
+            <small>ENVIRONMENT</small>
+            <strong>
+              {task?.parameters.config
+                ? String(config.task ?? "Custom environment")
+                : (preset?.name ?? "Robot environment")}
+            </strong>
+            <span>
+              {robots.join(" + ")} · {String(config.backend ?? "simulation")}
+            </span>
+          </div>
           <div className={styles.goal}>
             <small>TASK GOAL</small>
             <p>{instruction}</p>
@@ -365,53 +390,6 @@ export default function RobotScene({
           </p>
         </div>
       </div>
-      {!!selectedRecording && (
-        <div className={styles.replay} aria-label="Robot recording playback">
-          <button
-            onClick={async () => {
-              if (playing) {
-                setPlaying(false);
-                return;
-              }
-              if (playIndex >= selectedRecording.steps) await seek(0);
-              setPlaying(true);
-            }}
-          >
-            {playing ? "Pause recording" : "Play recording"}
-          </button>
-          <input
-            aria-label="Robot recording frame"
-            type="range"
-            min={0}
-            max={selectedRecording.steps}
-            value={playIndex}
-            onChange={(e) => {
-              setPlaying(false);
-              void seek(Number(e.target.value));
-            }}
-          />
-          <span>
-            {playIndex}/{selectedRecording.steps}
-          </span>
-          {recordings.length > 1 && (
-            <select
-              aria-label="Recorded episode"
-              value={selectedRecording.path}
-              onChange={(e) => {
-                setPlaying(false);
-                setPlayIndex(0);
-                setRecordingPath(e.target.value);
-              }}
-            >
-              {recordings.map((r) => (
-                <option key={r.path} value={r.path}>
-                  {r.task} · seed {r.seed}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-      )}
     </section>
   );
 }

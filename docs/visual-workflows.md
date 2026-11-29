@@ -40,9 +40,18 @@ example `ssh -L 8765:127.0.0.1:8765 your-server`. Open the local browser URL.
 The application exposes local Python policy execution and is not a public
 multi-user hosting service.
 
+## Workspace layout
+
+The left sidebar holds workflow settings, simulator setup, node parameters,
+starter workflows, the node library and recent runs. Select a node in the center
+React Flow canvas to open its settings on the left. The right **Robot & environment**
+panel keeps the native cameras, task feedback and recording playback visible.
+Each side panel scrolls independently. On narrow screens, the panels stack.
+[Layout validation](validation/workbench-layout.json).
+
 ## First run
 
-1. Choose **Watch a real pretrained VLA rollout**, then **Run workflow** and
+1. Open **Workflows** in the left sidebar. Choose **Watch a real pretrained VLA rollout**, then **Run workflow** and
    **Play recording** in the robot scene. No GPU or simulator is required.
 2. Choose **Run pretrained OpenVLA locally**. **Reset & preview** creates the
    native robot scene without model weights. **Run workflow** downloads and runs

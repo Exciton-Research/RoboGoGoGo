@@ -158,7 +158,9 @@ function Editor() {
   const [showLibrary, setShowLibrary] = useState(false);
   const [history, setHistory] = useState<Graph[]>([]);
   const [fitKey, setFitKey] = useState(0);
-  const [view, setView] = useState<"split" | "scene" | "graph">("split");
+  const [sidebarTab, setSidebarTab] = useState<
+    "settings" | "workflows" | "nodes" | "runs"
+  >("settings");
   const inputRef = useRef<HTMLInputElement>(null);
   const loaded = useRef(false);
 
@@ -194,7 +196,12 @@ function Editor() {
       if (value.nodes.some((n) => !definitions.nodes[n.type]))
         throw new Error("The workflow contains an unsupported node type.");
       setName(value.name);
-      setSelected(null);
+      setSelected(
+        value.nodes.find((n) => n.type === "task")?.id ??
+          value.nodes[0]?.id ??
+          null,
+      );
+      setSidebarTab("settings");
       setNodes(
         value.nodes.map((n) => ({
           id: n.id,
@@ -405,6 +412,7 @@ function Editor() {
       },
     ]);
     setSelected(id);
+    setSidebarTab("settings");
   };
   const validConnection = (connection: Connection | Edge) =>
     connection.source !== connection.target &&
@@ -519,6 +527,7 @@ function Editor() {
         ),
       );
       setSelected(existing.id);
+      setSidebarTab("settings");
     }
   };
 
@@ -530,21 +539,6 @@ function Editor() {
         </a>
         <span className={styles.headerLabel}>ROBOT WORKFLOWS</span>
         <div className={styles.headerRight}>
-          <button disabled={active} onClick={() => setShowLibrary(true)}>
-            <Box size={15} /> Robots & assets
-          </button>
-          <button
-            onClick={async () => {
-              setShowRuntimes((v) => !v);
-              try {
-                setRuntimes(await api("/runtimes"));
-              } catch (e) {
-                setError((e as Error).message);
-              }
-            }}
-          >
-            <Settings2 size={15} /> Environments
-          </button>
           <a
             href="https://github.com/Exciton-Research/RoboGoGoGo"
             target="_blank"
@@ -562,119 +556,270 @@ function Editor() {
         />
       )}
       <div className={styles.workspace}>
-        <aside className={styles.library}>
-          <div className={styles.sideTitle}>START A WORKFLOW</div>
-          <div className={styles.templates}>
-            {[...catalog.templates]
-              .sort((a, b) => {
-                const order = [
-                  "vla-demo",
-                  "vla",
-                  "policy",
-                  "dataset",
-                  "sample",
-                ];
-                return order.indexOf(a.id) - order.indexOf(b.id);
-              })
-              .map((template) => (
-                <button
-                  key={template.id}
-                  onClick={() => {
-                    remember();
-                    setJob(null);
-                    loadGraph(template.graph, catalog);
-                  }}
-                >
-                  <strong>{template.graph.name}</strong>
-                  <span>{template.description}</span>
-                </button>
-              ))}
+        <aside className={styles.settings} aria-label="Workflow settings">
+          <div className={styles.workflowName}>
+            <input
+              aria-label="Workflow name"
+              title={name}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={120}
+            />
+            <span className={styles.saved}>Draft saved in this browser</span>
           </div>
-          <div className={styles.sideTitle}>
-            ADD A NODE <span>Click to place</span>
-          </div>
-          <div className={styles.nodeLibrary}>
-            {Object.entries(catalog.nodes).map(([kind, definition]) => {
-              const Icon = ICONS[kind] ?? Box;
-              return (
-                <button key={kind} onClick={() => addNode(kind)}>
-                  <Icon size={18} color={definition.color} />
-                  <span>{definition.name}</span>
-                  <Plus size={14} />
-                </button>
-              );
-            })}
-          </div>
-          <div className={styles.recent}>
-            <div className={styles.sideTitle}>
-              RECENT RUNS{" "}
-              <button
-                title="Refresh runs"
-                onClick={() =>
-                  api<Job[]>("/jobs")
-                    .then(setJobs)
-                    .catch((e) => setError(e.message))
+
+          <div className={styles.setupButtons}>
+            {" "}
+            <button disabled={active} onClick={() => setShowLibrary(true)}>
+              <Box size={15} /> Robots & assets
+            </button>
+            <button
+              onClick={async () => {
+                setShowRuntimes((v) => !v);
+                try {
+                  setRuntimes(await api("/runtimes"));
+                } catch (e) {
+                  setError((e as Error).message);
                 }
-              >
-                <RotateCcw size={13} />
-              </button>
-            </div>
-            {jobs.length ? (
-              jobs.slice(0, 12).map((value) => (
-                <button
-                  key={value.id}
-                  className={job?.id === value.id ? styles.activeRun : ""}
-                  onClick={() => {
-                    loadGraph(value.graph, catalog);
-                    setJob(value);
-                    setShowLog(false);
-                  }}
-                >
-                  <span
-                    className={`${styles.nodeStatus} ${styles[value.status] ?? ""}`}
-                  />
-                  <span>
-                    {value.name}
-                    <small>
-                      {new Date(value.created_at * 1000).toLocaleString()}
-                    </small>
-                  </span>
-                </button>
-              ))
-            ) : (
-              <p>Your runs and outputs will appear here.</p>
-            )}
+              }}
+            >
+              <Settings2 size={15} /> Environments
+            </button>
           </div>
-          <div className={styles.localNote}>
-            Runs stay on this machine.
-            <br />
-            Simulators install only when needed.
+          <div
+            className={styles.sidebarTabs}
+            role="tablist"
+            aria-label="Workflow sidebar"
+          >
+            {(
+              [
+                ["settings", "Settings"],
+                ["workflows", "Workflows"],
+                ["nodes", "Nodes"],
+                ["runs", "Runs"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                role="tab"
+                aria-selected={sidebarTab === value}
+                aria-controls={`sidebar-${value}`}
+                id={`tab-${value}`}
+                onClick={() => setSidebarTab(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div
+            className={styles.sidebarContent}
+            role="tabpanel"
+            id={`sidebar-${sidebarTab}`}
+            aria-labelledby={`tab-${sidebarTab}`}
+          >
+            {sidebarTab === "settings" && (
+              <>
+                <label className={styles.field}>
+                  Configure node
+                  <select
+                    aria-label="Configure node"
+                    value={selected ?? ""}
+                    onChange={(event) =>
+                      setSelected(event.target.value || null)
+                    }
+                  >
+                    <option value="">Select a node</option>
+                    {graph.nodes.map((node) => (
+                      <option key={node.id} value={node.id}>
+                        {catalog.nodes[node.type].name} · {node.id}
+                      </option>
+                    ))}
+                  </select>
+                </label>{" "}
+                <section
+                  className={styles.inspector}
+                  aria-label="Node settings"
+                >
+                  <div className={styles.sideTitle}>NODE SETTINGS</div>
+                  {selectNode ? (
+                    <>
+                      <h2>{catalog.nodes[selectNode.data.kind].name}</h2>
+                      <p className={styles.nodeId}>{selectNode.id}</p>
+                      <NodeSettings
+                        node={graph.nodes.find((n) => n.id === selected)!}
+                        catalog={catalog}
+                        update={updateParams}
+                      />
+                      {selectedRun && (
+                        <div className={styles.result}>
+                          <strong>{selectedRun.status}</strong>
+                          <p>{selectedRun.message}</p>
+                          {selectedRun.artifacts.map((a) =>
+                            a.kind === "report" ? (
+                              <button key={a.url} onClick={() => setPreview(a)}>
+                                <Film size={15} /> Open playback
+                              </button>
+                            ) : (
+                              <a
+                                key={a.url}
+                                href={a.url}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                <Download size={14} />
+                                {a.label}
+                              </a>
+                            ),
+                          )}
+                        </div>
+                      )}
+                      <button
+                        className={styles.delete}
+                        onClick={() => {
+                          remember();
+                          setNodes((v) => v.filter((n) => n.id !== selected));
+                          setEdges((v) =>
+                            v.filter(
+                              (e) =>
+                                e.source !== selected && e.target !== selected,
+                            ),
+                          );
+                          setSelected(null);
+                          setJob(null);
+                        }}
+                      >
+                        <Trash2 size={14} /> Remove node
+                      </button>
+                    </>
+                  ) : (
+                    <div className={styles.inspectorEmpty}>
+                      <Settings2 size={28} />
+                      <h2>Build your experiment</h2>
+                      <p>
+                        Select a node to choose a robot, configure your policy,
+                        or set rollout seeds.
+                      </p>
+                      <ol>
+                        <li>Choose a starter workflow.</li>
+                        <li>Edit nodes and connect ports.</li>
+                        <li>Run and inspect the outputs.</li>
+                      </ol>
+                      <p>
+                        Zero and random policies check the pipeline; they do not
+                        demonstrate task-solving performance.
+                      </p>
+                    </div>
+                  )}
+                </section>
+              </>
+            )}
+            {sidebarTab === "workflows" && (
+              <>
+                <div className={styles.sideTitle}>START A WORKFLOW</div>{" "}
+                <div className={styles.templates}>
+                  {[...catalog.templates]
+                    .sort((a, b) => {
+                      const order = [
+                        "vla-demo",
+                        "vla",
+                        "policy",
+                        "dataset",
+                        "sample",
+                      ];
+                      return order.indexOf(a.id) - order.indexOf(b.id);
+                    })
+                    .map((template) => (
+                      <button
+                        key={template.id}
+                        onClick={() => {
+                          remember();
+                          setJob(null);
+                          loadGraph(template.graph, catalog);
+                        }}
+                      >
+                        <strong>{template.graph.name}</strong>
+                        <span>{template.description}</span>
+                      </button>
+                    ))}
+                </div>
+              </>
+            )}
+            {sidebarTab === "nodes" && (
+              <>
+                {" "}
+                <div className={styles.sideTitle}>
+                  ADD A NODE <span>Click to place</span>
+                </div>
+                <div className={styles.nodeLibrary}>
+                  {Object.entries(catalog.nodes).map(([kind, definition]) => {
+                    const Icon = ICONS[kind] ?? Box;
+                    return (
+                      <button key={kind} onClick={() => addNode(kind)}>
+                        <Icon size={18} color={definition.color} />
+                        <span>{definition.name}</span>
+                        <Plus size={14} />
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+            {sidebarTab === "runs" && (
+              <>
+                {" "}
+                <div className={styles.recent}>
+                  <div className={styles.sideTitle}>
+                    RECENT RUNS{" "}
+                    <button
+                      title="Refresh runs"
+                      onClick={() =>
+                        api<Job[]>("/jobs")
+                          .then(setJobs)
+                          .catch((e) => setError(e.message))
+                      }
+                    >
+                      <RotateCcw size={13} />
+                    </button>
+                  </div>
+                  {jobs.length ? (
+                    jobs.slice(0, 12).map((value) => (
+                      <button
+                        key={value.id}
+                        className={job?.id === value.id ? styles.activeRun : ""}
+                        onClick={() => {
+                          loadGraph(value.graph, catalog);
+                          setJob(value);
+                          setShowLog(false);
+                        }}
+                      >
+                        <span
+                          className={`${styles.nodeStatus} ${styles[value.status] ?? ""}`}
+                        />
+                        <span>
+                          {value.name}
+                          <small>
+                            {new Date(value.created_at * 1000).toLocaleString()}
+                          </small>
+                        </span>
+                      </button>
+                    ))
+                  ) : (
+                    <p>Your runs and outputs will appear here.</p>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         </aside>
         <main className={styles.main}>
           <div className={styles.toolbar}>
-            <div>
-              <input
-                aria-label="Workflow name"
-                title={name}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={120}
-              />
-              <span className={styles.saved}>Draft saved in this browser</span>
+            <div className={styles.graphTitle}>
+              <strong>Workflow graph</strong>
+              <span>
+                {nodes.length} nodes · {edges.length} connections
+              </span>
             </div>
             <div className={styles.tools}>
-              <select
-                aria-label="Workspace view"
-                value={view}
-                onChange={(e) =>
-                  setView(e.target.value as "split" | "scene" | "graph")
-                }
-              >
-                <option value="split">Scene + graph</option>
-                <option value="scene">Robot scene</option>
-                <option value="graph">Node graph</option>
-              </select>
               <button
                 title="Undo edit"
                 disabled={!history.length}
@@ -757,24 +902,7 @@ function Editor() {
               </button>
             </div>
           )}
-          {view !== "graph" && (
-            <RobotScene
-              catalog={catalog}
-              graph={graph}
-              job={job}
-              expanded={view === "scene"}
-              onPreview={(result) =>
-                setJobs((previous) => [result, ...previous])
-              }
-              onPreset={selectPreset}
-              onBrowse={() => setShowLibrary(true)}
-            />
-          )}
-          <div
-            className={styles.canvas}
-            data-testid="workflow-canvas"
-            style={view === "scene" ? { display: "none" } : undefined}
-          >
+          <div className={styles.canvas} data-testid="workflow-canvas">
             <ReactFlow
               key={fitKey}
               nodes={decoratedNodes}
@@ -787,10 +915,13 @@ function Editor() {
               onEdgesChange={onEdgesChange}
               onConnect={connect}
               isValidConnection={validConnection}
-              onNodeClick={(_, node) => setSelected(node.id)}
+              onNodeClick={(_, node) => {
+                setSelected(node.id);
+                setSidebarTab("settings");
+              }}
               onPaneClick={() => setSelected(null)}
               fitView
-              fitViewOptions={{ padding: 0.25, maxZoom: 1 }}
+              fitViewOptions={{ padding: 40, maxZoom: 1 }}
               minZoom={0.25}
               maxZoom={1.7}
               forceColorMode="dark"
@@ -800,7 +931,10 @@ function Editor() {
               }}
             >
               <Background color="#39413e" gap={22} size={1.2} />
-              <Controls showInteractive={false} />
+              <Controls
+                showInteractive={false}
+                fitViewOptions={{ padding: 40, maxZoom: 1 }}
+              />
               <MiniMap nodeColor="#5b776a" maskColor="rgba(17,22,20,.7)" />
             </ReactFlow>
             <div className={styles.canvasHint}>
@@ -864,7 +998,10 @@ function Editor() {
                   <button
                     key={id}
                     className={selected === id ? styles.activeOutput : ""}
-                    onClick={() => setSelected(id)}
+                    onClick={() => {
+                      setSelected(id);
+                      setSidebarTab("settings");
+                    }}
                   >
                     <span
                       className={`${styles.nodeStatus} ${styles[value.status] ?? ""}`}
@@ -899,76 +1036,16 @@ function Editor() {
             )}
           </section>
         </main>
-        <aside className={styles.inspector}>
-          <div className={styles.sideTitle}>NODE SETTINGS</div>
-          {selectNode ? (
-            <>
-              <h2>{catalog.nodes[selectNode.data.kind].name}</h2>
-              <p className={styles.nodeId}>{selectNode.id}</p>
-              <NodeSettings
-                node={graph.nodes.find((n) => n.id === selected)!}
-                catalog={catalog}
-                update={updateParams}
-              />
-              {selectedRun && (
-                <div className={styles.result}>
-                  <strong>{selectedRun.status}</strong>
-                  <p>{selectedRun.message}</p>
-                  {selectedRun.artifacts.map((a) =>
-                    a.kind === "report" ? (
-                      <button key={a.url} onClick={() => setPreview(a)}>
-                        <Film size={15} /> Open playback
-                      </button>
-                    ) : (
-                      <a
-                        key={a.url}
-                        href={a.url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <Download size={14} />
-                        {a.label}
-                      </a>
-                    ),
-                  )}
-                </div>
-              )}
-              <button
-                className={styles.delete}
-                onClick={() => {
-                  remember();
-                  setNodes((v) => v.filter((n) => n.id !== selected));
-                  setEdges((v) =>
-                    v.filter(
-                      (e) => e.source !== selected && e.target !== selected,
-                    ),
-                  );
-                  setSelected(null);
-                  setJob(null);
-                }}
-              >
-                <Trash2 size={14} /> Remove node
-              </button>
-            </>
-          ) : (
-            <div className={styles.inspectorEmpty}>
-              <Settings2 size={28} />
-              <h2>Build your experiment</h2>
-              <p>
-                Select a node to choose a robot, configure your policy, or set
-                rollout seeds.
-              </p>
-              <ol>
-                <li>Choose a starter workflow.</li>
-                <li>Edit nodes and connect ports.</li>
-                <li>Run and inspect the outputs.</li>
-              </ol>
-              <p>
-                Zero and random policies check the pipeline; they do not
-                demonstrate task-solving performance.
-              </p>
-            </div>
-          )}
+        <aside
+          className={styles.robotPanel}
+          aria-label="Robot and environment panel"
+        >
+          <RobotScene
+            catalog={catalog}
+            graph={graph}
+            job={job}
+            onPreview={(result) => setJobs((previous) => [result, ...previous])}
+          />
         </aside>
       </div>
       {showRuntimes && (
@@ -1160,9 +1237,9 @@ function NodeSettings({
   if (node.type === "viewer")
     return (
       <p className={styles.help}>
-        Shows the real native robot/environment cameras in the scene panel above
-        the graph. Reset creates the environment without downloading a model or
-        stepping a policy.
+        Shows the real native robot/environment cameras in the robot panel on
+        the right of the graph. Reset creates the environment without
+        downloading a model or stepping a policy.
       </p>
     );
   if (node.type === "task")

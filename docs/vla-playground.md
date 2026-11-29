@@ -11,7 +11,7 @@ and dataset export use the same workflow system.
 Start `./robogo` from a checkout, or install the Python package and run `robogo`.
 Open `http://127.0.0.1:8765/workbench/`.
 
-Choose **Watch a real pretrained VLA rollout**, then **Run workflow** and
+Open **Workflows** in the left sidebar. Choose **Watch a real pretrained VLA rollout**, then **Run workflow** and
 **Play recording**. This bundled example contains actual OpenVLA-controlled
 LIBERO simulation: RGB from the scene and wrist cameras, robot state, native
 actions and task feedback. Scrub to frame 86 to see the recorded task goal.
@@ -23,8 +23,9 @@ preview** installs the simulator if needed and shows a fresh native reset
 observation without downloading the model. **Run workflow** also installs the
 model runtime, downloads the checkpoint, and lets the policy control the robot.
 During inference the camera updates in the scene; after completion, replay and
-inspect the recorded episode. Use **Scene + graph**, **Robot scene**, or
-**Node graph** in the view selector.
+inspect the recorded episode. Settings and workflow templates are in the left sidebar, the node graph is in
+the center, and the robot camera and playback controls are in the right panel.
+Select a node to edit its settings on the left.
 
 ![Native robot scene and VLA workflow](images/vla-workbench.png)
 

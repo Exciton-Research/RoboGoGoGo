@@ -1,6 +1,6 @@
 # Robots and simulation assets
 
-Open **Robots & assets** in the workbench header or scene panel. The library has
+Open **Robots & assets** in the left sidebar. The library has
 **12 robot types, 30 starter scenes and 26 asset groups**. Browse Scenes, Robots
 or Assets, search by name, and filter by simulator, robot or asset. Thumbnails
 are native camera observations captured at reset, rather than generated artwork.
