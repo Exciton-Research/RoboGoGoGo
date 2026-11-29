@@ -85,6 +85,92 @@ def create_app(*, workspace, checkout=None, static=None):
             )
         return Response(path.read_bytes(), media_type="image/jpeg")
 
+    def connections():
+        from .connections import Connections
+
+        return Connections(Path(workspace).resolve().parent / "settings/connections.json")
+
+    @app.get("/api/workbench/connections")
+    def provider_connections():
+        return connections().public()
+
+    @app.put("/api/workbench/connections/{provider}")
+    async def update_connection(provider: str, request: Request):
+        try:
+            return connections().update(provider, await request.json())
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.delete("/api/workbench/connections/{provider}")
+    def delete_connection(provider: str):
+        try:
+            return connections().remove(provider)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.post("/api/workbench/comparisons", status_code=201)
+    async def compare(request: Request):
+        import uuid
+
+        from ..comparison import write_comparison
+
+        value = await request.json()
+        identities = value.get("jobs", []) if isinstance(value, dict) else []
+        if (
+            not isinstance(identities, list)
+            or not 2 <= len(identities) <= 8
+            or any(not isinstance(identity, str) for identity in identities)
+            or len(set(identities)) != len(identities)
+        ):
+            raise HTTPException(422, "Select 2–8 distinct fresh runs")
+        paths, labels = [], []
+        try:
+            for identity in identities:
+                job = manager(request).get(identity)
+                if job["status"] in ("queued", "running"):
+                    raise ValueError("Wait for each selected run to finish before comparing")
+                candidates = [
+                    Path(workspace) / identity / n["id"] / "run"
+                    for n in job["graph"]["nodes"]
+                    if n["type"] == "rollout"
+                ]
+                completed = [path for path in candidates if (path / "summary.json").is_file()]
+                if not completed:
+                    raise ValueError(
+                        f"Run {identity[:8]} has no saved trial summary; inspect its error log before comparing"
+                    )
+                for path in completed:
+                    paths.append(path)
+                    labels.append(job["name"] + " · " + identity[:8])
+            identity = uuid.uuid4().hex
+            result = write_comparison(
+                paths, Path(workspace).resolve().parent / "comparisons" / identity, labels=labels
+            )
+            return {
+                "id": identity,
+                "url": f"/api/workbench/comparisons/{identity}/index.html",
+                "result": result,
+            }
+        except (ValueError, KeyError, OSError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.get("/api/workbench/comparisons/{identity}/{filename}")
+    def comparison_file(identity: str, filename: str):
+        import uuid
+
+        try:
+            if uuid.UUID(identity).hex != identity or filename not in (
+                "index.html",
+                "comparison.json",
+            ):
+                raise ValueError()
+        except ValueError:
+            raise HTTPException(404, "Comparison not found") from None
+        path = Path(workspace).resolve().parent / "comparisons" / identity / filename
+        if not path.is_file():
+            raise HTTPException(404, "Comparison not found")
+        return FileResponse(path)
+
     @app.get("/api/workbench/runtimes")
     def runtimes(request: Request):
         return manager(request).runtimes()
@@ -277,7 +363,8 @@ def create_app(*, workspace, checkout=None, static=None):
         @app.get("/workbench/")
         def missing_ui():
             return JSONResponse(
-                {"detail": "Launch ./robogogogo to load the bundled workflow editor."}, status_code=503
+                {"detail": "Launch ./robogogogo to load the bundled workflow editor."},
+                status_code=503,
             )
 
     return app

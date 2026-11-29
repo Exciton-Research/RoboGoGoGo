@@ -4,7 +4,7 @@ import copy
 
 import numpy as np
 
-from .contracts import EnvironmentSpec, Observation, StepResult
+from .contracts import EEF_STATE_NAMES, EnvironmentSpec, Observation, StepResult, eef_state
 
 
 class RobosuiteEnvironment:
@@ -30,6 +30,9 @@ class RobosuiteEnvironment:
             raise ValueError(
                 "Use task configuration fields instead of overriding backend contracts"
             )
+        self.state_mode = config.kwargs.get("state_mode", "proprio")
+        if self.state_mode not in ("proprio", "eef"):
+            raise ValueError("state_mode must be proprio or eef")
         self.config, self.env, self.steps = config, None, 0
 
     def _make_native(self, seed):
@@ -37,6 +40,26 @@ class RobosuiteEnvironment:
 
         c = self.config
         kwargs = copy.deepcopy(c.kwargs)
+        kwargs.pop("state_mode", None)
+        profile = kwargs.pop("policy_profile", None)
+        if profile is not None:
+            if (
+                profile != "libero-osc"
+                or c.robots != ("Panda",)
+                or c.backend != "robosuite"
+                or "controller_configs" in kwargs
+            ):
+                raise ValueError(
+                    "The experimental LIBERO OSC profile requires one fixed Panda and its declared controller"
+                )
+            from robosuite.controllers import load_composite_controller_config
+
+            controller = load_composite_controller_config(controller="BASIC", robot="Panda")
+            controller["body_parts"] = {"right": controller["body_parts"]["right"]}
+            for part in controller["body_parts"].values():
+                if part.get("type") == "OSC_POSE":
+                    part.update(input_ref_frame="world", input_type="delta")
+            kwargs["controller_configs"] = controller
         # The native offscreen renderer tears down the previous simulation before
         # a hard reset. mjviewer's reset path leaves an old GL context for later
         # garbage collection, which can invalidate the current camera buffers.
@@ -91,11 +114,25 @@ class RobosuiteEnvironment:
         self.spec = EnvironmentSpec(
             config=c,
             backend_version=self._version(),
-            state_names=tuple(f"{k}.{i}" for k in self.state_keys for i in range(raw[k].size)),
+            state_names=tuple(f"{k}.{i}" for k in self.state_keys for i in range(raw[k].size))
+            if self.state_mode == "proprio"
+            else EEF_STATE_NAMES,
             action_names=tuple(f"control_{i}" for i in range(len(low))),
             action_low=tuple(map(float, low)),
             action_high=tuple(map(float, high)),
-            task_metadata=self._task_metadata(),
+            task_metadata={
+                **self._task_metadata(),
+                **(
+                    {"state_representation": "eef_pos_axisangle_gripper"}
+                    if self.state_mode == "eef"
+                    else {}
+                ),
+                **(
+                    {"policy_profile": self.config.kwargs["policy_profile"]}
+                    if "policy_profile" in self.config.kwargs
+                    else {}
+                ),
+            },
             action_semantics={
                 "representation": "robosuite native controller input",
                 "controllers": controllers,
@@ -129,7 +166,9 @@ class RobosuiteEnvironment:
         from robosuite import macros
 
         observation = Observation(
-            state=np.concatenate([np.asarray(raw[k]).ravel() for k in self.state_keys]).astype(
+            state=eef_state(raw)
+            if self.state_mode == "eef"
+            else np.concatenate([np.asarray(raw[k]).ravel() for k in self.state_keys]).astype(
                 np.float32
             ),
             # robosuite's OpenGL convention is bottom-up; standardize to top-left RGB.

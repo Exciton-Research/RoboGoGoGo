@@ -32,7 +32,12 @@ def run_suite(
     max_steps=None,
     live_output=None,
     policy_instruction=None,
+    plan=None,
 ):
+    if plan is not None:
+        from .plans import validate_plan
+
+        plan = validate_plan(plan)
     if policy_instruction is not None:
         if not isinstance(policy_instruction, str) or len(policy_instruction) > 1000:
             raise ValueError("Policy instruction must be a string of up to 1000 characters")
@@ -67,6 +72,7 @@ def run_suite(
         policy_command=policy_command,
         policy_timeout=policy_timeout,
         policy_instruction=policy_instruction,
+        plan=plan,
         record=record,
         origin="simulation",
         software={
@@ -95,12 +101,18 @@ def run_suite(
                 error=None,
                 episode=None,
             )
+            inference_times = []
             try:
                 _progress(
                     f"Task {task_index + 1}/{len(configs)} · {config.task} · seed {seed}: creating environment"
                 )
                 env = make_environment(config)
                 observation = env.reset(seed)
+                row["native_task"] = {
+                    "instruction": env.spec.config.instruction,
+                    "backend_version": env.spec.backend_version,
+                    "metadata": env.spec.task_metadata,
+                }
                 observation.validate(env.spec)
                 if not np.isclose(observation.timestamp, 0, atol=1e-8, rtol=0):
                     raise ValueError("Reset must return simulation timestamp zero")
@@ -118,7 +130,11 @@ def run_suite(
                     )
                 else:
                     controller = make_policy(policy, env.spec, seed=seed)
-                if policy_instruction:
+                if plan is not None:
+                    from .plans import PlannedPolicy
+
+                    controller = PlannedPolicy(controller, env.spec, plan)
+                elif policy_instruction:
                     controller = InstructedPolicy(controller, env.spec, policy_instruction)
                 if record:
                     writer = EpisodeWriter(
@@ -147,9 +163,11 @@ def run_suite(
                         force=True,
                     )
                 for step in range(config.max_steps):
+                    inference_started = time.perf_counter()
                     action = env.spec.validate_action(
                         controller.act(observation, instruction=env.spec.config.instruction)
                     )
+                    inference_times.append(time.perf_counter() - inference_started)
                     result = env.step(action)
                     result.observation.validate(env.spec)
                     if not np.isclose(
@@ -220,6 +238,7 @@ def run_suite(
                     row["status"] = "error"
                     row["error"] = f"Artifact error: {type(error).__name__}: {error}"
                 finally:
+                    row["policy_runtime"] = getattr(controller, "metadata", {})
                     for resource in (writer, controller, log, env):
                         if resource is not None and hasattr(resource, "close"):
                             try:
@@ -229,6 +248,12 @@ def run_suite(
                                 row["error"] = (
                                     row["error"] or ""
                                 ) + f" Cleanup error: {type(error).__name__}: {error}"
+            row["mean_inference_seconds"] = (
+                float(np.mean(inference_times)) if inference_times else None
+            )
+            row["p95_inference_seconds"] = (
+                float(np.percentile(inference_times, 95)) if inference_times else None
+            )
             row["wall_seconds"] = time.perf_counter() - started
             _progress(
                 f"Finished {config.task}, seed {seed}: {row['status']} after {row['steps']} steps ({row['wall_seconds']:.1f}s)."

@@ -13,11 +13,18 @@ SCHEMA = "robogogogo-workflow-v1"
 # Port names are also their artifact types; one value per input.
 NODES = {
     "goal": dict(name="Goal", inputs=[], outputs=["goal"], color="#e7b567"),
-    "model": dict(name="Load VLA model", inputs=[], outputs=["model"], color="#b7a3ff"),
+    "planner": dict(
+        name="Plan robot instructions",
+        inputs=["goal", "task", "scene"],
+        optional_inputs=["task", "scene"],
+        outputs=["plan"],
+        color="#a7b6ff",
+    ),
+    "model": dict(name="Load policy model", inputs=[], outputs=["model"], color="#b7a3ff"),
     "adapter": dict(
         name="Robot action adapter",
-        inputs=["model", "task", "goal"],
-        optional_inputs=["goal"],
+        inputs=["model", "task", "goal", "plan"],
+        optional_inputs=["goal", "plan"],
         outputs=["policy"],
         color="#73bcec",
     ),
@@ -25,8 +32,8 @@ NODES = {
     "task": dict(name="Robot & environment", inputs=[], outputs=["task", "scene"], color="#76a9ff"),
     "policy": dict(
         name="Robot policy",
-        inputs=["goal"],
-        optional_inputs=["goal"],
+        inputs=["goal", "plan"],
+        optional_inputs=["goal", "plan"],
         outputs=["policy"],
         color="#b7a3ff",
     ),
@@ -116,7 +123,11 @@ def validate_graph(value):
             for k in ("x", "y")
         ):
             raise ValueError(f"{identity}: node position must be finite")
-        if kind == "task":
+        if kind == "planner":
+            from .planning import validate_planner
+
+            validate_planner(params)
+        elif kind == "task":
             task_config(params)
         elif kind == "goal":
             value = params.get("text")
@@ -129,8 +140,10 @@ def validate_graph(value):
             if params.get("device", "cuda") not in ("cuda", "cpu"):
                 raise ValueError("Select CPU or CUDA for model inference")
         elif kind == "adapter":
-            if params.get("profile", "openvla-libero") != "openvla-libero":
-                raise ValueError("Choose the supported OpenVLA LIBERO conversion profile")
+            if type(params.get("experimental_transfer", False)) is not bool:
+                raise ValueError("Experimental transfer must be true or false")
+            if params.get("profile", "auto") not in ("auto", "openvla-libero", "lerobot-libero"):
+                raise ValueError("Choose a supported robot conversion profile")
             if "instruction" in params and (
                 not isinstance(params["instruction"], str) or len(params["instruction"]) > 1000
             ):
@@ -144,10 +157,19 @@ def validate_graph(value):
             ):
                 raise ValueError(f"{identity}: policy timeout must be between 1 and 3600 seconds")
             policy = params.setdefault("kind", "zero")
-            if policy not in ("motion", "zero", "random", "python", "lerobot"):
+            if policy not in ("motion", "zero", "random", "python", "lerobot", "process"):
                 raise ValueError(
                     f"{identity}: choose motion, zero, random, Python or LeRobot policy"
                 )
+            if policy == "process":
+                command = params.get("command")
+                if (
+                    not isinstance(command, list)
+                    or not command
+                    or len(command) > 64
+                    or any(not isinstance(value, str) or not value for value in command)
+                ):
+                    raise ValueError("Model process command must be a nonempty JSON argument list")
             if policy == "python" and not re.fullmatch(
                 r"[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*:[a-zA-Z_]\w*", params.get("factory", "")
             ):
@@ -219,12 +241,27 @@ def validate_graph(value):
     from .models import recipe, validate_pair
 
     for identity, node in by_id.items():
+        if (
+            node["type"] == "planner"
+            and node["parameters"].get("images")
+            and "scene" not in incoming[identity]
+        ):
+            raise ValueError(
+                "Connect a robot/environment scene before enabling planner camera sharing"
+            )
         if node["type"] == "adapter":
             model = by_id[incoming[identity]["model"]]
             task = by_id[incoming[identity]["task"]]
             if model["type"] != "model" or task["type"] != "task":
                 raise ValueError("Adapters require a model loader and robot/environment node")
-            validate_pair(recipe(model["parameters"]), task_config(task["parameters"]))
+            item = recipe(model["parameters"])
+            if node["parameters"].get("experimental_transfer"):
+                item["experimental_transfer"] = True
+            if node["parameters"].get("profile", "auto") not in ("auto", item["adapter"]):
+                raise ValueError(
+                    "Selected conversion profile differs from the connected model recipe"
+                )
+            validate_pair(item, task_config(task["parameters"]))
         if node["type"] == "rollout":
             policy_source = by_id[incoming[identity]["policy"]]
             if (
@@ -244,7 +281,9 @@ def validate_graph(value):
                 queue.append(child)
     if len(order) != len(nodes):
         raise ValueError("Workflow contains a cycle; connect nodes in execution order")
-    if not any(node["type"] in ("rollout", "report", "dataset", "viewer") for node in nodes):
+    if not any(
+        node["type"] in ("rollout", "report", "dataset", "viewer", "planner") for node in nodes
+    ):
         raise ValueError("Add a simulation, inspection or export node to execute")
     return graph, order
 
@@ -330,6 +369,61 @@ def templates():
         ],
         edges=[edge("sample", "run", "inspect")],
     )
+    from .models import RECIPES, model_config
+
+    added = []
+    for item in RECIPES[1:]:
+        graph = copy.deepcopy(vla)
+        graph["name"] = f"Run {item['name']} locally"
+        task = next(n for n in graph["nodes"] if n["type"] == "task")
+        task["parameters"] = {
+            "config": model_config(task_config(task["parameters"]), item).to_dict()
+        }
+        next(n for n in graph["nodes"] if n["type"] == "model")["parameters"] = {
+            "recipe": item["id"],
+            "device": "cuda",
+        }
+        next(n for n in graph["nodes"] if n["type"] == "adapter")["parameters"] = {
+            "profile": "auto"
+        }
+        added.append(dict(id=item["id"], description=item["description"], graph=graph))
+    transfer = copy.deepcopy(added[0]["graph"])
+    transfer["name"] = "Test SmolVLA transfer to robosuite"
+    task = next(n for n in transfer["nodes"] if n["type"] == "task")
+    task["parameters"] = {
+        "config": model_config(
+            task_config({"preset": "panda-transfer"}), RECIPES[1], experimental_transfer=True
+        ).to_dict()
+    }
+    next(n for n in transfer["nodes"] if n["type"] == "goal")["parameters"]["text"] = (
+        "Lift the cube off the table."
+    )
+    next(n for n in transfer["nodes"] if n["type"] == "adapter")["parameters"][
+        "experimental_transfer"
+    ] = True
+    added.append(
+        dict(
+            id="smolvla-transfer",
+            description="Experimental: test a LIBERO-trained checkpoint in robosuite with declared world-frame OSC and EEF observation conversion. Task success is not guaranteed.",
+            graph=transfer,
+        )
+    )
+    planned = copy.deepcopy(added[0]["graph"])
+    planned["name"] = "Plan instructions, then run a policy"
+    planned["nodes"].append(
+        node("planner", "planner", 350, 470, provider="manual", budget=220, images=False)
+    )
+    planned["edges"].append(edge("goal", "goal", "planner"))
+    planned["edges"].append(edge("task", "task", "planner"))
+    planned["edges"].append(edge("task", "scene", "planner"))
+    planned["edges"].append(edge("planner", "plan", "adapter"))
+    added.append(
+        dict(
+            id="planned-policy",
+            description="Reviewable manual/OpenAI/Claude instruction plan connected to your chosen robot policy. The starter uses SmolVLA with its native LIBERO adapter.",
+            graph=planned,
+        )
+    )
     return [
         dict(
             id="sample",
@@ -356,4 +450,5 @@ def templates():
             description="Recorded OpenVLA controls the real LIBERO simulation and reaches the task goal. No model download or GPU needed for playback.",
             graph=recorded_vla,
         ),
+        *added,
     ]

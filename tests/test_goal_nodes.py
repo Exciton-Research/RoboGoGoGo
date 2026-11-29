@@ -129,6 +129,8 @@ def test_goal_node_routes_through_native_workflow_to_recording(tmp_path, monkeyp
 def test_legacy_workflows_without_goal_nodes_still_validate():
     for template in templates():
         graph = template["graph"]
+        if any(node["type"] == "planner" for node in graph["nodes"]):
+            continue  # New planner workflows require an explicit root goal.
         goals = {n["id"] for n in graph["nodes"] if n["type"] == "goal"}
         graph["nodes"] = [n for n in graph["nodes"] if n["id"] not in goals]
         graph["edges"] = [e for e in graph["edges"] if e["source"] not in goals]

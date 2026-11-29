@@ -1,0 +1,169 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { api } from "../workbench/client";
+import type { Job } from "../workbench/types";
+import styles from "./application.module.css";
+import local from "./catalog.module.css";
+
+type Result = {
+  url: string;
+  result: {
+    matched_conditions: boolean;
+    notes: string[];
+    runs: {
+      label: string;
+      trials: number;
+      errors: number;
+      native_success_rate: number | null;
+      mean_steps: number;
+      mean_inference_seconds: number | null;
+    }[];
+  };
+};
+export default function ComparePage() {
+  const [jobs, setJobs] = useState<Job[]>([]),
+    [selected, setSelected] = useState<string[]>([]),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [result, setResult] = useState<Result | null>(null);
+  useEffect(() => {
+    void api<Job[]>("/jobs")
+      .then((value) =>
+        setJobs(
+          value.filter(
+            (job) =>
+              !["queued", "running"].includes(job.status) &&
+              job.graph.nodes.some((n) => n.type === "rollout"),
+          ),
+        ),
+      )
+      .catch((e) => setError(e.message));
+  }, []);
+  const compare = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      setResult(await api<Result>("/comparisons", { jobs: selected }));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <main className={styles.page}>
+      <section className={styles.intro}>
+        <span className={styles.eyebrow}>EXPERIMENTS</span>
+        <h1>Compare policy runs.</h1>
+        <p>
+          Select two to eight fresh simulation runs. The report checks task,
+          goal, seed coverage and step budgets, and keeps errors and unknown
+          outcomes visible. Native task success is separate from arbitrary goal
+          completion.
+        </p>
+        <a className={styles.secondaryButton} href="/workbench/#runs">
+          Back to Runs
+        </a>
+      </section>
+      {jobs.length === 0 ? (
+        <p>
+          No fresh simulation runs yet. Recorded demo replays are excluded from
+          experiments.
+        </p>
+      ) : (
+        <div className={local.runList}>
+          {jobs.map((job) => (
+            <label key={job.id}>
+              <input
+                type="checkbox"
+                checked={selected.includes(job.id)}
+                disabled={
+                  busy || (!selected.includes(job.id) && selected.length >= 8)
+                }
+                onChange={(e) =>
+                  setSelected((previous) =>
+                    e.target.checked
+                      ? [...previous, job.id]
+                      : previous.filter((id) => id !== job.id),
+                  )
+                }
+              />
+              <span>
+                <strong>{job.name}</strong>
+                <small>
+                  {job.id.slice(0, 8)} · {job.status} ·{" "}
+                  {new Date(job.created_at * 1000).toLocaleString()}
+                </small>
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
+      <button
+        className={styles.primary}
+        disabled={busy || selected.length < 2}
+        onClick={() => void compare()}
+      >
+        {busy ? "Comparing…" : `Compare ${selected.length} runs`}
+      </button>
+      {error && <p role="alert">{error}</p>}
+      {result && (
+        <section className={styles.section}>
+          <h2>
+            {result.result.matched_conditions
+              ? "Matched experimental conditions"
+              : "Conditions differ"}
+          </h2>
+          <div className={local.tableWrap}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Policy stack</th>
+                  <th>Trials</th>
+                  <th>Native success</th>
+                  <th>Errors</th>
+                  <th>Mean policy request</th>
+                  <th>Mean steps</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.result.runs.map((run, index) => (
+                  <tr key={index}>
+                    <td>{run.label}</td>
+                    <td>{run.trials}</td>
+                    <td>
+                      {run.native_success_rate === null
+                        ? "Unknown"
+                        : `${(run.native_success_rate * 100).toFixed(1)}%`}
+                    </td>
+                    <td>{run.errors}</td>
+                    <td>
+                      {run.mean_inference_seconds === null
+                        ? "Not recorded"
+                        : `${(run.mean_inference_seconds * 1000).toFixed(1)} ms`}
+                    </td>
+                    <td>{run.mean_steps.toFixed(1)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            {result.result.notes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+          <a
+            href={result.url}
+            target="_blank"
+            rel="noreferrer"
+            className={styles.secondaryButton}
+          >
+            Open complete report
+          </a>
+        </section>
+      )}
+    </main>
+  );
+}

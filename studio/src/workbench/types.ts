@@ -53,7 +53,16 @@ export type Catalog = {
     repository: string;
     approximate_download_gb: number;
     recommended_vram_gb: number;
+    license: string | null;
     url: string;
+    family: string;
+    architecture: string;
+    runtime: string;
+    adapter: string;
+    suite: string;
+    status: string;
+    validation: string;
+    description: string;
   }[];
   nodes: Record<string, NodeDefinition>;
   presets: Preset[];

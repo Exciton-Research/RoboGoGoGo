@@ -62,6 +62,20 @@ export function controlSummary(kind?: string) {
           "Runs the selected checkpoint locally with your goal and camera observations.",
         baseline: false,
       };
+    case "recipe":
+      return {
+        title: "Learned model · language-conditioned policy",
+        detail:
+          "Runs the selected recipe with its saved preprocessing and your instruction.",
+        baseline: false,
+      };
+    case "process":
+      return {
+        title: "Local model process",
+        detail:
+          "Uses the declared model process and native observation/action contract.",
+        baseline: false,
+      };
     case "lerobot":
       return {
         title: "LeRobot checkpoint",

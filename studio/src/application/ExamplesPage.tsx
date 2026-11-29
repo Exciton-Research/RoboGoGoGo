@@ -23,12 +23,12 @@ const examples = [
   },
   {
     id: "vla",
-    title: "Run OpenVLA locally",
+    title: "Run a VLA locally",
     tag: "Live model · compatible GPU required",
     image: "openvla",
     description:
-      "Load the published LIBERO Spatial checkpoint, edit the goal and run new inference in the native Panda scene. The model and simulator install locally.",
-    action: "Open VLA workflow",
+      "Choose OpenVLA, SmolVLA or π0.5, inspect its compatibility requirements and run the published checkpoint in its native environment.",
+    action: "Browse policy models",
   },
   {
     id: "dataset",
@@ -67,7 +67,11 @@ export default function ExamplesPage() {
                 <p>{example.description}</p>
                 <a
                   className={styles.primary}
-                  href={`/workbench/?template=${example.id}`}
+                  href={
+                    example.id === "vla"
+                      ? "/models/"
+                      : `/workbench/?template=${example.id}`
+                  }
                 >
                   {example.action}
                 </a>

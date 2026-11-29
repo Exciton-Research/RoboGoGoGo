@@ -25,6 +25,76 @@ RECIPES = [
         url="https://huggingface.co/openvla/openvla-7b-finetuned-libero-spatial",
     )
 ]
+RECIPES[0].update(
+    family="OpenVLA",
+    architecture="openvla",
+    role="policy",
+    status="verified",
+    validation="One fresh LIBERO Spatial task-0, seed-0 trial succeeded in 86 steps (220-step budget); not a benchmark average.",
+)
+RECIPES.extend(
+    [
+        dict(
+            id="smolvla-libero",
+            name="SmolVLA · LIBERO",
+            family="SmolVLA",
+            architecture="smolvla",
+            backbone_repository="HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+            backbone_revision="4cde9d208e19519c36917aa170fffc7e381aa0ad",
+            role="policy",
+            repository="lerobot/smolvla_libero",
+            revision="a24f1f380461b665158d52acd140152c79e8b36d",
+            adapter="lerobot-libero",
+            runtime="vla-lerobot",
+            suite="libero",
+            approximate_download_gb=0.91,
+            recommended_vram_gb=8,
+            license="apache-2.0",
+            status="native-smoke-verified",
+            validation="One fresh LIBERO Spatial task-0, seed-0 trial succeeded in 78 steps (220-step budget); not a benchmark average.",
+            description="Published LIBERO checkpoint through LeRobot's saved processors and two-camera EEF adapter.",
+            url="https://huggingface.co/lerobot/smolvla_libero",
+        ),
+        dict(
+            id="pi05-libero",
+            name="π0.5 · LIBERO",
+            family="π0.5",
+            architecture="pi05",
+            role="policy",
+            repository="lerobot/pi05-libero",
+            revision="9ba5431256f4136a01c224ab0307b0d3035cc92c",
+            adapter="lerobot-libero",
+            runtime="vla-lerobot",
+            suite="libero",
+            approximate_download_gb=9.36,
+            recommended_vram_gb=16,
+            license="gemma",
+            status="native-smoke-verified",
+            validation="One fresh LIBERO Spatial task-0, seed-0 trial succeeded in 75 steps (220-step budget); not a benchmark average.",
+            description="Published LIBERO checkpoint with saved normalization, chunked actions and an 8D EEF state.",
+            url="https://huggingface.co/lerobot/pi05-libero",
+        ),
+    ]
+)
+
+
+def model_config(config, item, *, experimental_transfer=False):
+    """Make recipe preprocessing explicit without changing the requested task/goal."""
+    from dataclasses import replace
+
+    kwargs = dict(config.kwargs)
+    if item["adapter"] == "lerobot-libero":
+        kwargs["state_mode"] = "eef"
+        if experimental_transfer and config.backend == "robosuite":
+            kwargs["policy_profile"] = "libero-osc"
+        return replace(
+            config,
+            cameras=("agentview", "robot0_eye_in_hand"),
+            camera_size=(256, 256),
+            control_hz=20,
+            kwargs=kwargs,
+        )
+    return replace(config, camera_size=(256, 256), control_hz=20)
 
 
 def recipe(parameters):
@@ -47,8 +117,8 @@ def recipe(parameters):
         item.update(
             repository=custom,
             revision=revision,
-            id="custom-openvla-" + hashlib.sha256(custom.encode()).hexdigest()[:12],
-            name="Custom OpenVLA checkpoint",
+            id="custom-checkpoint-" + hashlib.sha256(custom.encode()).hexdigest()[:12],
+            name="Custom compatible checkpoint",
             curated=False,
             license=None,
             url=f"https://huggingface.co/{custom}",
@@ -62,7 +132,7 @@ def recipe(parameters):
             revision=None,
             repository=None,
             curated=False,
-            name="Local OpenVLA checkpoint",
+            name="Local compatible checkpoint",
             license=None,
             url=None,
         )
@@ -70,24 +140,86 @@ def recipe(parameters):
 
 
 def validate_pair(item, config):
-    if (
-        config.backend != "libero"
-        or config.task.split("/")[0] != item["suite"]
-        or config.robots != ("Panda",)
-    ):
+    transfer = (
+        config.backend == "robosuite"
+        and item.get("experimental_transfer")
+        and item["adapter"] == "lerobot-libero"
+    )
+    if transfer:
+        if config.robots != ("Panda",) or config.kwargs.get("policy_profile") != "libero-osc":
+            raise ValueError(
+                "Experimental transfer currently requires the fixed Panda LIBERO-OSC profile; other embodiments need their own declared adapter"
+            )
+        if (
+            config.kwargs.get("state_mode") != "eef"
+            or config.camera_size != (256, 256)
+            or not {"agentview", "robot0_eye_in_hand"} <= set(config.cameras)
+            or config.control_hz != 20
+        ):
+            raise ValueError(
+                "Experimental transfer requires two 256px cameras, EEF state and the 20 Hz native controller"
+            )
+        return
+    suite = config.task.split("/")[0]
+    allowed_suite = (
+        suite == item["suite"]
+        if item["suite"] != "libero"
+        else suite in ("libero_spatial", "libero_object", "libero_goal", "libero_10", "libero_90")
+    )
+    if config.backend != "libero" or not allowed_suite or config.robots != ("Panda",):
         raise ValueError(
-            "OpenVLA Spatial requires LIBERO Spatial with its native Panda robot; choose the matching task"
+            f"{item['name']} requires LIBERO Panda with its supported native tasks; choose a compatible environment"
         )
     if "agentview" not in config.cameras or config.camera_size != (256, 256):
-        raise ValueError("OpenVLA LIBERO expects an agentview camera at 256×256")
+        raise ValueError("LIBERO policy recipes require an agentview camera at 256×256")
     if config.control_hz != 20 or config.kwargs.get("controller", "OSC_POSE") != "OSC_POSE":
-        raise ValueError("OpenVLA LIBERO requires the native OSC_POSE controller at 20 Hz")
+        raise ValueError("LIBERO policy recipes require the native OSC_POSE controller at 20 Hz")
+    if item["adapter"] == "lerobot-libero" and (
+        "robot0_eye_in_hand" not in config.cameras or config.kwargs.get("state_mode") != "eef"
+    ):
+        raise ValueError(
+            "The LeRobot LIBERO adapter requires both policy cameras and state_mode=eef; use its starter workflow or Apply model to environment"
+        )
 
 
 def download(item, directory):
     """Safe tensor weights only. User checkpoint repositories never supply runtime code."""
     from huggingface_hub import hf_hub_download, snapshot_download
 
+    if item.get("architecture", "openvla") != "openvla":
+        if item.get("local_path"):
+            folder = Path(item["local_path"]).expanduser().resolve()
+        else:
+            folder = Path(
+                snapshot_download(
+                    item["repository"],
+                    revision=item["revision"],
+                    local_dir=directory,
+                    allow_patterns=["*.json", "*.safetensors", "tokenizer.model"],
+                )
+            )
+        if not (folder / "config.json").is_file():
+            raise ValueError("Checkpoint is missing config.json")
+        config = json.loads((folder / "config.json").read_text())
+        if (
+            config.get("type") != item["architecture"]
+            or not (folder / "model.safetensors").is_file()
+        ):
+            raise ValueError("Checkpoint architecture/weights do not match the selected recipe")
+        for name in ("policy_preprocessor.json", "policy_postprocessor.json"):
+            if not (folder / name).is_file():
+                raise ValueError(f"Checkpoint is missing its saved {name}")
+        if item.get("backbone_repository"):
+            snapshot_download(
+                item["backbone_repository"],
+                revision=item["backbone_revision"],
+                allow_patterns=["*.json", "*.safetensors", "*.txt", "*.model", "*.jinja"],
+            )
+        if item["architecture"] == "pi05":
+            from ..paligemma import tokenizer_path
+
+            tokenizer_path(folder)
+        return folder
     if item.get("local_path"):
         folder = Path(item["local_path"]).expanduser().resolve()
         if not folder.is_dir():

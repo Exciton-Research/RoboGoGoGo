@@ -14,6 +14,8 @@ EXTRAS = {
     "lerobot": "lerobot",
     "openvla": "openvla",
     "lerobot-cuda": "lerobot",
+    "vla-lerobot": "vla-lerobot",
+    "vla-lerobot-cpu": "vla-lerobot",
     "libero": "libero",
     "maniskill": "maniskill",
     "robocasa": "robocasa",
@@ -47,6 +49,7 @@ def install(backend, directory):
             "Reinstall the workbench package to obtain its managed environment installer (uv)"
         )
     cache = directory.parent.parent
+    os.environ.setdefault("UV_HTTP_TIMEOUT", "300")
     os.environ.setdefault("UV_CACHE_DIR", str(cache / "uv-cache"))
     os.environ.setdefault("UV_PYTHON_INSTALL_DIR", str(cache / "python"))
     if not (directory / "bin/python").is_file():
@@ -63,14 +66,21 @@ def install(backend, directory):
         if backend == "robocasa":
             command += ["torchvision==0.22.1"]
         pip_install(*command, "--index-url", index)
-    if backend == "openvla" and sys.platform == "darwin":
+    if backend in ("openvla", "vla-lerobot", "vla-lerobot-cpu") and sys.platform == "darwin":
         pip_install("torch==2.7.1", "torchvision==0.22.1")
-    elif backend in ("lerobot-cuda", "openvla"):
+    elif backend in ("lerobot-cuda", "openvla", "vla-lerobot"):
         pip_install(
             "torch==2.7.1",
             "torchvision==0.22.1",
             "--index-url",
             "https://download.pytorch.org/whl/cu126",
+        )
+    if backend == "vla-lerobot-cpu" and sys.platform.startswith("linux"):
+        pip_install(
+            "torch==2.7.1",
+            "torchvision==0.22.1",
+            "--index-url",
+            "https://download.pytorch.org/whl/cpu",
         )
     if backend == "lerobot" and sys.platform.startswith("linux"):
         pip_install(

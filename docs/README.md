@@ -6,6 +6,7 @@ Start with the [installation guide](installation.md), then open the
 - [App navigation](app-navigation.md): workbench, robots/assets, runs, examples and help.
 - [Robot and asset library](simulation-library.md): native scenes, objects and robot choices.
 - [Goals](goal-nodes.md): editable instructions and policy behavior.
+- [Models, planners and comparisons](model-workflows.md): recipe requirements, connections and custom policy processes.
 - [Local VLA models](vla-playground.md): OpenVLA setup and observation/action conversion.
 - [Platform](platform.md): policy protocol, simulator interfaces and collection formats.
 - [Simulator integrations](integrations.md): backend installation and CLI examples.

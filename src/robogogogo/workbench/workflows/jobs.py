@@ -29,6 +29,8 @@ RUNTIMES = {
     "lerobot": (".venv-lerobot", "lerobot"),
     "openvla": ("runs/workbench/.venv-openvla", "transformers"),
     "lerobot-cuda": ("runs/workbench/.venv-lerobot-cuda", "lerobot"),
+    "vla-lerobot": ("runs/workbench/.venv-vla-lerobot", "lerobot"),
+    "vla-lerobot-cpu": ("runs/workbench/.venv-vla-lerobot-cpu", "lerobot"),
 }
 
 
@@ -117,6 +119,20 @@ class JobManager:
 
     def submit(self, graph):
         graph, order = validate_graph(graph)
+        from .connections import Connections
+
+        connections = Connections(self.root.parent / "settings/connections.json")
+        for node in graph["nodes"]:
+            if (
+                node["type"] == "planner"
+                and node["parameters"].get("provider", "manual") != "manual"
+            ):
+                parameters = node["parameters"]
+                connection = connections.get(parameters["provider"])
+                if not connection["key"] or not (parameters.get("model") or connection["model"]):
+                    raise ValueError(
+                        "Configure the planner key and model in Settings → Connections before running; no environments or models were installed"
+                    )
         with self.lock:
             if self.closed:
                 raise RuntimeError("Workbench is shutting down")
@@ -188,6 +204,8 @@ class JobManager:
             HF_HOME=str(self.root / "huggingface"),
             TMPDIR=str(self.root / "tmp"),
             NUMBA_CACHE_DIR=str(self.root / "numba-cache"),
+            TORCHINDUCTOR_CACHE_DIR=str(self.root / "torchinductor-cache"),
+            TRITON_CACHE_DIR=str(self.root / "triton-cache"),
         )
         if self.checkout:
             env["PYTHONPATH"] = str(self.checkout / "src") + (
@@ -355,6 +373,49 @@ class JobManager:
     def _execute(self, identity, node, inputs, folder):
         kind, params = node["type"], node["parameters"]
         nid = node["id"]
+        if kind == "planner":
+            from .connections import Connections
+
+            provider = params.get("provider", "manual")
+            if (
+                provider != "manual"
+                and not Connections(self.root.parent / "settings/connections.json").get(provider)[
+                    "key"
+                ]
+            ):
+                raise ValueError("Configure the planner provider in Settings → Connections")
+            scene = (
+                json.loads(Path(inputs["scene"]).read_text())
+                if inputs.get("scene") and params.get("images")
+                else {}
+            )
+            request = {
+                "parameters": params,
+                "goal": inputs["goal"],
+                "task": inputs["task"].to_dict() if inputs.get("task") else {},
+                "scene": scene,
+            }
+            request_path = folder / "request.json"
+            request_path.write_text(json.dumps(request))
+            plan_path = folder / "plan.json"
+            self._command(
+                identity,
+                nid,
+                [
+                    sys.executable,
+                    "-m",
+                    "robogogogo.workbench.workflows.planning",
+                    "--request",
+                    str(request_path),
+                    "--connections",
+                    str(self.root.parent / "settings/connections.json"),
+                    "--output",
+                    str(plan_path),
+                ],
+                f"Planning robot instructions with {provider}",
+            )
+            self._artifact(identity, nid, plan_path, "Instruction plan and usage", "json")
+            return {"plan": json.loads(plan_path.read_text())}
         if kind == "goal":
             return {"goal": params["text"].strip()}
         if kind == "task":
@@ -388,17 +449,22 @@ class JobManager:
             from .models import recipe
 
             item = recipe(params)
+            runtime = (
+                "vla-lerobot-cpu"
+                if item["runtime"] == "vla-lerobot" and params.get("device", "cuda") == "cpu"
+                else item["runtime"]
+            )
             if params.get("device", "cuda") == "cuda" and sys.platform != "linux":
                 raise ValueError(
                     "This CUDA model recipe requires a Linux NVIDIA GPU host; select CPU or connect to a GPU server"
                 )
-            self._ensure_runtime(identity, nid, item["runtime"])
+            self._ensure_runtime(identity, nid, runtime)
             if params.get("device", "cuda") == "cuda":
                 self._command(
                     identity,
                     nid,
                     [
-                        self.python(item["runtime"]),
+                        self.python(runtime),
                         "-c",
                         "import torch; assert torch.cuda.is_available(), 'CUDA is unavailable: select CPU or use a compatible NVIDIA GPU host'; print(torch.cuda.get_device_name(0))",
                     ],
@@ -411,7 +477,7 @@ class JobManager:
                 identity,
                 nid,
                 [
-                    self.python(item["runtime"]),
+                    self.python(runtime),
                     "-m",
                     "robogogogo.workbench.workflows.model_download",
                     "--parameters",
@@ -425,19 +491,29 @@ class JobManager:
             )
             value = json.loads(manifest_path.read_text())
             self._artifact(identity, nid, manifest_path, "Model provenance", "json")
-            return {"model": {**value, "device": params.get("device", "cuda")}}
+            return {"model": {**value, "device": params.get("device", "cuda"), "runtime": runtime}}
         if kind == "adapter":
             from .models import validate_pair
 
             model, config = inputs["model"], inputs["task"]
-            validate_pair(model["recipe"], config)
+            validate_pair(
+                {
+                    **model["recipe"],
+                    "experimental_transfer": bool(params.get("experimental_transfer")),
+                },
+                config,
+            )
             return {
                 "policy": dict(
-                    kind="openvla",
+                    kind="openvla" if model["recipe"]["runtime"] == "openvla" else "recipe",
+                    recipe=model["recipe"]["id"],
+                    experimental_transfer=bool(params.get("experimental_transfer")),
+                    runtime=model.get("runtime", model["recipe"]["runtime"]),
                     checkpoint=model["checkpoint"],
                     revision=model["recipe"]["revision"],
                     device=model["device"],
                     instruction=inputs.get("goal", params.get("instruction", "")),
+                    plan=inputs.get("plan"),
                 )
             }
         if kind == "policy":
@@ -445,6 +521,7 @@ class JobManager:
                 "policy": {
                     **params,
                     **({"instruction": inputs["goal"]} if "goal" in inputs else {}),
+                    **({"plan": inputs["plan"]} if "plan" in inputs else {}),
                 }
             }
         if kind == "sample":
@@ -517,7 +594,29 @@ class JobManager:
             command += ["--policy-timeout", str(policy.get("timeout", 600))]
             if policy.get("instruction"):
                 command += [f"--instruction={policy['instruction']}"]
-            if policy["kind"] == "openvla":
+            if policy.get("plan"):
+                plan_path = folder / "plan.json"
+                plan_path.write_text(json.dumps(policy["plan"], indent=2))
+                command += ["--plan", str(plan_path)]
+            if policy["kind"] == "recipe":
+                self._ensure_runtime(identity, nid, policy.get("runtime", "vla-lerobot"))
+                command += [
+                    "--policy-command",
+                    self.python(policy.get("runtime", "vla-lerobot")),
+                    "-m",
+                    "robogogogo.workbench.recipe_policy",
+                    "--checkpoint",
+                    policy["checkpoint"],
+                    "--recipe",
+                    policy["recipe"],
+                    "--device",
+                    policy["device"],
+                ]
+                if policy.get("experimental_transfer"):
+                    command += ["--experimental-transfer"]
+            elif policy["kind"] == "process":
+                command += ["--policy-command", *policy["command"]]
+            elif policy["kind"] == "openvla":
                 self._ensure_runtime(identity, nid, "openvla")
                 command += [
                     "--policy-command",
@@ -599,7 +698,9 @@ class JobManager:
             self.jobs[identity]["status"] = "running"
             self._save(self.jobs[identity])
         active = {
-            nid for nid in order if nodes[nid]["type"] in ("rollout", "report", "dataset", "viewer")
+            nid
+            for nid in order
+            if nodes[nid]["type"] in ("rollout", "report", "dataset", "viewer", "planner")
         }
         for nid in reversed(order):
             if any(edge["source"] == nid and edge["target"] in active for edge in graph["edges"]):
@@ -609,7 +710,9 @@ class JobManager:
             parents = {edge["source"] for edge in graph["edges"] if edge["target"] == nid}
             ancestors[nid] = parents | set().union(*(ancestors[parent] for parent in parents))
         terminals = {
-            nid for nid in order if nodes[nid]["type"] in ("rollout", "report", "dataset", "viewer")
+            nid
+            for nid in order
+            if nodes[nid]["type"] in ("rollout", "report", "dataset", "viewer", "planner")
         }
         targets = {
             nid: {target for target in terminals if nid == target or nid in ancestors[target]}

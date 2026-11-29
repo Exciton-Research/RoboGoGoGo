@@ -951,5 +951,34 @@
         "generative_textures": null
       }
     }
+  },
+  {
+    "id": "panda-transfer",
+    "name": "Panda \u00b7 policy transfer",
+    "description": "Experimental transfer scene for LIBERO-trained policies with an explicit world-frame OSC profile.",
+    "config": {
+      "backend": "robosuite",
+      "task": "Lift",
+      "robots": [
+        "Panda"
+      ],
+      "instruction": "Lift the cube off the table.",
+      "control_hz": 20,
+      "max_steps": 400,
+      "cameras": [
+        "agentview",
+        "robot0_eye_in_hand"
+      ],
+      "camera_size": [
+        256,
+        256
+      ],
+      "kwargs": {}
+    },
+    "category": "Policy transfer",
+    "assets": [
+      "blocks"
+    ],
+    "requirements": "robosuite; a compatible learned policy and transfer adapter"
   }
 ]

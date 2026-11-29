@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from .episodes import Episode
-from .policies import recorded_instruction
+from .policies import recorded_instruction, transition_instruction
 
 
 def dataset_contract(spec):
@@ -103,7 +103,7 @@ def export_dataset(paths, output, *, repo_id="local/robogogogo", videos=False):
                         "next.done": np.array(
                             [data["terminated"][index] or data["truncated"][index]], bool
                         ),
-                        "task": recorded_instruction(episode),
+                        "task": transition_instruction(episode, index),
                     }
                     for name in ("terminated", "truncated", "success", "success_known"):
                         frame[f"next.{name}"] = np.array([data[name][index]], bool)

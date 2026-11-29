@@ -1038,3 +1038,8 @@
   border: 1px solid var(--text-dim);
   font-size: 11px !important;
 }
+
+.compareLink {
+  padding: 10px 0 20px;
+  color: var(--accent-text);
+}

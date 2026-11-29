@@ -35,9 +35,12 @@ def main(argv=None):
     run.add_argument(
         "--live-output", type=Path, help="Publish current RGB/state to an atomic scene JSON file"
     )
+    run.add_argument("--plan", type=Path, help="Validated budgeted instruction plan JSON")
     run.add_argument("--record", action=argparse.BooleanOptionalAction, default=True)
     policies = run.add_mutually_exclusive_group()
-    policies.add_argument("--policy", default="random", help="motion, random, zero, or module:factory")
+    policies.add_argument(
+        "--policy", default="random", help="motion, random, zero, or module:factory"
+    )
     policies.add_argument(
         "--policy-command",
         nargs=argparse.REMAINDER,
@@ -71,9 +74,18 @@ def main(argv=None):
     report.add_argument("directory", type=Path)
     report.add_argument("--output", type=Path, required=True)
     report.add_argument("--camera-samples", type=int, default=120)
+    compare = commands.add_parser(
+        "compare", help="Compare 2–8 fresh runs and their experimental conditions"
+    )
+    compare.add_argument("directories", type=Path, nargs="+")
+    compare.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
-        if args.command == "backends":
+        if args.command == "compare":
+            from .comparison import write_comparison
+
+            result = write_comparison(args.directories, args.output)
+        elif args.command == "backends":
             result = providers()
         elif args.command == "catalog":
             if args.backend in ("libero", "maniskill"):
@@ -123,6 +135,7 @@ def main(argv=None):
                 max_steps=args.max_steps,
                 live_output=args.live_output,
                 policy_instruction=args.instruction,
+                plan=json.loads(args.plan.read_text()) if args.plan else None,
             )
             print(json.dumps(result, indent=2, allow_nan=False))
             return 1 if result["errors"] else 0

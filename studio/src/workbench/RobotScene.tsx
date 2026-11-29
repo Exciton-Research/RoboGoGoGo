@@ -33,8 +33,25 @@ export default function RobotScene({
   const recordedVla = graph.nodes.some(
     (n) => n.type === "sample" && n.parameters.sample === "openvla",
   );
+  const explicitConfig = task?.parameters.config as
+    Record<string, unknown> | undefined;
+  const matchingPreset = explicitConfig
+    ? catalog.presets.find(
+        (value) =>
+          value.config.backend === explicitConfig.backend &&
+          value.config.task === explicitConfig.task &&
+          JSON.stringify(value.config.robots) ===
+            JSON.stringify(explicitConfig.robots),
+      )
+    : undefined;
   const presetId = String(
-    task?.parameters.preset ?? (recordedVla ? "openvla-libero" : "ur5e-lift"),
+    task?.parameters.preset ??
+      matchingPreset?.id ??
+      (recordedVla
+        ? "openvla-libero"
+        : task?.parameters.config
+          ? ""
+          : "ur5e-lift"),
   );
   const preset = catalog.presets.find((value) => value.id === presetId);
   const baseConfig = (task?.parameters.config ??
@@ -60,7 +77,10 @@ export default function RobotScene({
   const policy = connected?.type === "policy" ? connected : undefined;
   const control = controlSummary(
     connected?.type === "adapter"
-      ? "openvla"
+      ? catalog.models.find((item) => item.id === modelNode?.parameters.recipe)
+          ?.runtime === "vla-lerobot"
+        ? "recipe"
+        : "openvla"
       : (policy?.parameters.kind as string | undefined),
   );
   const canUseOpenVla =
@@ -70,6 +90,8 @@ export default function RobotScene({
     (item) =>
       item.id === (modelNode?.parameters.recipe ?? "openvla-libero-spatial"),
   );
+  if (connected?.type === "adapter" && model)
+    control.title = `${model.family} · language-conditioned policy`;
   const [previewJob, setPreviewJob] = useState<Job | null>(null);
   const [frame, setFrame] = useState<SceneUpdate | null>(null);
   const [camera, setCamera] = useState("");
@@ -185,7 +207,7 @@ export default function RobotScene({
     : (cameras[0] ?? "agentview");
   const image =
     current?.images[selectedCamera] ??
-    (!task?.parameters.config &&
+    (!!presetId &&
     !Array.isArray(task?.parameters.asset_ids) &&
     !imageUnavailable
       ? `/api/workbench/previews/${presetId}`
@@ -238,23 +260,25 @@ export default function RobotScene({
 
   const modelLabel = modelNode
     ? modelNode.parameters.local_path
-      ? "Your local OpenVLA checkpoint"
+      ? "Your local model checkpoint"
       : modelNode.parameters.repository
         ? String(modelNode.parameters.repository)
         : (model?.name ?? "VLA checkpoint")
-    : policy?.parameters.kind === "lerobot"
-      ? "Your LeRobot checkpoint"
-      : policy?.parameters.kind === "python"
-        ? "Your Python policy"
-        : policy?.parameters.kind === "random"
-          ? "Random actions · baseline"
-          : policy?.parameters.kind === "motion"
-            ? "Motion check · scripted movement"
-            : policy
-              ? "Zero actions · baseline"
-              : recordedVla
-                ? "OpenVLA 7B · recorded example"
-                : "Recorded sample";
+    : policy?.parameters.kind === "process"
+      ? "Your local model process"
+      : policy?.parameters.kind === "lerobot"
+        ? "Your LeRobot checkpoint"
+        : policy?.parameters.kind === "python"
+          ? "Your Python policy"
+          : policy?.parameters.kind === "random"
+            ? "Random actions · baseline"
+            : policy?.parameters.kind === "motion"
+              ? "Motion check · scripted movement"
+              : policy
+                ? "Zero actions · baseline"
+                : recordedVla
+                  ? "OpenVLA 7B · recorded example"
+                  : "Recorded sample";
   const runningMessage = source
     ? Object.values(source.nodes).find((value) => value.status === "running")
         ?.message
@@ -275,6 +299,23 @@ export default function RobotScene({
       setPending(false);
     }
   };
+
+  if (!task && !graph.nodes.some((node) => node.type === "sample")) {
+    return (
+      <section className={styles.scene} aria-label="Robot and environment">
+        <div className={styles.heading}>
+          <strong>Robot & environment</strong>
+        </div>
+        <div className={styles.body}>
+          <p>No robot environment is connected.</p>
+          <p>
+            A planner can run on its own. Add a Robot & environment node to
+            simulate a policy.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className={styles.scene} aria-label="Robot and environment">
@@ -300,6 +341,12 @@ export default function RobotScene({
             <small>SELECTED CONTROL</small>
             <strong>{control.title}</strong>
             <p>{control.detail}</p>
+            {Boolean(connected?.parameters.experimental_transfer) && (
+              <p>
+                Experimental transfer from LIBERO. Native controller/observation
+                conversion is declared; task performance is unverified.
+              </p>
+            )}
             {control.baseline && (
               <div>
                 {policy?.parameters.kind !== "motion" && (
@@ -459,6 +506,15 @@ export default function RobotScene({
               </>
             )}
           </div>
+          {typeof current?.policy?.active_instruction === "string" && (
+            <div className={styles.goal}>
+              <small>PLAN STEP {String(current.policy.plan_step ?? "")}</small>
+              <p>{String(current.policy.active_instruction)}</p>
+              <span>
+                Instruction transition follows the configured step budget.
+              </span>
+            </div>
+          )}
           {current?.success === true &&
             knownGoalOutcome &&
             !showPreviousGoal && (

@@ -1,0 +1,142 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { api } from "../workbench/client";
+import styles from "./application.module.css";
+import form from "./catalog.module.css";
+
+type Connection = {
+  id: string;
+  name: string;
+  configured: boolean;
+  model: string;
+  environment: string;
+  source: string;
+};
+function ConnectionForm({
+  connection,
+  refresh,
+}: {
+  connection: Connection;
+  refresh: () => Promise<void>;
+}) {
+  const [key, setKey] = useState("");
+  const [model, setModel] = useState(connection.model);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    try {
+      await api(`/connections/${connection.id}`, { key, model }, "PUT");
+      setKey("");
+      await refresh();
+      setMessage("Connection saved locally. No provider request was made.");
+    } catch (error) {
+      setMessage((error as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form onSubmit={submit} className={form.form}>
+      <span className={styles.tag}>
+        {connection.configured
+          ? `Configured · ${connection.source}`
+          : "Not configured"}
+      </span>
+      <h2>{connection.name}</h2>
+      <label>
+        API key
+        <input
+          type="password"
+          autoComplete="new-password"
+          spellCheck={false}
+          value={key}
+          onChange={(e) => setKey(e.target.value)}
+          placeholder={
+            connection.configured
+              ? "Leave blank to keep the existing key"
+              : "Enter your provider API key"
+          }
+        />
+      </label>
+      <label>
+        Default model ID
+        <input
+          value={model}
+          onChange={(e) => setModel(e.target.value)}
+          placeholder="A model available to your provider account"
+          spellCheck={false}
+        />
+      </label>
+      <p className={styles.secondary}>
+        You can also configure <code>{connection.environment}</code> in the
+        server environment. Keys are stored in the local workspace with
+        restricted file permissions, and are excluded from workflow JSON and
+        browser drafts.
+      </p>
+      <div className={styles.actions}>
+        <button className={styles.primary} disabled={busy} type="submit">
+          {busy ? "Saving…" : "Save connection"}
+        </button>
+        <button
+          className={styles.secondaryButton}
+          disabled={busy}
+          type="button"
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await api(`/connections/${connection.id}`, undefined, "DELETE");
+              setKey("");
+              await refresh();
+              setMessage(
+                "Local connection removed. Environment credentials, if set, remain available.",
+              );
+            } catch (error) {
+              setMessage((error as Error).message);
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Remove local connection
+        </button>
+      </div>
+      {message && <p role="status">{message}</p>}
+    </form>
+  );
+}
+export default function ConnectionsPage() {
+  const [connections, setConnections] = useState<Connection[]>([]);
+  const [error, setError] = useState("");
+  const refresh = async () =>
+    setConnections(await api<Connection[]>("/connections"));
+  useEffect(() => {
+    void refresh().catch((error) => setError(error.message));
+  }, []);
+  return (
+    <main className={styles.page}>
+      <section className={styles.intro}>
+        <span className={styles.eyebrow}>SETTINGS</span>
+        <h1>Connections</h1>
+        <p>
+          Connect cloud planners to your local robot workflow. Provider calls
+          happen when you run a planner node. The node shows whether it sends
+          task text only or also camera frames.
+        </p>
+      </section>
+      {error && <p role="alert">{error}</p>}
+      <div className={styles.helpGrid}>
+        {connections.map((connection) => (
+          <ConnectionForm
+            key={connection.id}
+            connection={connection}
+            refresh={refresh}
+          />
+        ))}
+      </div>
+    </main>
+  );
+}

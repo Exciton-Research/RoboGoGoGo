@@ -1,0 +1,148 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { Catalog } from "../workbench/types";
+import { api } from "../workbench/client";
+import styles from "./application.module.css";
+import catalogStyles from "./catalog.module.css";
+
+export default function ModelsPage() {
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    void api<Catalog>("/catalog")
+      .then(setCatalog)
+      .catch((e) => setError(e.message));
+  }, []);
+  return (
+    <main className={styles.page}>
+      <section className={styles.intro}>
+        <span className={styles.eyebrow}>MODEL LIBRARY</span>
+        <h1>Choose the intelligence in your workflow.</h1>
+        <p>
+          Model recipes declare their robot, cameras, state representation and
+          native actions. Each checkpoint runs in its own compatible local
+          runtime.
+        </p>
+      </section>
+      {error && <p role="alert">{error}</p>}
+      {!catalog && !error && <p role="status">Loading model recipes…</p>}
+      <div className={`${styles.grid} ${styles.twoColumns}`}>
+        {catalog?.models.map((model) => (
+          <article key={model.id} className={styles.card}>
+            <div className={styles.cardContent}>
+              <span className={styles.tag}>
+                {model.family} · policy · Local trial verified
+              </span>
+              <h2>{model.name}</h2>
+              <p>{model.description}</p>
+              <dl className={catalogStyles.facts}>
+                <dt>Environment</dt>
+                <dd>
+                  {model.suite === "libero_spatial"
+                    ? "LIBERO Spatial"
+                    : "LIBERO"}{" "}
+                  · native Panda OSC
+                </dd>
+                <dt>Checkpoint download</dt>
+                <dd>
+                  Approximately {model.approximate_download_gb} GB;
+                  runtime/backbone dependencies are additional
+                </dd>
+                <dt>GPU memory</dt>
+                <dd>Recommended {model.recommended_vram_gb} GB free</dd>
+                <dt>Publisher license</dt>
+                <dd>{model.license ?? "See model card"}</dd>
+                <dt>Local evidence</dt>
+                <dd>{model.validation}</dd>
+              </dl>
+              <div className={styles.actions}>
+                <a
+                  className={styles.primary}
+                  href={`/workbench/?template=${model.id === "openvla-libero-spatial" ? "vla" : model.id}`}
+                >
+                  Use model workflow
+                </a>
+                <a
+                  className={styles.secondaryButton}
+                  href={model.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Model card
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+      <section className={styles.section}>
+        <h2>Add a planner</h2>
+        <p>
+          Turn your goal into a bounded sequence of instructions for the
+          connected policy. Plan transitions use simulation-step budgets. Camera
+          sharing is off by default. Provider usage and the generated plan are
+          saved with the run.
+        </p>
+        <div className={styles.actions}>
+          <a
+            className={styles.primary}
+            href="/workbench/?template=planned-policy"
+          >
+            Manual plan workflow
+          </a>
+          <a
+            className={styles.secondaryButton}
+            href="/workbench/?template=planned-policy&planner=openai"
+          >
+            OpenAI planner
+          </a>
+          <a
+            className={styles.secondaryButton}
+            href="/workbench/?template=planned-policy&planner=anthropic"
+          >
+            Claude planner
+          </a>
+          <a className={styles.secondaryButton} href="/settings/">
+            Connections
+          </a>
+        </div>
+      </section>
+      <section className={styles.section}>
+        <h2>Test transfer beyond the training environment</h2>
+        <p>
+          The experimental robosuite workflow uses a LIBERO-trained SmolVLA
+          checkpoint with a declared fixed-Panda, world-frame OSC and EEF-state
+          adapter. It tests transfer; it does not imply that matching
+          input/action dimensions establishes general-purpose behavior.
+        </p>
+        <a
+          className={styles.secondaryButton}
+          href="/workbench/?template=smolvla-transfer"
+        >
+          Open experimental transfer workflow
+        </a>
+      </section>
+      <section className={styles.section}>
+        <h2>Bring your own policy</h2>
+        <p>
+          The Robot policy node accepts Python factories, compatible LeRobot
+          checkpoints and local model processes. An action-producing WMA can use
+          that same process contract. Predictive world models require a planner
+          or action head; they are not interchangeable with a robot controller.
+        </p>
+        <div className={styles.actions}>
+          <a
+            className={styles.secondaryButton}
+            href="/workbench/?template=policy"
+          >
+            Custom policy workflow
+          </a>
+          <a className={styles.secondaryButton} href="/compare/">
+            Compare fresh runs
+          </a>
+        </div>
+      </section>
+    </main>
+  );
+}

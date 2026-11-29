@@ -1,0 +1,116 @@
+{
+  "schema": "robogogogo-workbench-validation-v1",
+  "version": "0.11.0",
+  "date_utc": "2026-11-29",
+  "scope": "Software integration of three learned-policy families, bounded instruction planners, opt-in transfer, workflow UI, comparison and Python installation. Not a research benchmark.",
+  "ui_bundle_sha256": "fa55d6931e3bd7ea96f281fa59d0ff40c4b25d2303266d9a674bcf07a5bb5893",
+  "checks": {
+    "focused_backend_tests": {
+      "passed": 144,
+      "skipped": 14,
+      "subtests_passed": 4,
+      "log": "runs/workbench/platform-regression-focused-final.log"
+    },
+    "frontend_tests": {
+      "passed": 8
+    },
+    "typescript": "passed",
+    "production_build": "passed",
+    "ruff": "passed",
+    "relative_documentation_links": "passed",
+    "browser": {
+      "model_library": true,
+      "model_recipe_switch_preserves_scene": true,
+      "credential_save_remove": true,
+      "cloud_preflight_before_jobs": true,
+      "planner_only_run": true,
+      "comparison_three_matched_runs": true,
+      "transfer_template": true,
+      "mobile_models": true,
+      "page_errors": []
+    },
+    "clean_wheel": {
+      "version": "0.11.0",
+      "node_on_path": false,
+      "generated_web_present": false,
+      "all_routes": true,
+      "three_recipes": true,
+      "scenes": 31,
+      "planner_job": "7490b2fd783d4cb49536e64cd6fcc35c",
+      "manual_planner_steps": [
+        10,
+        10
+      ],
+      "public_command": "robogogogo",
+      "ui_bundle_sha256": "fa55d6931e3bd7ea96f281fa59d0ff40c4b25d2303266d9a674bcf07a5bb5893"
+    },
+    "wheel_sdist_inventory": "passed",
+    "manual_planner_and_native_policy": {
+      "steps": 20,
+      "instructions": 2,
+      "budget_per_instruction": [
+        10,
+        10
+      ],
+      "execution_errors": 0
+    },
+    "robosuite_ur5e_motion": {
+      "steps": 20,
+      "execution_errors": 0
+    },
+    "planned_lerobot_export": {
+      "frames": 20,
+      "cameras": 2,
+      "task_labels": 2,
+      "label_transition_frame": 10,
+      "labels_correct": true,
+      "uploaded": false
+    }
+  },
+  "native_libero_integration": [
+    {
+      "recipe": "vla",
+      "task": "libero_spatial/0",
+      "seed": 0,
+      "step_budget": 220,
+      "executed_steps": 86,
+      "native_success": true,
+      "summary_sha256": "409f05902137e455c5e3da0484ef19ad3b7617afdcc0f16a9696efc19648bc16"
+    },
+    {
+      "recipe": "smolvla-libero",
+      "task": "libero_spatial/0",
+      "seed": 0,
+      "step_budget": 220,
+      "executed_steps": 78,
+      "native_success": true,
+      "summary_sha256": "2ea8736d8638412139a2925d2e5c4c4c857105bfb75b8233fd01f59bc71db7f8"
+    },
+    {
+      "recipe": "pi05-libero",
+      "task": "libero_spatial/0",
+      "seed": 0,
+      "step_budget": 220,
+      "executed_steps": 75,
+      "native_success": true,
+      "summary_sha256": "0c0db85733118e183d5d723dbe9d15a99ccc9b3946c33e23e48f3c9c5d6530c9"
+    }
+  ],
+  "experimental_robosuite_transfer": {
+    "policy": "lerobot/smolvla_libero",
+    "task": "Lift",
+    "robot": "Panda",
+    "seed": 0,
+    "steps": 220,
+    "native_success": false,
+    "execution_errors": 0
+  },
+  "limits": [
+    "Each learned-policy result is one task and one seed; no model ranking or generalization claim.",
+    "Cloud transports passed local HTTP fixtures; no live OpenAI or Anthropic inference without configured credentials.",
+    "The process bridge supports action-producing policies; no WMA checkpoint has been validated.",
+    "Linux CUDA inference was tested on RTX A6000. CPU and macOS learned-policy inference remain unverified.",
+    "Task success is the native simulator criterion; arbitrary language-goal completion remains unknown.",
+    "Plan transitions follow step budgets, not inferred subtask success."
+  ]
+}

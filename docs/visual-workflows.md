@@ -1,6 +1,6 @@
 # Visual robotics workflows
 
-RoboGoGoGo 0.10 combines a native robot scene with a node canvas backed by actual Python execution. Its purpose
+RoboGoGoGo 0.11 combines a native robot scene with a node canvas backed by actual Python execution. Its purpose
 is to make simulation, policy testing, inspection, and data collection accessible
 from one local application. The UI uses Next.js and React Flow; Python handles
 jobs, simulator environments, recording, and exports.
@@ -18,7 +18,7 @@ robogogogo
 ```
 
 A release wheel, when provided, can instead be installed with
-`pip install ./robogogogo-0.10.0-py3-none-any.whl`. Both the wheel and source
+`pip install ./robogogogo-0.11.0-py3-none-any.whl`. Both the wheel and source
 package include a prebuilt frontend, a recorded sample, and starter workflows.
 No Node.js or npm is needed to install or run the editor.
 
@@ -47,6 +47,14 @@ Shared navigation provides **Workbench**, **Robots & assets**, **Runs**,
 Jobs continue while visiting other pages; returning restores the selected run.
 Examples opens starter graphs for review without executing them.
 [Navigation and service guide](app-navigation.md).
+
+## Models and planners
+
+The model library provides OpenVLA, SmolVLA and π0.5 recipes with explicit
+compatibility requirements. Planner nodes support manual instruction sequences,
+OpenAI and Anthropic/Claude. Settings stores provider connections locally, outside
+workflow JSON. Runs links to matched/descriptive experiment comparison.
+[Full model workflow guide](model-workflows.md).
 
 ## Workspace layout
 
@@ -89,7 +97,7 @@ See [backend details](integrations.md) for native requirements.
 ## Robots and assets
 
 Use **Robots & assets** to browse native scene previews and filter by robot,
-simulator or object. The library supplies 30 scenes across 12 robot types, with
+simulator or object. The library supplies 31 scenes across 12 robot types, with
 26 asset groups and 74 supported YCB object choices. The task node's **YCB object**
 selector preserves the selection in workflow JSON. See the
 [simulation library guide](simulation-library.md) for tasks, downloads and

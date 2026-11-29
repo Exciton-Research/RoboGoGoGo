@@ -83,6 +83,22 @@ def recorded_instruction(episode):
     return value if isinstance(value, str) and value.strip() else episode.spec.config.instruction
 
 
+def transition_instruction(episode, index):
+    runtime = episode.manifest.get("policy", {}).get("runtime", {})
+    plan = runtime.get("plan")
+    if plan:
+        from .plans import validate_plan
+
+        plan = validate_plan(plan)
+        end = 0
+        for item in plan["steps"]:
+            end += item["steps"]
+            if index < end:
+                return item["instruction"]
+        return plan["steps"][-1]["instruction"]
+    return recorded_instruction(episode)
+
+
 class ProcessPolicy:
     def __init__(self, command, spec, *, seed, timeout=60, stderr=None):
         if (
@@ -172,6 +188,20 @@ class ProcessPolicy:
                 images=images,
             )
         )
+        diagnostics = response.get("diagnostics", {})
+        if (
+            isinstance(diagnostics, dict)
+            and type(diagnostics.get("clipped_action_dimensions")) is int
+        ):
+            count = diagnostics["clipped_action_dimensions"]
+            if not 0 <= count <= len(response["action"]):
+                raise ValueError("Invalid model action clipping diagnostics")
+            self.metadata["clipped_action_steps"] = self.metadata.get(
+                "clipped_action_steps", 0
+            ) + int(count > 0)
+            self.metadata["clipped_action_dimensions"] = (
+                self.metadata.get("clipped_action_dimensions", 0) + count
+            )
         return np.asarray(response["action"], dtype=np.float64)
 
     def close(self):

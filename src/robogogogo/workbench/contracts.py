@@ -141,3 +141,37 @@ class Environment(Protocol):
 
 class Policy(Protocol):
     def act(self, observation: Observation, *, instruction: str) -> np.ndarray: ...
+
+
+EEF_STATE_NAMES = (
+    "eef.x",
+    "eef.y",
+    "eef.z",
+    "eef.rx",
+    "eef.ry",
+    "eef.rz",
+    "gripper.0",
+    "gripper.1",
+)
+
+
+def eef_state(raw):
+    """Native fixed-Panda EEF position, xyzw orientation and two finger positions."""
+    position = np.asarray(raw["robot0_eef_pos"], dtype=np.float64)
+    quaternion = np.asarray(raw["robot0_eef_quat"], dtype=np.float64)
+    gripper = np.asarray(raw["robot0_gripper_qpos"], dtype=np.float64)
+    if (
+        position.shape != (3,)
+        or quaternion.shape != (4,)
+        or gripper.shape != (2,)
+        or not np.isclose(np.linalg.norm(quaternion), 1, atol=1e-4)
+    ):
+        raise ValueError(
+            "EEF policy state requires a position, unit xyzw quaternion and two Panda fingers"
+        )
+    w = np.clip(quaternion[3], -1, 1)
+    denominator = np.sqrt(max(1 - w * w, 0))
+    rotation = (
+        quaternion[:3] * (2 * np.arccos(w) / denominator) if denominator > 1e-10 else np.zeros(3)
+    )
+    return np.concatenate((position, rotation, gripper)).astype(np.float32)

@@ -27,7 +27,7 @@ def test_pretrained_workflow_pairs_one_model_robot_and_controller():
 def test_wrong_robot_or_camera_is_rejected_before_downloading_weights(preset):
     graph = vla_graph()
     graph["nodes"][0]["parameters"]["preset"] = preset
-    with pytest.raises(ValueError, match="requires|expects"):
+    with pytest.raises(ValueError, match="requires|require|expects"):
         validate_graph(graph)
 
 

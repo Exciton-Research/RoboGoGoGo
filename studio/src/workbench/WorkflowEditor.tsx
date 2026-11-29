@@ -50,6 +50,9 @@ import {
 import "@xyflow/react/dist/style.css";
 import styles from "./workbench.module.css";
 import RobotScene from "./RobotScene";
+import ModelSettings from "./ModelSettings";
+import PlannerSettings from "./PlannerSettings";
+import PlanPreview from "./PlanPreview";
 import SceneLibrary from "./SceneLibrary";
 import { api } from "./client";
 import { taskGoal, withDefaultGoal } from "./goals";
@@ -322,6 +325,14 @@ function Editor() {
           const template = value.templates.find(
             (item) => item.id === url.searchParams.get("template"),
           );
+          const planner = url.searchParams.get("planner");
+          if (template && (planner === "openai" || planner === "anthropic")) {
+            const node = template.graph.nodes.find(
+              (node) => node.type === "planner",
+            );
+            if (node) node.parameters.provider = planner;
+          }
+          url.searchParams.delete("planner");
           openedTemplate.current = !!template;
           loadGraph(
             template?.graph ??
@@ -565,6 +576,120 @@ function Editor() {
   const updateParams = (changes: Parameters) => {
     remember();
     clearResult();
+    if (
+      selectNode?.data.kind === "model" &&
+      typeof changes.recipe === "string" &&
+      catalog
+    ) {
+      const model = catalog.models.find((item) => item.id === changes.recipe);
+      const adapters = new Set(
+        graph.edges
+          .filter(
+            (edge) => edge.source === selected && edge.target_port === "model",
+          )
+          .map((edge) => edge.target),
+      );
+      const tasks = new Set(
+        graph.edges
+          .filter(
+            (edge) => adapters.has(edge.target) && edge.target_port === "task",
+          )
+          .map((edge) => edge.source),
+      );
+      setNodes((previous) =>
+        previous.map((node) => {
+          if (node.id === selected)
+            return {
+              ...node,
+              data: {
+                ...node.data,
+                parameters: { ...node.data.parameters, ...changes },
+              },
+            };
+          if (adapters.has(node.id))
+            return {
+              ...node,
+              data: {
+                ...node.data,
+                parameters: { ...node.data.parameters, profile: "auto" },
+              },
+            };
+          if (tasks.has(node.id) && model) {
+            const original = (node.data.parameters.config ??
+              catalog.presets.find(
+                (item) => item.id === node.data.parameters.preset,
+              )?.config ??
+              {}) as Parameters;
+            const kwargs = { ...((original.kwargs ?? {}) as Parameters) };
+            if (model.adapter === "lerobot-libero") kwargs.state_mode = "eef";
+            return {
+              ...node,
+              data: {
+                ...node.data,
+                parameters: {
+                  config: {
+                    ...original,
+                    camera_size: [256, 256],
+                    control_hz: 20,
+                    cameras:
+                      model.adapter === "lerobot-libero"
+                        ? ["agentview", "robot0_eye_in_hand"]
+                        : original.cameras,
+                    kwargs,
+                  },
+                },
+              },
+            };
+          }
+          return node;
+        }),
+      );
+      return;
+    }
+    if (
+      selectNode?.data.kind === "adapter" &&
+      typeof changes.experimental_transfer === "boolean" &&
+      catalog
+    ) {
+      const taskId = graph.edges.find(
+        (edge) => edge.target === selected && edge.target_port === "task",
+      )?.source;
+      setNodes((previous) =>
+        previous.map((node) => {
+          if (node.id === selected)
+            return {
+              ...node,
+              data: {
+                ...node.data,
+                parameters: { ...node.data.parameters, ...changes },
+              },
+            };
+          if (node.id === taskId) {
+            const config = (node.data.parameters.config ??
+              catalog.presets.find((p) => p.id === node.data.parameters.preset)
+                ?.config ??
+              {}) as Parameters;
+            const kwargs = { ...((config.kwargs ?? {}) as Parameters) };
+            if (
+              changes.experimental_transfer &&
+              config.backend === "robosuite"
+            ) {
+              kwargs.policy_profile = "libero-osc";
+              kwargs.state_mode = "eef";
+            } else delete kwargs.policy_profile;
+            return {
+              ...node,
+              data: {
+                ...node.data,
+                parameters: { config: { ...config, kwargs } },
+              },
+            };
+          }
+          return node;
+        }),
+      );
+      return;
+    }
     const context = taskGoal(graph, selected ?? undefined);
     const nextPreset = catalog?.presets.find(
       (value) => value.id === changes.preset,
@@ -636,8 +761,10 @@ function Editor() {
                 : kind === "model"
                   ? { recipe: "openvla-libero-spatial", device: "cuda" }
                   : kind === "adapter"
-                    ? { profile: "openvla-libero" }
-                    : {};
+                    ? { profile: "auto" }
+                    : kind === "planner"
+                      ? { provider: "manual", budget: 100, images: false }
+                      : {};
     setNodes((previous) => [
       ...previous,
       {
@@ -719,13 +846,15 @@ function Editor() {
       subtitle =
         p.kind === "python"
           ? String(p.factory || "Your Python policy")
-          : p.kind === "lerobot"
-            ? "LeRobot checkpoint"
-            : p.kind === "random"
-              ? "Random actions · baseline"
-              : p.kind === "motion"
-                ? "Motion check · ignores goal"
-                : "Zero actions · baseline";
+          : p.kind === "process"
+            ? "Local VLA / WMA model process"
+            : p.kind === "lerobot"
+              ? "LeRobot checkpoint"
+              : p.kind === "random"
+                ? "Random actions · baseline"
+                : p.kind === "motion"
+                  ? "Motion check · ignores goal"
+                  : "Zero actions · baseline";
     else if (node.data.kind === "rollout")
       subtitle = `${p.steps ?? 40} steps · ${(p.seeds as number[] | undefined)?.length ?? 1} seed(s)`;
     else if (node.data.kind === "sample")
@@ -735,10 +864,14 @@ function Editor() {
           : "Recorded UR5e · no simulator needed";
     else if (node.data.kind === "report")
       subtitle = "RGB playback + state + actions";
+    else if (node.data.kind === "planner")
+      subtitle = `${String(p.provider ?? "manual")} · ${p.images ? "task + camera frames" : "task text only"}`;
     else if (node.data.kind === "model")
       subtitle = "Hugging Face / local checkpoint";
     else if (node.data.kind === "adapter")
-      subtitle = "Vision + language → native robot actions";
+      subtitle = p.experimental_transfer
+        ? "Experimental native OSC transfer"
+        : "Vision + language → native robot actions";
     else if (node.data.kind === "viewer")
       subtitle = "Native robot scene and cameras";
     else subtitle = "Aligned frames · local export";
@@ -1137,6 +1270,18 @@ function Editor() {
                             : (target?.parameters.kind as string | undefined);
                         })()}
                       />
+                      {selectNode.data.kind === "planner" &&
+                        selectedRun?.artifacts
+                          .filter(
+                            (artifact) =>
+                              artifact.label === "Instruction plan and usage",
+                          )
+                          .map((artifact) => (
+                            <PlanPreview
+                              key={artifact.url}
+                              url={artifact.url}
+                            />
+                          ))}
                       {selectedRun && (
                         <div className={styles.result}>
                           <strong>{selectedRun.status}</strong>
@@ -1253,7 +1398,9 @@ function Editor() {
             )}
             {sidebarTab === "runs" && (
               <>
-                {" "}
+                <a href="/compare/" className={styles.compareLink}>
+                  Compare policy runs ↗
+                </a>{" "}
                 <div className={styles.recent}>
                   <div className={styles.sideTitle}>
                     RECENT RUNS{" "}
@@ -1784,86 +1931,36 @@ function NodeSettings({
         )}
       </>
     );
+  if (node.type === "planner")
+    return <PlannerSettings parameters={p} update={update} />;
   if (node.type === "model")
-    return (
-      <>
-        <label className={styles.field}>
-          VLA model
-          <select
-            aria-label="VLA model"
-            value={String(p.recipe ?? "openvla-libero-spatial")}
-            onChange={(e) => update({ recipe: e.target.value })}
-          >
-            {catalog.models.map((model) => (
-              <option key={model.id} value={model.id}>
-                {model.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <p className={styles.help}>
-          Downloads a real pretrained checkpoint from Hugging Face, then runs
-          inference locally. OpenVLA is ~15 GB and needs a compatible CUDA GPU
-          with roughly 20 GB free VRAM.
-        </p>
-        <label className={styles.field}>
-          Your Hugging Face OpenVLA model (optional)
-          <input
-            placeholder="owner/model-name"
-            value={String(p.repository ?? "")}
-            onChange={(e) => update({ repository: e.target.value })}
-          />
-        </label>
-        <label className={styles.field}>
-          Model revision
-          <input
-            placeholder="main (resolved to an immutable commit)"
-            value={String(p.revision ?? "")}
-            onChange={(e) => update({ revision: e.target.value || "main" })}
-          />
-        </label>
-        <p className={styles.help}>
-          Your checkpoint must use the OpenVLA architecture and LIBERO Spatial
-          action statistics. Other architectures can use a compatible LeRobot or
-          Python policy node.
-        </p>
-        <label className={styles.field}>
-          Local checkpoint directory (optional)
-          <input
-            value={String(p.local_path ?? "")}
-            placeholder="Use an existing OpenVLA checkpoint"
-            onChange={(e) => update({ local_path: e.target.value })}
-          />
-        </label>
-        <label className={styles.field}>
-          Inference device
-          <select
-            aria-label="VLA inference device"
-            value={String(p.device ?? "cuda")}
-            onChange={(e) => update({ device: e.target.value })}
-          >
-            <option value="cuda">CUDA GPU</option>
-            <option value="cpu">CPU (large memory requirement; slow)</option>
-          </select>
-        </label>
-        <p className={styles.help}>
-          The reviewed inference code and published weights are pinned
-          separately. This loader supports the OpenVLA architecture; it does not
-          execute arbitrary checkpoint repository code.
-        </p>
-      </>
-    );
+    return <ModelSettings catalog={catalog} parameters={p} update={update} />;
   if (node.type === "adapter")
     return (
       <>
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={Boolean(p.experimental_transfer)}
+            onChange={(e) =>
+              update({ experimental_transfer: e.target.checked })
+            }
+          />
+          Experimental transfer to robosuite Panda OSC
+        </label>
+        {Boolean(p.experimental_transfer) && (
+          <p className={styles.help}>
+            This tests a LIBERO-trained LeRobot checkpoint in another native
+            task. The adapter declares world-frame delta OSC and an 8D EEF
+            observation; compatible controls do not guarantee task success.
+            Other robot embodiments require their own adapter.
+          </p>
+        )}
+
         <label className={styles.field}>
           Robot conversion profile
-          <select
-            aria-label="Robot conversion profile"
-            value="openvla-libero"
-            disabled
-          >
-            <option value="openvla-libero">OpenVLA → LIBERO Spatial OSC</option>
+          <select aria-label="Robot conversion profile" value="auto" disabled>
+            <option value="auto">From the connected model recipe</option>
           </select>
         </label>
         <p className={styles.help}>
@@ -1989,9 +2086,37 @@ function NodeSettings({
             <option value="zero">Zero actions · baseline</option>
             <option value="random">Random actions · baseline</option>
             <option value="python">My Python policy</option>
+            <option value="process">Local VLA / WMA model process</option>
             <option value="lerobot">LeRobot checkpoint</option>
           </select>
         </label>
+        {p.kind === "process" && (
+          <label className={styles.field}>
+            Model process argument list
+            <textarea
+              rows={5}
+              aria-label="Model process command"
+              value={
+                typeof p.command === "string"
+                  ? p.command
+                  : JSON.stringify(p.command ?? [], null, 2)
+              }
+              onChange={(e) => {
+                try {
+                  update({ command: JSON.parse(e.target.value) });
+                } catch {
+                  update({ command: e.target.value });
+                }
+              }}
+              placeholder={'["/path/to/python", "my_model_server.py"]'}
+            />
+            <small>
+              Use your model's own Python environment. The bridge uses
+              reset/observation JSON lines and native action vectors.
+              Credentials belong in the process environment.
+            </small>
+          </label>
+        )}
         {p.kind === "python" && (
           <>
             <label className={styles.field}>

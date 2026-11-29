@@ -1,0 +1,91 @@
+.facts {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 10px 16px;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+.facts dt {
+  color: var(--text-muted);
+}
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.form {
+  padding: 24px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  background: var(--surface-1);
+}
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.form input {
+  padding: 12px;
+  background: var(--surface-0);
+  color: var(--text);
+  border: 1px solid var(--stroke-strong);
+  border-radius: 6px;
+}
+.runList {
+  display: grid;
+  gap: 10px;
+  max-height: 400px;
+  overflow: auto;
+  margin-bottom: 24px;
+}
+.runList label {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  padding: 15px;
+  background: var(--surface-1);
+  cursor: pointer;
+}
+.runList input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.runList strong,
+.runList small {
+  display: block;
+}
+.runList small {
+  margin-top: 5px;
+  color: var(--text-muted);
+}
+.tableWrap {
+  overflow: auto;
+}
+.tableWrap table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+.tableWrap td,
+.tableWrap th {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--stroke);
+}
+@media (max-width: 760px) {
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .facts dd {
+    margin-bottom: 12px;
+  }
+  .form {
+    padding: 18px;
+  }
+}

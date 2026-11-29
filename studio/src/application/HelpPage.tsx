@@ -89,8 +89,8 @@ export default function HelpPage() {
             <h3>Does every robot come with a VLA?</h3>
             <p>
               Each scene supplies a robot and its native controls. The supplied
-              OpenVLA recipe is trained for LIBERO Spatial. Other robots need a
-              compatible Python or LeRobot checkpoint.
+              model recipes declare their supported LIBERO camera/state/action
+              contracts. Other robots need a compatible checkpoint and adapter.
             </p>
           </article>
           <article className={styles.answer}>

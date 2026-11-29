@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robogogogo"
-version = "0.10.0"
+version = "0.11.0"
 description = "Extensible robotics simulation, policy evaluation, and synchronized data collection"
 readme = "README.md"
 license = "Apache-2.0"
@@ -25,6 +25,7 @@ robocasa = [
 harness = ["vla-eval==0.9.0"]
 openvla = ["torch==2.7.1", "torchvision==0.22.1", "transformers==4.40.1", "timm==0.9.10", "accelerate>=0.26,<1", "tensorflow-cpu==2.18.0; sys_platform != 'darwin'", "tensorflow==2.18.0; sys_platform == 'darwin'", "sentencepiece>=0.1.99,<0.3"]
 lerobot = ["lerobot[dataset]==0.7.0"]
+vla-lerobot = ["lerobot[smolvla,pi]==0.7.0", "transformers==5.22.2", "torch==2.7.1", "torchvision==0.22.1"]
 
 [project.scripts]
 robogogogo = "robogogogo.__main__:main"

@@ -1,10 +1,14 @@
-export async function api<T>(path: string, body?: unknown): Promise<T> {
+export async function api<T>(
+  path: string,
+  body?: unknown,
+  method = body === undefined ? "GET" : "POST",
+): Promise<T> {
   const response = await fetch(
     `/api/workbench${path}`,
     body === undefined
-      ? { cache: "no-store" }
+      ? { method, cache: "no-store" }
       : {
-          method: "POST",
+          method,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         },

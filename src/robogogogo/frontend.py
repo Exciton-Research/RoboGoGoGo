@@ -11,6 +11,9 @@ REQUIRED_PAGES = (
     "workbench/index.html",
     "examples/index.html",
     "help/index.html",
+    "models/index.html",
+    "settings/index.html",
+    "compare/index.html",
 )
 
 

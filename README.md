@@ -35,7 +35,7 @@ and reaches its task goal; replay needs no simulator or GPU. The robot scene
 stays visible on the right, with settings on the left and the workflow graph
 in the center.
 
-Open **Robots & assets** to browse **12 robot types, 30 scenes and 26 asset
+Open **Robots & assets** to browse **12 robot types, 31 scenes and 26 asset
 groups**: industrial arms, Baxter, Fetch, SO100, WidowX, assembly fixtures, grocery
 objects and kitchens. YCB task settings let you select any of **74 graspable
 scanned household objects**. Scene-specific assets download when needed.
@@ -87,13 +87,35 @@ installation details, data locations, and current scope.
 |---|---|
 | **Workbench** | Edit settings on the left, connect the graph in the center, and watch the robot on the right |
 | **Robots & assets** | Browse native scenes and objects without leaving your workflow |
-| **Runs** | Reopen jobs, logs, recordings and exported outputs |
+| **Models** | Choose a learned policy recipe and its compatible environment workflow |
+| **Runs** | Reopen jobs, logs, recordings and compare fresh attempts |
 | **Examples** | Start a recorded rollout, motion check, local VLA or collection workflow; find optional tools |
 | **Help** | Follow the first-run guide and understand controller/model requirements |
+| **Settings** | Configure local OpenAI/Claude planner connections |
 
 Jobs continue in the local server while you visit other pages. Returning restores
 your selected run and its controls. Draft edits are saved in the browser.
 [App navigation guide](docs/app-navigation.md).
+
+## Compose model workflows
+
+Open **Models** to choose OpenVLA, SmolVLA or π0.5 with a declared native LIBERO
+adapter. Model recipes specify cameras, robot-state representation, checkpoint
+revision and action conventions. A compatible Python/LeRobot policy or a local
+model process can connect other architectures and robot embodiments.
+
+Add a **Plan robot instructions** node for a manual sequence, OpenAI or
+Anthropic/Claude planner. Configure provider keys in **Settings → Connections**;
+keys stay outside workflow exports. Camera sharing is an explicit node setting.
+The planner generates a budgeted instruction sequence, and the connected policy
+performs the control loop. Plan transitions do not assert subtask success.
+
+Use **Runs → Compare policy runs** to compare fresh attempts under declared
+task, goal, seed and step-budget conditions. Reports retain errors, unknown
+outcomes, latency and provenance. Recorded demos are for replay and are excluded
+from fresh-run comparisons.
+
+[Model, planner, custom-process and comparison guide](docs/model-workflows.md).
 
 ## Python integrations
 
@@ -113,8 +135,8 @@ The backend-neutral workbench currently provides:
 - **Gymnasium integration:** bounded continuous vector actions with explicit
   state/image selection and action semantics.
 - **Local VLA playground:** visible native robot cameras, a Hugging Face/local
-  model loader, explicit observation/action conversion, and a tested OpenVLA
-  LIBERO Spatial pairing. A recorded successful single trial ships for replay.
+  model loader, explicit observation/action conversion, and native OpenVLA,
+  SmolVLA and π0.5 recipes. A recorded successful OpenVLA trial ships for replay.
 - **Policy integration:** in-process Python factories or an isolated model
   process. A LeRobot checkpoint bridge checks the robot/control contract and
   loads the checkpoint's saved preprocessing and postprocessing.
@@ -226,6 +248,7 @@ Existing workbench workspaces, recordings and downloaded model caches are preser
 - [Visual workflow editor](docs/visual-workflows.md)
 - [Robots, scenes and asset library](docs/simulation-library.md)
 - [Goals and policy language](docs/goal-nodes.md)
+- [Models, planners and comparison](docs/model-workflows.md)
 - [Local VLA models and robot conversion](docs/vla-playground.md)
 - [Policy integration and datasets](docs/platform.md)
 - [Simulator integrations and native requirements](docs/integrations.md)

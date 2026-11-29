@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .contracts import EnvironmentSpec, Observation, StepResult
+from .contracts import EEF_STATE_NAMES, EnvironmentSpec, Observation, StepResult, eef_state
 
 
 def prepare_libero():
@@ -108,6 +108,9 @@ class LiberoEnvironment:
         self.config = replace(self.config, instruction=task.language)
         c = self.config
         kwargs = copy.deepcopy(c.kwargs)
+        self.state_mode = kwargs.pop("state_mode", "proprio")
+        if self.state_mode not in ("proprio", "eef"):
+            raise ValueError("LIBERO state_mode must be proprio or eef")
         states = suite.get_task_init_states(index)
         initial_index = kwargs.pop("init_state_index", seed % len(states))
         settle = kwargs.pop("settle_steps", 10)
@@ -161,7 +164,9 @@ class LiberoEnvironment:
         self.spec = EnvironmentSpec(
             config=c,
             backend_version=metadata.version("hf-libero"),
-            state_names=tuple(f"{k}.{i}" for k in self.state_keys for i in range(raw[k].size)),
+            state_names=tuple(f"{k}.{i}" for k in self.state_keys for i in range(raw[k].size))
+            if self.state_mode == "proprio"
+            else EEF_STATE_NAMES,
             action_names=tuple(f"control_{i}" for i in range(len(low))),
             action_low=tuple(map(float, low)),
             action_high=tuple(map(float, high)),
@@ -174,6 +179,9 @@ class LiberoEnvironment:
                 ],
             },
             task_metadata={
+                "state_representation": "eef_pos_axisangle_gripper"
+                if self.state_mode == "eef"
+                else "native_proprioception",
                 "suite": suite_name,
                 "task_index": index,
                 "initial_state_index": initial_index,
@@ -192,10 +200,14 @@ class LiberoEnvironment:
     def _observation(self, raw):
         from robosuite import macros
 
-        obs = Observation(
-            np.concatenate([np.asarray(raw[k]).ravel() for k in self.state_keys]).astype(
+        if self.state_mode == "eef":
+            state = eef_state(raw)
+        else:
+            state = np.concatenate([np.asarray(raw[k]).ravel() for k in self.state_keys]).astype(
                 np.float32
-            ),
+            )
+        obs = Observation(
+            state,
             {
                 name: np.asarray(raw[f"{name}_image"])[
                     :: -1 if macros.IMAGE_CONVENTION == "opengl" else 1

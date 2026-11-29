@@ -1,0 +1,202 @@
+"""Run reviewed LeRobot LIBERO recipes in an isolated model environment."""
+
+import argparse
+import base64
+import contextlib
+import io
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from .contracts import EnvironmentSpec
+from .workflows.models import RECIPES, validate_pair
+
+
+def decode_observation(request, torch):
+    state = np.asarray(request["state"], dtype=np.float32)
+    if state.shape != (8,) or not np.isfinite(state).all():
+        raise ValueError("LIBERO recipe requires its declared 8D EEF state")
+    result = {"observation.state": torch.from_numpy(state), "task": request["instruction"]}
+    for camera, key in (("agentview", "image"), ("robot0_eye_in_hand", "image2")):
+        value = request["images"][camera]
+        if value["encoding"] != "png":
+            raise ValueError("Expected lossless PNG observations")
+        with Image.open(io.BytesIO(base64.b64decode(value["data"], validate=True))) as image:
+            # Canonical dataset images rotate upstream OpenGL RGB by 180 degrees.
+            # The environment already converts to top-left origin, so flip X here.
+            pixels = np.asarray(image.convert("RGB"))[:, ::-1].copy()
+        if pixels.shape != (256, 256, 3):
+            raise ValueError("Policy camera must be 256×256 RGB")
+        result["observation.images." + key] = (
+            torch.from_numpy(pixels).permute(2, 0, 1).float() / 255
+        )
+    return result
+
+
+class RecipePolicy:
+    def __init__(self, checkpoint, recipe_id, *, device="cuda", experimental_transfer=False):
+        from importlib import metadata
+
+        import torch
+        from lerobot.configs.policies import PreTrainedConfig
+        from lerobot.policies.factory import get_policy_class, make_pre_post_processors
+
+        self.torch, self.device = torch, device
+        self.item = {
+            **next(value for value in RECIPES if value["id"] == recipe_id),
+            "experimental_transfer": experimental_transfer,
+        }
+        self.checkpoint = Path(checkpoint)
+        self.config = PreTrainedConfig.from_pretrained(checkpoint)
+        if self.config.type != self.item["architecture"]:
+            raise ValueError("Checkpoint and selected policy family differ")
+        backbone = None
+        if self.item.get("backbone_repository"):
+            from huggingface_hub import snapshot_download
+
+            backbone = snapshot_download(
+                self.item["backbone_repository"],
+                revision=self.item["backbone_revision"],
+                allow_patterns=["*.json", "*.safetensors", "*.txt", "*.model", "*.jinja"],
+            )
+            self.config.vlm_model_name = backbone
+        self.config.device = device
+        if hasattr(self.config, "compile_model"):
+            self.config.compile_model = (
+                False  # Interactive startup; no compiler warm-up before the first action.
+            )
+        self.policy = get_policy_class(self.config.type).from_pretrained(
+            checkpoint, config=self.config
+        )
+        self.policy.to(device).eval()
+        overrides = {"device_processor": {"device": device}}
+        if backbone:
+            overrides["tokenizer_processor"] = {"tokenizer_name": backbone}
+        if self.config.type == "pi05":
+            from .paligemma import OpenPiTokenizer
+
+            overrides["tokenizer_processor"] = {"tokenizer": OpenPiTokenizer(self.checkpoint)}
+        self.preprocess, self.postprocess = make_pre_post_processors(
+            self.config,
+            pretrained_path=checkpoint,
+            preprocessor_overrides=overrides,
+        )
+        self.metadata = {
+            "family": self.item["family"],
+            "experimental_transfer": experimental_transfer,
+            "training_domain": "LIBERO",
+            "recipe": recipe_id,
+            "checkpoint": str(checkpoint),
+            "revision": self.item["revision"],
+            "uses_instruction": True,
+            "action_chunk_steps": self.config.n_action_steps,
+            "torch_compile": bool(getattr(self.config, "compile_model", False)),
+            "lerobot": metadata.version("lerobot"),
+            "torch": str(torch.__version__),
+            "device": device,
+            "backbone_revision": self.item.get("backbone_revision"),
+            "action_bounds_policy": "clip checkpoint outputs to native [-1,1] bounds",
+            "adapter": "LIBERO EEF position/axis-angle/gripper, canonical two-camera RGB, saved processors and native OSC actions",
+        }
+        if self.config.type == "pi05":
+            from .paligemma import TOKENIZER_SHA256, TOKENIZER_URL
+
+            self.metadata["tokenizer"] = {"url": TOKENIZER_URL, "sha256": TOKENIZER_SHA256}
+        self.instruction = None
+        self.ready = False
+
+    def reset(self, environment, seed=0):
+        spec = EnvironmentSpec.from_dict(environment)
+        validate_pair(self.item, spec.config)
+        if len(spec.state_names) != 8 or len(spec.action_names) != 7:
+            raise ValueError("Native environment contract differs from the LIBERO recipe")
+        if spec.task_metadata.get("state_representation") != "eef_pos_axisangle_gripper":
+            raise ValueError(
+                "LIBERO recipe requires semantic EEF state, not an arbitrary 8D vector"
+            )
+        controllers = spec.action_semantics.get("controllers", [])
+        osc = [controller for controller in controllers if controller.get("type") == "OSC_POSE"]
+        for controller in controllers:
+            osc.extend(
+                part
+                for part in controller.get("body_parts", {}).values()
+                if part.get("type") == "OSC_POSE"
+            )
+        if not osc or any(
+            c.get("input_ref_frame", "world") != "world"
+            or not np.allclose(c.get("output_max"), [0.05, 0.05, 0.05, 0.5, 0.5, 0.5])
+            for c in osc
+        ):
+            raise ValueError(
+                "Native OSC frame/scaling does not match the declared LIBERO action profile"
+            )
+        self.torch.manual_seed(seed % (2**63))
+        self.policy.reset()
+        self.instruction = None
+        self.ready = True
+
+    def act(self, request):
+        if not self.ready:
+            raise RuntimeError("Reset the policy with its environment contract before inference")
+        if request["instruction"] != self.instruction:
+            self.policy.reset()  # Discard cached action chunks at a planned language transition.
+            self.instruction = request["instruction"]
+        value = decode_observation(request, self.torch)
+        with self.torch.inference_mode():
+            action = self.postprocess(self.policy.select_action(self.preprocess(value)))
+        action = action.detach().float().cpu().numpy().reshape(-1)
+        if action.shape != (7,) or not np.isfinite(action).all():
+            raise ValueError("Model returned a non-finite or incorrectly shaped action")
+        # Checkpoint processors restore native LIBERO actions. Record clipping explicitly.
+        self.last_diagnostics = {
+            "clipped_action_dimensions": int(np.count_nonzero(np.abs(action) > 1)),
+            "raw_action_max_abs": float(np.max(np.abs(action))),
+        }
+        return np.clip(action, -1, 1).tolist()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--recipe", required=True)
+    parser.add_argument("--experimental-transfer", action="store_true")
+    parser.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
+    args = parser.parse_args()
+    original = sys.stdout
+    with contextlib.redirect_stdout(sys.stderr):
+        policy = RecipePolicy(
+            args.checkpoint,
+            args.recipe,
+            device=args.device,
+            experimental_transfer=args.experimental_transfer,
+        )
+    for line in sys.stdin:
+        request = {}
+        try:
+            request = json.loads(line)
+            with contextlib.redirect_stdout(sys.stderr):
+                if request["type"] == "reset":
+                    policy.reset(request["environment"], request["seed"])
+                    response = {"ready": True, "metadata": policy.metadata}
+                elif request["type"] == "observation":
+                    response = {
+                        "action": policy.act(request),
+                        "diagnostics": policy.last_diagnostics,
+                    }
+                else:
+                    raise ValueError("Unknown policy request")
+            response["id"] = request["id"]
+        except Exception as error:
+            response = {
+                "id": request.get("id") if isinstance(request, dict) else None,
+                "error": f"{type(error).__name__}: {error}",
+            }
+        original.write(json.dumps(response, allow_nan=False) + "\n")
+        original.flush()
+
+
+if __name__ == "__main__":
+    main()

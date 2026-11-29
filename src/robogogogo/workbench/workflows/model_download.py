@@ -30,6 +30,10 @@ def main():
         if item.get("local_path")
         else "pinned Hugging Face snapshot",
     )
+    if item.get("architecture") == "pi05":
+        from ..paligemma import TOKENIZER_SHA256, TOKENIZER_URL
+
+        identity["tokenizer"] = {"url": TOKENIZER_URL, "sha256": TOKENIZER_SHA256}
     args.output.write_text(
         json.dumps(dict(recipe=item, checkpoint=str(folder), identity=identity), indent=2)
     )

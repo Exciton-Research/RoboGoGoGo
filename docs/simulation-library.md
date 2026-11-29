@@ -1,7 +1,7 @@
 # Robots and simulation assets
 
 Open **Robots & assets** in the left sidebar. The library has
-**12 robot types, 30 starter scenes and 26 asset groups**. Browse Scenes, Robots
+**12 robot types, 31 starter scenes and 26 asset groups**. Browse Scenes, Robots
 or Assets, search by name, and filter by simulator, robot or asset. Thumbnails
 are native camera observations captured at reset, rather than generated artwork.
 Selecting a scene changes the workflow without downloading its simulator or
@@ -103,12 +103,15 @@ drivers. See [installation details](integrations.md).
 
 ## Verification and sources
 
-All 30 presets were reset and stepped for three actions with native backends;
+The original 30 presets were reset and stepped for three actions with native backends;
 29 produced camera observations and the Pendulum diagnostic is state-only.
 Recordings were validated and camera previews generated from those recordings.
 A separate YCB check confirmed selected geometry, instruction/provenance and
 repeatable state/RGB at the same seed. These short zero-control runs verify
 integration; they do not demonstrate task-solving performance.
+The additional Panda transfer preset was reset and ran a fresh 220-step SmolVLA
+episode with both native cameras. That transfer attempt did not solve Lift; see
+the [model workflow guide](model-workflows.md).
 [Executed validation](validation/workbench-0.7.json).
 
 Physics, robot descriptions and asset rights remain with their upstream sources:
