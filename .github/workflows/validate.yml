@@ -12,14 +12,15 @@ jobs:
       OPENBLAS_NUM_THREADS: '1'
       NUMBA_NUM_THREADS: '1'
       ROBOGOGOGO_TEST_ROBOSUITE: '1'
+      ROBOGOGOGO_TEST_HARNESS: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: pip
-      - run: pip install -e '.[dev,workbench]'
-      - run: python -m pytest --noconftest -q tests/test_workbench.py tests/test_workbench_native.py
+      - run: pip install -e '.[dev,workbench,harness]'
+      - run: python -m pytest --noconftest -q tests/test_workbench.py tests/test_workbench_native.py tests/test_workbench_integrations.py
   workbench-lerobot:
     runs-on: ubuntu-latest
     env:

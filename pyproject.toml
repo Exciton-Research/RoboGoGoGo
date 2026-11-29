@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robogogogo"
-version = "0.3.0"
+version = "0.4.0"
 description = "Extensible robotics simulation, policy evaluation, and synchronized data collection"
 readme = "README.md"
 license = "Apache-2.0"
@@ -19,6 +19,13 @@ studio = ["fastapi>=0.115,<1", "uvicorn[standard]>=0.34,<1", "python-multipart>=
 demo = ["mujoco==3.3.7", "certifi>=2024.8.30", "gymnasium>=1.0,<2", "trimesh>=4.6,<5", "scipy>=1.11,<2", "opencv-python-headless>=4.10,<5"]
 vlm = ["torch>=2.6,<3", "transformers>=4.57.3,<5"]
 workbench = ["robosuite==1.5.2", "mujoco==3.3.7", "gymnasium>=1.1.1,<2"]
+libero = ["hf-libero==0.1.5", "mujoco==3.3.7", "numpy==1.26.4"]
+maniskill = ["mani-skill==3.0.1", "torch==2.7.1"]
+robocasa = [
+  "robocasa @ git+https://github.com/robocasa/robocasa.git@e1e5355827e76b937255d252d053017e9a225bbd",
+  "robosuite @ git+https://github.com/ARISE-Initiative/robosuite.git@5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+]
+harness = ["vla-eval==0.9.0"]
 lerobot = ["lerobot[dataset]==0.7.0"]
 
 [project.scripts]

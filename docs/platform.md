@@ -11,6 +11,10 @@ they do not constrain the new `robogogogo.workbench` package.
 | Component | Current support |
 |---|---|
 | Physical simulation | robosuite 1.5.2 with MuJoCo 3.3.7; task and robot choices are configuration |
+| LIBERO | hf-libero 0.1.5; suite tasks, official initial states, native language and OSC |
+| ManiSkill | 3.0.1 / SAPIEN 3.0.3; continuous vector actions, explicit robots/control mode |
+| RoboCasa | 1.0.1 at pinned source revision, with pinned robosuite source |
+| AllenAI harness | vla-eval 0.9.0; native sync benchmark/model server bridges |
 | Other environments | Gymnasium continuous vector Box actions; explicit state/image allowlists |
 | Policy runtime | `module:factory` or a separate JSON-lines model process |
 | LeRobot | SDK 0.7.0 export and compatible checkpoint inference with saved processors |
@@ -21,8 +25,9 @@ Native verification covers `Lift` with UR5e, `Stack` with Sawyer, and `TwoArmLif
 with both robots. Other robosuite registrations appear in the catalog but have
 not all been tested in this workbench. The generic Gym adapter is checked with
 Pendulum as a small transport test, not as a robotics benchmark.
-LIBERO, ManiSkill, RoboCasa, and the AllenAI evaluation harness are not integrated
-yet. Existing frameworks supply physics and tasks; this tool coordinates runs,
+LIBERO, ManiSkill, RoboCasa, and the AllenAI VLA Evaluation Harness have native
+adapters. See [installation, protocols, and examples](integrations.md). Existing
+frameworks supply physics and tasks; this tool coordinates runs,
 policy boundaries, provenance, and datasets. No learned-policy task success or
 physical-robot transfer is claimed by the integration checks.
 
@@ -241,7 +246,7 @@ has a small quota. Distinct invocations need distinct temporary directories when
 running in parallel. The older test suite's root conftest initializes JAX;
 `--noconftest` keeps the workbench's minimal integration checks independent.
 
-[Release verification](validation/workbench-0.3.json) records 30 distinct
+[The initial 0.3 release verification](validation/workbench-0.3.json) records 30 distinct
 workbench cases passing across the simulator and model environments, native
 multi-robot collection, official SDK roundtrips, checkpoint-process checks,
 browser inspection, packaging, and installer verification. The additional broad
@@ -385,3 +390,6 @@ strict dual-arm configuration, physical readiness isolation, and the real simula
 capture/save/validate integration test. The wider hardware, VLA, server, and control
 suites protect the preserved behavior. None of these tests establishes physical
 robot readiness.
+
+The [0.4 integration validation](validation/workbench-0.4.json) extends this coverage
+to LIBERO, ManiSkill, RoboCasa, AllenAI harness execution, and native dataset exports.

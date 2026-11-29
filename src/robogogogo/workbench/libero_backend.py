@@ -1,0 +1,214 @@
+"""LIBERO suites, official initial states and native OSC actions (isolated runtime)."""
+
+import copy
+import os
+from dataclasses import replace
+from importlib import metadata, util
+from pathlib import Path
+
+import numpy as np
+
+from .contracts import EnvironmentSpec, Observation, StepResult
+
+
+def prepare_libero():
+    """Configure upstream before import, avoiding interactive ~/.libero initialization."""
+    root = Path(next(iter(util.find_spec("libero").submodule_search_locations))) / "libero"
+    config = Path(os.environ.get("LIBERO_CONFIG_PATH", "runs/workbench/libero-config")).resolve()
+    assets = Path(
+        os.environ.get("ROBOGOGOGO_LIBERO_ASSETS", "runs/workbench/libero-assets")
+    ).resolve()
+    config.mkdir(parents=True, exist_ok=True)
+    path = config / "config.yaml"
+    if not path.exists():
+        import yaml
+
+        values = dict(
+            benchmark_root=str(root),
+            bddl_files=str(root / "bddl_files"),
+            init_states=str(root / "init_files"),
+            datasets=str(config / "datasets"),
+            assets=str(assets),
+        )
+        # Exclusive creation also protects a user's existing upstream configuration.
+        with path.open("x") as output:
+            yaml.safe_dump(values, output)
+    if "ROBOGOGOGO_LIBERO_ASSETS" not in os.environ:
+        import yaml
+
+        assets = Path(yaml.safe_load(path.read_text())["assets"]).expanduser().resolve()
+    os.environ["LIBERO_CONFIG_PATH"] = str(config)
+    import libero.libero as libero
+
+    if Path(libero.config_file).resolve() != path:
+        raise ValueError("LIBERO was already imported with a different configuration directory")
+    if assets.is_dir():
+        libero._assets_path_cache = str(assets)
+    return libero
+
+
+def catalog():
+    prepare_libero()
+    from libero.libero import benchmark
+
+    return {
+        "version": metadata.version("hf-libero"),
+        "robots": ["Panda"],
+        "tasks": [
+            dict(task=f"{name}/{i}", instruction=suite.get_task(i).language)
+            for name, factory in sorted(benchmark.get_benchmark_dict().items())
+            if name in benchmark.task_maps
+            for suite in [factory(task_order_index=0)]
+            for i in range(suite.n_tasks)
+        ],
+        "note": "LIBERO benchmark fixes the robot; other backends support other embodiments.",
+    }
+
+
+class LiberoEnvironment:
+    def __init__(self, config):
+        if config.robots != ("Panda",):
+            raise ValueError("Native LIBERO suites require robots=['Panda']")
+        reserved = {
+            "robots",
+            "bddl_file_name",
+            "control_freq",
+            "horizon",
+            "camera_names",
+            "camera_heights",
+            "camera_widths",
+            "use_camera_obs",
+            "has_renderer",
+            "has_offscreen_renderer",
+            "ignore_done",
+        }
+        if reserved & config.kwargs.keys():
+            raise ValueError("Use task fields instead of overriding LIBERO contracts")
+        self.config, self.env, self.steps = config, None, 0
+
+    def reset(self, seed):
+        if type(seed) is not int or seed < 0:
+            raise ValueError("Seed must be a nonnegative integer")
+        libero = prepare_libero()
+        assets = Path(libero._assets_path_cache or libero.get_libero_path("assets"))
+        if not assets.is_dir() or not any(assets.iterdir()):
+            raise FileNotFoundError("Missing LIBERO assets; run download-assets libero")
+        import mujoco
+        import robosuite
+        from libero.libero import benchmark
+        from libero.libero.envs.env_wrapper import ControlEnv
+
+        self.close()
+        suite_name, index = self.config.task.split("/")
+        suite = benchmark.get_benchmark_dict()[suite_name](task_order_index=0)
+        index = int(index)
+        if not 0 <= index < suite.n_tasks:
+            raise ValueError("LIBERO task index out of range")
+        task = suite.get_task(index)
+        self.config = replace(self.config, instruction=task.language)
+        c = self.config
+        kwargs = copy.deepcopy(c.kwargs)
+        states = suite.get_task_init_states(index)
+        initial_index = kwargs.pop("init_state_index", seed % len(states))
+        settle = kwargs.pop("settle_steps", 10)
+        if type(initial_index) is not int or not 0 <= initial_index < len(states):
+            raise ValueError("Invalid LIBERO initial state index")
+        if type(settle) is not int or not 0 <= settle <= 100:
+            raise ValueError("LIBERO settle_steps must be between 0 and 100")
+        # robosuite 1.4's samplers use the legacy global numpy RNG.
+        np.random.seed(seed)
+        self.env = ControlEnv(
+            bddl_file_name=suite.get_task_bddl_file_path(index),
+            robots=list(c.robots),
+            control_freq=c.control_hz,
+            horizon=c.max_steps + settle,
+            has_renderer=False,
+            has_offscreen_renderer=bool(c.cameras),
+            use_camera_obs=bool(c.cameras),
+            camera_names=list(c.cameras),
+            camera_heights=c.camera_size[0],
+            camera_widths=c.camera_size[1],
+            ignore_done=False,
+            **kwargs,
+        )
+        self.env.seed(seed)
+        # Bypass ControlEnv.reset's unbounded upstream retry loop.
+        self.env.env.reset()
+        raw = self.env.set_init_state(np.asarray(states[initial_index]))
+        low, high = self.env.env.action_spec
+        for _ in range(settle):
+            raw, _, _, _ = self.env.step(np.zeros_like(low))
+        self.steps, self.ended = 0, False
+        ratio = self.env.env.control_timestep / self.env.env.model_timestep
+        if not np.isclose(ratio, round(ratio), atol=1e-8, rtol=0):
+            raise ValueError("LIBERO native physics timestep must divide control interval")
+        self.state_keys = tuple(
+            sorted(k for k in raw if k.startswith("robot") and k.endswith("proprio-state"))
+        )
+        if not self.state_keys:
+            raise ValueError("LIBERO did not expose robot proprioception")
+        self.spec = EnvironmentSpec(
+            config=c,
+            backend_version=metadata.version("hf-libero"),
+            state_names=tuple(f"{k}.{i}" for k in self.state_keys for i in range(raw[k].size)),
+            action_names=tuple(f"control_{i}" for i in range(len(low))),
+            action_low=tuple(map(float, low)),
+            action_high=tuple(map(float, high)),
+            action_semantics={
+                "representation": "LIBERO native robosuite OSC controller input",
+                "controllers": [
+                    robosuite.load_controller_config(
+                        default_controller=c.kwargs.get("controller", "OSC_POSE")
+                    )
+                ],
+            },
+            task_metadata={
+                "suite": suite_name,
+                "task_index": index,
+                "initial_state_index": initial_index,
+                "settle_steps": settle,
+            },
+            camera_shapes={name: (*c.camera_size, 3) for name in c.cameras},
+            runtime_versions={
+                "mujoco": mujoco.__version__,
+                "robosuite": robosuite.__version__,
+                "numpy": np.__version__,
+            },
+        )
+        return self._observation(raw)
+
+    def _observation(self, raw):
+        from robosuite import macros
+
+        obs = Observation(
+            np.concatenate([np.asarray(raw[k]).ravel() for k in self.state_keys]).astype(
+                np.float32
+            ),
+            {
+                name: np.asarray(raw[f"{name}_image"])[
+                    :: -1 if macros.IMAGE_CONVENTION == "opengl" else 1
+                ].copy()
+                for name in self.config.cameras
+            },
+            self.steps / self.config.control_hz,
+        )
+        obs.validate(self.spec)
+        return obs
+
+    def step(self, action):
+        if self.env is None or self.ended:
+            raise RuntimeError("Reset the environment before stepping")
+        action = self.spec.validate_action(action)
+        raw, reward, done, _ = self.env.step(action)
+        self.steps += 1
+        success = bool(self.env.check_success())
+        truncated = bool(done) or self.steps >= self.config.max_steps
+        self.ended = success or truncated
+        return StepResult(
+            self._observation(raw), float(reward), success, truncated and not success, success
+        )
+
+    def close(self):
+        if self.env is not None:
+            self.env.close()
+            self.env = None

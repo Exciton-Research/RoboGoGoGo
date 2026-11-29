@@ -1,0 +1,15 @@
+# Start a compatible native-action model server before running this config.
+# vla-eval run --no-docker --config examples/workbench/harness.yaml
+render: gpu
+output_dir: runs/workbench/external-harness
+server:
+  url: ws://localhost:8000
+benchmarks:
+  - benchmark: robogogogo.workbench.harness:WorkbenchBenchmark
+    mode: sync
+    paced: false
+    episodes_per_task: 2
+    params:
+      config: examples/workbench/lift-ur5e.json
+      seeds: [0, 1]
+      recordings_dir: runs/workbench/external-harness/episodes

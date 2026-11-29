@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -58,8 +59,13 @@ def test_official_lerobot_roundtrip_preserves_next_frame_and_task_data(tmp_path)
     pytest.importorskip("lerobot")
     from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
-    archive = write_episode(tmp_path)
-    second = write_episode(tmp_path, name="second.zip", seed=9)
+    archive = write_episode(tmp_path, replace(spec(), task_metadata={"initial_state_index": 4}))
+    second = write_episode(
+        tmp_path,
+        replace(spec(), task_metadata={"initial_state_index": 9}),
+        name="second.zip",
+        seed=9,
+    )
     output = tmp_path / "dataset"
     report = export_dataset([archive, second], output)
     assert report["episodes"] == 2 and report["frames"] == 6 and not report["uploaded"]
@@ -75,6 +81,7 @@ def test_official_lerobot_roundtrip_preserves_next_frame_and_task_data(tmp_path)
     metadata = json.loads((output / "robogogogo.json").read_text())
     assert metadata["camera_keys"] == {"head/left": "camera_0"}
     assert metadata["sources"][1]["seed"] == 9
+    assert [s["task_metadata"]["initial_state_index"] for s in metadata["sources"]] == [4, 9]
     assert row["task"] == "Move to the target."
 
 

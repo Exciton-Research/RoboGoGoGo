@@ -10,6 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Add a repository only after reviewing whether its link belongs in public content.
 PUBLIC_REPOSITORIES = {
+    "robocasa/robocasa",
+    "arise-initiative/robosuite",
+    "allenai/vla-evaluation-harness",
+    "lerobot/libero",
+    "lifelong-robot-learning/libero",
+    "haosulab/maniskill",
     "david-oconnor/pyflow",
     "exciton-research/robogogogo",
     "github/gitignore",

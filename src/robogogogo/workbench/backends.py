@@ -4,6 +4,9 @@ from importlib import import_module, metadata, util
 
 BUILTINS = {
     "robosuite": ("robosuite", "robogogogo.workbench.robosuite_backend", "RobosuiteEnvironment"),
+    "libero": ("libero", "robogogogo.workbench.libero_backend", "LiberoEnvironment"),
+    "maniskill": ("mani_skill", "robogogogo.workbench.maniskill_backend", "ManiSkillEnvironment"),
+    "robocasa": ("robocasa", "robogogogo.workbench.robocasa_backend", "RoboCasaEnvironment"),
     "gymnasium": ("gymnasium", "robogogogo.workbench.gym_backend", "GymEnvironment"),
 }
 

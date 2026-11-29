@@ -123,6 +123,7 @@ def export_dataset(paths, output, *, repo_id="local/robogogogo", videos=False):
                         task=episode.spec.config.to_dict(),
                         summary=episode.summary(),
                         runtime_versions=episode.spec.runtime_versions,
+                        task_metadata=episode.spec.task_metadata,
                     )
                 )
         finally:

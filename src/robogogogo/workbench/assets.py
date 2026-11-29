@@ -1,0 +1,88 @@
+"""Explicit, noninteractive downloads into backend-local asset directories."""
+
+import hashlib
+import json
+import os
+import tempfile
+import urllib.request
+import zipfile
+from pathlib import Path
+
+
+def download_assets(backend, names):
+    if backend == "libero":
+        from huggingface_hub import HfApi, snapshot_download
+
+        root = Path(os.environ.get("ROBOGOGOGO_LIBERO_ASSETS", "runs/workbench/libero-assets"))
+        revision = HfApi().repo_info("lerobot/libero-assets", repo_type="dataset").sha
+        snapshot_download(
+            "lerobot/libero-assets", repo_type="dataset", revision=revision, local_dir=root
+        )
+        return dict(
+            backend=backend,
+            repository="lerobot/libero-assets",
+            revision=revision,
+            directory=str(root.resolve()),
+        )
+    if backend == "maniskill":
+        from .maniskill_backend import prepare_maniskill
+
+        prepare_maniskill()
+        from mani_skill.utils import assets
+        from mani_skill.utils.download_asset import download
+
+        if not names:
+            raise ValueError("Select ManiSkill asset groups with --asset (e.g. xarm6_robotiq)")
+        uids = []
+        for name in names:
+            uids.extend(
+                assets.expand_data_group_into_individual_data_source_ids(name)
+                if name in assets.DATA_GROUPS
+                else [name]
+            )
+        paths = []
+        for uid in dict.fromkeys(uids):
+            source = assets.DATA_SOURCES[uid]
+            path = Path(source.output_dir) / (source.target_path or source.url.split("/")[-1])
+            # Upstream download(non_interactive=True) removes existing assets. Keep
+            # completed installations intact; users can remove one explicitly to retry.
+            if not path.exists():
+                download(source, non_interactive=True)
+            if not path.exists():
+                raise OSError(f"Asset download did not produce {uid}")
+            paths.append(str(path.resolve()))
+        return dict(backend=backend, assets=list(dict.fromkeys(uids)), paths=paths)
+    if backend == "robocasa":
+        from robocasa.scripts.download_kitchen_assets import DOWNLOAD_ASSET_REGISTRY
+
+        names = names or ["tex", "fixtures_lw", "objs_lw", "objs_objaverse", "objs_aigen"]
+        for name in names:
+            entry = DOWNLOAD_ASSET_REGISTRY[name]
+            folder = Path(entry["folder"])
+            receipt = folder.parent / f".robogogogo-{name}-downloaded"
+            if not receipt.exists() or not folder.is_dir() or not any(folder.iterdir()):
+                folder.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.TemporaryDirectory(prefix=".download-", dir=folder.parent) as temp:
+                    archive = Path(temp) / "assets.zip"
+                    digest = hashlib.sha256()
+                    with (
+                        urllib.request.urlopen(entry["url"], timeout=120) as source,
+                        archive.open("wb") as target,
+                    ):
+                        while block := source.read(1024 * 1024):
+                            target.write(block)
+                            digest.update(block)
+                    with zipfile.ZipFile(archive) as package:
+                        base = folder.parent.resolve()
+                        for member in package.infolist():
+                            if not (base / member.filename).resolve().is_relative_to(base):
+                                raise ValueError("Asset archive contains an invalid member path")
+                        # Extraction validates each member's CRC; failures propagate.
+                        package.extractall(folder.parent)
+                    if not folder.is_dir() or not any(folder.iterdir()):
+                        raise OSError(f"RoboCasa asset archive did not produce {name}")
+                    receipt.write_text(
+                        json.dumps(dict(url=entry["url"], sha256=digest.hexdigest())) + "\n"
+                    )
+        return dict(backend=backend, assets=names)
+    raise ValueError(f"Unknown asset backend: {backend}")

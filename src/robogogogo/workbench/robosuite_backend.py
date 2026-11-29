@@ -32,16 +32,11 @@ class RobosuiteEnvironment:
             )
         self.config, self.env, self.steps = config, None, 0
 
-    def reset(self, seed):
-        if type(seed) is not int or seed < 0:
-            raise ValueError("Seed must be a nonnegative integer")
-        import mujoco
+    def _make_native(self, seed):
         import robosuite as suite
 
-        self.close()
         c = self.config
-        # Recreate the backend to reset every task sampler and robot RNG together.
-        self.env = suite.make(
+        return suite.make(
             env_name=c.task,
             robots=list(c.robots),
             seed=seed,
@@ -57,6 +52,20 @@ class RobosuiteEnvironment:
             ignore_done=False,
             **copy.deepcopy(c.kwargs),
         )
+
+    def reset(self, seed):
+        if type(seed) is not int or seed < 0:
+            raise ValueError("Seed must be a nonnegative integer")
+        import mujoco
+        import robosuite
+
+        self.close()
+        c = self.config
+        # Recreate the backend to reset every task sampler and robot RNG together.
+        self.env = self._make_native(seed)
+        raw = self.env.reset()
+        self._resolve_instruction()
+        c = self.config
         ratio = self.env.control_timestep / self.env.model_timestep
         if not np.isclose(ratio, round(ratio), atol=1e-8, rtol=0):
             self.close()
@@ -65,7 +74,6 @@ class RobosuiteEnvironment:
             )
         self.steps = 0
         self.ended = False
-        raw = self.env.reset()
         self.state_keys = tuple(
             sorted(k for k in raw if k.startswith("robot") and k.endswith("proprio-state"))
         )
@@ -77,20 +85,36 @@ class RobosuiteEnvironment:
         ]
         self.spec = EnvironmentSpec(
             config=c,
-            backend_version=suite.__version__,
+            backend_version=self._version(),
             state_names=tuple(f"{k}.{i}" for k in self.state_keys for i in range(raw[k].size)),
             action_names=tuple(f"control_{i}" for i in range(len(low))),
             action_low=tuple(map(float, low)),
             action_high=tuple(map(float, high)),
+            task_metadata=self._task_metadata(),
             action_semantics={
                 "representation": "robosuite native controller input",
                 "controllers": controllers,
                 "ordering": "robot list order, then composite-controller part order",
             },
             camera_shapes={name: (*c.camera_size, 3) for name in c.cameras},
-            runtime_versions={"mujoco": mujoco.__version__, "numpy": np.__version__},
+            runtime_versions={
+                "mujoco": mujoco.__version__,
+                "numpy": np.__version__,
+                "robosuite": robosuite.__version__,
+            },
         )
         return self._observation(raw)
+
+    def _task_metadata(self):
+        return {}
+
+    def _resolve_instruction(self):
+        pass
+
+    def _version(self):
+        import robosuite
+
+        return robosuite.__version__
 
     def _observation(self, raw):
         from robosuite import macros

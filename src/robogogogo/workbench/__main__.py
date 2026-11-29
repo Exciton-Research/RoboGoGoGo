@@ -18,7 +18,12 @@ def main(argv=None):
     catalog = commands.add_parser(
         "catalog", help="List an installed backend's native tasks and robots"
     )
-    catalog.add_argument("backend", choices=["robosuite", "gymnasium"])
+    catalog.add_argument(
+        "backend", choices=["robosuite", "gymnasium", "libero", "maniskill", "robocasa"]
+    )
+    assets = commands.add_parser("download-assets", help="Download native simulator assets locally")
+    assets.add_argument("backend", choices=["libero", "maniskill", "robocasa"])
+    assets.add_argument("--asset", action="append", default=[])
     run = commands.add_parser("run", help="Evaluate a policy and collect aligned episodes")
     run.add_argument("--config", type=Path, action="append", required=True)
     run.add_argument("--seed", type=int, action="append")
@@ -33,6 +38,16 @@ def main(argv=None):
         help="Model process argument list; this must be the final option",
     )
     run.add_argument("--policy-timeout", type=float, default=60)
+    harness = commands.add_parser("harness-run", help="Run AllenAI VLA Evaluation Harness locally")
+    harness.add_argument("--config", type=Path, required=True)
+    harness.add_argument("--seed", type=int, action="append")
+    harness.add_argument("--episodes-per-task", type=int, default=1)
+    harness.add_argument("--output", type=Path, required=True)
+    harness.add_argument("--max-steps", type=int)
+    harness.add_argument("--policy-timeout", type=float, default=60)
+    harness_policies = harness.add_mutually_exclusive_group()
+    harness_policies.add_argument("--policy", default="zero")
+    harness_policies.add_argument("--policy-command", nargs=argparse.REMAINDER)
     inspect = commands.add_parser("inspect", help="Validate an episode and summarize its contents")
     inspect.add_argument("episode", type=Path)
     inspect.add_argument("--frame", type=int)
@@ -55,19 +70,38 @@ def main(argv=None):
         if args.command == "backends":
             result = providers()
         elif args.command == "catalog":
-            if args.backend == "robosuite":
+            if args.backend in ("libero", "maniskill"):
+                from importlib import import_module
+
+                result = import_module(f"robogogogo.workbench.{args.backend}_backend").catalog()
+            elif args.backend in ("robosuite", "robocasa"):
+                from importlib.metadata import version
+
+                if args.backend == "robocasa":
+                    import robocasa
+
                 import robosuite
 
                 result = dict(
-                    tasks=sorted(robosuite.ALL_ENVIRONMENTS),
+                    tasks=sorted(
+                        robocasa.ALL_KITCHEN_ENVIRONMENTS
+                        if args.backend == "robocasa"
+                        else robosuite.ALL_ENVIRONMENTS
+                    ),
                     robots=sorted(robosuite.ALL_ROBOTS),
-                    version=robosuite.__version__,
-                    note="Catalog entries are backend registrations, not validated task/robot combinations.",
+                    version=version("robocasa")
+                    if args.backend == "robocasa"
+                    else robosuite.__version__,
+                    note="Catalog registrations; task and robot compatibility is checked at reset.",
                 )
             else:
                 import gymnasium
 
                 result = dict(tasks=sorted(gymnasium.registry), version=gymnasium.__version__)
+        elif args.command == "download-assets":
+            from .assets import download_assets
+
+            result = download_assets(args.backend, args.asset)
         elif args.command == "run":
             from .runner import run_suite
 
@@ -84,6 +118,54 @@ def main(argv=None):
             )
             print(json.dumps(result, indent=2, allow_nan=False))
             return 1 if result["errors"] else 0
+        elif args.command == "harness-run":
+            from vla_eval.api import evaluate
+
+            from .harness import WorkbenchBenchmark, WorkbenchPolicyServer
+
+            if args.episodes_per_task < 1:
+                raise ValueError("episodes-per-task must be positive")
+            config = json.loads(args.config.read_text())
+            if args.max_steps is not None:
+                config["max_steps"] = args.max_steps
+            seeds = args.seed or [0]
+            benchmark = WorkbenchBenchmark(config, seeds=seeds)
+            try:
+                spec = benchmark._ensure_spec()
+            finally:
+                benchmark.cleanup()
+            args.output.mkdir(parents=True, exist_ok=False)
+            native = args.output.resolve() / "episodes"
+            evaluation = dict(
+                render="gpu",
+                output_dir=str(args.output.resolve()),
+                benchmarks=[
+                    dict(
+                        benchmark="robogogogo.workbench.harness:WorkbenchBenchmark",
+                        mode="sync",
+                        paced=False,
+                        episodes_per_task=args.episodes_per_task,
+                        params=dict(config=config, seeds=seeds, recordings_dir=str(native)),
+                    )
+                ],
+            )
+            (args.output / "harness-config.json").write_text(
+                json.dumps(evaluation, indent=2) + "\n"
+            )
+            result = evaluate(
+                WorkbenchPolicyServer(
+                    spec,
+                    policy=args.policy,
+                    policy_command=args.policy_command,
+                    policy_timeout=args.policy_timeout,
+                ),
+                evaluation,
+                docker=False,
+            )
+            (args.output / "harness-results.json").write_text(json.dumps(result, indent=2) + "\n")
+            print(json.dumps(result, indent=2, allow_nan=False))
+            # Harness persists per-episode errors instead of raising them.
+            return 1 if any(item.get("num_errors", 0) for item in result) else 0
         elif args.command == "inspect":
             episode = Episode(args.episode)
             result = {**episode.summary(), "manifest": episode.manifest}

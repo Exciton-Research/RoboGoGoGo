@@ -1,0 +1,306 @@
+{
+  "schema": "robogogogo-workbench-validation-v1",
+  "version": "0.4.0",
+  "date_utc": "2026-11-29",
+  "scope": "Native integration and data-pipeline verification with zero controls; no learned-policy success claim.",
+  "hardware": "Linux server with NVIDIA RTX A6000; CPU physics and GPU RGB rendering.",
+  "system_changes": false,
+  "upstream": {
+    "hf-libero": "0.1.5",
+    "maniskill": "3.0.1",
+    "sapien": "3.0.3",
+    "robocasa": "1.0.1",
+    "robocasa_revision": "e1e5355827e76b937255d252d053017e9a225bbd",
+    "robosuite_robocasa_revision": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "vla-eval": "0.9.0",
+    "lerobot_export": "0.7.0"
+  },
+  "native_runs": [
+    {
+      "directory": "runs/workbench/libero-release",
+      "completed": 2,
+      "errors": 0,
+      "episodes": [
+        {
+          "backend": "libero",
+          "task": "libero_spatial/0",
+          "robots": [
+            "Panda"
+          ],
+          "seed": 0,
+          "steps": 5,
+          "status": "truncated",
+          "success": false,
+          "episode_sha256": "35a676119806af9e68a6ac2e425b7d6578ced0375e4ea0aed403c2bf72288603"
+        },
+        {
+          "backend": "libero",
+          "task": "libero_spatial/0",
+          "robots": [
+            "Panda"
+          ],
+          "seed": 1,
+          "steps": 5,
+          "status": "truncated",
+          "success": false,
+          "episode_sha256": "868052969f4d5f38855c0a3d645ceb379712ba3eec3132fbfa21309b6759b3c0"
+        }
+      ]
+    },
+    {
+      "directory": "runs/workbench/maniskill-release",
+      "completed": 4,
+      "errors": 0,
+      "episodes": [
+        {
+          "backend": "maniskill",
+          "task": "PickCube-v1",
+          "robots": [
+            "panda"
+          ],
+          "seed": 0,
+          "steps": 5,
+          "status": "truncated",
+          "success": false,
+          "episode_sha256": "1cfe74d216eb3e59eca321769946cd760e24c79c1613d9ac04796304ef9f633f"
+        },
+        {
+          "backend": "maniskill",
+          "task": "PickCube-v1",
+          "robots": [
+            "panda"
+          ],
+          "seed": 1,
+          "steps": 5,
+          "status": "truncated",
+          "success": false,
+          "episode_sha256": "09a464ea559546c7216bca6265cb6f4ef5c5858b437161f56f86798a8f3eea72"
+        },
+        {
+          "backend": "maniskill",
+          "task": "PickCube-v1",
+          "robots": [
+            "xarm6_robotiq"
+          ],
+          "seed": 0,
+          "steps": 5,
+          "status": "truncated",
+          "success": false,
+          "episode_sha256": "717413d50ff2b95a9af59612588c6c26ed38477576ff0e69646bad9df0a06635"
+        },
+        {
+          "backend": "maniskill",
+          "task": "PickCube-v1",
+          "robots": [
+            "xarm6_robotiq"
+          ],
+          "seed": 1,
+          "steps": 5,
+          "status": "truncated",
+          "success": false,
+          "episode_sha256": "2fce14a38574b2eb277d2adb47219243bf5d21ace5a4a85eab07bee907efc215"
+        }
+      ]
+    },
+    {
+      "directory": "runs/workbench/robocasa-native-v3",
+      "completed": 2,
+      "errors": 0,
+      "episodes": [
+        {
+          "backend": "robocasa",
+          "task": "OpenCabinet",
+          "robots": [
+            "PandaOmron"
+          ],
+          "seed": 0,
+          "steps": 3,
+          "status": "truncated",
+          "success": false,
+          "episode_sha256": "2ad111799536091188a7eef4de00fb8c15e64f68041ab5882119825f7c033d93"
+        },
+        {
+          "backend": "robocasa",
+          "task": "OpenCabinet",
+          "robots": [
+            "PandaOmron"
+          ],
+          "seed": 1,
+          "steps": 3,
+          "status": "truncated",
+          "success": false,
+          "episode_sha256": "48df698159a784f8c36b6ed41e6de1edc4715c6f3b1b42a2fa73d84408eeaa36"
+        }
+      ]
+    }
+  ],
+  "harness_runs": [
+    {
+      "directory": "runs/workbench/harness-native-v2",
+      "episodes_total": 2,
+      "errors": 0,
+      "native_episodes": [
+        {
+          "archive": "episode-3523b5e846774d1f94a639c87673e7e3.zip",
+          "seed": 1,
+          "steps": 3,
+          "sha256": "a4b8527d369448b7caaa5c6e0e5626e4fd1a3282916eec92db7afd4ae189a740"
+        },
+        {
+          "archive": "episode-ae8afc97ee9a4506891451bb5fc0795f.zip",
+          "seed": 0,
+          "steps": 3,
+          "sha256": "fe90de2ac22d8b694e065be1bae08f9f24c48b73b432e0729a4ffbea49b11726"
+        }
+      ]
+    },
+    {
+      "directory": "runs/workbench/harness-libero-release",
+      "episodes_total": 2,
+      "errors": 0,
+      "native_episodes": [
+        {
+          "archive": "episode-0ff046c504724b47908c03f254c1faf8.zip",
+          "seed": 0,
+          "steps": 2,
+          "sha256": "facdd3333e67c1905f1976089587cb21644fd2e275d9f335ecd53ba38ce3d4c9"
+        },
+        {
+          "archive": "episode-cca32d1b6aab432eb3a9de14f8bc51e4.zip",
+          "seed": 1,
+          "steps": 2,
+          "sha256": "9dabf0cf423fed337b424b27940e68337547cfa5e7b0cdd57d17090471564d01"
+        }
+      ]
+    },
+    {
+      "directory": "runs/workbench/harness-maniskill-release",
+      "episodes_total": 2,
+      "errors": 0,
+      "native_episodes": [
+        {
+          "archive": "episode-076674837f574b69a44d95fb33e764ed.zip",
+          "seed": 1,
+          "steps": 2,
+          "sha256": "e80d9fcd6ffa7d2902c6fc756853f5c8e7dbfd48b6fb9c4a5d28bd7379c0a468"
+        },
+        {
+          "archive": "episode-8c1d2e3bcdfc4571bb8f2b09f7cc7d7c.zip",
+          "seed": 0,
+          "steps": 2,
+          "sha256": "9d1b1e42f5f3fb5c4332d0d7eff0eb6d94e225ba28a89d3f3db4a6b19f8339da"
+        }
+      ]
+    },
+    {
+      "directory": "runs/workbench/harness-robocasa-release",
+      "episodes_total": 2,
+      "errors": 0,
+      "native_episodes": [
+        {
+          "archive": "episode-09fc1d7b0788417190dcee6b8bdcf93b.zip",
+          "seed": 0,
+          "steps": 2,
+          "sha256": "0769740a6a3601ff88213ff2535319ef9a717f4a0dd7a41899808be84e00af92"
+        },
+        {
+          "archive": "episode-e574bfa5e69b4d2b840c1268c659f53a.zip",
+          "seed": 1,
+          "steps": 2,
+          "sha256": "e7509b87a470dc4c5e45bbde4ef49e550a5d2184ac38a3a320bb384624813375"
+        }
+      ]
+    },
+    {
+      "directory": "runs/workbench/harness-libero-process-final",
+      "episodes_total": 2,
+      "errors": 0,
+      "native_episodes": [
+        {
+          "archive": "episode-911c10ef5de44e6091e25e7a516a9a70.zip",
+          "seed": 0,
+          "steps": 2,
+          "sha256": "dfb39e2b276fad6a1678928229f0d9a4cd2a234cd053d34473c83811a953d7e6"
+        },
+        {
+          "archive": "episode-fb46b9f08471488d989bc9320068f841.zip",
+          "seed": 1,
+          "steps": 2,
+          "sha256": "51a82cfe8d035e20b43fcc85082d679b35b7e0124efc8b2ebffa990368537247"
+        }
+      ]
+    }
+  ],
+  "dataset_exports": [
+    {
+      "directory": "runs/workbench/libero-release-dataset",
+      "episodes": 2,
+      "frames": 10,
+      "uploaded": false
+    },
+    {
+      "directory": "runs/workbench/maniskill-xarm-release-dataset",
+      "episodes": 2,
+      "frames": 10,
+      "uploaded": false
+    },
+    {
+      "directory": "runs/workbench/robocasa-release-dataset",
+      "episodes": 2,
+      "frames": 6,
+      "uploaded": false
+    }
+  ],
+  "tests": {
+    "distinct_workbench_cases": 40,
+    "suite_files": [
+      "tests/test_workbench.py",
+      "tests/test_workbench_native.py",
+      "tests/test_workbench_integrations.py"
+    ],
+    "simulator_environment": {
+      "passed": 32,
+      "skipped": 6,
+      "log": "runs/workbench/tests-sim-release-v0.4.log"
+    },
+    "model_environment": {
+      "passed": 30,
+      "skipped": 8,
+      "log": "runs/workbench/tests-model-integrations-final.log"
+    },
+    "libero_environment": {
+      "passed": 4,
+      "skipped": 4,
+      "log": "runs/workbench/tests-libero-installed-final.log"
+    },
+    "robocasa_environment": {
+      "passed": 4,
+      "skipped": 4,
+      "log": "runs/workbench/tests-robocasa-final.log"
+    },
+    "note": "Counts above precede two additional asset-download cases. Both asset cases pass independently; ManiSkill final log includes them. Skips select the appropriate isolated runtime.",
+    "maniskill_environment": {
+      "passed": 7,
+      "skipped": 3,
+      "log": "runs/workbench/tests-maniskill-release-final.log"
+    }
+  },
+  "checks": [
+    "Same-seed robot state and RGB repeated exactly within the configured tolerance.",
+    "Bounded native actions; control-rate timestamps; known native success flags; horizon truncation.",
+    "Portable ZIP validation and T+1 observation / T action alignment.",
+    "LeRobot SDK exports retain both current and next camera/state observations.",
+    "Different LIBERO initial states export together with individual task provenance.",
+    "Real upstream harness orchestrator/WebSocket runs, repeated trials and disjoint seeds.",
+    "LIBERO harness run uses a separate JSON-lines policy process.",
+    "Repository-local installer exercised with LIBERO, CPU Torch and harness extras.",
+    "Ruff, shell syntax, publication tests, wheel and source-distribution build."
+  ],
+  "limits": [
+    "Only the named native task/robot combinations were exercised; catalogs contain additional upstream registrations.",
+    "Sync harness execution; live mode needs an embodiment-specific hold action.",
+    "ManiSkill adapter exposes one environment and continuous vector actions; native Dict action spaces are rejected.",
+    "No task-solving learned policy or real-robot transfer measured.",
+    "Legacy full numerical suite not rerun; changes are confined to the workbench."
+  ]
+}

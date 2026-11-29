@@ -1,0 +1,19 @@
+{
+  "backend": "libero",
+  "task": "libero_spatial/0",
+  "instruction": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+  "robots": [
+    "Panda"
+  ],
+  "cameras": [
+    "agentview",
+    "robot0_eye_in_hand"
+  ],
+  "kwargs": {},
+  "control_hz": 20,
+  "max_steps": 100,
+  "camera_size": [
+    128,
+    128
+  ]
+}

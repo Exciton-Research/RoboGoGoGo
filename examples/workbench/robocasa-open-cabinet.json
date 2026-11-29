@@ -1,0 +1,26 @@
+{
+  "backend": "robocasa",
+  "task": "OpenCabinet",
+  "instruction": "Open the cabinet door.",
+  "robots": [
+    "PandaOmron"
+  ],
+  "cameras": [
+    "robot0_agentview_left"
+  ],
+  "kwargs": {
+    "layout_ids": [
+      1
+    ],
+    "style_ids": [
+      1
+    ],
+    "generative_textures": null
+  },
+  "control_hz": 20,
+  "max_steps": 100,
+  "camera_size": [
+    128,
+    128
+  ]
+}

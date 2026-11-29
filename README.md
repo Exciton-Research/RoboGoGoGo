@@ -9,6 +9,14 @@ The backend-neutral workbench currently provides:
 - **robosuite integration:** task and robot catalogs, seeded runs, configurable
   camera views, native controller contracts, and single- or multi-robot scenes.
   Native checks cover UR5e lifting, Sawyer stacking, and a two-arm lifting task.
+- **LIBERO:** task-suite catalog, benchmark initial states, native language,
+  OSC actions, and multi-camera recording.
+- **ManiSkill:** task/robot catalog, explicit control modes, CPU physics with
+  GPU RGB capture; native checks cover Panda and xArm6.
+- **RoboCasa:** kitchen tasks with mobile manipulation, layout/style selection,
+  native task language, and controller metadata.
+- **AllenAI VLA Evaluation Harness:** native benchmark and model-server bridges,
+  WebSocket evaluation, repeated trials, and portable episode collection.
 - **Gymnasium integration:** bounded continuous vector actions with explicit
   state/image selection and action semantics.
 - **Policy integration:** in-process Python factories or an isolated model
@@ -22,10 +30,14 @@ The backend-neutral workbench currently provides:
 - **Run inspection:** an offline HTML report with episode selection, camera
   playback, state traces, actions, errors, and controller metadata.
 
-This is an extensible foundation, not a claim that every simulator or VLA model
-is supported. LIBERO, ManiSkill, RoboCasa, and AllenAI harness adapters are future
-integrations. Physics and task definitions come from the selected backend.
+Physics and task definitions come from the selected backend. Each backend runs
+in a separate local environment. Catalog registrations describe upstream options;
+validated task/robot combinations are listed in the integration guide.
 [Architecture, policy protocol, and data workflow](docs/platform.md).
+
+Install the additional backends with `scripts/setup-workbench.sh
+--backend=libero`, `--backend=maniskill`, or `--backend=robocasa`; add `--harness`
+for AllenAI evaluation. [Backend setup and runnable examples](docs/integrations.md).
 
 ## Run the general workbench
 

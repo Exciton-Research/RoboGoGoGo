@@ -58,6 +58,7 @@ class EnvironmentSpec:
     action_semantics: dict
     camera_shapes: dict[str, tuple[int, int, int]]
     runtime_versions: dict[str, str] = field(default_factory=dict)
+    task_metadata: dict = field(default_factory=dict)
 
     def __post_init__(self):
         low, high = np.asarray(self.action_low), np.asarray(self.action_high)

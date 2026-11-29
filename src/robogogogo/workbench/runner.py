@@ -106,7 +106,7 @@ def run_suite(
                 row["status"] = "running"
                 for step in range(config.max_steps):
                     action = env.spec.validate_action(
-                        controller.act(observation, instruction=config.instruction)
+                        controller.act(observation, instruction=env.spec.config.instruction)
                     )
                     result = env.step(action)
                     result.observation.validate(env.spec)
