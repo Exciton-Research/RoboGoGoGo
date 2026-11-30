@@ -85,6 +85,7 @@ class LiberoEnvironment:
         if reserved & config.kwargs.keys():
             raise ValueError("Use task fields instead of overriding LIBERO contracts")
         self.config, self.env, self.steps = config, None, 0
+        self.terminate_on_success = True
 
     def reset(self, seed):
         if type(seed) is not int or seed < 0:
@@ -153,6 +154,7 @@ class LiberoEnvironment:
         for _ in range(settle):
             raw, _, _, _ = self.env.step(initial_action)
         self.steps, self.ended = 0, False
+        self.terminate_on_success = True
         ratio = self.env.env.control_timestep / self.env.env.model_timestep
         if not np.isclose(ratio, round(ratio), atol=1e-8, rtol=0):
             raise ValueError("LIBERO native physics timestep must divide control interval")
@@ -197,6 +199,21 @@ class LiberoEnvironment:
         )
         return self._observation(raw)
 
+    def configure_episode_goal(self, instruction):
+        """Keep unrelated native success from ending a custom-instruction trial."""
+        from .evaluation import evaluation_scope
+
+        self.terminate_on_success = evaluation_scope(
+            instruction=instruction, native_instruction=self.spec.config.instruction
+        )["instruction_matches_native_task"]
+        self.spec = replace(
+            self.spec,
+            task_metadata={
+                **self.spec.task_metadata,
+                "terminate_on_native_success": self.terminate_on_success,
+            },
+        )
+
     def _observation(self, raw):
         from robosuite import macros
 
@@ -226,10 +243,13 @@ class LiberoEnvironment:
         raw, reward, done, _ = self.env.step(action)
         self.steps += 1
         success = bool(self.env.check_success())
-        truncated = bool(done) or self.steps >= self.config.max_steps
-        self.ended = success or truncated
+        # Upstream LIBERO returns done=True when its original BDDL goal is met.
+        # That event remains recorded, but cannot end an unrelated user goal.
+        terminated = success and self.terminate_on_success
+        truncated = (bool(done) and not success) or self.steps >= self.config.max_steps
+        self.ended = terminated or truncated
         return StepResult(
-            self._observation(raw), float(reward), success, truncated and not success, success
+            self._observation(raw), float(reward), terminated, truncated and not terminated, success
         )
 
     def close(self):

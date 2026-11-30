@@ -384,6 +384,68 @@ try {
   checks.push("late_replay_frame_cannot_replace_another_run");
   await p.close();
   p = await page();
+  const plateGoal = "pick up the plate and put it on the table";
+  const customGraph = structuredClone(
+    catalog.templates.find((t) => t.id === "pi05-libero").graph,
+  );
+  customGraph.nodes.find((n) => n.type === "goal").parameters.text = plateGoal;
+  const customJob = job(
+    "d",
+    "AUDIT custom plate instruction",
+    300,
+    customGraph,
+  );
+  const customPacket = packet(0, 400, "complete");
+  customPacket.observation.success = true;
+  customPacket.observation.max_steps = 400;
+  customPacket.observation.task_metadata = {
+    terminate_on_native_success: false,
+  };
+  customPacket.observation.policy = {
+    effective_instruction: plateGoal,
+    language_input: { instruction: plateGoal, token_count: 44 },
+  };
+  customPacket.observation.evaluation_scope = {
+    purpose: "policy",
+    instruction_matches_native_task: false,
+    label: "Custom goal is not independently evaluated",
+  };
+  await p.route("**/api/workbench/jobs", (route) =>
+    route.fulfill({ json: [customJob] }),
+  );
+  await p.route("**/api/workbench/jobs/*/scene", (route) =>
+    route.fulfill({ json: customPacket }),
+  );
+  await p.route("**/api/workbench/jobs/*/recordings", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await p.route("**/api/workbench/jobs/*/log", (route) =>
+    route.fulfill({ json: { text: "" } }),
+  );
+  await p.goto(base + "/workbench/?template=pi05-libero");
+  await p.getByRole("tab", { name: "Runs", exact: true }).click();
+  await p
+    .getByRole("button", { name: /AUDIT custom plate instruction/ })
+    .click();
+  await p
+    .getByLabel("Verified model input", { exact: true })
+    .getByText(plateGoal, { exact: true })
+    .waitFor();
+  const scopePanel = p.getByLabel("Evaluation scope", { exact: true });
+  await scopePanel.getByText(/Goal outcome is unverified/).waitFor();
+  assert.equal(await p.getByText("Goal reached", { exact: true }).count(), 0);
+  const benchmarkFeedback = scopePanel.locator("details");
+  assert.equal(await benchmarkFeedback.getAttribute("open"), null);
+  await benchmarkFeedback.locator("summary").click();
+  await benchmarkFeedback.getByText(cfg.instruction, { exact: true }).waitFor();
+  await benchmarkFeedback
+    .getByText(/does not stop your custom-goal run/)
+    .waitFor();
+  checks.push(
+    "custom_goal_shows_tokenized_model_input_without_unrelated_success_claim",
+  );
+  await p.close();
+  p = await page();
   await p.goto(base + "/workbench/?template=policy");
   await p
     .getByLabel("Configure node", { exact: true })

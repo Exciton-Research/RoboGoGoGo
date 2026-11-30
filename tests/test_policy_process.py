@@ -4,6 +4,7 @@ import os
 import sys
 
 import numpy as np
+import pytest
 
 from robogogogo.workbench.contracts import EnvironmentSpec, Observation, TaskConfig
 from robogogogo.workbench.policies import ProcessPolicy
@@ -57,3 +58,21 @@ def build(spec, seed):
         finally:
             policy.close()
     assert "Model logs must go to stderr" in (tmp_path / "stderr.log").read_text()
+
+
+def test_model_input_acknowledgement_cannot_claim_a_different_instruction():
+    from test_workbench import observation, spec
+
+    program = """import json,sys
+for line in sys.stdin:
+ r=json.loads(line)
+ response={'id':r['id'],'ready':True} if r['type']=='reset' else {'id':r['id'],'action':[0,0,0],'diagnostics':{'language_input':{'instruction':'The original task','token_sha256':'f'*64,'token_count':12}}}
+ print(json.dumps(response),flush=True)
+"""
+    contract = spec(cameras=False)
+    policy = ProcessPolicy([sys.executable, "-u", "-c", program], contract, seed=0)
+    try:
+        with pytest.raises(ValueError, match="do not match the requested instruction"):
+            policy.act(observation(contract, 0), instruction="Pick up the plate.")
+    finally:
+        policy.close()

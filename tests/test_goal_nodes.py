@@ -65,7 +65,7 @@ for line in sys.stdin:
   spec=r['environment'];response={'id':r['id'],'ready':True,'metadata':{'family':'test-policy'}}
  else:
   assert r['instruction']==GOAL
-  response={'id':r['id'],'action':[0]*len(spec['action_names'])}
+  response={'id':r['id'],'action':[0]*len(spec['action_names']),'diagnostics':{'language_input':{'instruction':r['instruction'],'token_sha256':'f'*64,'token_count':9}}}
  print(json.dumps(response),flush=True)
 """.replace("GOAL", repr(goal))
     monkeypatch.setattr("robogogogo.workbench.runner.make_environment", TestEnvironment)
@@ -86,6 +86,8 @@ for line in sys.stdin:
     metadata = episode.manifest["policy"]["runtime"]
     assert metadata["family"] == "test-policy"
     assert metadata["native_task_instruction"] == spec().config.instruction
+    assert metadata["language_input"]["instruction"] == goal
+    assert metadata["language_input"]["token_sha256"] == "f" * 64
     scene = json.loads((output / "live.json").read_text())
     assert scene["policy"]["effective_instruction"] == goal
     assert scene["instruction"] == spec().config.instruction
@@ -135,3 +137,69 @@ def test_legacy_workflows_without_goal_nodes_still_validate():
         graph["nodes"] = [n for n in graph["nodes"] if n["id"] not in goals]
         graph["edges"] = [e for e in graph["edges"] if e["source"] not in goals]
         validate_graph(graph)
+
+
+@pytest.mark.parametrize("custom", [False, True])
+def test_libero_native_success_only_ends_matching_goal_trials(tmp_path, custom):
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    import numpy as np
+    from test_workbench import observation, spec
+
+    from robogogogo.workbench.episodes import EpisodeWriter
+    from robogogogo.workbench.libero_backend import LiberoEnvironment
+
+    contract = spec(cameras=False)
+    config = replace(contract.config, backend="libero", robots=("Panda",))
+    env = LiberoEnvironment(config)
+    env.spec = replace(contract, config=config)
+    env.ended = False
+    # LIBERO returns done=True as soon as its original BDDL criterion is met.
+    env.env = SimpleNamespace(step=lambda action: (None, 1, True, {}), check_success=lambda: True)
+    env._observation = lambda raw: observation(env.spec, env.steps)
+    env.configure_episode_goal("Pick up the plate." if custom else "  MOVE to the TARGET. ")
+    writer = EpisodeWriter(
+        tmp_path, env.spec, observation(env.spec, 0), seed=0, policy={"name": "test"}
+    )
+    try:
+        for index in range(config.max_steps):
+            result = env.step(np.zeros(len(env.spec.action_names)))
+            writer.append(np.zeros(len(env.spec.action_names)), result)
+            assert result.success is True  # Raw benchmark evidence is retained.
+            if result.terminated or result.truncated:
+                break
+        assert index + 1 == (config.max_steps if custom else 1)
+        assert result.terminated is (not custom)
+        assert result.truncated is custom
+        writer.save(tmp_path / "episode.zip", end_reason="test")
+        episode = Episode(tmp_path / "episode.zip")
+        assert episode.spec.task_metadata["terminate_on_native_success"] is (not custom)
+        with pytest.raises(RuntimeError, match="Reset"):
+            env.step(np.zeros(len(env.spec.action_names)))
+    finally:
+        writer.close()
+
+
+def test_runner_configures_backend_episode_goal_before_policy_and_recording(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    from test_workbench import TestEnvironment, spec
+
+    from robogogogo.workbench.runner import run_suite
+
+    goal = "Pick up the plate."
+
+    class GoalEnvironment(TestEnvironment):
+        def configure_episode_goal(self, instruction):
+            assert instruction == goal
+            self.spec = replace(self.spec, task_metadata={"terminate_on_native_success": False})
+
+    monkeypatch.setattr("robogogogo.workbench.runner.make_environment", GoalEnvironment)
+    result = run_suite(
+        [spec().config], [0], tmp_path / "run", policy="zero", policy_instruction=goal
+    )
+    assert result["errors"] == 0
+    episode = Episode(tmp_path / "run" / result["episodes"][0]["episode"])
+    assert episode.spec.task_metadata["terminate_on_native_success"] is False
+    assert recorded_instruction(episode) == goal

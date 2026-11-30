@@ -98,7 +98,11 @@ class InstructedPolicy:
         }
 
     def act(self, observation, *, instruction):
-        return self.policy.act(observation, instruction=self.instruction)
+        action = self.policy.act(observation, instruction=self.instruction)
+        for key in ("language_input", "clipped_action_steps", "clipped_action_dimensions"):
+            if key in getattr(self.policy, "metadata", {}):
+                self.metadata[key] = self.policy.metadata[key]
+        return action
 
     def close(self):
         if hasattr(self.policy, "close"):
@@ -220,6 +224,21 @@ class ProcessPolicy:
             )
         )
         diagnostics = response.get("diagnostics", {})
+        if isinstance(diagnostics, dict) and "language_input" in diagnostics:
+            language = diagnostics["language_input"]
+            if (
+                not isinstance(language, dict)
+                or language.get("instruction") != instruction
+                or not isinstance(language.get("token_sha256"), str)
+                or len(language["token_sha256"]) != 64
+                or any(c not in "0123456789abcdef" for c in language["token_sha256"])
+                or type(language.get("token_count")) is not int
+                or not 1 <= language["token_count"] <= 10000
+            ):
+                raise ValueError(
+                    "Model language input diagnostics do not match the requested instruction"
+                )
+            self.metadata["language_input"] = dict(language)
         if (
             isinstance(diagnostics, dict)
             and type(diagnostics.get("clipped_action_dimensions")) is int

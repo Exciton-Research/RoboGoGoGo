@@ -3,6 +3,7 @@
 import argparse
 import base64
 import contextlib
+import hashlib
 import io
 import json
 import sys
@@ -162,17 +163,36 @@ class RecipePolicy:
     def act(self, request):
         if not self.ready:
             raise RuntimeError("Reset the policy with its environment contract before inference")
-        if request["instruction"] != self.instruction:
+        changed_instruction = request["instruction"] != self.instruction
+        if changed_instruction:
             self.policy.reset()  # Discard cached action chunks at a planned language transition.
             self.instruction = request["instruction"]
         value = decode_observation(request, self.torch)
         with self.torch.inference_mode():
-            action = self.postprocess(self.policy.select_action(self.preprocess(value)))
+            prepared = self.preprocess(value)
+            if changed_instruction:
+                # These are the actual model inputs after the saved processors,
+                # rather than an echo of the goal stored by the outer runner.
+                tokens = prepared["observation.language.tokens"].detach().cpu()
+                self.language_input = {
+                    "instruction": request["instruction"],
+                    "token_sha256": hashlib.sha256(tokens.numpy().tobytes()).hexdigest(),
+                    "token_count": int(
+                        prepared["observation.language.attention_mask"].sum().item()
+                    ),
+                }
+                print(
+                    f"[policy] Tokenized instruction for inference: {request['instruction']!r}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+            action = self.postprocess(self.policy.select_action(prepared))
         action = action.detach().float().cpu().numpy().reshape(-1)
         if action.shape != (7,) or not np.isfinite(action).all():
             raise ValueError("Model returned a non-finite or incorrectly shaped action")
         # Checkpoint processors restore native LIBERO actions. Record clipping explicitly.
         self.last_diagnostics = {
+            "language_input": self.language_input,
             "clipped_action_dimensions": int(np.count_nonzero(np.abs(action) > 1)),
             "raw_action_max_abs": float(np.max(np.abs(action))),
         }

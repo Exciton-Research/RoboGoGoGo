@@ -1,0 +1,53 @@
+{
+  "version": "0.15.1",
+  "date": "2026-11-30",
+  "scope": "Custom-goal routing, input evidence and LIBERO termination regression. No claim of improved instruction-following capability.",
+  "diagnosis": {
+    "environment": "libero_spatial/0",
+    "recipe": "pi05-libero",
+    "checkpoint_revision": "9ba5431256f4136a01c224ab0307b0d3035cc92c",
+    "goal": "pick up the plate and put it on the table",
+    "observed_behavior": "Bowl placed on plate; plate instruction not followed in visual inspection.",
+    "prior_run_stopped_at_native_success_step": 77
+  },
+  "matched_observation_check": {
+    "frames": [
+      0,
+      20
+    ],
+    "instructions_per_frame": 3,
+    "action_queue_reset": true,
+    "random_seed": 0,
+    "decoded_tokens_contain_each_requested_instruction": true,
+    "native_vs_plate_max_action_difference": [
+      0.015491459518671036,
+      0.09017157554626465
+    ],
+    "interpretation": "Changing language affects tokens and actions; this does not establish goal completion."
+  },
+  "fresh_native_run": {
+    "source_fix_exercised": true,
+    "backend_distribution_version": "0.13.0",
+    "device": "NVIDIA RTX A6000",
+    "steps": 400,
+    "first_native_success_step": 77,
+    "terminated": false,
+    "truncated_at_limit": true,
+    "model_input": {
+      "instruction": "pick up the plate and put it on the table",
+      "token_sha256": "76b1b8a3064033625ed38d6232cbb7d2f9a8e1cf1d88b50bffae1e4872134b4b",
+      "token_count": 49
+    },
+    "custom_goal_success": null
+  },
+  "checks": {
+    "backend_regressions_passed": 137,
+    "backend_regressions_skipped": 13,
+    "additional_stale_instruction_ack_test_passed": true,
+    "frontend_unit_passed": 9,
+    "browser_regressions_passed": 21,
+    "browser_page_errors": []
+  },
+  "ui_bundle_sha256": "cd43fac44211768de8425b4e83526f2ec9d62b41a19e48312dfb39a138bb16e1",
+  "artifacts": "Raw recordings, matched observations, tokenized prompts and model files remain in ignored local runs directories."
+}

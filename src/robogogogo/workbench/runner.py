@@ -108,6 +108,13 @@ def run_suite(
                 )
                 env = make_environment(config)
                 observation = env.reset(seed)
+                configure_goal = getattr(env, "configure_episode_goal", None)
+                if configure_goal is not None:
+                    configure_goal(
+                        (plan or {}).get("goal")
+                        or policy_instruction
+                        or env.spec.config.instruction
+                    )
                 row["native_task"] = {
                     "instruction": env.spec.config.instruction,
                     "backend_version": env.spec.backend_version,
@@ -152,6 +159,10 @@ def run_suite(
                 _progress(
                     f"Policy ready. Running up to {config.max_steps} steps at {config.control_hz} Hz."
                 )
+                if env.spec.task_metadata.get("terminate_on_native_success") is False:
+                    _progress(
+                        "Custom instruction: original LIBERO task success is recorded as background feedback; it will not stop this trial. The run continues to its step limit unless cancelled or interrupted."
+                    )
                 last_progress = time.monotonic()
                 if publisher:
                     publisher.publish(

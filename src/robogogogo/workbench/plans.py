@@ -75,7 +75,7 @@ class PlannedPolicy:
                 break
         self.step += 1
         action = self.policy.act(observation, instruction=self.active_instruction)
-        for key in ("clipped_action_steps", "clipped_action_dimensions"):
+        for key in ("language_input", "clipped_action_steps", "clipped_action_dimensions"):
             if key in getattr(self.policy, "metadata", {}):
                 self.metadata[key] = self.policy.metadata[key]
         return action

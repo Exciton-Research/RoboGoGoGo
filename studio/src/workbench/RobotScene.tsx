@@ -327,6 +327,8 @@ export default function RobotScene({
     ? current.evaluation_scope.purpose === "baseline"
     : current?.policy?.uses_instruction === false ||
       (current?.phase === "ready" && control.baseline);
+  const languageInput = current?.policy?.language_input as
+    { instruction?: string; token_count?: number } | undefined;
 
   const modelLabel = modelNode
     ? modelNode.parameters.local_path
@@ -654,6 +656,16 @@ export default function RobotScene({
               </span>
             </div>
           )}
+          {typeof languageInput?.instruction === "string" && (
+            <div className={styles.goal} aria-label="Verified model input">
+              <small>MODEL INPUT</small>
+              <p>{languageInput.instruction}</p>
+              <span>
+                Tokenized for inference · {languageInput.token_count} tokens.
+                Instruction delivery does not establish task completion.
+              </span>
+            </div>
+          )}
           {current &&
             ["running", "complete", "playback", "recorded"].includes(
               current.phase,
@@ -669,13 +681,31 @@ export default function RobotScene({
                         ? "This controller checks movement or data collection; it does not follow language goals."
                         : knownGoalOutcome
                           ? "The native task criterion matches this run's instruction."
-                          : "Your custom instruction has no independent success evaluator. Its outcome is unknown."}
+                          : "Goal outcome is unverified. Review the recording to judge whether the robot followed your instruction."}
                 </p>
-                {typeof current.success === "boolean" && (
+                {typeof current.success === "boolean" && knownGoalOutcome && (
                   <p>
                     Native task criterion:{" "}
                     {current.success ? "reached" : "not reached at this frame"}.
                   </p>
+                )}
+                {typeof current.success === "boolean" && !knownGoalOutcome && (
+                  <details>
+                    <summary>Original benchmark task feedback</summary>
+                    <p>{instruction}</p>
+                    <p>
+                      Native criterion:{" "}
+                      {current.success
+                        ? "reached"
+                        : "not reached at this frame"}
+                      . This evaluates the original task, not your custom
+                      instruction.
+                    </p>
+                    {current.task_metadata?.terminate_on_native_success ===
+                      false && (
+                      <p>This criterion does not stop your custom-goal run.</p>
+                    )}
+                  </details>
                 )}
               </div>
             )}

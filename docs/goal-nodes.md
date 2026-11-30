@@ -27,6 +27,21 @@ goal** alongside the robot camera. Native benchmark checks remain available in
 the detailed episode inspector and saved metadata. Native
 rewards and success flags continue to evaluate the configured simulator task.
 A model can receive a valid goal without being capable of completing it.
+For the supplied SmolVLA and π0.5 recipes, **Model input** shows the instruction
+tokenized by the model runtime. Its token count and prompt fingerprint are saved
+with the run. This verifies delivery through preprocessing; it does not establish
+that the policy obeyed the instruction. A LIBERO-finetuned checkpoint may still
+perform its familiar bowl task when asked to pick up a plate. Review its actual
+motion rather than interpreting native task success as custom-goal success.
+
+With a custom instruction, a live LIBERO run continues to its configured step
+limit (400 by default), cancellation or an environment interruption. Reaching the
+original benchmark criterion no longer ends that trial. Matching benchmark
+instructions keep their usual success termination. Raw native rewards and success
+flags remain in recordings; **Original benchmark task feedback** identifies the
+instruction they evaluate. Editing goal text does not change the scene objects,
+the benchmark predicates or the checkpoint's learned capabilities.
+
 Motion, zero and random baselines ignore language. The **Selected control**
 panel identifies them explicitly. A Goal supplies text to a connected policy;
 adding one does not load a trained model. Use a compatible Python/LeRobot
