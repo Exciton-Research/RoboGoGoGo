@@ -265,6 +265,53 @@ def create_app(*, workspace, checkout=None, static=None):
         except (ValueError, OSError, TypeError, KeyError) as error:
             raise HTTPException(422, str(error)) from error
 
+    @app.post("/api/workbench/releases/inspect")
+    def inspect_model_release(value: dict):
+        from .model_releases import inspect_release
+
+        try:
+            return inspect_release(value)
+        except (ValueError, OSError, TypeError, KeyError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.post("/api/workbench/releases/import")
+    def import_model_release(value: dict):
+        from .model_releases import build_import
+
+        try:
+            result = build_import(Path(workspace).resolve().parent, value)
+            expected = value.get("release_sha256")
+            if expected and result["release"]["release_sha256"] != expected:
+                raise ValueError("Release changed after inspection; inspect it again")
+            if result["graph"]:
+                validate_graph(result["graph"])
+            validate_graph(result["download_graph"])
+            return policy_imports().save(result, value)
+        except (ValueError, OSError, TypeError, KeyError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.get("/api/workbench/releases")
+    def model_releases():
+        import json
+
+        from .model_releases import cache_folder
+
+        root = Path(workspace).resolve().parent
+        entries = []
+        for file in sorted(
+            policy_imports().root.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True
+        ):
+            value = json.loads(file.read_text())
+            if "release" in value:
+                value["downloaded"] = (
+                    cache_folder(root, value["release"]) / "release.json"
+                ).is_file()
+                value["local_path"] = (
+                    str(cache_folder(root, value["release"])) if value["downloaded"] else None
+                )
+                entries.append(value)
+        return entries
+
     @app.post("/api/workbench/policies/import")
     def import_policy(value: dict):
         try:

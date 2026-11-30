@@ -130,6 +130,10 @@ def validate_graph(value):
             validate_planner(params)
         elif kind == "task":
             task_config(params)
+            if params.get("model_release") is not None:
+                from .model_releases import validate_source
+
+                validate_source(params["model_release"], pinned=True)
         elif kind == "goal":
             value = params.get("text")
             if not isinstance(value, str) or not value.strip() or len(value) > 1000:
@@ -169,10 +173,22 @@ def validate_graph(value):
             ):
                 raise ValueError(f"{identity}: policy timeout must be between 1 and 3600 seconds")
             policy = params.setdefault("kind", "zero")
-            if policy not in ("motion", "zero", "random", "python", "lerobot", "process"):
+            if policy not in (
+                "motion",
+                "zero",
+                "random",
+                "python",
+                "lerobot",
+                "process",
+                "release",
+            ):
                 raise ValueError(
                     f"{identity}: choose motion, zero, random, Python or LeRobot policy"
                 )
+            if policy == "release":
+                from .model_releases import validate_source
+
+                validate_source(params, pinned=True)
             if policy == "process":
                 command = params.get("command")
                 if (
@@ -321,6 +337,8 @@ def validate_graph(value):
         raise ValueError("Workflow contains a cycle; connect nodes in execution order")
     if not any(
         node["type"] in ("rollout", "report", "dataset", "viewer", "planner") for node in nodes
+    ) and not any(
+        n["type"] == "policy" and n["parameters"].get("kind") == "release" for n in nodes
     ):
         raise ValueError("Add a simulation, inspection or export node to execute")
     return graph, order

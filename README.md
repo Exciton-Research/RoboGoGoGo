@@ -40,7 +40,7 @@ Install directly from this repository:
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git@v0.18.0'
+pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git@v0.19.0'
 robogogogo
 ```
 

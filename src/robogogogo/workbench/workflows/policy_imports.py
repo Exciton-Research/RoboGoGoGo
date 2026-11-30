@@ -243,6 +243,9 @@ class PolicyImports:
 
     def create(self, value):
         result = build_import(value)
+        return self.save(result, value)
+
+    def save(self, result, value):
         result["id"] = uuid.uuid4().hex
         result["selection"] = value.get("selection")
         temporary = self.root / f"{result['id']}.tmp"

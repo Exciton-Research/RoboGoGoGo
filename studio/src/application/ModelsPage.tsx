@@ -1,6 +1,7 @@
 "use client";
 
 import ImportPolicyPanel from "./ImportPolicyPanel";
+import ModelReleasesPanel from "./ModelReleasesPanel";
 import type { Catalog } from "../workbench/types";
 import { useResource } from "./useResource";
 import styles from "./application.module.css";
@@ -109,6 +110,7 @@ export default function ModelsPage() {
           </article>
         ))}
       </div>
+      <ModelReleasesPanel />
       {catalog && <ImportPolicyPanel catalog={catalog} />}
       <section className={styles.section}>
         <h2>Add a planner</h2>

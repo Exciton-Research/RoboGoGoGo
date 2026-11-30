@@ -1,0 +1,35 @@
+{
+  "schema": "robogogogo-model-release-validation-v1",
+  "version": "0.19.0",
+  "release_manifest_sha256": "b63ea792c8f8242839f354e5a81dacc609220443b167b8e3d022d8fe50bb59bf",
+  "scope": "Engineering integration using the same two reference seeds; not independent benchmark evidence",
+  "workflow_source": "Models release API generated the workflow",
+  "runtime": {
+    "robomimic": "0.5.0",
+    "robosuite": "1.5.1",
+    "mujoco": "3.3.7",
+    "robopolicy_installed": false
+  },
+  "model_process": "robogogogo.workbench.robomimic_policy",
+  "step_cap": 400,
+  "trials": [
+    {
+      "seed": 200000,
+      "steps": 45,
+      "success": true,
+      "scene_changed": true,
+      "state_changed": true,
+      "matches_reference": true,
+      "policy_weights_sha256": "13c97fc5988041eaf71942ad505cb0fdc176db295ca9c05b78a2f5002b7bc07e"
+    },
+    {
+      "seed": 200001,
+      "steps": 400,
+      "success": false,
+      "scene_changed": true,
+      "state_changed": true,
+      "matches_reference": true,
+      "policy_weights_sha256": "13c97fc5988041eaf71942ad505cb0fdc176db295ca9c05b78a2f5002b7bc07e"
+    }
+  ]
+}

@@ -151,6 +151,13 @@ export function controlSummary(kind?: string) {
           "Uses the declared model process and native observation/action contract.",
         baseline: false,
       };
+    case "release":
+      return {
+        title: "Verified native model release",
+        detail:
+          "Runs the release with its exact native robot and controller. Language support is declared by the model card.",
+        baseline: false,
+      };
     case "lerobot":
       return {
         title: "LeRobot checkpoint",

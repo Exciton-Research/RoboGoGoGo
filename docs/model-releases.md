@@ -7,7 +7,7 @@ Model training and publication can happen independently in other tools.
 
 ## Connect a published model
 
-[robopolicy](https://github.com/Exciton-Research/robopolicy) v0.3.0 can prepare a
+[robopolicy](https://github.com/Exciton-Research/robopolicy) v0.4.0 can prepare a
 portable inference bundle with safetensors, a model card, dataset provenance,
 checkpoint-bound results and a `workbench.json` compatibility binding.
 
@@ -17,13 +17,41 @@ robopolicy release fetch --repo-id YOUR_ORG/MODEL --revision COMMIT_SHA \
 robopolicy release workflow --release models/my-policy --output runs/workflow.json
 ```
 
-Run the commands in the model's backend environment. Import the generated JSON
-using **Import workflow JSON** in the workbench toolbar. The model interpreter
-and artifact locations are resolved on this machine. Add `--evaluation` to run
-every recorded evaluation seed instead of one demonstration. robogogogo v0.18.0
-supports the current robomimic binding through its isolated native runtime.
-Fetching and workflow generation are currently CLI operations; the Models GUI
-does not yet provide a dedicated published-release import form.
+The CLI remains available for external/native tools; add `--evaluation` when
+generating a workflow to run every recorded seed instead of one demonstration.
+
+In robogogogo v0.19.0, open **Models → Hugging Face model releases**:
+
+1. Enter a public Hub `owner/model` and tag or commit. Alternatively, select a
+   prepared release directory on this server. Set a download budget.
+2. Click **Inspect release**. Inspection reads the manifest, provenance, evaluation
+   scope and exact native binding. Remote inspection does not download weights;
+   a local release is fully checked. The Hub revision resolves to an immutable SHA.
+3. Click **Add to model library**, then **Download model**. A background job shows
+   progress/logs and supports cancellation. The library persists across restarts.
+4. For a supported release, click **Open simulation workflow**, then run it.
+   The workflow includes the native robot/environment, editable default Goal,
+   verified policy, 400-step simulation and playback report. Model download and
+   isolated native runtime setup happen automatically if needed.
+
+The current automatic execution adapter supports robomimic safetensors with
+robomimic 0.5.0, robosuite 1.5.1 and MuJoCo 3.3.7. It supplies inference code
+inside robogogogo's own managed runtime; no robopolicy installation, training stack
+or manual interpreter path is required. All files are checked against the pinned
+release manifest before use. Corrupted cached models fail verification; restore
+or remove the indicated cache directory and download again.
+
+Unpaired releases, including the current SO-100 ACT bundle, can be downloaded
+and used with native tools; the GUI does not invent a compatible simulator.
+An instruction card does not make a task-specific state policy language-aware.
+The initial project bundles remain local pending Hugging Face authentication;
+proposed Hub names are not yet advertised as downloadable published models.
+
+The library displays the downloaded local path. To fine-tune it, use robopolicy's
+independent backend environment and `robopolicy upstream train --init-release
+<local-path> --recipe <recipe> --dataset <verified-data> --output <new-run>`.
+This starts a new optimizer with the published weights and records parent hashes.
+New models need their own evaluation; they do not inherit the parent's score.
 
 No workflow with the publisher's absolute filesystem paths is distributed in
 the bundle. The weights repository supplies data/metadata, while the installed
@@ -62,24 +90,20 @@ The test reused the same seeds for interface parity; the trial count is not doub
 
 ## Improvements to prioritize
 
-1. **Release discovery in Models.** Accept a pinned Hub release, display its
-   robot/controller/observation requirements and evaluation scope, then materialize
-   a compatible graph. Keep unverified combinations available as explicit research
-   experiments, with their limitations visible.
-2. **Versioned task suites.** Give suites persistent IDs with tasks, assets,
+1. **Versioned task suites.** Give suites persistent IDs with tasks, assets,
    reset seeds, camera settings, horizons and evaluators. Compare models only on
    matching protocols; distinguish offline loss, simulated success and unknown goals.
-3. **More complete manipulation recipes.** Add public datasets and verified
+2. **More complete manipulation recipes.** Add public datasets and verified
    policies for additional tasks, then language-conditioned policies, bimanual and
    mobile manipulation. Each pairing should ship a working example and tests.
-4. **Controlled variation.** Add held-out layouts, object assets, camera/light
+3. **Controlled variation.** Add held-out layouts, object assets, camera/light
    changes and dynamics variations with explicit seedable parameters. Retain the
    nominal benchmark separately so a changed environment does not silently change
    the meaning of a published score.
-5. **Failure-driven collection.** Select failed/uncertain episodes, export them
+4. **Failure-driven collection.** Select failed/uncertain episodes, export them
    with model/task provenance, train in an upstream framework, and compare the
    resulting checkpoint on a fresh declared protocol.
-6. **Visible execution health.** Report model loading, inference latency, physics
+5. **Visible execution health.** Report model loading, inference latency, physics
    steps, camera timestamps and recording progress. Separate low model motion,
    incompatible control and execution failures instead of presenting all as task failure.
 

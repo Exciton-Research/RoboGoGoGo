@@ -897,11 +897,13 @@ function Editor() {
             ? "Local VLA / WMA model process"
             : p.kind === "lerobot"
               ? "LeRobot checkpoint"
-              : p.kind === "random"
-                ? "Random actions · baseline"
-                : p.kind === "motion"
-                  ? "Motion check · ignores goal"
-                  : "Zero actions · baseline";
+              : p.kind === "release"
+                ? "Verified native model release"
+                : p.kind === "random"
+                  ? "Random actions · baseline"
+                  : p.kind === "motion"
+                    ? "Motion check · ignores goal"
+                    : "Zero actions · baseline";
     else if (node.data.kind === "rollout")
       subtitle = `${p.steps ?? 400} steps · ${(p.seeds as number[] | undefined)?.length ?? 1} seed(s)`;
     else if (node.data.kind === "sample")
@@ -2323,8 +2325,17 @@ function NodeSettings({
             <option value="python">My Python policy</option>
             <option value="process">Local VLA / WMA model process</option>
             <option value="lerobot">LeRobot checkpoint</option>
+            {p.kind === "release" && (
+              <option value="release">Verified native model release</option>
+            )}
           </select>
         </label>
+        {p.kind === "release" && (
+          <p className={styles.help}>
+            Source: {String(p.checkpoint)}. Files and simulation binding are
+            pinned by SHA256. Manage releases on the Models page.
+          </p>
+        )}
         {p.kind === "process" && (
           <label className={styles.field}>
             Model process argument list

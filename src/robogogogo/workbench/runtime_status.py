@@ -25,7 +25,15 @@ RUNTIMES = {
 }
 RECEIPT = "robogogogo-runtime.json"
 PROBE_MODULES = {
-    "robomimic": ["mujoco", "robosuite", "robomimic", "gymnasium", "torch", "torchvision"],
+    "robomimic": [
+        "mujoco",
+        "robosuite",
+        "robomimic",
+        "gymnasium",
+        "torch",
+        "torchvision",
+        "safetensors",
+    ],
     "diffusion-toolhang": [
         "numpy",
         "mujoco",

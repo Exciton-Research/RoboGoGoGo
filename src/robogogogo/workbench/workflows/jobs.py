@@ -396,6 +396,34 @@ class JobManager:
             self._save(self.jobs[identity])
         return item
 
+    def _release(self, identity, node, parameters, folder):
+        from .model_releases import cache_folder, verify
+
+        request = folder / "release-request.json"
+        request.write_text(json.dumps(parameters))
+        self._command(
+            identity,
+            node,
+            [
+                sys.executable,
+                "-m",
+                "robogogogo.workbench.workflows.model_releases",
+                "--request",
+                str(request),
+                "--workspace",
+                str(self.root.parent),
+            ],
+            "Downloading and verifying model release; progress is recorded in the log",
+        )
+        target = cache_folder(self.root.parent, parameters)
+        release = verify(target, parameters["release_sha256"])
+        receipt = folder / "model-release.json"
+        receipt.write_text(
+            json.dumps({"path": str(target), "manifest": release, "source": parameters}, indent=2)
+        )
+        self._artifact(identity, node, receipt, "Verified model release and local path", "json")
+        return target
+
     def _execute(self, identity, node, inputs, folder):
         kind, params = node["type"], node["parameters"]
         nid = node["id"]
@@ -445,6 +473,8 @@ class JobManager:
         if kind == "goal":
             return {"goal": params["text"].strip()}
         if kind == "task":
+            if params.get("model_release"):
+                self._release(identity, nid, params["model_release"], folder)
             config = task_config(params)
             self._ensure_runtime(identity, nid, task_runtime(config))
             self._assets(identity, nid, config)
@@ -545,6 +575,17 @@ class JobManager:
                 )
             }
         if kind == "policy":
+            if params.get("kind") == "release":
+                target = self._release(identity, nid, params, folder)
+                return {
+                    "policy": {
+                        "kind": "release",
+                        "checkpoint": str(target),
+                        "release_sha256": params["release_sha256"],
+                        "instruction": inputs.get("goal", ""),
+                        "timeout": 120,
+                    }
+                }
             return {
                 "policy": {
                     **params,
@@ -635,7 +676,19 @@ class JobManager:
                 plan_path = folder / "plan.json"
                 plan_path.write_text(json.dumps(policy["plan"], indent=2))
                 command += ["--plan", str(plan_path)]
-            if policy["kind"] == "diffusion-toolhang":
+            if policy["kind"] == "release":
+                self._ensure_runtime(identity, nid, "robomimic")
+                command += [
+                    "--policy-command",
+                    self.python("robomimic"),
+                    "-m",
+                    "robogogogo.workbench.robomimic_policy",
+                    "--artifact",
+                    policy["checkpoint"],
+                    "--manifest-sha256",
+                    policy["release_sha256"],
+                ]
+            elif policy["kind"] == "diffusion-toolhang":
                 command += [
                     "--policy-command",
                     self.python("diffusion-toolhang"),
@@ -768,6 +821,9 @@ class JobManager:
             nid
             for nid in order
             if nodes[nid]["type"] in ("rollout", "report", "dataset", "viewer", "planner")
+            or (
+                nodes[nid]["type"] == "policy" and nodes[nid]["parameters"].get("kind") == "release"
+            )
         }
         for nid in reversed(order):
             if any(edge["source"] == nid and edge["target"] in active for edge in graph["edges"]):
@@ -780,6 +836,9 @@ class JobManager:
             nid
             for nid in order
             if nodes[nid]["type"] in ("rollout", "report", "dataset", "viewer", "planner")
+            or (
+                nodes[nid]["type"] == "policy" and nodes[nid]["parameters"].get("kind") == "release"
+            )
         }
         targets = {
             nid: {target for target in terminals if nid == target or nid in ancestors[target]}
