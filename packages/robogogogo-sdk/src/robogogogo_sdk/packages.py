@@ -122,7 +122,7 @@ def verify_package(root, *, expected=None, platform_version=None):
     for name, identity in manifest["files"].items():
         path = relative_file(root, name)
         if name == "package.json" or (
-            name not in {"LICENSE", "NOTICE"} and path.suffix not in SUFFIXES
+            path.name not in {"LICENSE", "NOTICE"} and path.suffix not in SUFFIXES
         ):
             raise ValueError("Content packages must contain data-only files")
         if (

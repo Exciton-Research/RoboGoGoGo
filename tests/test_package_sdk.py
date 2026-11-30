@@ -72,3 +72,11 @@ def test_sdk_rejects_executable_content_even_when_listed(tmp_path):
     seal(tmp_path, kind="workflow")
     with pytest.raises(ValueError, match="data-only"):
         verify_package(tmp_path)
+
+
+def test_sdk_preserves_nested_asset_licenses(tmp_path):
+    (tmp_path / "entry.json").write_text('{"steps":400}')
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets/LICENSE").write_text("Synthetic license fixture")
+    seal(tmp_path)
+    verify_package(tmp_path)
