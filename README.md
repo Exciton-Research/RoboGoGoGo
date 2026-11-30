@@ -25,6 +25,9 @@ Public robomimic datasets and native checkpoints trained outside this workbench
 can also be connected through an isolated runtime that preserves their original
 robot, controller and observations. [Native robomimic integration](docs/robomimic.md).
 
+Portable model releases can carry checkpoint-bound evidence and a simulation
+binding. [Connect releases and assess simulation reliability](docs/model-releases.md).
+
 For installation problems, open **Settings → Installation and runtime checks** or
 run `robogogogo doctor --self-test`. The report separates core installation health,
 optional runtime readiness and fresh simulation. [Support boundaries and repair](docs/support-policy.md).
