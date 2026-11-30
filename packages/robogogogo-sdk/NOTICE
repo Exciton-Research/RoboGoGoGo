@@ -1,0 +1,32 @@
+robogogogo
+Copyright 2026 robogogogo contributors
+
+The project's original source code, documentation, screenshots, and robot design
+assets are licensed under the Apache License, Version 2.0. See LICENSE.
+
+Third-party software, fonts, and other third-party materials retain their own
+licenses and notices. See THIRD_PARTY_NOTICES.md for the frontend distribution.
+Vendor names and product references identify sources and do not imply endorsement
+or grant rights to third-party trademarks, patents, or downloadable vendor CAD.
+
+The robot design is an illustrative research concept, not commissioned hardware.
+The project does not certify physical safety, payload capacity, or build readiness.
+
+Optional object-library assets are downloaded separately from the YCB Object and
+Model Set (Calli et al., Google 16k scans):
+https://ycb-benchmarks.s3.amazonaws.com/index.html
+They remain under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Scans are centered/rotated and textures resized for use in the workbench. Their
+source, credit, changes, and digests are retained in the local object manifests
+and episode metadata. Screenshots and videos depicting these assets include third-party
+material under that license; the project license does not relicense the scans.
+
+The bundled OpenVLA example is a recording of local inference using the published
+MIT-licensed checkpoint openvla/openvla-7b-finetuned-libero-spatial:
+https://huggingface.co/openvla/openvla-7b-finetuned-libero-spatial
+No model weights are distributed. The LIBERO observation/action conversion
+follows the OpenVLA reference evaluator: https://github.com/openvla/openvla
+Native scene previews and recorded frames depict the selected simulator's robot
+and benchmark assets. Those third-party materials retain their source licenses;
+the project license does not relicense them. See docs/vla-playground.md for
+checkpoint revisions, recording provenance and the single-trial scope.
