@@ -191,7 +191,7 @@ def validate_graph(value):
                 or len(set(seeds)) != len(seeds)
             ):
                 raise ValueError(f"{identity}: use 1–32 distinct nonnegative seeds below 2^32")
-            steps = params.setdefault("steps", 40)
+            steps = params.setdefault("steps", 400)
             if type(steps) is not int or not 1 <= steps <= 10000:
                 raise ValueError(f"{identity}: steps must be between 1 and 10000")
         elif kind == "sample":
@@ -319,7 +319,7 @@ def templates():
         nodes=[
             node("task", "task", 20, 30, preset="ur5e-lift"),
             node("policy", "policy", 20, 250, kind="motion"),
-            node("simulate", "rollout", 350, 130, seeds=[0], steps=40),
+            node("simulate", "rollout", 350, 130, seeds=[0], steps=400),
             node("inspect", "report", 680, 130),
             node("goal", "goal", 20, 490, text=examples["ur5e-lift"]),
         ],
@@ -344,7 +344,7 @@ def templates():
             node("task", "task", 20, 30, preset="openvla-libero"),
             node("model", "model", 20, 280, recipe="openvla-libero-spatial", device="cuda"),
             node("adapter", "adapter", 350, 220, profile="openvla-libero"),
-            node("simulate", "rollout", 680, 100, steps=220, seeds=[0]),
+            node("simulate", "rollout", 680, 100, steps=400, seeds=[0]),
             node("viewer", "viewer", 350, 10),
             node("inspect", "report", 1010, 100),
             node("goal", "goal", 20, 520, text=examples["openvla-libero"]),
@@ -411,7 +411,7 @@ def templates():
     planned = copy.deepcopy(added[0]["graph"])
     planned["name"] = "Plan instructions, then run a policy"
     planned["nodes"].append(
-        node("planner", "planner", 350, 470, provider="manual", budget=220, images=False)
+        node("planner", "planner", 350, 470, provider="manual", budget=400, images=False)
     )
     planned["edges"].append(edge("goal", "goal", "planner"))
     planned["edges"].append(edge("task", "task", "planner"))

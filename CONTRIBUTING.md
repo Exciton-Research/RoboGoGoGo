@@ -26,3 +26,13 @@ The project's original work is licensed under [Apache-2.0](LICENSE).
 Contributions are provided under that license as described in its contribution
 terms. Preserve third-party attribution and licenses; see
 [the notices](THIRD_PARTY_NOTICES.md).
+
+### GUI regression checks
+
+Start the workbench, then run `npm run test:gui --prefix studio`. The checks use
+Playwright browser fixtures to exercise comparison loading/retry, connection
+settings, selected runs, replay races and simulation defaults. They do not call
+cloud providers or launch learned policies. Set `ROBOGOGOGO_GUI_BASE_URL` when
+using a port other than 8765, and `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use an
+existing browser. Otherwise install a local browser with
+`npx playwright install chromium` from `studio`.

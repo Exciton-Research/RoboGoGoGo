@@ -94,28 +94,34 @@ export default function RobotScene({
   );
   if (connected?.type === "adapter" && model)
     control.title = `${model.family} · language-conditioned policy`;
-  const [previewJob, setPreviewJob] = useState<Job | null>(null);
-  const [frame, setFrame] = useState<SceneUpdate | null>(null);
+  const [frame, setFrame] = useState<
+    (SceneUpdate & { sourceId: string; recordingPath?: string }) | null
+  >(null);
   const [camera, setCamera] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
-  const [recordings, setRecordings] = useState<Recording[]>([]);
+  const [recordingData, setRecordingData] = useState<{
+    sourceId: string;
+    items: Recording[];
+  } | null>(null);
   const [recordingPath, setRecordingPath] = useState("");
   const [playIndex, setPlayIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const playingFetch = useRef(false);
+  const playingFetch = useRef<number | null>(null);
+  const pendingSeek = useRef<{ epoch: number; index: number } | null>(null);
+  const selectionEpoch = useRef({ key: "", epoch: 0 });
+  const [seeking, setSeeking] = useState(false);
   const [imageUnavailable, setImageUnavailable] = useState(false);
-  const source =
-    previewJob && (!job || previewJob.created_at > job.created_at)
-      ? previewJob
-      : job;
+  const source = job;
+  const recordings =
+    recordingData?.sourceId === source?.id ? (recordingData?.items ?? []) : [];
 
   useEffect(() => {
     setFrame(null);
     setCamera("");
     setError("");
     setImageUnavailable(false);
-  }, [presetId, task?.parameters.config]);
+  }, [presetId, task?.parameters.config, source?.id]);
   useEffect(() => {
     if (!source) return;
     let live = true;
@@ -127,16 +133,9 @@ export default function RobotScene({
       try {
         const value = await api<SceneUpdate>(`/jobs/${source.id}/scene`);
         if (!live) return;
-        if (value.available) setFrame(value);
+        if (value.available) setFrame({ ...value, sourceId: source.id });
         if (!ACTIVE.includes(value.job_status)) {
           if (timer) clearInterval(timer);
-          if (previewJob?.id === source.id) {
-            const finished = await api<Job>(`/jobs/${source.id}`);
-            if (live) {
-              setPreviewJob(finished);
-              if (finished.error) setError(finished.error);
-            }
-          }
         }
       } catch (e) {
         if (live) setError((e as Error).message);
@@ -156,43 +155,83 @@ export default function RobotScene({
     setPlaying(false);
     setPlayIndex(0);
     setRecordingPath("");
-    setRecordings([]);
+    setRecordingData(null);
+    setSeeking(false);
+    let live = true;
     if (source && !ACTIVE.includes(source.status)) {
       api<Recording[]>(`/jobs/${source.id}/recordings`)
-        .then(setRecordings)
+        .then((items) => {
+          if (live) setRecordingData({ sourceId: source.id, items });
+        })
         .catch(() => {});
     }
+    return () => {
+      live = false;
+    };
   }, [source?.id, source?.status]);
+  const observation =
+    frame?.sourceId === source?.id ? frame?.observation : undefined;
   const selectedRecording =
-    recordings.find((r) => r.path === recordingPath) ?? recordings[0];
-  const seek = async (index: number) => {
-    if (!source || !selectedRecording || playingFetch.current) return;
-    playingFetch.current = true;
+    recordings.find((r) => r.path === recordingPath) ??
+    recordings.find(
+      (r) => r.seed === observation?.seed && r.task === observation?.task,
+    ) ??
+    recordings[0];
+  const selectionKey = `${source?.id ?? ""}|${selectedRecording?.path ?? ""}`;
+  if (selectionEpoch.current.key !== selectionKey)
+    selectionEpoch.current = {
+      key: selectionKey,
+      epoch: selectionEpoch.current.epoch + 1,
+    };
+  const seek = async (index: number): Promise<boolean> => {
+    if (
+      !source ||
+      !selectedRecording ||
+      selectionEpoch.current.key !== `${source.id}|${selectedRecording.path}`
+    )
+      return false;
+    const epoch = selectionEpoch.current.epoch;
+    if (playingFetch.current === epoch) {
+      pendingSeek.current = { epoch, index };
+      return false;
+    }
+    playingFetch.current = epoch;
+    setSeeking(true);
     try {
       const packet = await api<SceneUpdate>(
         `/jobs/${source.id}/frame?path=${encodeURIComponent(selectedRecording.path)}&index=${index}`,
       );
-      setFrame(packet);
+      if (selectionEpoch.current.epoch !== epoch) return false;
+      setFrame({
+        ...packet,
+        sourceId: source.id,
+        recordingPath: selectedRecording.path,
+      });
       setPlayIndex(index);
+      return true;
     } catch (e) {
-      setError((e as Error).message);
-      setPlaying(false);
+      if (selectionEpoch.current.epoch === epoch) {
+        setError((e as Error).message);
+        setPlaying(false);
+      }
+      return false;
     } finally {
-      playingFetch.current = false;
+      if (playingFetch.current === epoch) playingFetch.current = null;
+      if (selectionEpoch.current.epoch === epoch) {
+        setSeeking(false);
+        const queued = pendingSeek.current;
+        pendingSeek.current = null;
+        if (queued?.epoch === epoch && queued.index !== index)
+          void seek(queued.index);
+      }
     }
   };
   useEffect(() => {
-    if (!playing || !selectedRecording) return;
-    const timer = setInterval(() => {
-      if (playIndex >= selectedRecording.steps) {
-        setPlaying(false);
-        return;
-      }
-      void seek(playIndex + 1);
-    }, 1000 / selectedRecording.hz);
-    return () => clearInterval(timer);
-  }, [playing, playIndex, selectedRecording?.path]);
-  const observation = frame?.observation;
+    if (recordingPath && selectedRecording?.path === recordingPath) {
+      setFrame(null);
+      void seek(0);
+    }
+  }, [recordingPath]);
   const matches =
     observation &&
     (!task ||
@@ -202,7 +241,27 @@ export default function RobotScene({
           ? sceneIdentity(observation.environment_config) ===
             sceneIdentity(config)
           : !Array.isArray(task.parameters.asset_ids))));
-  const current = matches ? observation : undefined;
+  const current =
+    matches && (!recordingPath || frame?.recordingPath === recordingPath)
+      ? observation
+      : undefined;
+  const displayedIndex =
+    selectedRecording &&
+    current?.seed === selectedRecording.seed &&
+    current.task === selectedRecording.task
+      ? Math.min(current.step, selectedRecording.steps)
+      : playIndex;
+  useEffect(() => {
+    if (!playing || !selectedRecording) return;
+    const timer = setInterval(() => {
+      if (displayedIndex >= selectedRecording.steps) {
+        setPlaying(false);
+        return;
+      }
+      void seek(displayedIndex + 1);
+    }, 1000 / selectedRecording.hz);
+    return () => clearInterval(timer);
+  }, [playing, displayedIndex, selectedRecording?.path, source?.id]);
   const cameras = current ? Object.keys(current.images) : [];
   const selectedCamera = cameras.includes(camera)
     ? camera
@@ -214,10 +273,7 @@ export default function RobotScene({
     !imageUnavailable
       ? `/api/workbench/previews/${presetId}`
       : undefined);
-  const active =
-    pending ||
-    !!(job && ACTIVE.includes(job.status)) ||
-    !!(previewJob && ACTIVE.includes(previewJob.status));
+  const active = pending || !!(job && ACTIVE.includes(job.status));
   const nativeLive =
     current?.phase === "running" && frame?.job_status === "running";
   const phase = !current
@@ -293,7 +349,6 @@ export default function RobotScene({
         "/preview",
         task?.parameters ?? { preset: presetId },
       );
-      setPreviewJob(result);
       onPreview(result);
     } catch (e) {
       setError((e as Error).message);
@@ -443,8 +498,13 @@ export default function RobotScene({
                   setPlaying(false);
                   return;
                 }
-                if (playIndex >= selectedRecording.steps) await seek(0);
-                setPlaying(true);
+                const epoch = selectionEpoch.current.epoch;
+                if (
+                  displayedIndex >= selectedRecording.steps &&
+                  !(await seek(0))
+                )
+                  return;
+                if (selectionEpoch.current.epoch === epoch) setPlaying(true);
               }}
             >
               {playing ? "Pause recording" : "Play recording"}
@@ -454,14 +514,16 @@ export default function RobotScene({
               type="range"
               min={0}
               max={selectedRecording.steps}
-              value={playIndex}
+              value={displayedIndex}
               onChange={(e) => {
                 setPlaying(false);
                 void seek(Number(e.target.value));
               }}
             />
             <span>
-              {playIndex}/{selectedRecording.steps}
+              {seeking
+                ? "Loading frame…"
+                : `${displayedIndex}/${selectedRecording.steps}`}
             </span>
             {recordings.length > 1 && (
               <select

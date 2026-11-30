@@ -761,7 +761,7 @@ function Editor() {
           : kind === "policy"
             ? { kind: "motion" }
             : kind === "rollout"
-              ? { steps: 40, seeds: [0] }
+              ? { steps: 400, seeds: [0] }
               : kind === "dataset"
                 ? { videos: false }
                 : kind === "model"
@@ -769,7 +769,7 @@ function Editor() {
                   : kind === "adapter"
                     ? { profile: "auto" }
                     : kind === "planner"
-                      ? { provider: "manual", budget: 100, images: false }
+                      ? { provider: "manual", budget: 400, images: false }
                       : {};
     setNodes((previous) => [
       ...previous,
@@ -862,7 +862,7 @@ function Editor() {
                   ? "Motion check · ignores goal"
                   : "Zero actions · baseline";
     else if (node.data.kind === "rollout")
-      subtitle = `${p.steps ?? 40} steps · ${(p.seeds as number[] | undefined)?.length ?? 1} seed(s)`;
+      subtitle = `${p.steps ?? 400} steps · ${(p.seeds as number[] | undefined)?.length ?? 1} seed(s)`;
     else if (node.data.kind === "sample")
       subtitle =
         p.sample === "openvla"
@@ -1748,7 +1748,7 @@ function Editor() {
                       element.scrollHeight -
                         element.scrollTop -
                         element.clientHeight <
-                      40;
+                      400;
                   }}
                 >
                   {log ||
@@ -2264,7 +2264,7 @@ function NodeSettings({
             type="number"
             min={1}
             max={10000}
-            value={Number(p.steps ?? 40)}
+            value={Number(p.steps ?? 400)}
             onChange={(e) => update({ steps: Number(e.target.value) })}
           />
         </label>

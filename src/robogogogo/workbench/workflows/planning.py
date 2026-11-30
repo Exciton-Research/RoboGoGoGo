@@ -29,7 +29,7 @@ def validate_planner(parameters):
     provider = parameters.get("provider", "manual")
     if provider not in ("manual", *PROVIDERS):
         raise ValueError("Choose a manual, OpenAI or Anthropic planner")
-    budget = parameters.get("budget", 100)
+    budget = parameters.get("budget", 400)
     if type(budget) is not int or not 1 <= budget <= 10000:
         raise ValueError("Planner budget must be between 1 and 10000 simulation steps")
     timeout = parameters.get("timeout", 60)
@@ -53,7 +53,7 @@ def validate_planner(parameters):
 
 def generate(parameters, goal, task, scene, connections, *, transport=None):
     validate_planner(parameters)
-    provider, budget = parameters.get("provider", "manual"), parameters.get("budget", 100)
+    provider, budget = parameters.get("provider", "manual"), parameters.get("budget", 400)
     if provider == "manual":
         lines = [
             line.strip() for line in parameters.get("sequence", "").splitlines() if line.strip()

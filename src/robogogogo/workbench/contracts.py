@@ -13,7 +13,7 @@ class TaskConfig:
     instruction: str
     robots: tuple[str, ...] = ()
     control_hz: int = 20
-    max_steps: int = 500
+    max_steps: int = 400
     cameras: tuple[str, ...] = ()
     camera_size: tuple[int, int] = (128, 128)  # height, width
     kwargs: dict = field(default_factory=dict)

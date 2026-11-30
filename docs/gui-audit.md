@@ -1,0 +1,33 @@
+# GUI audit — 30 November 2026
+
+The audit covered the workbench, templates, robot/asset library, environment
+picker, model library, comparisons, connections, examples and help at desktop
+(1600px), tablet (1024px) and phone (390px) widths.
+
+Fixed issues:
+
+- A new reset preview could override an explicitly selected older run.
+- Replay metadata and slider position could disagree with the visible seed or
+  frame. Switching recordings now loads its first frame, and late responses from
+  another selection are discarded.
+- Comparison loading and failed requests looked like an empty history. Loading,
+  empty, error and retry states are now distinct. Selecting different runs clears
+  the old report.
+- Removing a provider connection left the old model ID in the form. Removal now
+  refreshes those fields, pending edits are protected during requests, and errors
+  use an alert instead of the success status.
+- Model verification badges now reflect the recipe's declared validation status.
+
+New simulations default to **400 steps** in all scene presets, templates,
+environment recommendations and added nodes. The core environment configuration
+and default planner budget also use 400. Explicit saved budgets stay unchanged.
+
+Verification: 163 backend tests and nine frontend unit tests passed, alongside
+nine browser regression scenarios. A native robosuite motion check executed all
+400 steps without an execution error. All 27 audited views had no page overflow,
+JavaScript errors or axe-core WCAG A/AA violations under the selected rule tags.
+These checks do not establish full accessibility compliance or task-solving
+performance. [Detailed validation](validation/gui-audit-0.11.2.json).
+
+Repeat the browser scenarios with `npm run test:gui --prefix studio` while the
+workbench is running. See [contributing](../CONTRIBUTING.md) for browser setup.

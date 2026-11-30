@@ -57,7 +57,7 @@ export default function PlannerSettings({
           type="number"
           min={1}
           max={10000}
-          value={Number(p.budget ?? 100)}
+          value={Number(p.budget ?? 400)}
           onChange={(e) => update({ budget: Number(e.target.value) })}
         />
       </label>

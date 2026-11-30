@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "../workbench/client";
+import { useResource } from "./useResource";
 import type { Job } from "../workbench/types";
 import styles from "./application.module.css";
 import local from "./catalog.module.css";
@@ -22,27 +23,37 @@ type Result = {
   };
 };
 export default function ComparePage() {
-  const [jobs, setJobs] = useState<Job[]>([]),
-    [selected, setSelected] = useState<string[]>([]),
+  const {
+    data,
+    error: loadError,
+    loading,
+    refresh,
+  } = useResource<Job[]>("/jobs");
+  const jobs = (data ?? []).filter(
+    (job) =>
+      !["queued", "running"].includes(job.status) &&
+      job.graph.nodes.some((node) => node.type === "rollout"),
+  );
+  const [selected, setSelected] = useState<string[]>([]),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [result, setResult] = useState<Result | null>(null);
   useEffect(() => {
-    void api<Job[]>("/jobs")
-      .then((value) =>
-        setJobs(
-          value.filter(
+    setResult(null);
+    if (data)
+      setSelected((previous) =>
+        previous.filter((id) =>
+          data.some(
             (job) =>
-              !["queued", "running"].includes(job.status) &&
-              job.graph.nodes.some((n) => n.type === "rollout"),
+              job.id === id && !["queued", "running"].includes(job.status),
           ),
         ),
-      )
-      .catch((e) => setError(e.message));
-  }, []);
+      );
+  }, [data]);
   const compare = async () => {
     setBusy(true);
     setError("");
+    setResult(null);
     try {
       setResult(await api<Result>("/comparisons", { jobs: selected }));
     } catch (e) {
@@ -66,7 +77,16 @@ export default function ComparePage() {
           Back to Runs
         </a>
       </section>
-      {jobs.length === 0 ? (
+      {loading && <p role="status">Loading simulation runs…</p>}
+      {loadError && <p role="alert">{loadError}</p>}
+      <button
+        className={styles.secondaryButton}
+        disabled={loading || busy}
+        onClick={() => void refresh().catch(() => {})}
+      >
+        {loadError ? "Retry loading runs" : "Refresh runs"}
+      </button>
+      {!loading && !loadError && jobs.length === 0 ? (
         <p>
           No fresh simulation runs yet. Recorded demo replays are excluded from
           experiments.
@@ -81,13 +101,14 @@ export default function ComparePage() {
                 disabled={
                   busy || (!selected.includes(job.id) && selected.length >= 8)
                 }
-                onChange={(e) =>
+                onChange={(e) => {
+                  setResult(null);
                   setSelected((previous) =>
                     e.target.checked
                       ? [...previous, job.id]
                       : previous.filter((id) => id !== job.id),
-                  )
-                }
+                  );
+                }}
               />
               <span>
                 <strong>{job.name}</strong>
@@ -102,7 +123,7 @@ export default function ComparePage() {
       )}
       <button
         className={styles.primary}
-        disabled={busy || selected.length < 2}
+        disabled={loading || busy || selected.length < 2}
         onClick={() => void compare()}
       >
         {busy ? "Comparing…" : `Compare ${selected.length} runs`}

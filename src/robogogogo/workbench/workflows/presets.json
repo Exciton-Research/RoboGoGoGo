@@ -27,7 +27,7 @@
         ]
       },
       "control_hz": 20,
-      "max_steps": 100,
+      "max_steps": 400,
       "camera_size": [
         256,
         256
@@ -80,7 +80,7 @@
       ],
       "instruction": "Stack the small cube on top of the large cube.",
       "control_hz": 20,
-      "max_steps": 600,
+      "max_steps": 400,
       "cameras": [
         "agentview",
         "robot0_eye_in_hand"
@@ -109,7 +109,7 @@
       ],
       "instruction": "Use both robot arms to lift the pot off the table.",
       "control_hz": 20,
-      "max_steps": 500,
+      "max_steps": 400,
       "cameras": [
         "agentview"
       ],
@@ -146,7 +146,7 @@
         "sim_backend": "physx_cpu"
       },
       "control_hz": 20,
-      "max_steps": 100,
+      "max_steps": 400,
       "camera_size": [
         128,
         128
@@ -175,7 +175,7 @@
       ],
       "kwargs": {},
       "control_hz": 20,
-      "max_steps": 100,
+      "max_steps": 400,
       "camera_size": [
         128,
         128
@@ -212,7 +212,7 @@
         "generative_textures": null
       },
       "control_hz": 20,
-      "max_steps": 100,
+      "max_steps": 400,
       "camera_size": [
         128,
         128
@@ -233,7 +233,7 @@
       "task": "Pendulum-v1",
       "instruction": "Balance the pendulum upright.",
       "control_hz": 20,
-      "max_steps": 200,
+      "max_steps": 400,
       "kwargs": {
         "action_semantics": {
           "representation": "motor torque",

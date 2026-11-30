@@ -18,7 +18,7 @@ robogogogo
 ```
 
 A release wheel, when provided, can instead be installed with
-`pip install ./robogogogo-0.11.1-py3-none-any.whl`. Both the wheel and source
+`pip install ./robogogogo-0.11.2-py3-none-any.whl`. Both the wheel and source
 package include a prebuilt frontend, a recorded sample, and starter workflows.
 No Node.js or npm is needed to install or run the editor.
 
@@ -79,6 +79,8 @@ Each side panel scrolls independently. On narrow screens, the panels stack.
    **Choose policy**. Zero actions deliberately holds the robot still.
    **Pendulum · CPU check** runs without GPU rendering.
 4. Select nodes to configure the model, adapter, controls, steps and seeds.
+   New simulations default to **400 steps per episode** across all starters,
+   scene presets and environment recommendations. Existing saved budgets remain unchanged.
 5. Running nodes and their incoming connections highlight on the canvas. The
    progress panel shows the current stage, elapsed time and actual simulator
    steps. **Run log** opens automatically and follows new output; quiet workers

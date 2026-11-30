@@ -1,19 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import type { Catalog } from "../workbench/types";
-import { api } from "../workbench/client";
+import { useResource } from "./useResource";
 import styles from "./application.module.css";
 import catalogStyles from "./catalog.module.css";
 
 export default function ModelsPage() {
-  const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    void api<Catalog>("/catalog")
-      .then(setCatalog)
-      .catch((e) => setError(e.message));
-  }, []);
+  const {
+    data: catalog,
+    error,
+    loading,
+    refresh,
+  } = useResource<Catalog>("/catalog");
   return (
     <main className={styles.page}>
       <section className={styles.intro}>
@@ -25,14 +23,27 @@ export default function ModelsPage() {
           runtime.
         </p>
       </section>
-      {error && <p role="alert">{error}</p>}
-      {!catalog && !error && <p role="status">Loading model recipes…</p>}
+      {error && (
+        <div role="alert">
+          <p>{error}</p>
+          <button
+            className={styles.secondaryButton}
+            onClick={() => void refresh().catch(() => {})}
+          >
+            Retry loading models
+          </button>
+        </div>
+      )}
+      {loading && <p role="status">Loading model recipes…</p>}
       <div className={`${styles.grid} ${styles.twoColumns}`}>
         {catalog?.models.map((model) => (
           <article key={model.id} className={styles.card}>
             <div className={styles.cardContent}>
               <span className={styles.tag}>
-                {model.family} · policy · Local trial verified
+                {model.family} · policy ·{" "}
+                {["verified", "native-smoke-verified"].includes(model.status)
+                  ? "Local trial verified"
+                  : "Not locally verified"}
               </span>
               <h2>{model.name}</h2>
               <p>{model.description}</p>

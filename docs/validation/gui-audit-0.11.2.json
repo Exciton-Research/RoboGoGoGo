@@ -1,0 +1,311 @@
+{
+  "schema": "robogogogo-gui-audit-v1",
+  "version": "0.11.2",
+  "date_utc": "2026-11-30",
+  "ui_bundle_sha256": "586a1df0cbb170e35e9ffc8dfdfc9bdafb124e732c524d430c836f601baf9f2c",
+  "screens": [
+    {
+      "name": "workbench",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "models",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "compare",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "settings",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "examples",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "help",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "templates",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "library",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "picker",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "workbench",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "models",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "compare",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "settings",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "examples",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "help",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "templates",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "library",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "picker",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "workbench",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "models",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "compare",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "settings",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "examples",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "help",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "templates",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "library",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": [],
+      "errors": []
+    },
+    {
+      "name": "picker",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": [],
+      "errors": []
+    }
+  ],
+  "checks": {
+    "page_overflow": false,
+    "automated_wcag_a_aa_violations": 0,
+    "accessibility_tool": "axe-core 4.14.1",
+    "accessibility_tags": [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21aa"
+    ],
+    "functional_browser": {
+      "checks": [
+        "comparison_loading_is_distinct_from_empty",
+        "comparison_error_retry",
+        "model_retry_and_honest_verification_badge",
+        "connection_removal_and_error_feedback",
+        "comparison_selection_invalidates_old_report",
+        "selected_run_overrides_newer_preview",
+        "recording_seed_and_slider_match_visible_frame",
+        "late_replay_frame_cannot_replace_another_run",
+        "new_simulation_nodes_default_to_400"
+      ],
+      "page_errors": []
+    },
+    "backend_tests": {
+      "passed": 163,
+      "skipped": 14,
+      "subtests_passed": 4
+    },
+    "frontend_unit_tests": 9,
+    "typescript": "passed",
+    "production_build": "passed",
+    "native_simulation": {
+      "id": "695cd348b65740758ec72f3597932969",
+      "status": "succeeded",
+      "step_budget": 400,
+      "executed_steps": 400,
+      "native_success": false,
+      "execution_errors": 0
+    }
+  },
+  "fixed": [
+    "A newer reset preview could override the explicitly selected older run.",
+    "Recording selection and playback position could disagree with the visible seed/frame; delayed frames could replace another run.",
+    "Comparison loading/failure states looked like an empty history; stale comparison results remained after selection changed.",
+    "Removing provider settings left an old model ID in the form; request errors lacked distinct error feedback.",
+    "Model library verification badges ignored the declared validation status."
+  ],
+  "defaults": {
+    "scene_presets": 400,
+    "simulation_templates": 400,
+    "new_simulation_nodes": 400,
+    "core_environment_config": 400,
+    "manual_planner": 400,
+    "explicit_saved_budgets_preserved": true
+  },
+  "limits": [
+    "Automated accessibility checks do not constitute a full accessibility certification or user study.",
+    "HTTP fixtures exercise recovery/race conditions; the native 400-step motion run validates the real simulation path.",
+    "Motion-check execution does not establish task-solving or model generalization."
+  ]
+}

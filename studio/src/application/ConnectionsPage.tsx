@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../workbench/client";
+import { useResource } from "./useResource";
 import styles from "./application.module.css";
 import form from "./catalog.module.css";
 
@@ -18,23 +19,26 @@ function ConnectionForm({
   refresh,
 }: {
   connection: Connection;
-  refresh: () => Promise<void>;
+  refresh: () => Promise<unknown>;
 }) {
   const [key, setKey] = useState("");
   const [model, setModel] = useState(connection.model);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => setModel(connection.model), [connection.model]);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
     setMessage("");
+    setError("");
     try {
       await api(`/connections/${connection.id}`, { key, model }, "PUT");
       setKey("");
       await refresh();
       setMessage("Connection saved locally. No provider request was made.");
     } catch (error) {
-      setMessage((error as Error).message);
+      setError((error as Error).message);
     } finally {
       setBusy(false);
     }
@@ -50,6 +54,7 @@ function ConnectionForm({
       <label>
         API key
         <input
+          disabled={busy}
           type="password"
           autoComplete="new-password"
           spellCheck={false}
@@ -65,6 +70,7 @@ function ConnectionForm({
       <label>
         Default model ID
         <input
+          disabled={busy}
           value={model}
           onChange={(e) => setModel(e.target.value)}
           placeholder="A model available to your provider account"
@@ -87,6 +93,8 @@ function ConnectionForm({
           type="button"
           onClick={async () => {
             setBusy(true);
+            setMessage("");
+            setError("");
             try {
               await api(`/connections/${connection.id}`, undefined, "DELETE");
               setKey("");
@@ -95,7 +103,7 @@ function ConnectionForm({
                 "Local connection removed. Environment credentials, if set, remain available.",
               );
             } catch (error) {
-              setMessage((error as Error).message);
+              setError((error as Error).message);
             } finally {
               setBusy(false);
             }
@@ -105,17 +113,17 @@ function ConnectionForm({
         </button>
       </div>
       {message && <p role="status">{message}</p>}
+      {error && <p role="alert">{error}</p>}
     </form>
   );
 }
 export default function ConnectionsPage() {
-  const [connections, setConnections] = useState<Connection[]>([]);
-  const [error, setError] = useState("");
-  const refresh = async () =>
-    setConnections(await api<Connection[]>("/connections"));
-  useEffect(() => {
-    void refresh().catch((error) => setError(error.message));
-  }, []);
+  const {
+    data: connections,
+    error,
+    loading,
+    refresh,
+  } = useResource<Connection[]>("/connections");
   return (
     <main className={styles.page}>
       <section className={styles.intro}>
@@ -127,9 +135,20 @@ export default function ConnectionsPage() {
           task text only or also camera frames.
         </p>
       </section>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <div role="alert">
+          <p>{error}</p>
+          <button
+            className={styles.secondaryButton}
+            onClick={() => void refresh().catch(() => {})}
+          >
+            Retry loading connections
+          </button>
+        </div>
+      )}
+      {loading && <p role="status">Loading connections…</p>}
       <div className={styles.helpGrid}>
-        {connections.map((connection) => (
+        {connections?.map((connection) => (
           <ConnectionForm
             key={connection.id}
             connection={connection}
