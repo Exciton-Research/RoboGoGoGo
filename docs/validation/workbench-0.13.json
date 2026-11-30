@@ -1,0 +1,405 @@
+{
+  "version": "0.13.0",
+  "date": "2026-11-30",
+  "scope": "Software integration validation; not a model ranking or a research benchmark. Three closely related LIBERO tabletop tasks do not establish general-purpose robot competence.",
+  "native": {
+    "models": [
+      "openvla/openvla-7b-finetuned-libero-spatial",
+      "lerobot/smolvla_libero",
+      "lerobot/pi05-libero"
+    ],
+    "revisions": {
+      "openvla": "962318cec55ac10993ff0f5f43eda9a270b4c873",
+      "smolvla": "a24f1f380461b665158d52acd140152c79e8b36d",
+      "pi05": "9ba5431256f4136a01c224ab0307b0d3035cc92c"
+    },
+    "tasks": [
+      "libero_spatial/0",
+      "libero_spatial/1",
+      "libero_spatial/2"
+    ],
+    "seeds": [
+      0,
+      1
+    ],
+    "steps": 400,
+    "trial_count": 18,
+    "execution_errors": 0,
+    "native_successes": 16,
+    "results": [
+      {
+        "policy": "smolvla",
+        "expected_trials": 6,
+        "known_outcomes": 6,
+        "native_successes": 5,
+        "errors": 0,
+        "native_success_rate": 0.8333333333333334
+      },
+      {
+        "policy": "pi05",
+        "expected_trials": 6,
+        "known_outcomes": 6,
+        "native_successes": 6,
+        "errors": 0,
+        "native_success_rate": 1.0
+      },
+      {
+        "policy": "openvla",
+        "expected_trials": 6,
+        "known_outcomes": 6,
+        "native_successes": 5,
+        "errors": 0,
+        "native_success_rate": 0.8333333333333334
+      }
+    ],
+    "trials": [
+      {
+        "policy": "smolvla",
+        "environment": "spatial-0",
+        "task": "libero_spatial/0",
+        "seed": 0,
+        "initial_state_index": 0,
+        "steps": 78,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "ddae457878f75b7b36dc3b4f2340ce9683bc0daafae6e03c7f9f8a3564d12c41",
+        "summary_sha256": "2f582377aa15e9a34558a9fbaebfe279164f8604eb0cea677238b925e76098ff"
+      },
+      {
+        "policy": "smolvla",
+        "environment": "spatial-0",
+        "task": "libero_spatial/0",
+        "seed": 1,
+        "initial_state_index": 1,
+        "steps": 78,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "b415d83b9b8ad5a18490a6bcf6304dde96cbca6d2c0c1f46012557828f0d17c2",
+        "summary_sha256": "2f582377aa15e9a34558a9fbaebfe279164f8604eb0cea677238b925e76098ff"
+      },
+      {
+        "policy": "smolvla",
+        "environment": "spatial-1",
+        "task": "libero_spatial/1",
+        "seed": 0,
+        "initial_state_index": 0,
+        "steps": 109,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "484edfdec586a76283c86cbdd4c7b2daa02176997d43af1268b1bfcfd9d5663f",
+        "summary_sha256": "e1363d2fc6fb39673d4aa92af7babf5d9830fcd8d95a9d588ffa89c28718a3e7"
+      },
+      {
+        "policy": "smolvla",
+        "environment": "spatial-1",
+        "task": "libero_spatial/1",
+        "seed": 1,
+        "initial_state_index": 1,
+        "steps": 400,
+        "native_success": false,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "879b8bfea3020e18400d71b7ba85e76a2eaf28b0236674c81ae11808e6034c9f",
+        "summary_sha256": "e1363d2fc6fb39673d4aa92af7babf5d9830fcd8d95a9d588ffa89c28718a3e7"
+      },
+      {
+        "policy": "smolvla",
+        "environment": "spatial-2",
+        "task": "libero_spatial/2",
+        "seed": 0,
+        "initial_state_index": 0,
+        "steps": 112,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "79d188755062a447296271ba00706b13968801dda0eac8c9b495b1b756e7865a",
+        "summary_sha256": "33d223ed9b993445cb6d1054e4d58fc1bca0a9637ecd037afe4c86447915e138"
+      },
+      {
+        "policy": "smolvla",
+        "environment": "spatial-2",
+        "task": "libero_spatial/2",
+        "seed": 1,
+        "initial_state_index": 1,
+        "steps": 93,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "945e1af5d79f5a0a34209308417f118c8715febd83491e0d1a0fed9c44cab4d0",
+        "summary_sha256": "33d223ed9b993445cb6d1054e4d58fc1bca0a9637ecd037afe4c86447915e138"
+      },
+      {
+        "policy": "pi05",
+        "environment": "spatial-0",
+        "task": "libero_spatial/0",
+        "seed": 0,
+        "initial_state_index": 0,
+        "steps": 75,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "bfea74574f75749b267fc6bbdbd776c738c19feeb21eae20bbd20384e2d097ea",
+        "summary_sha256": "3252e1f6fed23e3779abc34abb1686a58ab72239320f71f863fe092466f450d5"
+      },
+      {
+        "policy": "pi05",
+        "environment": "spatial-0",
+        "task": "libero_spatial/0",
+        "seed": 1,
+        "initial_state_index": 1,
+        "steps": 112,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "6044de74abfc3e7376b6d492524f3330b0a95ef228ba819613dd957f31edefac",
+        "summary_sha256": "3252e1f6fed23e3779abc34abb1686a58ab72239320f71f863fe092466f450d5"
+      },
+      {
+        "policy": "pi05",
+        "environment": "spatial-1",
+        "task": "libero_spatial/1",
+        "seed": 0,
+        "initial_state_index": 0,
+        "steps": 116,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "20d6e615bbe63026a84867f07690bad1703a37992b5010ecbb341df576bd43ee",
+        "summary_sha256": "881fd531944d82671a0196083f8038401b612fb0404fe390ef9303e017498c96"
+      },
+      {
+        "policy": "pi05",
+        "environment": "spatial-1",
+        "task": "libero_spatial/1",
+        "seed": 1,
+        "initial_state_index": 1,
+        "steps": 99,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "ac8af7362eab17c47299a5dc0cceb23aa0d824445a3c97eaa76da8e96b2f12a8",
+        "summary_sha256": "881fd531944d82671a0196083f8038401b612fb0404fe390ef9303e017498c96"
+      },
+      {
+        "policy": "pi05",
+        "environment": "spatial-2",
+        "task": "libero_spatial/2",
+        "seed": 0,
+        "initial_state_index": 0,
+        "steps": 100,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "58cbc25163ac3992919e533b84208e659f6db14780f136c3dba90b2cf702f45e",
+        "summary_sha256": "65742813bbee1dd34452557f83bdb2ef9c1a2447d4eae37bcd35bb112ed85ff6"
+      },
+      {
+        "policy": "pi05",
+        "environment": "spatial-2",
+        "task": "libero_spatial/2",
+        "seed": 1,
+        "initial_state_index": 1,
+        "steps": 93,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "99f3f5b40e0a388239ec185e77cfd7455825d5713beaeb7b4c7f5a4b6dc09be2",
+        "summary_sha256": "65742813bbee1dd34452557f83bdb2ef9c1a2447d4eae37bcd35bb112ed85ff6"
+      },
+      {
+        "policy": "openvla",
+        "environment": "spatial-0",
+        "task": "libero_spatial/0",
+        "seed": 0,
+        "initial_state_index": 0,
+        "steps": 86,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "8317ede11f27535775362fe51c200bf9c38dd25fc5a5e058b5dcd4f07a04c2d2",
+        "summary_sha256": "f2b342a460820603af5b0fad3840ba5719cd59bce836964aefb2dadda15ba24a"
+      },
+      {
+        "policy": "openvla",
+        "environment": "spatial-0",
+        "task": "libero_spatial/0",
+        "seed": 1,
+        "initial_state_index": 1,
+        "steps": 341,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "9f5accb03d4e87a444f75dc800dbd4fcf04125b4ff1fce87494f360bb538efd3",
+        "summary_sha256": "f2b342a460820603af5b0fad3840ba5719cd59bce836964aefb2dadda15ba24a"
+      },
+      {
+        "policy": "openvla",
+        "environment": "spatial-1",
+        "task": "libero_spatial/1",
+        "seed": 0,
+        "initial_state_index": 0,
+        "steps": 118,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "8fc119475b8252ed67681794a2a2946ad0e53c9dd7eac72a1410f89b7e5ab598",
+        "summary_sha256": "57f227fd4a46318a589ac989ce88d522722efa571c12348ccefe620e5ee01c9f"
+      },
+      {
+        "policy": "openvla",
+        "environment": "spatial-1",
+        "task": "libero_spatial/1",
+        "seed": 1,
+        "initial_state_index": 1,
+        "steps": 88,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "427088c4244195b8f478d53e335c00ed508cbfac72d4fe6eca84c7c147e43389",
+        "summary_sha256": "57f227fd4a46318a589ac989ce88d522722efa571c12348ccefe620e5ee01c9f"
+      },
+      {
+        "policy": "openvla",
+        "environment": "spatial-2",
+        "task": "libero_spatial/2",
+        "seed": 0,
+        "initial_state_index": 0,
+        "steps": 400,
+        "native_success": false,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "5dc36c71d6d89f0b010bfd3ace1572fd65536da55bfa7a6e5173662ff3c9ebfc",
+        "summary_sha256": "1ec2d85d36cf4e46612bd9fcec63bb210ffad3c96bb360add4e30699b2132935"
+      },
+      {
+        "policy": "openvla",
+        "environment": "spatial-2",
+        "task": "libero_spatial/2",
+        "seed": 1,
+        "initial_state_index": 1,
+        "steps": 100,
+        "native_success": true,
+        "error": null,
+        "native_instruction_matches_policy": true,
+        "episode_sha256": "6d691795ca50484d95bcaacdfe031743fa4a26bbe844b27b82bca024ac15e22f",
+        "summary_sha256": "1ec2d85d36cf4e46612bd9fcec63bb210ffad3c96bb360add4e30699b2132935"
+      }
+    ],
+    "initial_frame_validation": {
+      "matched_initial_native_pixels": true,
+      "groups": {
+        "spatial-0/seed-0": {
+          "smolvla": "84b41636fe5aa19162785113920c244a91f4d3a78ee68a5177dd66cbe3f6653b",
+          "pi05": "84b41636fe5aa19162785113920c244a91f4d3a78ee68a5177dd66cbe3f6653b",
+          "openvla": "84b41636fe5aa19162785113920c244a91f4d3a78ee68a5177dd66cbe3f6653b"
+        },
+        "spatial-0/seed-1": {
+          "smolvla": "70a2b0d6aa60ef61f0922c67ef832db68b212fcd9a83b69fae6a0b1802697915",
+          "pi05": "70a2b0d6aa60ef61f0922c67ef832db68b212fcd9a83b69fae6a0b1802697915",
+          "openvla": "70a2b0d6aa60ef61f0922c67ef832db68b212fcd9a83b69fae6a0b1802697915"
+        },
+        "spatial-1/seed-0": {
+          "smolvla": "6e59d643a7b7b619739a87bd4bc2baf63a25666cae9617d9e73ae441975c2b13",
+          "pi05": "6e59d643a7b7b619739a87bd4bc2baf63a25666cae9617d9e73ae441975c2b13",
+          "openvla": "6e59d643a7b7b619739a87bd4bc2baf63a25666cae9617d9e73ae441975c2b13"
+        },
+        "spatial-1/seed-1": {
+          "smolvla": "7e8401ef13f94c6b0e7d9d88e6b8ff5a6cf6f78d273dba2075f84ec60fe974eb",
+          "pi05": "7e8401ef13f94c6b0e7d9d88e6b8ff5a6cf6f78d273dba2075f84ec60fe974eb",
+          "openvla": "7e8401ef13f94c6b0e7d9d88e6b8ff5a6cf6f78d273dba2075f84ec60fe974eb"
+        },
+        "spatial-2/seed-0": {
+          "smolvla": "2064d36b06f249231c27d156282449dcc2ed14878915f608cb5c4bde2e68583a",
+          "pi05": "2064d36b06f249231c27d156282449dcc2ed14878915f608cb5c4bde2e68583a",
+          "openvla": "2064d36b06f249231c27d156282449dcc2ed14878915f608cb5c4bde2e68583a"
+        },
+        "spatial-2/seed-1": {
+          "smolvla": "e61828d7293b72d686b205c4f4c4f2ef32a1204c94ed125aa82b6c6830844d04",
+          "pi05": "e61828d7293b72d686b205c4f4c4f2ef32a1204c94ed125aa82b6c6830844d04",
+          "openvla": "e61828d7293b72d686b205c4f4c4f2ef32a1204c94ed125aa82b6c6830844d04"
+        }
+      }
+    },
+    "notes": [
+      "Trials collected on the development checkout before the release version bump.",
+      "Some trials shared the GPU with another workload. No speed comparison is derived.",
+      "Each task/seed group used the same native initial-state index and identical initial agent-camera pixels across all three models."
+    ]
+  },
+  "observed_setup_probe": {
+    "description": "An initial local-path probe selected parent cache directories instead of snapshot directories containing config.json. Corrected before collecting the native trials above.",
+    "scheduled_trials": 12,
+    "execution_errors": 12,
+    "known_native_outcomes": 0,
+    "native_success_rate": null,
+    "retained_separately": true,
+    "preflight_improvement": "Local snapshot layout and architecture are now checked before simulator setup."
+  },
+  "checks": {
+    "backend": {
+      "passed": 217,
+      "skipped": 16,
+      "subtests_passed": 4
+    },
+    "shared_panda_native_regression": {
+      "passed": 4
+    },
+    "frontend_unit_tests": {
+      "passed": 9
+    },
+    "browser_regression": {
+      "passed": 12,
+      "page_errors": []
+    },
+    "native_cpu_evaluation_browser": {
+      "preflight_before_jobs": true,
+      "cpu_cases": 2,
+      "seeds": [
+        0,
+        1
+      ],
+      "steps": 400,
+      "native_outcome_unknown_preserved": true,
+      "graph_link": "524c4c6ecf1d58b9b2f879e4147135be",
+      "suite": "0fa3388615174b5695737d29309c7900",
+      "export_specification": true,
+      "audits": [
+        {
+          "width": 1600,
+          "overflow": false,
+          "violations": []
+        },
+        {
+          "width": 1024,
+          "overflow": false,
+          "violations": []
+        },
+        {
+          "width": 390,
+          "overflow": false,
+          "violations": []
+        }
+      ],
+      "page_errors": []
+    },
+    "typescript": "passed through production build",
+    "ruff": "passed",
+    "frontend_build": "passed",
+    "clean_wheel": {
+      "version": "0.13.0",
+      "built_from_sdist_without_generated_web": true,
+      "node_build_required": false,
+      "evaluation_preflight_trials": 18,
+      "preflight_created_jobs": 0,
+      "preflight_created_evaluations": 0,
+      "bundled_gui": true,
+      "new_scene_previews": true,
+      "optional_model_or_simulator_imports": false,
+      "browser_checks": 12
+    }
+  },
+  "ui_sha256": "d7dc84d1c650f0be657858cd340e464bd924406499f553d42a1f51802db0f3f9"
+}

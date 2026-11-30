@@ -35,7 +35,7 @@ and reaches its task goal; replay needs no simulator or GPU. The robot scene
 stays visible on the right, with settings on the left and the workflow graph
 in the center.
 
-Open **Robots & assets** to browse **12 robot types, 32 scenes and 26 asset
+Open **Robots & assets** to browse **12 robot types, 34 scenes and 26 asset
 groups**. Each scene and the robot panel has **Choose compatible template**:
 select a recommended learned policy where supported, or a motion/data starter
 that keeps the chosen environment. The library includes industrial arms, Baxter,
@@ -116,6 +116,12 @@ Anthropic/Claude planner. Configure provider keys in **Settings → Connections*
 keys stay outside workflow exports. Camera sharing is an explicit node setting.
 The planner generates a budgeted instruction sequence, and the connected policy
 performs the control loop. Plan transitions do not assert subtask success.
+
+Use **Runs → Compare policy runs → Configure evaluation** to test selected
+policies across environments and seeds with a common 400-step default budget.
+Validate every pairing before starting, inspect per-case logs and recordings,
+and resume unfinished suites. Custom policies can use saved workflow graphs.
+[Evaluation suite guide](docs/evaluation-suites.md).
 
 Use **Runs → Compare policy runs** to compare fresh attempts under declared
 task, goal, seed and step-budget conditions. Reports retain errors, unknown
@@ -259,6 +265,7 @@ Existing workbench workspaces, recordings and downloaded model caches are preser
 - [Robots, scenes and asset library](docs/simulation-library.md)
 - [Custom environments and headless workflows](docs/custom-environments.md)
 - [Goals and policy language](docs/goal-nodes.md)
+- [Repeatable evaluation suites](docs/evaluation-suites.md)
 - [Models, planners and comparison](docs/model-workflows.md)
 - [Local VLA models and robot conversion](docs/vla-playground.md)
 - [Policy integration and datasets](docs/platform.md)

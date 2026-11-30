@@ -134,9 +134,11 @@ def validate_graph(value):
             if not isinstance(value, str) or not value.strip() or len(value) > 1000:
                 raise ValueError("Enter a goal of 1–1000 characters")
         elif kind == "model":
-            from .models import recipe
+            from .models import recipe, validate_local_checkpoint
 
-            recipe(params)
+            item = recipe(params)
+            if item.get("local_path"):
+                validate_local_checkpoint(item)
             if params.get("device", "cuda") not in ("cuda", "cpu"):
                 raise ValueError("Select CPU or CUDA for model inference")
         elif kind == "adapter":

@@ -382,12 +382,15 @@ function Editor() {
     let live = true;
     const key = RUN_STORAGE + catalog.workspace;
     try {
-      if (openedTemplate.current) {
+      const requestedJob = new URL(window.location.href).searchParams.get(
+        "job",
+      );
+      if (openedTemplate.current && !requestedJob) {
         localStorage.removeItem(key);
         runRestored.current = true;
         return;
       }
-      const identity = localStorage.getItem(key);
+      const identity = requestedJob ?? localStorage.getItem(key);
       if (!identity) {
         runRestored.current = true;
         return;
@@ -395,12 +398,17 @@ function Editor() {
       api<Job>(`/jobs/${encodeURIComponent(identity)}`)
         .then((value) => {
           if (live) {
+            if (requestedJob) loadGraph(value.graph, catalog);
             setJob(value);
             setShowLog(ACTIVE.includes(value.status));
           }
         })
-        .catch(() => {
-          if (live) localStorage.removeItem(key);
+        .catch((error) => {
+          if (live) {
+            localStorage.removeItem(key);
+            if (requestedJob)
+              setError(`Could not open requested run: ${error.message}`);
+          }
         })
         .finally(() => {
           if (live) runRestored.current = true;
@@ -411,7 +419,7 @@ function Editor() {
     return () => {
       live = false;
     };
-  }, [catalog]);
+  }, [catalog, loadGraph]);
 
   useEffect(() => {
     if (!catalog || !runRestored.current) return;

@@ -3,6 +3,7 @@
 import copy
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -35,6 +36,10 @@ RUNTIMES = {
 
 
 class Cancelled(Exception):
+    pass
+
+
+class QueueFull(ValueError):
     pass
 
 
@@ -117,8 +122,12 @@ class JobManager:
                 raise KeyError("Run not found")
             return copy.deepcopy(self.jobs[identity])
 
-    def submit(self, graph):
+    def submit(self, graph, *, identity=None):
         graph, order = validate_graph(graph)
+        if identity is not None and (
+            not isinstance(identity, str) or not re.fullmatch(r"[0-9a-f]{32}", identity)
+        ):
+            raise ValueError("Job identity must be a lowercase UUID hex string")
         from .connections import Connections
 
         connections = Connections(self.root.parent / "settings/connections.json")
@@ -136,9 +145,13 @@ class JobManager:
         with self.lock:
             if self.closed:
                 raise RuntimeError("Workbench is shutting down")
+            if identity in self.jobs:
+                if self.jobs[identity]["graph"] != graph:
+                    raise ValueError("Job identity already belongs to another workflow")
+                return copy.deepcopy(self.jobs[identity])
             if sum(job["status"] in ACTIVE for job in self.jobs.values()) >= 8:
-                raise ValueError("Eight workflows are queued; wait for one to finish")
-            identity = uuid.uuid4().hex
+                raise QueueFull("Eight workflows are queued; wait for one to finish")
+            identity = identity or uuid.uuid4().hex
             job = dict(
                 id=identity,
                 name=graph["name"],
@@ -533,7 +546,7 @@ class JobManager:
             return {
                 "policy": dict(
                     kind="openvla" if model["recipe"]["runtime"] == "openvla" else "recipe",
-                    recipe=model["recipe"]["id"],
+                    recipe=model["recipe"].get("base_recipe", model["recipe"]["id"]),
                     experimental_transfer=bool(params.get("experimental_transfer")),
                     runtime=model.get("runtime", model["recipe"]["runtime"]),
                     checkpoint=model["checkpoint"],
@@ -641,6 +654,8 @@ class JobManager:
                 ]
                 if policy.get("experimental_transfer"):
                     command += ["--experimental-transfer"]
+                if policy.get("revision"):
+                    command += ["--revision", policy["revision"]]
             elif policy["kind"] == "process":
                 command += ["--policy-command", *policy["command"]]
             elif policy["kind"] == "openvla":

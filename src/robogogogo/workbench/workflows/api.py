@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ...app_info import register_app_info
+from .evaluations import EvaluationManager, plan_evaluation
 from .graph import NODES, SCHEMA, presets, templates, validate_graph
 from .jobs import JobManager
 from .models import RECIPES
@@ -19,9 +20,11 @@ def create_app(*, workspace, checkout=None, static=None):
     @asynccontextmanager
     async def lifespan(app):
         app.state.jobs = JobManager(workspace, checkout=checkout)
+        app.state.evaluations = EvaluationManager(app.state.jobs)
         try:
             yield
         finally:
+            app.state.evaluations.close()
             app.state.jobs.close()
 
     app = FastAPI(title="RoboGoGoGo workflows", lifespan=lifespan)
@@ -54,6 +57,43 @@ def create_app(*, workspace, checkout=None, static=None):
 
     def manager(request):
         return request.app.state.jobs
+
+    @app.post("/api/workbench/evaluations/validate")
+    async def validate_evaluation(request: Request):
+        try:
+            plan = plan_evaluation(await request.json())
+            return dict(valid=True, **plan)
+        except (ValueError, TypeError, KeyError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.get("/api/workbench/evaluations")
+    def evaluations(request: Request):
+        return request.app.state.evaluations.list()
+
+    @app.post("/api/workbench/evaluations")
+    async def create_evaluation(request: Request):
+        try:
+            return request.app.state.evaluations.submit(await request.json())
+        except (ValueError, TypeError, KeyError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.get("/api/workbench/evaluations/{identity}")
+    def evaluation(identity: str, request: Request):
+        try:
+            return request.app.state.evaluations.get(identity)
+        except KeyError:
+            raise HTTPException(404, "Evaluation not found") from None
+
+    @app.post("/api/workbench/evaluations/{identity}/{action}")
+    def evaluation_action(identity: str, action: str, request: Request):
+        if action not in ("cancel", "resume"):
+            raise HTTPException(404, "Unknown evaluation action")
+        try:
+            return getattr(request.app.state.evaluations, action)(identity)
+        except KeyError:
+            raise HTTPException(404, "Evaluation not found") from None
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
 
     @app.get("/api/workbench/catalog")
     async def catalog():

@@ -1,0 +1,130 @@
+{
+  "schema": "robogogogo-evaluation-v1",
+  "name": "LIBERO Spatial integration coverage",
+  "seeds": [
+    0,
+    1
+  ],
+  "steps": 400,
+  "environments": [
+    {
+      "id": "spatial-0",
+      "parameters": {
+        "config": {
+          "backend": "libero",
+          "task": "libero_spatial/0",
+          "instruction": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "robots": [
+            "Panda"
+          ],
+          "control_hz": 20,
+          "max_steps": 400,
+          "cameras": [
+            "agentview",
+            "robot0_eye_in_hand"
+          ],
+          "camera_size": [
+            256,
+            256
+          ],
+          "kwargs": {
+            "settle_steps": 10,
+            "settle_action": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -1
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "spatial-1",
+      "parameters": {
+        "config": {
+          "backend": "libero",
+          "task": "libero_spatial/1",
+          "instruction": "pick up the black bowl next to the ramekin and place it on the plate",
+          "robots": [
+            "Panda"
+          ],
+          "control_hz": 20,
+          "max_steps": 400,
+          "cameras": [
+            "agentview",
+            "robot0_eye_in_hand"
+          ],
+          "camera_size": [
+            256,
+            256
+          ],
+          "kwargs": {
+            "settle_steps": 10,
+            "settle_action": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -1
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "spatial-2",
+      "parameters": {
+        "config": {
+          "backend": "libero",
+          "task": "libero_spatial/2",
+          "instruction": "pick up the black bowl from table center and place it on the plate",
+          "robots": [
+            "Panda"
+          ],
+          "control_hz": 20,
+          "max_steps": 400,
+          "cameras": [
+            "agentview",
+            "robot0_eye_in_hand"
+          ],
+          "camera_size": [
+            256,
+            256
+          ],
+          "kwargs": {
+            "settle_steps": 10,
+            "settle_action": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -1
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "policies": [
+    {
+      "id": "smolvla",
+      "template": "smolvla-libero"
+    },
+    {
+      "id": "pi05",
+      "template": "pi05-libero"
+    },
+    {
+      "id": "openvla",
+      "template": "vla"
+    }
+  ]
+}

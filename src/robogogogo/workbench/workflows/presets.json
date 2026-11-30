@@ -1020,5 +1020,65 @@
         "success_key": "success"
       }
     }
+  },
+  {
+    "id": "libero-spatial-1",
+    "name": "LIBERO Spatial \u00b7 task 1",
+    "description": "Native LIBERO Spatial task with benchmark initial states and its own task instruction; supports the declared LIBERO policy adapters.",
+    "config": {
+      "backend": "libero",
+      "task": "libero_spatial/1",
+      "instruction": "pick up the black bowl next to the ramekin and place it on the plate",
+      "robots": [
+        "Panda"
+      ],
+      "cameras": [
+        "agentview",
+        "robot0_eye_in_hand"
+      ],
+      "kwargs": {},
+      "control_hz": 20,
+      "max_steps": 400,
+      "camera_size": [
+        128,
+        128
+      ]
+    },
+    "category": "Language tasks",
+    "assets": [
+      "bowls",
+      "tableware"
+    ],
+    "requirements": "MuJoCo graphics"
+  },
+  {
+    "id": "libero-spatial-2",
+    "name": "LIBERO Spatial \u00b7 task 2",
+    "description": "Native LIBERO Spatial task with benchmark initial states and its own task instruction; supports the declared LIBERO policy adapters.",
+    "config": {
+      "backend": "libero",
+      "task": "libero_spatial/2",
+      "instruction": "pick up the black bowl from table center and place it on the plate",
+      "robots": [
+        "Panda"
+      ],
+      "cameras": [
+        "agentview",
+        "robot0_eye_in_hand"
+      ],
+      "kwargs": {},
+      "control_hz": 20,
+      "max_steps": 400,
+      "camera_size": [
+        128,
+        128
+      ]
+    },
+    "category": "Language tasks",
+    "assets": [
+      "bowls",
+      "tableware"
+    ],
+    "requirements": "MuJoCo graphics"
   }
 ]

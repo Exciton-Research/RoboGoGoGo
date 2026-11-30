@@ -428,6 +428,142 @@ try {
     "environment_import_updates_example_preserves_custom_goal_and_rejects_invalid_config",
   );
   await p.close();
+  p = await page();
+  let suite = null,
+    submitted = null,
+    resumes = 0;
+  const suiteId = "e".repeat(32),
+    caseId = "f".repeat(32);
+  await p.route("**/api/workbench/jobs", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await p.route("**/api/workbench/evaluations", (route) => {
+    if (route.request().method() === "POST") {
+      submitted = route.request().postDataJSON();
+      suite = {
+        id: suiteId,
+        name: "UI coverage fixture",
+        status: "running",
+        completed_cases: 0,
+        expected_trials: 4,
+        specification: submitted,
+        results: [],
+        cells: [],
+      };
+      return route.fulfill({ json: suite });
+    }
+    return route.fulfill({ json: suite ? [suite] : [] });
+  });
+  await p.route(`**/api/workbench/evaluations/${suiteId}/resume`, (route) => {
+    resumes++;
+    suite.status = "running";
+    return route.fulfill({ json: suite });
+  });
+  await p.goto(base + "/compare/");
+  const panel = p.getByRole("region", {
+    name: "Evaluation suites",
+    exact: true,
+  });
+  await panel.getByText("Configure evaluation", { exact: true }).click();
+  await panel
+    .getByLabel("Evaluation environments", { exact: true })
+    .selectOption(["libero-spatial"]);
+  await panel
+    .getByRole("checkbox", { name: "π0.5 · LIBERO", exact: true })
+    .check();
+  await panel
+    .getByRole("button", { name: "Validate evaluation", exact: true })
+    .click();
+  await panel.getByText(/Ready: 2 policy.*4 scheduled trials/).waitFor();
+  await panel
+    .getByRole("button", { name: "Run evaluation", exact: true })
+    .click();
+  await panel
+    .getByRole("button", { name: "Cancel evaluation", exact: true })
+    .waitFor();
+  assert.deepEqual(submitted.seeds, [0, 1]);
+  assert.equal(submitted.steps, 400);
+  suite = {
+    ...suite,
+    status: "completed",
+    completed_cases: 2,
+    results: [
+      {
+        policy: "smolvla-libero",
+        expected_trials: 2,
+        known_outcomes: 2,
+        native_successes: 1,
+        native_success_rate: 0.5,
+        errors: 0,
+        workflow_errors: 0,
+      },
+      {
+        policy: "pi05-libero",
+        expected_trials: 2,
+        known_outcomes: 0,
+        native_successes: 0,
+        native_success_rate: null,
+        errors: 2,
+        workflow_errors: 1,
+      },
+    ],
+    cells: [
+      {
+        policy: "smolvla-libero",
+        environment: "spatial-0",
+        status: "succeeded",
+        job: caseId,
+        trials: [
+          { seed: 0, steps: 86, success: true },
+          { seed: 1, steps: 400, success: false },
+        ],
+      },
+      {
+        policy: "pi05-libero",
+        environment: "spatial-0",
+        status: "failed",
+        error: "CUDA out of memory",
+        diagnostic: {
+          category: "gpu_memory",
+          hint: "GPU memory was exhausted.",
+        },
+        trials: [
+          { seed: 0, steps: 0, success: null, error: "CUDA out of memory" },
+          { seed: 1, steps: 0, success: null, error: "CUDA out of memory" },
+        ],
+      },
+    ],
+  };
+  await panel
+    .getByRole("button", { name: "Refresh evaluations", exact: true })
+    .click();
+  await panel
+    .getByRole("region", { name: "Evaluation coverage results", exact: true })
+    .getByText("Unknown", { exact: true })
+    .waitFor();
+  await panel
+    .locator("summary")
+    .filter({ hasText: "smolvla-libero · spatial-0" })
+    .click();
+  await panel.getByText("Not reached", { exact: true }).waitFor();
+  await panel
+    .locator("summary")
+    .filter({ hasText: "pi05-libero · spatial-0" })
+    .click();
+  await panel.getByText("GPU memory was exhausted.", { exact: true }).waitFor();
+  checks.push(
+    "evaluation_preserves_scheduled_coverage_and_separates_native_failure_from_execution_error",
+  );
+  suite.status = "interrupted";
+  await panel
+    .getByRole("button", { name: "Refresh evaluations", exact: true })
+    .click();
+  await panel
+    .getByRole("button", { name: "Resume unfinished cases", exact: true })
+    .click();
+  await expectEventually(async () => resumes === 1);
+  checks.push("interrupted_evaluation_can_resume_from_the_gui");
+  await p.close();
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ checks, page_errors: errors }, null, 2));
 } finally {

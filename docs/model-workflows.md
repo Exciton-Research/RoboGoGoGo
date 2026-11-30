@@ -30,11 +30,29 @@ and Transformers 5.22.2 in a separate runtime. SmolVLA's backbone is also pinned
 with a recorded SHA-256 checksum. It does not need gated model weights for that
 tokenizer. Interactive π0.5 inference uses eager execution to avoid compiler warm-up.
 
-Fresh integration checks on the RTX A6000 completed LIBERO Spatial task 0,
-seed 0, with a 220-step budget: OpenVLA in 86 steps, SmolVLA in 78, and π0.5
-in 75. These single trials establish working adapters, not comparative performance
-or generalization. The opt-in SmolVLA robosuite transfer ran all 220 steps without
-an execution error but did not complete the lifting task.
+Fresh 0.13 integration checks on the RTX A6000 covered LIBERO Spatial tasks
+0, 1 and 2, each with seeds 0 and 1 and a 400-step budget:
+
+| Checkpoint family | Native task checks reached | Execution errors |
+|---|---:|---:|
+| OpenVLA | 5/6 | 0 |
+| SmolVLA | 5/6 | 0 |
+| π0.5 | 6/6 | 0 |
+
+All six task/seed groups started with identical native agent-camera pixels across
+the three policies. Native initial-state indices matched the selected seeds, and
+all policy instructions matched the native task check. OpenVLA needed 341 steps
+on task 0, seed 1; a short budget would have missed this completion. Its task 2,
+seed 0 trial and SmolVLA's task 1, seed 1 trial reached 400 steps without native
+success. These were task outcomes, not execution errors.
+
+These 18 trials establish working adapters on three closely related tabletop
+tasks, not a reliable model ranking or generalization to other robots or arbitrary
+goals. GPU contention differed during the checks, so their timing is not a speed
+comparison. The [validation record](validation/workbench-0.13.json) retains the
+case outcomes and source hashes. Raw recordings and model caches remain local.
+The earlier opt-in SmolVLA robosuite transfer completed its 220-step software
+check but did not solve the lifting task; it was not repeated in this matrix.
 
 CUDA inference was exercised on Linux. CPU selection uses a separate local
 runtime; CPU/macOS learned-policy inference has not been validated in this release.
@@ -91,6 +109,14 @@ default; enabling it sends up to two connected simulator frames. This choice is
 shown in node settings. Cancellation terminates the planner process just like
 other workflow processes. Generated plans and token usage are available as local
 run artifacts; provider billing remains authoritative for monetary costs.
+
+## Repeated evaluation suites
+
+Use **Runs → Compare policy runs → Configure evaluation** to schedule a common
+task, seed and step-budget matrix across model recipes, baselines or saved custom
+policy workflows. Each case retains its graph, trial outcomes and provenance.
+Interrupted evaluations can resume without repeating finished cases.
+[Evaluation suite guide](evaluation-suites.md).
 
 ## Compare fresh policy runs
 

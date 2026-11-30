@@ -78,6 +78,18 @@ RECIPES.extend(
 )
 
 
+for _item in RECIPES:
+    _successes = {"openvla-libero-spatial": 5, "smolvla-libero": 5, "pi05-libero": 6}.get(
+        _item["id"]
+    )
+    if _successes is not None:
+        _item["validation"] = (
+            "Fresh integration checks: LIBERO Spatial tasks 0–2, seeds 0 and 1, "
+            f"400-step budget; {_successes}/6 native task checks reached, no execution errors. "
+            "Small software validation, not a benchmark ranking."
+        )
+
+
 def model_config(config, item, *, experimental_transfer=False):
     """Make recipe preprocessing explicit without changing the requested task/goal."""
     from dataclasses import replace
@@ -105,6 +117,7 @@ def recipe(parameters):
             "Choose a supported model recipe; arbitrary model IDs require a compatible adapter"
         )
     item = dict(values[identity])
+    item["base_recipe"] = identity
     custom = parameters.get("repository")
     if custom:
         if not isinstance(custom, str) or not re.fullmatch(
@@ -120,6 +133,8 @@ def recipe(parameters):
             id="custom-checkpoint-" + hashlib.sha256(custom.encode()).hexdigest()[:12],
             name="Custom compatible checkpoint",
             curated=False,
+            status="unverified",
+            validation="Custom checkpoint; no native task validation is claimed for these weights.",
             license=None,
             url=f"https://huggingface.co/{custom}",
         )
@@ -132,6 +147,8 @@ def recipe(parameters):
             revision=None,
             repository=None,
             curated=False,
+            status="unverified",
+            validation="Local checkpoint; no native task validation is claimed for these weights.",
             name="Local compatible checkpoint",
             license=None,
             url=None,
@@ -182,13 +199,41 @@ def validate_pair(item, config):
         )
 
 
+def validate_local_checkpoint(item):
+    """Check local files on the execution host before starting simulator setup."""
+    folder = Path(item["local_path"]).expanduser().resolve()
+    if not (folder / "config.json").is_file():
+        raise ValueError(
+            "Select the local checkpoint snapshot directory containing config.json, not its parent cache directory"
+        )
+    config = json.loads((folder / "config.json").read_text())
+    if not isinstance(config, dict):
+        raise ValueError("Checkpoint config.json must contain an object")
+    if item.get("architecture", "openvla") == "openvla":
+        if config.get("model_type") != "openvla" or item["suite"] not in config.get(
+            "norm_stats", {}
+        ):
+            raise ValueError(
+                "Local checkpoint must be OpenVLA with the selected suite's action statistics"
+            )
+        if not any(folder.glob("*.safetensors")):
+            raise ValueError("Local checkpoint is missing safetensors weights")
+    else:
+        if config.get("type") != item["architecture"]:
+            raise ValueError("Local checkpoint architecture differs from the selected recipe")
+        for name in ("model.safetensors", "policy_preprocessor.json", "policy_postprocessor.json"):
+            if not (folder / name).is_file():
+                raise ValueError(f"Local checkpoint is missing {name}")
+    return folder
+
+
 def download(item, directory):
     """Safe tensor weights only. User checkpoint repositories never supply runtime code."""
     from huggingface_hub import hf_hub_download, snapshot_download
 
     if item.get("architecture", "openvla") != "openvla":
         if item.get("local_path"):
-            folder = Path(item["local_path"]).expanduser().resolve()
+            folder = validate_local_checkpoint(item)
         else:
             folder = Path(
                 snapshot_download(
@@ -221,7 +266,7 @@ def download(item, directory):
             tokenizer_path(folder)
         return folder
     if item.get("local_path"):
-        folder = Path(item["local_path"]).expanduser().resolve()
+        folder = validate_local_checkpoint(item)
         if not folder.is_dir():
             raise ValueError("Local OpenVLA checkpoint directory does not exist")
     else:

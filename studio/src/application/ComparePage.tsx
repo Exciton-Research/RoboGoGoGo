@@ -6,6 +6,7 @@ import { useResource } from "./useResource";
 import type { Job } from "../workbench/types";
 import styles from "./application.module.css";
 import local from "./catalog.module.css";
+import EvaluationPanel from "./EvaluationPanel";
 
 type Result = {
   url: string;
@@ -78,6 +79,7 @@ export default function ComparePage() {
           Back to Runs
         </a>
       </section>
+      <EvaluationPanel jobs={data ?? []} />
       {loading && <p role="status">Loading simulation runs…</p>}
       {loadError && <p role="alert">{loadError}</p>}
       <button

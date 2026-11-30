@@ -15,6 +15,16 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("backends", help="List built-in and installed environment plugins")
+    evaluate = commands.add_parser(
+        "evaluate", help="Run or resume a task × policy × seed evaluation"
+    )
+    evaluate.add_argument("specification", type=Path)
+    evaluate.add_argument("--workspace", type=Path, default=Path("runs/workbench/evaluation"))
+    evaluate.add_argument("--server", help="Use an existing workbench and its job history")
+    evaluate.add_argument("--resume", help="Resume a cancelled or interrupted evaluation ID")
+    evaluate.add_argument(
+        "--check", action="store_true", help="Validate all pairings without setup or execution"
+    )
     catalog = commands.add_parser(
         "catalog", help="List an installed backend's native tasks and robots"
     )
@@ -94,7 +104,27 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
     try:
-        if args.command == "workflow":
+        if args.command == "evaluate":
+            from .evaluation_run import run_evaluation
+
+            result = run_evaluation(
+                json.loads(args.specification.read_text()),
+                workspace=args.workspace,
+                server=args.server,
+                resume=args.resume,
+                check=args.check,
+            )
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return (
+                0
+                if args.check
+                or (
+                    result["status"] == "completed"
+                    and not any(c["status"] != "succeeded" for c in result["cells"])
+                )
+                else 1
+            )
+        elif args.command == "workflow":
             from .workflow_run import run_workflow
 
             result = run_workflow(

@@ -37,7 +37,9 @@ def decode_observation(request, torch):
 
 
 class RecipePolicy:
-    def __init__(self, checkpoint, recipe_id, *, device="cuda", experimental_transfer=False):
+    def __init__(
+        self, checkpoint, recipe_id, *, device="cuda", experimental_transfer=False, revision=None
+    ):
         from importlib import metadata
 
         import torch
@@ -50,6 +52,11 @@ class RecipePolicy:
             "experimental_transfer": experimental_transfer,
         }
         self.checkpoint = Path(checkpoint)
+        print(
+            f"[policy] Reading {self.item['family']} checkpoint configuration",
+            file=sys.stderr,
+            flush=True,
+        )
         self.config = PreTrainedConfig.from_pretrained(checkpoint)
         if self.config.type != self.item["architecture"]:
             raise ValueError("Checkpoint and selected policy family differ")
@@ -68,10 +75,16 @@ class RecipePolicy:
             self.config.compile_model = (
                 False  # Interactive startup; no compiler warm-up before the first action.
             )
+        print(
+            f"[policy] Loading {self.item['family']} weights for {device}",
+            file=sys.stderr,
+            flush=True,
+        )
         self.policy = get_policy_class(self.config.type).from_pretrained(
             checkpoint, config=self.config
         )
         self.policy.to(device).eval()
+        print("[policy] Preparing saved observation/action processors", file=sys.stderr, flush=True)
         overrides = {"device_processor": {"device": device}}
         if backbone:
             overrides["tokenizer_processor"] = {"tokenizer_name": backbone}
@@ -90,7 +103,10 @@ class RecipePolicy:
             "training_domain": "LIBERO",
             "recipe": recipe_id,
             "checkpoint": str(checkpoint),
-            "revision": self.item["revision"],
+            "revision": revision,
+            "checkpoint_source": "pinned Hugging Face snapshot"
+            if revision
+            else "local files; not a verified Hub revision",
             "uses_instruction": True,
             "action_chunk_steps": self.config.n_action_steps,
             "torch_compile": bool(getattr(self.config, "compile_model", False)),
@@ -107,6 +123,11 @@ class RecipePolicy:
             self.metadata["tokenizer"] = {"url": TOKENIZER_URL, "sha256": TOKENIZER_SHA256}
         self.instruction = None
         self.ready = False
+        print(
+            "[policy] Model loaded; waiting for environment contract validation",
+            file=sys.stderr,
+            flush=True,
+        )
 
     def reset(self, environment, seed=0):
         spec = EnvironmentSpec.from_dict(environment)
@@ -164,6 +185,9 @@ def main():
     parser.add_argument("--recipe", required=True)
     parser.add_argument("--experimental-transfer", action="store_true")
     parser.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
+    parser.add_argument(
+        "--revision", help="Resolved checkpoint revision supplied by the model loader"
+    )
     args = parser.parse_args()
     original = sys.stdout
     with contextlib.redirect_stdout(sys.stderr):
@@ -172,6 +196,7 @@ def main():
             args.recipe,
             device=args.device,
             experimental_transfer=args.experimental_transfer,
+            revision=args.revision,
         )
     for line in sys.stdin:
         request = {}
