@@ -32,6 +32,7 @@ export type Preset = {
   category: string;
   assets: string[];
   requirements: string;
+  compatible_policy_recipes?: string[];
   config: Parameters;
 };
 export type Catalog = {
@@ -62,6 +63,8 @@ export type Catalog = {
     suite: string;
     environment_label?: string;
     default_device?: string;
+    language_conditioned?: boolean;
+    published_step_budget?: number;
     status: string;
     validation: string;
     description: string;

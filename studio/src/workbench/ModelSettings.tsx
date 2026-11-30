@@ -13,6 +13,9 @@ export default function ModelSettings({
   const model = catalog.models.find(
     (item) => item.id === (p.recipe ?? "openvla-libero-spatial"),
   );
+  const fixedCheckpoint =
+    model?.architecture === "ufactory-ddpg" ||
+    model?.architecture === "diffusion-toolhang-transformer";
   return (
     <>
       <label className={styles.field}>
@@ -53,7 +56,7 @@ export default function ModelSettings({
         representation on connected environment nodes. The selected task and
         robot remain your choices.
       </p>
-      {model?.architecture !== "ufactory-ddpg" && (
+      {!fixedCheckpoint && (
         <>
           <label className={styles.field}>
             Your compatible Hugging Face checkpoint (optional)
@@ -88,13 +91,9 @@ export default function ModelSettings({
           value={String(p.device ?? model?.default_device ?? "cuda")}
           onChange={(e) => update({ device: e.target.value })}
         >
-          {model?.architecture !== "ufactory-ddpg" && (
-            <option value="cuda">CUDA GPU</option>
-          )}
+          {!fixedCheckpoint && <option value="cuda">CUDA GPU</option>}
           <option value="cpu">
-            {model?.architecture === "ufactory-ddpg"
-              ? "CPU"
-              : "CPU (slow; large memory requirement)"}
+            {fixedCheckpoint ? "CPU" : "CPU (slow; large memory requirement)"}
           </option>
         </select>
       </label>

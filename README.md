@@ -11,6 +11,11 @@ and prepares fresh comparisons for updated checkpoints. A CPU-only **DDPG · xAr
 Reach** workflow provides a tested second robot pairing with an explicit numeric
 goal; it does not interpret language. [Policy and data loop guide](docs/policy-data-loop.md).
 
+A trained **Diffusion Policy · ToolHang** example assembles and hangs the tool with
+its pinned Panda environment. It uses full simulator state and does not interpret
+language. The Sawyer ToolHang scene still requires your own task policy.
+[Run the trained assembly example](docs/trained-toolhang.md).
+
 For installation problems, open **Settings → Installation and runtime checks** or
 run `robogogogo doctor --self-test`. The report separates core installation health,
 optional runtime readiness and fresh simulation. [Support boundaries and repair](docs/support-policy.md).
@@ -23,7 +28,7 @@ Install directly from this repository:
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git@v0.15.1'
+pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git@v0.16.0'
 robogogogo
 ```
 
@@ -45,7 +50,7 @@ and reaches its task goal; replay needs no simulator or GPU. The robot scene
 stays visible on the right, with settings on the left and the workflow graph
 in the center.
 
-Open **Robots & assets** to browse **13 robot variants, 35 scenes and 27 asset
+Open **Robots & assets** to browse **13 robot variants, 36 scenes and 27 asset
 groups**. Each scene and the robot panel has **Choose compatible template**:
 select a recommended learned policy where supported, or a motion/data starter
 that keeps the chosen environment. The library includes industrial arms, Baxter,
@@ -62,7 +67,7 @@ and the adapter node for its observation/action conversion. The supplied adapter
 supports LIBERO Spatial; other models use a matching Python or LeRobot bridge.
 [Robot scene and local VLA guide](docs/vla-playground.md).
 
-**Test a robot policy** covers other robot presets and your own policies.
+**Check robot motion or connect your policy** covers other robot presets and your own policies.
 It starts with a **Motion check**: smooth native controls that make robot
 movement visible. This is a scripted simulation check and ignores the goal.
 The robot panel always identifies the selected control. **Zero actions** sends

@@ -9,6 +9,7 @@ from importlib import metadata
 from pathlib import Path
 
 RUNTIMES = {
+    "diffusion-toolhang": ("runs/workbench/.venv-diffusion-toolhang", "diffusion-policy"),
     "ufactory": ("runs/workbench/.venv-ufactory", "panda-gym"),
     "robosuite": (".venv-workbench", "robosuite"),
     "gymnasium": (".venv-workbench", "gymnasium"),
@@ -23,6 +24,14 @@ RUNTIMES = {
 }
 RECEIPT = "robogogogo-runtime.json"
 PROBE_MODULES = {
+    "diffusion-toolhang": [
+        "numpy",
+        "mujoco",
+        "robosuite",
+        "torch",
+        "diffusers",
+        "diffusion_policy.policy.diffusion_transformer_lowdim_policy",
+    ],
     "ufactory": ["gymnasium", "pybullet", "panda_gym", "torch"],
     "robosuite": ["mujoco", "robosuite"],
     "gymnasium": ["gymnasium", "mujoco"],
@@ -185,7 +194,9 @@ def inspect_runtime(python, identity, *, deep=False):
             for key in ("completed_at", "python_version", "packages")
             if key in receipt
         }
-    if deep:
+    # The publisher's ordinary wheel can contain metadata without its namespace
+    # modules. A manual installation must prove those imports before use.
+    if deep or (identity == "diffusion-toolhang" and receipt is None):
         value["imports"] = probe_imports(python, PROBE_MODULES[identity])
         if not value["imports"]["ok"]:
             value.update(

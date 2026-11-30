@@ -20,3 +20,5 @@ The main application is `robogogogo`. Earlier standalone Panda and Mobile Duo
 apps have been removed. Historical reports under `validation/` describe the
 versions they tested. Numerical physics and hardware libraries remain in the
 repository for reuse; those libraries do not supply separate application pages.
+
+- [Trained ToolHang policy](trained-toolhang.md): native assembly example, full-state input and its exact robot/controller contract.

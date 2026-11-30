@@ -50,3 +50,22 @@ def test_zero_baseline_remains_explicit_and_still_sends_zero():
         controller.act(observation(contract, 0), instruction="Move!"), [0, 0, 0]
     )
     assert controller.metadata == {"family": "zero-baseline", "uses_instruction": False}
+
+
+def test_absolute_eef_motion_is_anchored_at_the_observed_pose():
+    contract = replace(
+        spec(7, cameras=False),
+        state_names=("x", "y", "z", "qx", "qy", "qz", "qw", "finger"),
+        action_low=(-2, -2, -2, -np.pi, -np.pi, -np.pi, -1),
+        action_high=(2, 2, 2, np.pi, np.pi, np.pi, 1),
+        action_semantics={
+            "representation": "absolute_eef_world_pose",
+            "reference_pose": {"position": ["x", "y", "z"], "quaternion": ["qx", "qy", "qz", "qw"]},
+        },
+    )
+    initial = observation(contract, 0)
+    initial.state[:] = [0.3, -0.2, 0.9, 0, 0, 0, 1, 0]
+    control = make_policy("motion", contract, seed=0)
+    action = control.act(initial, instruction="An ignored goal.")
+    assert np.linalg.norm(action[:3] - initial.state[:3]) < 0.02
+    assert np.max(np.abs(action[3:6])) < 0.05

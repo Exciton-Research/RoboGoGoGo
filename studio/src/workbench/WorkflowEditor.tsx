@@ -58,7 +58,12 @@ import EnvironmentTemplates from "./EnvironmentTemplates";
 import { api } from "./client";
 import { templateSections } from "./templates";
 import { taskGoal, withDefaultGoal } from "./goals";
-import { controlSummary, openVlaWorkflow } from "./controls";
+import {
+  controlSummary,
+  openVlaWorkflow,
+  workflowRunMode,
+  modelBudgetAdvice,
+} from "./controls";
 import type {
   Artifact,
   Catalog,
@@ -578,6 +583,8 @@ function Editor() {
   const selectNode = nodes.find((n) => n.id === selected);
   const selectedRun = selected ? job?.nodes[selected] : null;
   const active = busy || !!(job && ACTIVE.includes(job.status));
+  const runMode = workflowRunMode(graph);
+  const budgetAdvice = catalog ? modelBudgetAdvice(graph, catalog) : [];
   const artifacts = job
     ? Object.values(job.nodes).flatMap((value) => value.artifacts)
     : [];
@@ -1101,6 +1108,7 @@ function Editor() {
       if (
         name === previousScene?.name + " workflow" ||
         name === "Test a robot policy" ||
+        name === "Check robot motion or connect your policy" ||
         name === "YCB object placement workflow"
       )
         setName(workflowName);
@@ -1581,7 +1589,7 @@ function Editor() {
                 onClick={() => void run()}
               >
                 <Play size={15} fill="currentColor" />
-                {active ? "Running…" : "Run workflow"}
+                {active ? "Running…" : runMode.runLabel}
               </button>
             </div>
           </div>
@@ -1627,6 +1635,69 @@ function Editor() {
                 <X size={15} />
               </button>
             </div>
+          )}
+          {runMode.hasBaseline && (
+            <section className={styles.runScope} aria-label="Run purpose">
+              <div>
+                <strong>
+                  {runMode.baselineOnly
+                    ? "Movement and recording check"
+                    : "This workflow includes baseline controls"}
+                </strong>
+                <p>
+                  {runMode.baselineOnly
+                    ? "No task-solving policy is connected. These controls test movement and recording and ignore your goal."
+                    : "Motion, random and zero controllers ignore goal text. Inspect each simulation's connected policy."}
+                </p>
+              </div>
+              <a href="/models/">
+                Choose a trained policy and its supported environment
+              </a>
+            </section>
+          )}
+          {!!budgetAdvice.length && (
+            <section
+              className={styles.runScope}
+              aria-label="Policy evaluation budget"
+            >
+              <div>
+                <strong>{budgetAdvice[0].name} evaluation budget</strong>
+                <p>
+                  Current cap: {budgetAdvice[0].current} steps. The publisher
+                  used {budgetAdvice[0].published}. Some initial states need
+                  more than 400 steps to finish assembly. The default remains
+                  400.
+                </p>
+              </div>
+              <button
+                disabled={active}
+                onClick={() => {
+                  remember();
+                  clearResult();
+                  setNodes((previous) =>
+                    previous.map((node) => {
+                      const advice = budgetAdvice.find(
+                        (value) => value.node === node.id,
+                      );
+                      return advice
+                        ? {
+                            ...node,
+                            data: {
+                              ...node.data,
+                              parameters: {
+                                ...node.data.parameters,
+                                steps: advice.published,
+                              },
+                            },
+                          }
+                        : node;
+                    }),
+                  );
+                }}
+              >
+                Use {budgetAdvice[0].published} steps
+              </button>
+            </section>
           )}
           <div className={styles.canvas} data-testid="workflow-canvas">
             <ReactFlow

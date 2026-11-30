@@ -13,6 +13,15 @@ const examples = [
     action: "Open recorded example",
   },
   {
+    id: "diffusion-toolhang",
+    title: "Run a trained assembly policy",
+    tag: "Live CPU policy · full simulator state",
+    image: "toolhang",
+    description:
+      "Use the published Diffusion Policy with its Panda ToolHang environment. This task-specific policy uses object poses and assembly flags; it does not interpret goal text. The 400-step starter uses a selected test seed; other starts can need the published 700-step budget.",
+    action: "Open ToolHang policy",
+  },
+  {
     id: "policy",
     title: "Check a robot's movement",
     tag: "Live simulation · scripted control",
@@ -59,7 +68,7 @@ export default function ExamplesPage() {
             <article className={styles.card} key={example.id}>
               <img
                 src={`/examples/${example.image}.jpg`}
-                alt={`${example.image === "openvla" ? "Panda in LIBERO Spatial" : example.image === "dual-arm" ? "Two arms in a native lifting scene" : "xArm6 in a native cube scene"}`}
+                alt={`${example.image === "toolhang" ? "Panda in the trained ToolHang environment" : example.image === "openvla" ? "Panda in LIBERO Spatial" : example.image === "dual-arm" ? "Two arms in a native lifting scene" : "xArm6 in a native cube scene"}`}
               />
               <div className={styles.cardContent}>
                 <span className={styles.tag}>{example.tag}</span>

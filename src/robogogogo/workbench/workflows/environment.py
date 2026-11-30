@@ -12,6 +12,7 @@ from pathlib import Path
 from ..runtime_status import PROBE_MODULES, probe_imports, read_receipt, write_receipt
 
 EXTRAS = {
+    "diffusion-toolhang": "diffusion-toolhang",
     "ufactory": "ufactory",
     "robosuite": "workbench",
     "gymnasium": "workbench",
@@ -40,6 +41,80 @@ def package_requirement(backend):
             url = f"{source['vcs_info']['vcs']}+{url}@{source['vcs_info']['commit_id']}"
         return f"robogogogo[{extra}] @ {url}"
     return f"robogogogo[{extra}]=={distribution.version}"
+
+
+def _install_diffusion_namespace(uv, python, cache):
+    """The pinned upstream setup.py omits namespace packages from regular wheels."""
+    from ..diffusion_toolhang import CODE_REVISION
+
+    source = cache / "vendor" / f"diffusion-policy-{CODE_REVISION}"
+    head = (
+        subprocess.run(
+            ["git", "-C", str(source), "rev-parse", "HEAD"], capture_output=True, text=True
+        )
+        if source.is_dir()
+        else None
+    )
+    if head is None or head.returncode:
+        source.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["git", "init", str(source)], check=True)
+        remote = subprocess.run(
+            ["git", "-C", str(source), "remote", "get-url", "origin"],
+            capture_output=True,
+            text=True,
+        )
+        if remote.returncode:
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(source),
+                    "remote",
+                    "add",
+                    "origin",
+                    "https://github.com/real-stanford/diffusion_policy.git",
+                ],
+                check=True,
+            )
+        elif remote.stdout.strip() != "https://github.com/real-stanford/diffusion_policy.git":
+            raise ValueError("Cached Diffusion Policy source remote changed")
+        for command in (
+            ["git", "-C", str(source), "fetch", "--depth", "1", "origin", CODE_REVISION],
+            ["git", "-C", str(source), "checkout", "--detach", "FETCH_HEAD"],
+        ):
+            subprocess.run(command, check=True)
+    revision = subprocess.check_output(
+        ["git", "-C", str(source), "rev-parse", "HEAD"], text=True
+    ).strip()
+    if revision != CODE_REVISION:
+        raise ValueError("Cached Diffusion Policy source revision changed")
+    original = subprocess.check_output(
+        ["git", "-C", str(source), "show", "HEAD:setup.py"], text=True
+    )
+    patched = original.replace("find_packages", "find_namespace_packages").replace(
+        "find_namespace_packages()", "find_namespace_packages(include=['diffusion_policy*'])"
+    )
+    setup = source / "setup.py"
+    if setup.read_text() not in (original, patched):
+        raise ValueError("Cached Diffusion Policy setup.py changed")
+    changed = subprocess.check_output(
+        ["git", "-C", str(source), "diff", "--name-only", "HEAD"], text=True
+    ).splitlines()
+    if any(name != "setup.py" for name in changed):
+        raise ValueError("Cached Diffusion Policy inference code changed")
+    setup.write_text(patched)
+    wheels = cache / "vendor-wheels" / CODE_REVISION
+    wheels.mkdir(parents=True, exist_ok=True)
+    print(
+        "[setup] Building the pinned Diffusion Policy source with namespace-package discovery",
+        flush=True,
+    )
+    subprocess.run([uv, "build", "--wheel", "--out-dir", str(wheels), str(source)], check=True)
+    wheel = next(wheels.glob("*.whl"))
+    subprocess.run(
+        [uv, "pip", "install", "--python", python, "--no-deps", "--reinstall", str(wheel)],
+        check=True,
+    )
 
 
 def _install(backend, directory):
@@ -82,7 +157,7 @@ def _install(backend, directory):
             app_version=metadata.version("robogogogo"),
         ),
     )
-    if backend in ("maniskill", "libero", "robocasa", "ufactory"):
+    if backend in ("maniskill", "libero", "robocasa", "ufactory", "diffusion-toolhang"):
         cuda = backend == "maniskill" and sys.platform.startswith("linux")
         index = "https://download.pytorch.org/whl/" + ("cu126" if cuda else "cpu")
         command = ["torch==2.7.1"]
@@ -113,6 +188,8 @@ def _install(backend, directory):
             "https://download.pytorch.org/whl/cpu",
         )
     pip_install(package_requirement(backend))
+    if backend == "diffusion-toolhang":
+        _install_diffusion_namespace(uv, python, cache)
     print("[setup] Checking installed dependency compatibility", flush=True)
     subprocess.run([uv, "pip", "check", "--python", python], check=True)
     print("[setup] Checking runtime imports before marking setup ready", flush=True)

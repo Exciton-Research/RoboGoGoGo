@@ -19,6 +19,10 @@ type Result = {
   environment: Parameters;
   goal: string;
   has_native_policy: boolean;
+  alternatives?: (Option & {
+    robots: string[];
+    changes_environment: boolean;
+  })[];
   options: Option[];
   basis: string;
 };
@@ -95,9 +99,10 @@ export default function EnvironmentTemplates({
             </p>
             {!result.has_native_policy && (
               <p className={styles.note}>
-                No verified learned-policy recipe is registered for this
-                environment. Start with a motion check or data collection, then
-                connect your own compatible policy.
+                No verified learned-policy recipe is registered for this robot
+                and task. Motion checks and random controls cannot follow the
+                instruction above. Connect your own compatible policy, or choose
+                a supported pairing from <a href="/models/">Models</a>.
               </p>
             )}
             <div className={styles.grid}>
@@ -109,11 +114,13 @@ export default function EnvironmentTemplates({
                 >
                   <div className={styles.cardBody}>
                     <small>
-                      {option.recommended
-                        ? "Recommended setup"
-                        : option.category === "experimental"
-                          ? "Experimental transfer"
-                          : "Compatible option"}
+                      {!result.has_native_policy && option.id === "policy"
+                        ? "Movement check only"
+                        : option.recommended
+                          ? "Recommended setup"
+                          : option.category === "experimental"
+                            ? "Experimental transfer"
+                            : "Compatible option"}
                     </small>
                     <h3>
                       {option.graph.name.slice(
@@ -133,6 +140,27 @@ export default function EnvironmentTemplates({
                 </article>
               ))}
             </div>
+            {!!result.alternatives?.length && (
+              <section aria-label="Trained examples for this task">
+                <h3>Try a trained policy for this task</h3>
+                {result.alternatives.map((option) => (
+                  <article className={styles.card} key={option.id}>
+                    <div className={styles.cardBody}>
+                      <h3>{option.graph.name}</h3>
+                      <p>{option.behavior}</p>
+                      <p>
+                        Selecting this example switches to{" "}
+                        {option.robots.join(" + ")} and its trained
+                        task/environment profile.
+                      </p>
+                      <button onClick={() => onSelect(option.graph)}>
+                        Switch to {option.robots.join(" + ")} trained example
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </section>
+            )}
             <p className={styles.count}>{result.basis}</p>
           </>
         )}

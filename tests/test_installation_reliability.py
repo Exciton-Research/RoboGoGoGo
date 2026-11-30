@@ -70,6 +70,27 @@ def test_bad_ready_receipt_is_not_treated_as_verified_setup(tmp_path):
     assert read_receipt(python)["status"] == "invalid"
 
 
+def test_manual_diffusion_metadata_cannot_hide_an_empty_upstream_wheel(tmp_path, monkeypatch):
+    python = interpreter(tmp_path)
+    monkeypatch.setattr(
+        runtime_status.subprocess,
+        "run",
+        lambda *a, **kw: metadata_response({"diffusion-policy": "0.0.0"}),
+    )
+    monkeypatch.setattr(
+        runtime_status,
+        "probe_imports",
+        lambda *a, **kw: {
+            "ok": False,
+            "module": "diffusion_policy",
+            "error_type": "ModuleNotFoundError",
+        },
+    )
+    result = inspect_runtime(python, "diffusion-toolhang")
+    assert result["state"] == "broken"
+    assert result["installed"] is False
+
+
 def test_dependency_changes_are_detected_without_rejecting_new_policy_packages(
     tmp_path, monkeypatch
 ):

@@ -11,6 +11,7 @@ library is not evidence that an arbitrary model can control that robot.
 | Install and open the bundled workbench | Clean Python wheel, source archive and browser checks on Linux x86-64 | Node.js is needed only for frontend development |
 | Recorded workflow inspection | Offline self-test validates bundled archives, workflow jobs and report generation | It does not run fresh physics or model inference |
 | CPU physical simulation and policy | Pinned UFACTORY xArm6 Reach, numeric-goal DDPG, PyBullet | One reach task; not language following or general robot competence |
+| Trained assembly policy | Published Diffusion Policy Transformer, Panda ToolHang, pinned robosuite 1.4.1; see [the guide](trained-toolhang.md) | Full simulator state including assembly predicates; no language following or Sawyer transfer claim |
 | Native VLA inference | Named OpenVLA, SmolVLA and π0.5 LIBERO recipes with pinned weights and declared Panda OSC contracts | Specific checkpoints/tasks; no automatic transfer across embodiments |
 | Training-contract import | ACT with matching exported native contract and saved processors | Other architectures require a declared recipe or an explicit model-process adapter/runtime |
 | Collection and comparison | Aligned native archives, LeRobot export, curated selections and fresh comparisons | Arbitrary language-goal success is unknown without an independent evaluator |

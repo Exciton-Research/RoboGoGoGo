@@ -1,0 +1,96 @@
+{
+  "version": "0.16.0",
+  "date": "2026-11-30",
+  "scope": "Working task-specific ToolHang policy and explicit movement-only workflows. Engineering integration checks, not a policy ranking or a general-purpose robotics claim.",
+  "native": {
+    "recipe": "diffusion-toolhang",
+    "robot": "Panda",
+    "backend": "robosuite",
+    "backend_version": "1.4.1",
+    "device": "CPU",
+    "publisher_checkpoint_sha256": "a0ebb5aec0da31c5f2f18be326e73275460e17c855b9a6bc1ad264c929922fff",
+    "publisher_code_revision": "5ba07ac6661db573af695b419a7947ecb704690f",
+    "state_dim": 53,
+    "privileged_observations": "Includes object poses, relative poses, frame-assembled and tool-on-frame flags. No image or language input.",
+    "native_action": "Absolute world XYZ, principal axis-angle rotation and normalized gripper. Float32 rotation conversion matches the publisher path.",
+    "trials": [
+      {
+        "seed": 100001,
+        "step_cap": 700,
+        "steps": 339,
+        "native_success": true,
+        "error": null,
+        "episode_sha256": "6ee8baacb57237cb3f6be43cf3670f7bffadf09807de57e87cef305c119737c2",
+        "frame_assembled": true,
+        "tool_on_frame": true,
+        "origin": "simulation",
+        "state_policy": true,
+        "uses_instruction": false
+      },
+      {
+        "seed": 0,
+        "step_cap": 700,
+        "steps": 427,
+        "native_success": true,
+        "error": null,
+        "episode_sha256": "a3cb186a08bc933cd8d844f283b2c844ea31797646cc14bf5e2af9bd74f44b0e",
+        "frame_assembled": true,
+        "tool_on_frame": true,
+        "origin": "simulation",
+        "state_policy": true,
+        "uses_instruction": false
+      },
+      {
+        "seed": 1,
+        "step_cap": 700,
+        "steps": 447,
+        "native_success": true,
+        "error": null,
+        "episode_sha256": "4c7ac6b30178950ac8a46de6d43a41fdbc75f4aa0f4deac0daa94648423fbf06",
+        "frame_assembled": true,
+        "tool_on_frame": true,
+        "origin": "simulation",
+        "state_policy": true,
+        "uses_instruction": false
+      }
+    ],
+    "default_starter": [
+      {
+        "seed": 100001,
+        "step_cap": 400,
+        "steps": 339,
+        "native_success": true,
+        "error": null,
+        "episode_sha256": "6b9a6ce76aea949b9031571c4f0883ff04dd3d3f46c05701f292d87bd4fcd67d",
+        "frame_assembled": true,
+        "tool_on_frame": true,
+        "origin": "simulation",
+        "state_policy": true,
+        "uses_instruction": false
+      }
+    ],
+    "selection": "The starter uses selected publisher test seed 100001 within the required 400-step default. Other tested initial states needed 427 or 447 steps; 700 is an explicit user choice.",
+    "sawyer_policy_available": false
+  },
+  "installer": {
+    "private_runtime_verified": true,
+    "pinned_namespace_package_wheel_built": true,
+    "missing_namespace_modules_prevent_readiness": true
+  },
+  "checks": {
+    "backend_passed": 202,
+    "backend_skipped": 13,
+    "frontend_unit_passed": 11,
+    "browser_regressions_passed": 23,
+    "browser_page_errors": [],
+    "audited_views": 6,
+    "widths": [
+      1600,
+      390
+    ],
+    "overflow_count": 0,
+    "selected_wcag_rule_violations": 0
+  },
+  "ui_bundle_sha256": "59a0844160078699f2ab4bcc2f3b7925e986c79a7cba31eea5d991e20ed752a3",
+  "artifacts": "Raw jobs, checkpoints, package sources, recordings and screenshots remain in ignored local runs directories. No weights or paper artifacts are distributed."
+}

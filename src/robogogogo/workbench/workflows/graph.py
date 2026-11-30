@@ -141,8 +141,8 @@ def validate_graph(value):
             if item.get("local_path"):
                 validate_local_checkpoint(item)
             params.setdefault("device", item.get("default_device", "cuda"))
-            if item["runtime"] == "ufactory" and params["device"] != "cpu":
-                raise ValueError("The small UFACTORY actor runs on CPU")
+            if item["runtime"] in ("ufactory", "diffusion-toolhang") and params["device"] != "cpu":
+                raise ValueError("This reviewed policy runtime runs on CPU")
             if params.get("device", "cuda") not in ("cuda", "cpu"):
                 raise ValueError("Select CPU or CUDA for model inference")
         elif kind == "adapter":
@@ -153,6 +153,7 @@ def validate_graph(value):
                 "openvla-libero",
                 "lerobot-libero",
                 "ufactory-reach",
+                "diffusion-toolhang-state",
             ):
                 raise ValueError("Choose a supported robot conversion profile")
             if "instruction" in params and (
@@ -352,7 +353,7 @@ def templates():
     )
     live = dict(
         schema=SCHEMA,
-        name="Test a robot policy",
+        name="Check robot motion or connect your policy",
         nodes=[
             node("task", "task", 20, 30, preset="ur5e-lift"),
             node("policy", "policy", 20, 250, kind="motion"),
@@ -431,6 +432,9 @@ def templates():
         next(n for n in graph["nodes"] if n["type"] == "goal")["parameters"]["text"] = task_config(
             task["parameters"]
         ).instruction
+        next(n for n in graph["nodes"] if n["type"] == "rollout")["parameters"]["seeds"] = [
+            item.get("example_seed", 0)
+        ]
         added.append(dict(id=item["id"], description=item["description"], graph=graph))
     transfer = copy.deepcopy(added[0]["graph"])
     transfer["name"] = "Test SmolVLA transfer to robosuite"
@@ -477,7 +481,7 @@ def templates():
         ),
         dict(
             id="policy",
-            description="Choose a robot, connect a policy and run a fresh simulation.",
+            description="Scripted movement check. Connect a trained policy to attempt the task; this starter ignores the goal.",
             graph=live,
         ),
         dict(
@@ -499,6 +503,11 @@ def templates():
     ]
 
     details = {
+        "diffusion-toolhang": (
+            "models",
+            "CPU; 144 MB publisher checkpoint and isolated robosuite 1.4.1 runtime",
+            "Trained ToolHang assembly policy with full simulator state. The starter uses checked publisher test seed 100001 and a 400-step cap. Other initial states may require the published 700-step budget. Does not interpret language.",
+        ),
         "ufactory-ddpg-reach": (
             "models",
             "CPU; 26 MB checkpoint and PyBullet assets",

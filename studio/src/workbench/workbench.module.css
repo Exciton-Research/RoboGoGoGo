@@ -647,6 +647,29 @@
   color: var(--danger);
   border-color: var(--danger);
 }
+.runScope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  padding: 12px 17px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--stroke-strong);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.runScope > div {
+  flex: 1 1 280px;
+}
+.runScope p {
+  margin: 3px 0 0;
+  color: var(--text-secondary);
+}
+.runScope a {
+  color: var(--accent);
+  text-decoration: underline;
+}
 .environmentPanel {
   position: fixed;
   z-index: 20;

@@ -35,7 +35,13 @@ def recommend_templates(parameters, *, goal=None):
         validate_graph(graph)
         options.append({**value, "reason": reason, "recommended": recommended})
 
-    for identity in ("smolvla-libero", "vla", "pi05-libero", "ufactory-ddpg-reach"):
+    for identity in (
+        "smolvla-libero",
+        "vla",
+        "pi05-libero",
+        "ufactory-ddpg-reach",
+        "diffusion-toolhang",
+    ):
         recipe_id = "openvla-libero-spatial" if identity == "vla" else identity
         item = next(item for item in RECIPES if item["id"] == recipe_id)
         environment = model_config(config, item)
@@ -84,10 +90,25 @@ def recommend_templates(parameters, *, goal=None):
             )
         except ValueError:
             pass
+    alternatives = []
+    if not native:
+        for item in RECIPES:
+            if not item.get("preset") or item["status"] not in (
+                "verified",
+                "native-smoke-verified",
+            ):
+                continue
+            other = task_config({"preset": item["preset"]})
+            if other.task == config.task:
+                value = copy.deepcopy(values[item["id"]])
+                alternatives.append(
+                    {**value, "robots": list(other.robots), "changes_environment": True}
+                )
     return {
         "environment": config.to_dict(),
         "goal": goal.strip(),
         "has_native_policy": native,
         "options": options,
+        "alternatives": alternatives,
         "basis": "Recommendations use declared adapter compatibility and setup requirements, not a performance ranking.",
     }

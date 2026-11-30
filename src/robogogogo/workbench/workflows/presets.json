@@ -1117,5 +1117,38 @@
         "success_key": "is_success"
       }
     }
+  },
+  {
+    "id": "panda-toolhang-policy",
+    "name": "Panda \u00b7 ToolHang trained policy",
+    "description": "Trained Diffusion Policy for assembly using full simulator state. Fixed task; does not interpret language. Separate from the Sawyer scene.",
+    "category": "Assembly",
+    "assets": [
+      "tool",
+      "frame"
+    ],
+    "requirements": "CPU policy and isolated robosuite 1.4.1; 144 MB checkpoint",
+    "config": {
+      "backend": "robosuite",
+      "task": "ToolHang",
+      "instruction": "Assemble the frame and hang the tool on it.",
+      "robots": [
+        "Panda"
+      ],
+      "control_hz": 20,
+      "max_steps": 400,
+      "cameras": [
+        "agentview",
+        "robot0_eye_in_hand"
+      ],
+      "camera_size": [
+        256,
+        256
+      ],
+      "kwargs": {
+        "policy_profile": "diffusion-toolhang",
+        "state_mode": "toolhang-state"
+      }
+    }
   }
 ]

@@ -43,7 +43,28 @@ class MotionCheckPolicy:
         self.phase = np.arange(len(low)) * 0.35
         reference = spec.action_semantics.get("reference_state")
         self.reference = None
+        self.pose_reference = None
         self.anchored = False
+        pose = spec.action_semantics.get("reference_pose")
+        if spec.action_semantics.get("representation") == "absolute_eef_world_pose":
+            if (
+                len(low) != 7
+                or not isinstance(pose, dict)
+                or any(
+                    not isinstance(pose.get(key), list)
+                    or len(pose[key]) != size
+                    or any(name not in spec.state_names for name in pose[key])
+                    for key, size in (("position", 3), ("quaternion", 4))
+                )
+            ):
+                raise ValueError(
+                    "Absolute EEF motion checks require a declared position/quaternion observation reference"
+                )
+            self.pose_reference = {
+                key: [spec.state_names.index(name) for name in pose[key]]
+                for key in ("position", "quaternion")
+            }
+            self.amplitude = np.array([0.01, 0.01, 0.01, 0.04, 0.04, 0.04, 0.1])
         if reference is not None:
             if (
                 not isinstance(reference, list)
@@ -67,6 +88,17 @@ class MotionCheckPolicy:
             )
 
     def act(self, observation, *, instruction):
+        if self.pose_reference is not None and not self.anchored:
+            from scipy.spatial.transform import Rotation
+
+            position = observation.state[self.pose_reference["position"]]
+            rotation = Rotation.from_quat(
+                observation.state[self.pose_reference["quaternion"]]
+            ).as_rotvec()
+            self.center = np.clip(
+                np.r_[position, rotation, 0.0], self.spec.action_low, self.spec.action_high
+            )
+            self.anchored = True
         if self.reference is not None and not self.anchored:
             self.center = np.clip(
                 [sum(observation.state[i] for i in indices) for indices in self.reference],

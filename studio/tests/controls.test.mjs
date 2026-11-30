@@ -1,6 +1,60 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { controlSummary, openVlaWorkflow } from "../src/workbench/controls.ts";
+import {
+  controlSummary,
+  openVlaWorkflow,
+  workflowRunMode,
+  modelBudgetAdvice,
+} from "../src/workbench/controls.ts";
+
+test("published budget advice follows the connected model and preserves a 400-step draft", () => {
+  const graph = {
+    nodes: [
+      { id: "model", type: "model", parameters: { recipe: "toolhang" } },
+      { id: "adapter", type: "adapter", parameters: {} },
+      { id: "simulate", type: "rollout", parameters: { steps: 400 } },
+    ],
+    edges: [
+      { source: "model", target: "adapter", target_port: "model" },
+      { source: "adapter", target: "simulate", target_port: "policy" },
+    ],
+  };
+  const catalog = {
+    models: [{ id: "toolhang", name: "ToolHang", published_step_budget: 700 }],
+  };
+  assert.deepEqual(modelBudgetAdvice(graph, catalog), [
+    { node: "simulate", name: "ToolHang", current: 400, published: 700 },
+  ]);
+  assert.equal(graph.nodes[2].parameters.steps, 400);
+  graph.edges.pop();
+  assert.deepEqual(modelBudgetAdvice(graph, catalog), []);
+});
+
+test("run purpose follows connected controls and does not mistake unused models for task policies", () => {
+  const graph = {
+    nodes: [
+      { id: "motion", type: "policy", parameters: { kind: "motion" } },
+      { id: "unused", type: "model", parameters: {} },
+      { id: "simulate", type: "rollout", parameters: {} },
+    ],
+    edges: [{ source: "motion", target: "simulate", target_port: "policy" }],
+  };
+  assert.deepEqual(workflowRunMode(graph), {
+    baselineOnly: true,
+    hasBaseline: true,
+    runLabel: "Run motion check",
+  });
+  graph.nodes.push({ id: "adapter", type: "adapter", parameters: {} });
+  graph.edges[0].source = "adapter";
+  assert.deepEqual(workflowRunMode(graph), {
+    baselineOnly: false,
+    hasBaseline: false,
+    runLabel: "Run workflow",
+  });
+  graph.edges[0].source = "motion";
+  graph.nodes.push({ id: "export", type: "dataset", parameters: {} });
+  assert.equal(workflowRunMode(graph).runLabel, "Collect baseline data");
+});
 
 test("zero, random and motion controllers explicitly disclose that they ignore goals", () => {
   for (const kind of ["zero", "random", "motion"]) {

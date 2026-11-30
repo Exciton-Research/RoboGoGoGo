@@ -26,6 +26,8 @@ HEARTBEAT_SECONDS = 10
 
 
 def task_runtime(config):
+    if config.kwargs.get("policy_profile") == "diffusion-toolhang":
+        return "diffusion-toolhang"
     return (
         "ufactory"
         if config.task.startswith("robogogogo.environments.ufactory:")
@@ -528,7 +530,7 @@ class JobManager:
             return {
                 "policy": dict(
                     kind=model["recipe"]["runtime"]
-                    if model["recipe"]["runtime"] in ("openvla", "ufactory")
+                    if model["recipe"]["runtime"] in ("openvla", "ufactory", "diffusion-toolhang")
                     else "recipe",
                     recipe=model["recipe"].get("base_recipe", model["recipe"]["id"]),
                     experimental_transfer=bool(params.get("experimental_transfer")),
@@ -631,7 +633,16 @@ class JobManager:
                 plan_path = folder / "plan.json"
                 plan_path.write_text(json.dumps(policy["plan"], indent=2))
                 command += ["--plan", str(plan_path)]
-            if policy["kind"] == "ufactory":
+            if policy["kind"] == "diffusion-toolhang":
+                command += [
+                    "--policy-command",
+                    self.python("diffusion-toolhang"),
+                    "-m",
+                    "robogogogo.workbench.diffusion_toolhang",
+                    "--checkpoint",
+                    policy["checkpoint"],
+                ]
+            elif policy["kind"] == "ufactory":
                 command += [
                     "--policy-command",
                     self.python("ufactory"),

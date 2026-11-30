@@ -69,6 +69,7 @@ export default function SceneLibrary({
   const [backend, setBackend] = useState("");
   const [robot, setRobot] = useState("");
   const [asset, setAsset] = useState("");
+  const [policySupport, setPolicySupport] = useState("");
   const scenes = catalog.presets;
   const robots = [...new Set(scenes.flatMap(robotNames))].sort();
   const query = search.trim().toLowerCase();
@@ -79,6 +80,10 @@ export default function SceneLibrary({
       (!backend || s.config.backend === backend) &&
       (!robot || robotNames(s).includes(robot)) &&
       (!asset || s.assets.includes(asset)) &&
+      (!policySupport ||
+        (policySupport === "packaged"
+          ? !!s.compatible_policy_recipes?.length
+          : s.compatible_policy_recipes?.length === 0)) &&
       matches([
         s.name,
         s.description,
@@ -184,6 +189,15 @@ export default function SceneLibrary({
               ))}
             </select>
             <select
+              aria-label="Library policy support"
+              value={policySupport}
+              onChange={(e) => setPolicySupport(e.target.value)}
+            >
+              <option value="">All policy support</option>
+              <option value="packaged">Packaged trained policy recipes</option>
+              <option value="custom">Bring your own policy</option>
+            </select>
+            <select
               aria-label="Library asset"
               value={asset}
               onChange={(e) => setAsset(e.target.value)}
@@ -202,6 +216,7 @@ export default function SceneLibrary({
             setBackend("");
             setRobot("");
             setAsset("");
+            setPolicySupport("");
             setSearch("");
           }}
         >
@@ -229,6 +244,13 @@ export default function SceneLibrary({
                     </small>
                     <h3>{s.name}</h3>
                     <p>{s.description}</p>
+                    {s.compatible_policy_recipes && (
+                      <p className={styles.requirements}>
+                        {s.compatible_policy_recipes.length
+                          ? `${s.compatible_policy_recipes.length} packaged trained policy recipe(s). Adapter compatibility does not guarantee task success.`
+                          : "Bring your own policy. Packaged starters check movement and recording only."}
+                      </p>
+                    )}
                     <div className={styles.tags}>
                       {s.assets.map((id) => (
                         <span key={id}>

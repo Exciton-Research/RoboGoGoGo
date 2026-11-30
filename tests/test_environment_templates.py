@@ -78,6 +78,18 @@ def test_object_selection_and_custom_state_camera_configuration_survive_picker()
     )
 
 
+def test_sawyer_toolhang_offers_an_explicit_robot_switch_without_relabeling_compatibility():
+    result = recommend_templates({"preset": "sawyer-tool-hang"})
+    assert result["has_native_policy"] is False
+    assert result["environment"]["robots"] == ("Sawyer",)
+    alternative = next(
+        option for option in result["alternatives"] if option["id"] == "diffusion-toolhang"
+    )
+    assert alternative["changes_environment"] is True
+    assert alternative["robots"] == ["Panda"]
+    validate_graph(alternative["graph"])
+
+
 def test_picker_api_does_not_install_or_execute_and_rejects_invalid_environment(
     tmp_path, monkeypatch
 ):

@@ -74,7 +74,7 @@ Each side panel scrolls independently. On narrow screens, the panels stack.
    native robot scene without model weights. **Run workflow** downloads and runs
    the compatible model locally. See the [VLA guide](vla-playground.md) for its
    hardware requirements and supported model/robot conversion.
-3. Choose **Test a robot policy** for other robot/task presets and policies.
+3. Choose **Check robot motion or connect your policy** for other robot/task presets and policies.
    Its default **Motion check** moves native controls with a scripted signal;
    it ignores the goal. **Selected control** identifies this mode and provides
    **Choose policy**. Zero actions sends native zero commands; position-target controllers can move toward zero.
@@ -100,7 +100,7 @@ See [backend details](integrations.md) for native requirements.
 ## Robots and assets
 
 Use **Robots & assets** to browse native scene previews and filter by robot,
-simulator or object. The library supplies 35 scenes across 13 robot variants, with
+simulator or object. The library supplies 36 scenes across 13 robot variants, with
 26 asset groups and 74 supported YCB object choices. The task node's **YCB object**
 selector preserves the selection in workflow JSON. See the
 [simulation library guide](simulation-library.md) for tasks, downloads and

@@ -86,9 +86,13 @@ export default function RobotScene({
         ? "ufactory"
         : catalog.models.find(
               (item) => item.id === modelNode?.parameters.recipe,
-            )?.runtime === "vla-lerobot"
-          ? "recipe"
-          : "openvla"
+            )?.runtime === "diffusion-toolhang"
+          ? "diffusion-toolhang"
+          : catalog.models.find(
+                (item) => item.id === modelNode?.parameters.recipe,
+              )?.runtime === "vla-lerobot"
+            ? "recipe"
+            : "openvla"
       : (policy?.parameters.kind as string | undefined),
   );
   const canUseOpenVla =
@@ -98,7 +102,11 @@ export default function RobotScene({
     (item) =>
       item.id === (modelNode?.parameters.recipe ?? "openvla-libero-spatial"),
   );
-  if (connected?.type === "adapter" && model)
+  if (
+    connected?.type === "adapter" &&
+    model &&
+    model.language_conditioned !== false
+  )
     control.title = `${model.family} · language-conditioned policy`;
   const [frame, setFrame] = useState<
     (SceneUpdate & { sourceId: string; recordingPath?: string }) | null

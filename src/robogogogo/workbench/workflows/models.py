@@ -105,6 +105,34 @@ RECIPES.append(
     )
 )
 
+RECIPES.append(
+    dict(
+        id="diffusion-toolhang",
+        name="Diffusion Policy · ToolHang",
+        family="Diffusion Policy",
+        architecture="diffusion-toolhang-transformer",
+        role="policy",
+        repository="real-stanford/diffusion_policy",
+        revision="a0ebb5aec0da31c5f2f18be326e73275460e17c855b9a6bc1ad264c929922fff",
+        adapter="diffusion-toolhang-state",
+        runtime="diffusion-toolhang",
+        suite="robosuite-toolhang",
+        preset="panda-toolhang-policy",
+        default_device="cpu",
+        language_conditioned=False,
+        example_seed=100001,
+        published_step_budget=700,
+        environment_label="Panda · ToolHang · robosuite 1.4.1 · full simulator state",
+        approximate_download_gb=0.144,
+        recommended_vram_gb=0,
+        license=None,
+        status="native-smoke-verified",
+        validation="Fresh workbench trials: Panda ToolHang seeds 100001, 0 and 1 reached the native assembly criterion in 339, 427 and 447 steps (700-step cap). The 400-step starter uses selected test seed 100001. Full simulator-state input; no language-following or Sawyer transfer claim.",
+        description="Trained assembly policy for this ToolHang/Panda contract. Uses object poses and assembly flags; no image or language input. Other robots require another policy.",
+        url="https://diffusion-policy.cs.columbia.edu/data/experiments/low_dim/tool_hang_ph/diffusion_policy_transformer/",
+    )
+)
+
 
 for _item in RECIPES:
     _successes = {"openvla-libero-spatial": 5, "smolvla-libero": 5, "pi05-libero": 6}.get(
@@ -122,7 +150,7 @@ def model_config(config, item, *, experimental_transfer=False):
     """Make recipe preprocessing explicit without changing the requested task/goal."""
     from dataclasses import replace
 
-    if item["adapter"] == "ufactory-reach":
+    if item["adapter"] in ("ufactory-reach", "diffusion-toolhang-state"):
         return config
     kwargs = dict(config.kwargs)
     if item["adapter"] == "lerobot-libero":
@@ -148,11 +176,11 @@ def recipe(parameters):
         )
     item = dict(values[identity])
     item["base_recipe"] = identity
-    if identity == "ufactory-ddpg-reach" and (
+    if identity in ("ufactory-ddpg-reach", "diffusion-toolhang") and (
         parameters.get("repository") or parameters.get("local_path")
     ):
         raise ValueError(
-            "The vendor DDPG profile accepts only its pinned, checksum-verified checkpoint"
+            "This reviewed profile accepts only its pinned, checksum-verified checkpoint"
         )
     custom = parameters.get("repository")
     if custom:
@@ -198,6 +226,11 @@ def recipe(parameters):
 
 
 def validate_pair(item, config):
+    if item["adapter"] == "diffusion-toolhang-state":
+        from ..diffusion_toolhang import validate_config
+
+        validate_config(config)
+        return
     if item["adapter"] == "ufactory-reach":
         from .graph import task_config
 
@@ -255,6 +288,18 @@ def validate_pair(item, config):
         )
 
 
+def compatible_policy_recipes(config):
+    """Adapter availability for this exact robot/task; never a success prediction."""
+    result = []
+    for item in RECIPES:
+        try:
+            validate_pair(item, model_config(config, item))
+        except ValueError:
+            continue
+        result.append(item["id"])
+    return result
+
+
 def validate_local_checkpoint(item):
     """Check local files on the execution host before starting simulator setup."""
     folder = Path(item["local_path"]).expanduser().resolve()
@@ -287,6 +332,11 @@ def validate_local_checkpoint(item):
 def download(item, directory):
     """Safe tensor weights only. User checkpoint repositories never supply runtime code."""
     from huggingface_hub import hf_hub_download, snapshot_download
+
+    if item.get("architecture") == "diffusion-toolhang-transformer":
+        from ..diffusion_toolhang import download_checkpoint
+
+        return download_checkpoint(directory)
 
     if item.get("architecture") == "ufactory-ddpg":
         from ..ufactory_policy import convert_checkpoint

@@ -100,9 +100,20 @@ def create_app(*, workspace, checkout=None, static=None):
         import json
         from importlib.resources import files
 
+        from ..contracts import TaskConfig
+        from .models import compatible_policy_recipes
+
         return dict(
             nodes=NODES,
-            presets=presets(),
+            presets=[
+                {
+                    **preset,
+                    "compatible_policy_recipes": compatible_policy_recipes(
+                        TaskConfig.from_dict(preset["config"])
+                    ),
+                }
+                for preset in presets()
+            ],
             templates=templates(),
             workspace=str(Path(workspace).resolve().parent),
             models=RECIPES,

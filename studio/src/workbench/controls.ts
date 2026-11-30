@@ -1,5 +1,66 @@
 import type { Catalog, Graph, Parameters } from "./types";
 
+export function workflowRunMode(graph: Graph) {
+  const controls = graph.nodes
+    .filter((node) => node.type === "rollout")
+    .map((rollout) => {
+      const source = graph.edges.find(
+        (edge) => edge.target === rollout.id && edge.target_port === "policy",
+      )?.source;
+      return graph.nodes.find((node) => node.id === source);
+    });
+  const baselines = controls.filter(
+    (node) =>
+      node?.type === "policy" &&
+      ["motion", "zero", "random"].includes(
+        String(node.parameters.kind ?? "zero"),
+      ),
+  );
+  const baselineOnly =
+    controls.length > 0 && baselines.length === controls.length;
+  return {
+    baselineOnly,
+    hasBaseline: baselines.length > 0,
+    runLabel: baselineOnly
+      ? graph.nodes.some((node) => node.type === "dataset")
+        ? "Collect baseline data"
+        : baselines.every((node) => node?.parameters.kind === "motion")
+          ? "Run motion check"
+          : "Run baseline check"
+      : "Run workflow",
+  };
+}
+
+export function modelBudgetAdvice(graph: Graph, catalog: Catalog) {
+  return graph.nodes
+    .filter((node) => node.type === "rollout")
+    .flatMap((rollout) => {
+      const policyId = graph.edges.find(
+        (edge) => edge.target === rollout.id && edge.target_port === "policy",
+      )?.source;
+      const modelId = graph.edges.find(
+        (edge) => edge.target === policyId && edge.target_port === "model",
+      )?.source;
+      const modelNode = graph.nodes.find(
+        (node) => node.id === modelId && node.type === "model",
+      );
+      const model = catalog.models.find(
+        (item) => item.id === modelNode?.parameters.recipe,
+      );
+      const steps = Number(rollout.parameters.steps ?? 400);
+      return model?.published_step_budget && steps < model.published_step_budget
+        ? [
+            {
+              node: rollout.id,
+              name: model.name,
+              current: steps,
+              published: model.published_step_budget,
+            },
+          ]
+        : [];
+    });
+}
+
 export function openVlaWorkflow(
   catalog: Catalog,
   config: Parameters,
@@ -67,6 +128,13 @@ export function controlSummary(kind?: string) {
         title: "DDPG · numeric-goal state policy",
         detail:
           "Controls xArm6 from EEF state and the sampled numeric target. Does not interpret language or images.",
+        baseline: false,
+      };
+    case "diffusion-toolhang":
+      return {
+        title: "Diffusion Policy · ToolHang task policy",
+        detail:
+          "Trained to assemble and hang the tool with Panda. Uses full simulator state, including object poses and assembly flags. Does not interpret language.",
         baseline: false,
       };
     case "recipe":

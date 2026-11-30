@@ -17,11 +17,17 @@ export default function ModelsPage() {
     <main className={styles.page}>
       <section className={styles.intro}>
         <span className={styles.eyebrow}>MODEL LIBRARY</span>
-        <h1>Choose the intelligence in your workflow.</h1>
+        <h1>Run a supported policy and environment pair.</h1>
         <p>
           Model recipes declare their robot, cameras, state representation and
           native actions. Each checkpoint runs in its own compatible local
           runtime.
+        </p>
+        <p>
+          The simulation library covers more robots and scenes than the trained
+          policy library. Motion and random controls are movement/recording
+          checks. Choose a recipe below for its declared task, or connect your
+          own policy for another environment.
         </p>
         <div className={styles.actions}>
           <a className={styles.primary} href="#import-policy">

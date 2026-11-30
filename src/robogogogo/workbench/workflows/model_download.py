@@ -68,6 +68,15 @@ def main():
             source_checkpoint_sha256=CHECKPOINT_SHA256,
             converted_actor_sha256=hashlib.sha256((folder / "actor.npz").read_bytes()).hexdigest(),
         )
+    if item.get("architecture") == "diffusion-toolhang-transformer":
+        from ..diffusion_toolhang import CHECKPOINT_SHA256, CHECKPOINT_URL, CODE_REVISION
+
+        identity.update(
+            source="checksum-pinned publisher checkpoint; converted EMA tensors",
+            source_checkpoint_sha256=CHECKPOINT_SHA256,
+            source_url=CHECKPOINT_URL,
+            code_revision=CODE_REVISION,
+        )
     if item.get("architecture") == "pi05":
         from ..paligemma import TOKENIZER_SHA256, TOKENIZER_URL
 

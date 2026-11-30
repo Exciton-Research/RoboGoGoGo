@@ -464,6 +464,112 @@ try {
   await p.close();
   p = await page();
   await p.goto(base + "/workbench/?template=policy");
+  await p
+    .getByRole("region", { name: "Run purpose", exact: true })
+    .getByText(/No task-solving policy is connected/)
+    .waitFor();
+  await p
+    .getByRole("button", { name: "Run motion check", exact: true })
+    .waitFor();
+  await p.getByLabel("Configure node", { exact: true }).selectOption("task");
+  await p
+    .getByLabel("Task preset", { exact: true })
+    .selectOption("sawyer-tool-hang");
+  await p
+    .getByRole("button", { name: "Choose compatible template", exact: true })
+    .click();
+  const choices = p.getByRole("dialog", {
+    name: "Compatible environment templates",
+    exact: true,
+  });
+  await choices
+    .getByText(
+      /No verified learned-policy recipe is registered for this robot and task/,
+    )
+    .waitFor();
+  await choices
+    .getByRole("button", {
+      name: "Switch to Panda trained example",
+      exact: true,
+    })
+    .click();
+  await p
+    .getByRole("region", { name: "Policy evaluation budget", exact: true })
+    .waitFor();
+  await p.getByRole("button", { name: "Run workflow", exact: true }).waitFor();
+  await p
+    .getByLabel("Selected robot control", { exact: true })
+    .getByText(/full simulator state/i)
+    .waitFor();
+  assert.equal(
+    await p.getByRole("region", { name: "Run purpose", exact: true }).count(),
+    0,
+  );
+  await p
+    .getByLabel("Configure node", { exact: true })
+    .selectOption("simulate");
+  assert.equal(
+    await p.getByLabel("Steps per episode", { exact: true }).inputValue(),
+    "400",
+  );
+  await p.getByRole("button", { name: "Use 700 steps", exact: true }).click();
+  assert.equal(
+    await p.getByLabel("Steps per episode", { exact: true }).inputValue(),
+    "700",
+  );
+  checks.push(
+    "motion_check_is_disclosed_before_run_and_trained_toolhang_switch_is_explicit",
+  );
+  await p.close();
+  p = await page();
+  await p.goto(base + "/workbench/?template=policy");
+  await p.getByRole("button", { name: "Robots & assets", exact: true }).click();
+  const library = p.getByRole("dialog", {
+    name: "Robot and asset library",
+    exact: true,
+  });
+  await library
+    .getByLabel("Library policy support", { exact: true })
+    .selectOption("packaged");
+  await library
+    .getByLabel("Search simulation library", { exact: true })
+    .fill("tool");
+  await library
+    .getByRole("heading", {
+      name: "Panda · ToolHang trained policy",
+      exact: true,
+    })
+    .waitFor();
+  assert.equal(
+    await library
+      .getByRole("heading", { name: "Sawyer · Hang a tool", exact: true })
+      .count(),
+    0,
+  );
+  await library
+    .getByLabel("Library policy support", { exact: true })
+    .selectOption("custom");
+  await library
+    .getByLabel("Search simulation library", { exact: true })
+    .fill("tool");
+  await library
+    .getByRole("heading", { name: "Sawyer · Hang a tool", exact: true })
+    .waitFor();
+  assert.equal(
+    await library
+      .getByRole("heading", {
+        name: "Panda · ToolHang trained policy",
+        exact: true,
+      })
+      .count(),
+    0,
+  );
+  checks.push(
+    "scene_library_distinguishes_packaged_trained_policies_from_bring_your_own",
+  );
+  await p.close();
+  p = await page();
+  await p.goto(base + "/workbench/?template=policy");
   await p.getByLabel("Configure node", { exact: true }).selectOption("task");
   const panda = catalog.presets.find(
     (preset) => preset.id === "panda-tabletop",

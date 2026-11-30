@@ -31,8 +31,17 @@ class RobosuiteEnvironment:
                 "Use task configuration fields instead of overriding backend contracts"
             )
         self.state_mode = config.kwargs.get("state_mode", "proprio")
-        if self.state_mode not in ("proprio", "eef"):
-            raise ValueError("state_mode must be proprio or eef")
+        if self.state_mode not in ("proprio", "eef", "toolhang-state"):
+            raise ValueError(
+                "state_mode must be proprio, eef or the declared ToolHang state profile"
+            )
+        if (
+            self.state_mode == "toolhang-state"
+            or config.kwargs.get("policy_profile") == "diffusion-toolhang"
+        ):
+            from .diffusion_toolhang import validate_config
+
+            validate_config(config)
         self.config, self.env, self.steps = config, None, 0
 
     def _make_native(self, seed):
@@ -42,6 +51,30 @@ class RobosuiteEnvironment:
         kwargs = copy.deepcopy(c.kwargs)
         kwargs.pop("state_mode", None)
         profile = kwargs.pop("policy_profile", None)
+        if profile == "diffusion-toolhang":
+            if suite.__version__ != "1.4.1":
+                raise ValueError(
+                    "The published ToolHang policy requires its isolated robosuite 1.4.1 runtime"
+                )
+            controller = suite.load_controller_config(default_controller="OSC_POSE")
+            controller["control_delta"] = False
+            self.profile_controller = copy.deepcopy(controller)
+            np.random.seed(seed)
+            return suite.make(
+                env_name=c.task,
+                robots=list(c.robots),
+                controller_configs=controller,
+                horizon=c.max_steps,
+                control_freq=c.control_hz,
+                has_renderer=False,
+                has_offscreen_renderer=bool(c.cameras),
+                use_camera_obs=bool(c.cameras),
+                use_object_obs=True,
+                camera_names=list(c.cameras),
+                camera_heights=c.camera_size[0],
+                camera_widths=c.camera_size[1],
+                ignore_done=False,
+            )
         if profile is not None:
             if (
                 profile != "libero-osc"
@@ -108,13 +141,25 @@ class RobosuiteEnvironment:
         if not self.state_keys:
             raise ValueError("robosuite task did not expose robot proprioception")
         low, high = self.env.action_spec
+        toolhang = self.state_mode == "toolhang-state"
+        if toolhang:
+            from .diffusion_toolhang import STATE_NAMES
+
+            # Native OSC input bounds describe scaled deltas. Absolute mode
+            # consumes world positions and principal axis-angle rotations directly.
+            low, high = (-2, -2, -2, -np.pi, -np.pi, -np.pi, -1), (2, 2, 2, np.pi, np.pi, np.pi, 1)
         controllers = [
-            copy.deepcopy(robot.composite_controller_config) for robot in self.env.robots
+            copy.deepcopy(
+                self.profile_controller if toolhang else robot.composite_controller_config
+            )
+            for robot in self.env.robots
         ]
         self.spec = EnvironmentSpec(
             config=c,
             backend_version=self._version(),
-            state_names=tuple(f"{k}.{i}" for k in self.state_keys for i in range(raw[k].size))
+            state_names=STATE_NAMES
+            if toolhang
+            else tuple(f"{k}.{i}" for k in self.state_keys for i in range(raw[k].size))
             if self.state_mode == "proprio"
             else EEF_STATE_NAMES,
             action_names=tuple(f"control_{i}" for i in range(len(low))),
@@ -122,6 +167,15 @@ class RobosuiteEnvironment:
             action_high=tuple(map(float, high)),
             task_metadata={
                 **self._task_metadata(),
+                **(
+                    {
+                        "state_representation": "toolhang_full_simulator_state",
+                        "privileged_state": True,
+                        "includes_assembly_flags": True,
+                    }
+                    if toolhang
+                    else {}
+                ),
                 **(
                     {"state_representation": "eef_pos_axisangle_gripper"}
                     if self.state_mode == "eef"
@@ -134,7 +188,21 @@ class RobosuiteEnvironment:
                 ),
             },
             action_semantics={
-                "representation": "robosuite native controller input",
+                "representation": "absolute_eef_world_pose"
+                if toolhang
+                else "robosuite native controller input",
+                **(
+                    {
+                        "units": ["m", "m", "m", "rad", "rad", "rad", "normalized"],
+                        "bounds_source": "profile workspace bounds and principal rotations; native OSC input bounds describe delta mode",
+                        "reference_pose": {
+                            "position": [f"robot0.eef_position.{axis}" for axis in "xyz"],
+                            "quaternion": [f"robot0.eef_quaternion.{axis}" for axis in "xyzw"],
+                        },
+                    }
+                    if toolhang
+                    else {}
+                ),
                 "controllers": controllers,
                 "ordering": "robot list order, then composite-controller part order",
             },
@@ -166,7 +234,16 @@ class RobosuiteEnvironment:
         from robosuite import macros
 
         observation = Observation(
-            state=eef_state(raw)
+            state=np.concatenate(
+                [
+                    raw["object-state"],
+                    raw["robot0_eef_pos"],
+                    raw["robot0_eef_quat"],
+                    raw["robot0_gripper_qpos"],
+                ]
+            ).astype(np.float32)
+            if self.state_mode == "toolhang-state"
+            else eef_state(raw)
             if self.state_mode == "eef"
             else np.concatenate([np.asarray(raw[k]).ravel() for k in self.state_keys]).astype(
                 np.float32
