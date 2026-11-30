@@ -84,6 +84,10 @@ export default function EvaluationPanel({ jobs }: { jobs: Job[] }) {
   ]);
   const [policies, setPolicies] = useState(["smolvla-libero"]);
   const [imported, setImported] = useState<Specification | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    if (imported) setExpanded(true);
+  }, [imported]);
   const [selected, setSelected] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -211,7 +215,11 @@ export default function EvaluationPanel({ jobs }: { jobs: Job[] }) {
         </p>
       )}
       {catalog.data && (
-        <details className={local.suiteBuilder}>
+        <details
+          className={local.suiteBuilder}
+          open={expanded}
+          onToggle={(event) => setExpanded(event.currentTarget.open)}
+        >
           <summary>Configure evaluation</summary>
           {imported ? (
             <>
@@ -219,6 +227,64 @@ export default function EvaluationPanel({ jobs }: { jobs: Job[] }) {
                 Imported: <strong>{imported.name}</strong>. The imported
                 workflows, tasks, goals and seeds will be used.
               </p>
+              <div role="region" aria-label="Imported evaluation settings">
+                <dl className={local.facts}>
+                  <dt>Seeds</dt>
+                  <dd>{imported.seeds.join(", ")}</dd>
+                  <dt>Steps per episode</dt>
+                  <dd>{imported.steps}</dd>
+                  <dt>Scheduled trials</dt>
+                  <dd>
+                    {imported.seeds.length *
+                      imported.environments.length *
+                      imported.policies.length}
+                  </dd>
+                  <dt>Environments</dt>
+                  <dd>
+                    {imported.environments.map((environment) => (
+                      <p key={environment.id}>
+                        {environment.id}:{" "}
+                        {String(
+                          (
+                            environment.parameters.config as
+                              Parameters | undefined
+                          )?.task ??
+                            environment.parameters.preset ??
+                            "Imported configuration",
+                        )}
+                        {environment.goal ? ` · ${environment.goal}` : ""}
+                      </p>
+                    ))}
+                  </dd>
+                  <dt>Policies</dt>
+                  <dd>
+                    {imported.policies.map((policy) => {
+                      const model = policy.graph?.nodes.find(
+                        (node) => node.type === "model",
+                      );
+                      const worker = policy.graph?.nodes.find(
+                        (node) => node.type === "policy",
+                      );
+                      const source = model
+                        ? model.parameters.local_path ||
+                          model.parameters.repository ||
+                          model.parameters.recipe
+                        : worker?.parameters.checkpoint ||
+                          worker?.parameters.factory ||
+                          worker?.parameters.kind ||
+                          policy.template;
+                      return (
+                        <p key={policy.id}>
+                          {policy.id}: {String(source ?? "Custom workflow")}
+                          {model?.parameters.revision
+                            ? ` @ ${model.parameters.revision}`
+                            : ""}
+                        </p>
+                      );
+                    })}
+                  </dd>
+                </dl>
+              </div>
               <button
                 onClick={() => {
                   setImported(null);

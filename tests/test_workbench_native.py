@@ -209,6 +209,10 @@ def test_actual_lerobot_checkpoint_through_isolated_process(tmp_path):
             dict(dataset_contract=dataset_contract(contract), camera_keys={"head/left": "camera_0"})
         )
     )
+    from robogogogo.workbench.checkpoint_files import fingerprint_local_checkpoint
+
+    expected = tmp_path / "expected-checkpoint-files.json"
+    expected.write_text(json.dumps(fingerprint_local_checkpoint(checkpoint)))
     process = ProcessPolicy(
         [
             sys.executable,
@@ -219,6 +223,8 @@ def test_actual_lerobot_checkpoint_through_isolated_process(tmp_path):
             str(checkpoint),
             "--contract",
             str(metadata),
+            "--expected-local-files",
+            str(expected),
         ],
         contract,
         seed=0,
@@ -247,6 +253,28 @@ def test_actual_lerobot_checkpoint_through_isolated_process(tmp_path):
                 str(metadata),
             ],
             changed,
+            seed=0,
+            timeout=30,
+        )
+
+    (checkpoint / "model.safetensors").write_bytes(
+        b"changed checkpoint after comparison validation"
+    )
+    with pytest.raises(RuntimeError, match="changed after the source run"):
+        ProcessPolicy(
+            [
+                sys.executable,
+                "-u",
+                "-m",
+                "robogogogo.workbench.lerobot_policy",
+                "--checkpoint",
+                str(checkpoint),
+                "--contract",
+                str(metadata),
+                "--expected-local-files",
+                str(expected),
+            ],
+            contract,
             seed=0,
             timeout=30,
         )

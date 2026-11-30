@@ -181,6 +181,72 @@ class Selections:
             baseline_id = "zero-control"
         else:
             original = copy.deepcopy(original)
+            source_job = self.jobs.get(selection["episodes"][0]["job"])
+            for node in original["nodes"]:
+                if node["type"] == "policy" and node["parameters"].get("kind") == "lerobot":
+                    runtime = (selection["episodes"][0].get("policy") or {}).get("runtime", {})
+                    checkpoint = runtime.get("checkpoint_source")
+                    if runtime.get("local_file_sha256"):
+                        from ..checkpoint_files import verify_local_checkpoint
+
+                        verify_local_checkpoint(checkpoint, runtime["local_file_sha256"])
+                        node["parameters"].update(
+                            checkpoint=checkpoint,
+                            expected_local_file_sha256=runtime["local_file_sha256"],
+                        )
+                    elif runtime.get("revision") and re.fullmatch(
+                        r"[a-f0-9]{40}", runtime["revision"]
+                    ):
+                        node["parameters"].update(
+                            checkpoint=checkpoint, revision=runtime["revision"]
+                        )
+                    else:
+                        raise ValueError(
+                            "The original LeRobot checkpoint has no recorded file fingerprints or immutable revision. Rerun it before comparing an original checkpoint."
+                        )
+                if node["type"] != "model":
+                    continue
+                artifact = next(
+                    (
+                        a
+                        for a in source_job["nodes"][node["id"]]["artifacts"]
+                        if a["kind"] == "json" and a["label"] == "Model provenance"
+                    ),
+                    None,
+                )
+                if artifact is None:
+                    raise ValueError(
+                        "The source run has no model provenance. Rerun it before comparing an original checkpoint."
+                    )
+                root = self.jobs.root / source_job["id"]
+                path = (root / artifact["path"]).resolve()
+                if not path.is_relative_to(root) or not path.is_file():
+                    raise ValueError("Source model provenance is unavailable")
+                model = json.loads(path.read_text())
+                if node["parameters"].get("local_path"):
+                    from ..checkpoint_files import verify_local_checkpoint
+
+                    expected = model.get("identity", {}).get("local_file_sha256")
+                    verify_local_checkpoint(model["checkpoint"], expected)
+                    node["parameters"].update(
+                        local_path=model["checkpoint"], expected_local_file_sha256=expected
+                    )
+                elif model["recipe"].get("architecture") == "ufactory-ddpg":
+                    from .models import recipe
+
+                    current = recipe(node["parameters"])
+                    if (current["repository"], current["revision"]) != (
+                        model["recipe"]["repository"],
+                        model["recipe"]["revision"],
+                    ):
+                        raise ValueError(
+                            "The original vendor recipe changed. Use its original pinned package/recipe snapshot before comparing this baseline."
+                        )
+                else:
+                    node["parameters"].update(
+                        repository=model["recipe"]["repository"],
+                        revision=model["recipe"]["revision"],
+                    )
             baseline_id = "original-policy"
         spec = dict(
             schema="robogogogo-evaluation-v1",

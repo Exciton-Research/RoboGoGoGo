@@ -617,6 +617,13 @@ try {
     return route.fulfill({ json: { id: "b".repeat(32), graph } });
   });
   await p.goto(base + "/models/");
+  await p
+    .getByLabel("Checkpoint source", { exact: true })
+    .selectOption("huggingface");
+  await p
+    .getByLabel("Adapter profile", { exact: true })
+    .selectOption("smolvla-libero");
+  await p.getByLabel("Inference device", { exact: true }).selectOption("cuda");
   await p.getByLabel("Checkpoint", { exact: true }).fill("someone/my-policy");
   await p
     .getByRole("button", { name: "Inspect checkpoint", exact: true })
@@ -631,6 +638,86 @@ try {
     .getByRole("link", { name: "Open imported workflow", exact: true })
     .waitFor();
   assert.equal(importBody.revision, "a".repeat(40));
+  await p.getByLabel("Inference device", { exact: true }).selectOption("cpu");
+  assert.equal(
+    await p
+      .getByRole("link", { name: "Open imported workflow", exact: true })
+      .count(),
+    0,
+  );
+  assert.equal(
+    await p
+      .getByRole("button", { name: "Create policy workflow", exact: true })
+      .isEnabled(),
+    true,
+  );
+  await p
+    .getByRole("button", { name: "Create policy workflow", exact: true })
+    .click();
+  await p
+    .getByRole("link", { name: "Open imported workflow", exact: true })
+    .waitFor();
+  assert.equal(importBody.device, "cpu");
+  await p
+    .getByLabel("Environment", { exact: true })
+    .selectOption("libero-spatial-1");
+  await p
+    .getByRole("button", { name: "Create policy workflow", exact: true })
+    .click();
+  await p
+    .getByRole("link", { name: "Open imported workflow", exact: true })
+    .waitFor();
+  assert.equal(importBody.environment.preset, "libero-spatial-1");
+  assert.equal(inspectionCalls, 1);
+  checks.push(
+    "changing_import_device_or_environment_reuses_metadata_and_requires_a_fresh_workflow",
+  );
+  let checkFinished = false;
+  const checkJob = {
+    ...job("9", "Short checkpoint check"),
+    status: "running",
+    nodes: {
+      simulate: {
+        status: "running",
+        message: "Native policy stepping",
+        progress: { step: 7, max_steps: 20 },
+        artifacts: [],
+      },
+    },
+  };
+  await p.route("**/api/workbench/jobs", (route) =>
+    route.request().method() === "POST"
+      ? route.fulfill({ json: checkJob, status: 202 })
+      : route.fulfill({ json: [] }),
+  );
+  await p.route(`**/api/workbench/jobs/${checkJob.id}`, (route) =>
+    route.fulfill({
+      json: checkFinished ? { ...checkJob, status: "succeeded" } : checkJob,
+    }),
+  );
+  await p
+    .getByRole("button", { name: "Run 20-step interface check", exact: true })
+    .click();
+  await p
+    .getByText("Native policy stepping · step 7/20", { exact: true })
+    .waitFor();
+  assert.equal(
+    await p
+      .getByRole("button", { name: "Interface check running…", exact: true })
+      .isDisabled(),
+    true,
+  );
+  checkFinished = true;
+  await p.getByText("Interface check completed", { exact: true }).waitFor();
+  await p
+    .getByText(
+      "The policy and simulator executed. This short check does not establish task performance.",
+      { exact: true },
+    )
+    .waitFor();
+  checks.push(
+    "short_import_check_shows_live_progress_and_prevents_duplicate_submissions",
+  );
   await p
     .getByLabel("Checkpoint", { exact: true })
     .fill("someone/other-policy");
@@ -781,6 +868,43 @@ try {
     "Check the imported goal",
   );
   checks.push("imported_policy_deep_link_opens_the_saved_graph_and_goal");
+  await p.close();
+  p = await page();
+  const retestSpec = {
+    schema: "robogogogo-evaluation-v1",
+    name: "Checkpoint retest review",
+    seeds: [0, 1],
+    steps: 400,
+    environments: [{ id: "task-zero", parameters: { preset: "pendulum" } }],
+    policies: [
+      { id: "original-policy", graph },
+      { id: "updated-checkpoint", graph },
+    ],
+  };
+  await p.route("**/api/workbench/jobs", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await p.route("**/api/workbench/evaluations", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await p.route("**/api/workbench/policies/*/retest", (route) =>
+    route.fulfill({ json: retestSpec }),
+  );
+  await p.goto(base + "/compare/?retest=" + "b".repeat(32));
+  await p
+    .getByRole("region", { name: "Imported evaluation settings", exact: true })
+    .waitFor();
+  assert.equal(
+    await p
+      .getByRole("button", { name: "Validate evaluation", exact: true })
+      .isVisible(),
+    true,
+  );
+  await p.getByText("original-policy: motion", { exact: true }).waitFor();
+  await p.getByText("updated-checkpoint: motion", { exact: true }).waitFor();
+  checks.push(
+    "retest_links_open_resolved_policies_seeds_and_budget_for_review",
+  );
   await p.close();
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ checks, page_errors: errors }, null, 2));

@@ -275,7 +275,7 @@ def create_app(*, workspace, checkout=None, static=None):
             return selections(request).retest(value["selection"], value)
         except KeyError:
             raise HTTPException(404, "Policy or dataset selection not found") from None
-        except (ValueError, TypeError) as error:
+        except (ValueError, TypeError, OSError) as error:
             raise HTTPException(422, str(error)) from error
 
     @app.get("/api/workbench/selections")

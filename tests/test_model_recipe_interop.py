@@ -155,5 +155,5 @@ def test_local_checkpoint_parent_directory_is_rejected_during_graph_preflight(tm
         validate_graph(graph)
     # Layout validation does not load tensors; the model runtime validates their contents.
     for name in ("model.safetensors", "policy_preprocessor.json", "policy_postprocessor.json"):
-        (tmp_path / name).write_text("{}")
+        (tmp_path / name).write_text(json.dumps({"steps": []}) if name.endswith(".json") else "{}")
     validate_graph(graph)

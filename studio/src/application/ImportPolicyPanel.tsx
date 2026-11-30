@@ -30,9 +30,14 @@ export default function ImportPolicyPanel({ catalog }: { catalog: Catalog }) {
   const [inspection, setInspection] = useState<Inspection | null>(null);
   const [inspected, setInspected] = useState("");
   const [imported, setImported] = useState<Imported | null>(null);
+  const [importedFor, setImportedFor] = useState("");
   const [job, setJob] = useState<Job | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [operation, setOperation] = useState<
+    "inspect" | "create" | "check" | null
+  >(null);
+  const busy = operation !== null;
   const [error, setError] = useState("");
+  const checkActive = !!job && ["queued", "running"].includes(job.status);
   const value = {
     source,
     checkpoint,
@@ -44,7 +49,35 @@ export default function ImportPolicyPanel({ catalog }: { catalog: Catalog }) {
     ...(selection ? { selection } : {}),
   };
   const serialized = JSON.stringify(value);
-  const current = inspected === serialized;
+  const inspectionKey = JSON.stringify({
+    source,
+    checkpoint,
+    revision,
+    profile,
+    contract: profile === "lerobot-contract" ? contract : null,
+  });
+  const current = inspected === inspectionKey;
+  const currentImport = current && importedFor === serialized;
+  useEffect(() => {
+    setJob(null);
+  }, [serialized]);
+  useEffect(() => {
+    if (!job || !["queued", "running"].includes(job.status)) return;
+    let live = true;
+    const timer = setTimeout(() => {
+      api<Job>(`/jobs/${job.id}`)
+        .then((value) => {
+          if (live) setJob(value);
+        })
+        .catch((error) => {
+          if (live) setError(error.message);
+        });
+    }, 1500);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [job]);
   useEffect(() => {
     const id = new URL(window.location.href).searchParams.get("selection");
     if (!id) return;
@@ -68,22 +101,22 @@ export default function ImportPolicyPanel({ catalog }: { catalog: Catalog }) {
     };
   }, []);
   const inspect = async () => {
-    setBusy(true);
+    setOperation("inspect");
     setError("");
     setImported(null);
     setInspection(null);
     try {
       const result = await api<Inspection>("/policies/inspect", value);
       setInspection(result);
-      setInspected(serialized);
+      setInspected(inspectionKey);
     } catch (e) {
       setError((e as Error).message);
     } finally {
-      setBusy(false);
+      setOperation(null);
     }
   };
   const create = async () => {
-    setBusy(true);
+    setOperation("create");
     setError("");
     try {
       setImported(
@@ -92,15 +125,16 @@ export default function ImportPolicyPanel({ catalog }: { catalog: Catalog }) {
           revision: inspection?.revision ?? revision,
         }),
       );
+      setImportedFor(serialized);
     } catch (e) {
       setError((e as Error).message);
     } finally {
-      setBusy(false);
+      setOperation(null);
     }
   };
   const check = async () => {
-    if (!imported) return;
-    setBusy(true);
+    if (!imported || !currentImport) return;
+    setOperation("check");
     setError("");
     const graph = structuredClone(imported.graph);
     graph.name = `20-step interface check · ${graph.name}`.slice(0, 120);
@@ -115,7 +149,7 @@ export default function ImportPolicyPanel({ catalog }: { catalog: Catalog }) {
     } catch (e) {
       setError((e as Error).message);
     } finally {
-      setBusy(false);
+      setOperation(null);
     }
   };
   const loadJson = async (
@@ -144,7 +178,11 @@ export default function ImportPolicyPanel({ catalog }: { catalog: Catalog }) {
       <div className={local.form}>
         <label>
           Checkpoint source
-          <select value={source} onChange={(e) => setSource(e.target.value)}>
+          <select
+            aria-label="Checkpoint source"
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+          >
             <option value="huggingface">Hugging Face public model</option>
             <option value="local">Local directory on this server</option>
           </select>
@@ -172,7 +210,11 @@ export default function ImportPolicyPanel({ catalog }: { catalog: Catalog }) {
         )}
         <label>
           Adapter profile
-          <select value={profile} onChange={(e) => setProfile(e.target.value)}>
+          <select
+            aria-label="Adapter profile"
+            value={profile}
+            onChange={(e) => setProfile(e.target.value)}
+          >
             {catalog.models
               .filter((m) => m.architecture !== "ufactory-ddpg")
               .map((m) => (
@@ -203,6 +245,7 @@ export default function ImportPolicyPanel({ catalog }: { catalog: Catalog }) {
         <label>
           Environment
           <select
+            aria-label="Environment"
             value={config ? "custom" : environment}
             onChange={(e) => {
               setConfig(null);
@@ -229,7 +272,11 @@ export default function ImportPolicyPanel({ catalog }: { catalog: Catalog }) {
         </label>
         <label>
           Inference device
-          <select value={device} onChange={(e) => setDevice(e.target.value)}>
+          <select
+            aria-label="Inference device"
+            value={device}
+            onChange={(e) => setDevice(e.target.value)}
+          >
             <option value="cpu">CPU</option>
             <option value="cuda">CUDA GPU</option>
           </select>
@@ -240,7 +287,9 @@ export default function ImportPolicyPanel({ catalog }: { catalog: Catalog }) {
             disabled={busy || !checkpoint.trim()}
             onClick={() => void inspect()}
           >
-            {busy ? "Working…" : "Inspect checkpoint"}
+            {operation === "inspect"
+              ? "Inspecting metadata…"
+              : "Inspect checkpoint"}
           </button>
         </div>
         {inspection && (
@@ -275,18 +324,23 @@ export default function ImportPolicyPanel({ catalog }: { catalog: Catalog }) {
               </pre>
             </details>
             {!current && (
-              <p>Settings changed. Inspect again before creating a workflow.</p>
+              <p>
+                Checkpoint settings changed. Inspect again before creating a
+                workflow.
+              </p>
             )}
             <button
               className={styles.primary}
               disabled={busy || !current}
               onClick={() => void create()}
             >
-              Create policy workflow
+              {operation === "create"
+                ? "Creating workflow…"
+                : "Create policy workflow"}
             </button>
           </div>
         )}
-        {imported && current && (
+        {imported && currentImport && (
           <div className={styles.actions}>
             <a
               className={styles.primary}
@@ -296,10 +350,14 @@ export default function ImportPolicyPanel({ catalog }: { catalog: Catalog }) {
             </a>
             <button
               className={styles.secondaryButton}
-              disabled={busy}
+              disabled={busy || checkActive}
               onClick={() => void check()}
             >
-              Run 20-step interface check
+              {operation === "check"
+                ? "Submitting check…"
+                : checkActive
+                  ? "Interface check running…"
+                  : "Run 20-step interface check"}
             </button>
             {selection && (
               <a
@@ -311,14 +369,46 @@ export default function ImportPolicyPanel({ catalog }: { catalog: Catalog }) {
             )}
           </div>
         )}
+        {imported && current && !currentImport && (
+          <p>
+            Environment or device changed. Create a new workflow to use these
+            settings; the inspected checkpoint metadata still applies.
+          </p>
+        )}
         {job && (
-          <p role="status">
-            Interface check submitted. A short check establishes execution, not
-            task performance.{" "}
+          <div role="status">
+            <p>
+              <strong>
+                Interface check{" "}
+                {job.status === "succeeded" ? "completed" : job.status}
+              </strong>
+            </p>
+            {["queued", "running"].includes(job.status) ? (
+              Object.entries(job.nodes)
+                .filter(([, node]) => node.status === "running")
+                .map(([id, node]) => (
+                  <p key={id}>
+                    {node.message}
+                    {node.progress?.step !== undefined
+                      ? ` · step ${node.progress.step}/${node.progress.max_steps ?? 20}`
+                      : ""}
+                  </p>
+                ))
+            ) : job.status === "succeeded" ? (
+              <p>
+                The policy and simulator executed. This short check does not
+                establish task performance.
+              </p>
+            ) : (
+              <p>
+                {job.error ??
+                  "The check did not complete. Open its logs for details."}
+              </p>
+            )}
             <a href={`/workbench/?job=${job.id}`}>
               Track progress, logs and recording
             </a>
-          </p>
+          </div>
         )}
         {error && <p role="alert">{error}</p>}
       </div>

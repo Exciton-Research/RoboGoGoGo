@@ -137,7 +137,11 @@ export default function DatasetsPage() {
         <h2>Curate recordings</h2>
         <label>
           Source run
-          <select value={selectedRun} onChange={(e) => setRun(e.target.value)}>
+          <select
+            aria-label="Source run"
+            value={selectedRun}
+            onChange={(e) => setRun(e.target.value)}
+          >
             <option value="" disabled>
               Choose a run with recordings
             </option>

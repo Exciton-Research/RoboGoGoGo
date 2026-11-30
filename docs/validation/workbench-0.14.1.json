@@ -1,0 +1,112 @@
+{
+  "version": "0.14.1",
+  "date": "2026-11-30",
+  "scope": "Engineering validation of import, curation, export and reproducible retesting. Same trained weights on both sides; no fine-tuning improvement or general-purpose capability claim.",
+  "native": {
+    "checkpoint": "lerobot/smolvla_libero",
+    "published_revision": "a24f1f380461b665158d52acd140152c79e8b36d",
+    "source": "Local snapshot of the trained published checkpoint",
+    "validation_status": "Local/custom imports remain unverified; results below apply only to these recorded trials.",
+    "weights_sha256": "9a9f6413e42c0f332fccbce9a0dc796af2790f82cf002f791cdbf7e01e1afca8",
+    "device": "NVIDIA RTX A6000",
+    "environment": "libero_spatial/0",
+    "control_hz": 20,
+    "cameras": [
+      "agentview",
+      "robot0_eye_in_hand"
+    ],
+    "camera_shape": [
+      256,
+      256,
+      3
+    ],
+    "step_cap": 400,
+    "short_check": [
+      {
+        "seed": 0,
+        "steps": 20,
+        "native_success": false,
+        "error": null
+      }
+    ],
+    "source_episodes": [
+      {
+        "seed": 0,
+        "steps": 76,
+        "native_success": true,
+        "error": null
+      },
+      {
+        "seed": 1,
+        "steps": 151,
+        "native_success": true,
+        "error": null
+      }
+    ],
+    "export": {
+      "episodes": 2,
+      "transitions": 227,
+      "format": "LeRobot 0.7.0",
+      "uploaded": false
+    },
+    "fresh_comparison": [
+      {
+        "policy": "original-policy",
+        "seed": 0,
+        "steps": 76,
+        "native_success": true,
+        "error": null
+      },
+      {
+        "policy": "original-policy",
+        "seed": 1,
+        "steps": 151,
+        "native_success": true,
+        "error": null
+      },
+      {
+        "policy": "updated-checkpoint",
+        "seed": 0,
+        "steps": 76,
+        "native_success": true,
+        "error": null
+      },
+      {
+        "policy": "updated-checkpoint",
+        "seed": 1,
+        "steps": 151,
+        "native_success": true,
+        "error": null
+      }
+    ],
+    "paired_initial_camera_pixels_identical": true,
+    "all_comparison_weight_hashes_identical": true
+  },
+  "checks": {
+    "backend_passed": 246,
+    "backend_skipped": 16,
+    "backend_subtests_passed": 4,
+    "native_lerobot_guard_test_passed": 1,
+    "frontend_unit_passed": 9,
+    "browser_regressions_passed": 19,
+    "baseline_fingerprints_retained_in_resolved_graph": true
+  },
+  "gui_audit": {
+    "widths": [
+      1600,
+      1024,
+      390
+    ],
+    "pages": [
+      "models",
+      "datasets",
+      "imported retest"
+    ],
+    "views": 9,
+    "overflow_count": 0,
+    "page_errors": 0,
+    "selected_wcag_rule_violations": 0
+  },
+  "ui_bundle_sha256": "1e02884b966b19c51f966eeac24494c3c5f53fcdc86239a72787514eef2e4ffb",
+  "artifacts": "Raw episodes, datasets, checkpoint files, environments and screenshots remain in ignored local runs directories. No paper/results files were added."
+}

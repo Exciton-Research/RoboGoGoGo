@@ -43,6 +43,24 @@ def main():
         if item.get("local_path")
         else "pinned Hugging Face snapshot",
     )
+    if item.get("local_path"):
+        import sys
+
+        from ..checkpoint_files import fingerprint_local_checkpoint
+
+        print(
+            "[model] Fingerprinting local checkpoint files for reproducible retesting",
+            file=sys.stderr,
+            flush=True,
+        )
+        identity["local_file_sha256"] = fingerprint_local_checkpoint(folder)
+        if (
+            item.get("expected_local_file_sha256") is not None
+            and identity["local_file_sha256"] != item["expected_local_file_sha256"]
+        ):
+            raise ValueError(
+                "The original local checkpoint files changed after the source run. Restore its snapshot or rerun it as a new baseline."
+            )
     if item.get("architecture") == "ufactory-ddpg":
         from ..ufactory_policy import CHECKPOINT_SHA256
 

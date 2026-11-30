@@ -723,6 +723,10 @@ class JobManager:
                     "--device",
                     policy.get("device", "cpu"),
                 ]
+                if policy.get("expected_local_file_sha256") is not None:
+                    expected_path = folder / "expected-checkpoint-files.json"
+                    expected_path.write_text(json.dumps(policy["expected_local_file_sha256"]))
+                    command += ["--expected-local-files", str(expected_path)]
                 if policy.get("revision"):
                     command += ["--revision", policy["revision"]]
             else:

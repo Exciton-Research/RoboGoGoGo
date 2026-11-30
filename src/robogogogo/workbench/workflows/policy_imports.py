@@ -9,6 +9,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
+from ..checkpoint_files import PROCESSORS, local_processors, validate_processors
 from .graph import presets, task_config, templates, validate_graph
 from .models import RECIPES, model_config, recipe, validate_pair
 
@@ -43,7 +44,10 @@ def checkpoint_metadata(value):
             source=source,
             checkpoint=str(folder),
             revision=None,
-            files=sorted(p.name for p in folder.iterdir() if p.is_file()),
+            files=sorted(
+                {p.name for p in folder.iterdir() if p.is_file()}
+                | {p.relative_to(folder).as_posix() for p in folder.rglob("*.safetensors")}
+            ),
             config=config,
         )
     if source != "huggingface" or not re.fullmatch(r"[\w.-]+/[\w.-]+", path):
@@ -138,8 +142,21 @@ def inspect_checkpoint(value):
         for name in ("policy_preprocessor.json", "policy_postprocessor.json"):
             if name not in filenames:
                 raise ValueError(f"Checkpoint is missing saved normalization/processor file {name}")
+    processors, references = {}, []
+    if architecture != "openvla":
+        if metadata["source"] == "local":
+            processors = local_processors(metadata["checkpoint"])
+        else:
+            processors = {
+                name: read_json_url(
+                    f"https://huggingface.co/{metadata['checkpoint']}/resolve/{metadata['revision']}/{name}"
+                )
+                for name in PROCESSORS
+            }
+        references = validate_processors(processors, filenames)
     return dict(
         **metadata,
+        processor_state_files=references,
         architecture=architecture,
         profile=profile,
         profile_name=profile_name,
@@ -148,7 +165,7 @@ def inspect_checkpoint(value):
         output_features=config.get("output_features"),
         normalization="OpenVLA suite action statistics"
         if architecture == "openvla"
-        else "Saved preprocessor and postprocessor files present; execution validates them",
+        else "Saved processors and referenced state files are present; execution validates tensor contents",
         status="unverified",
         warning="Metadata inspection checks the declared interface. It does not establish task performance, training embodiment or action units. No model weights or repository code were loaded.",
     )

@@ -35,7 +35,7 @@ def checkpoint(tmp_path, *, action_dimensions=3):
         )
     )
     for name in ("model.safetensors", "policy_preprocessor.json", "policy_postprocessor.json"):
-        (folder / name).write_text("{}")
+        (folder / name).write_text(json.dumps({"steps": []}) if name.endswith(".json") else "{}")
     from robogogogo.workbench.lerobot_export import dataset_contract
 
     return dict(
@@ -97,6 +97,8 @@ def test_remote_inspection_pins_config_fetch_and_does_not_download_weights(monke
                     )
                 ],
             )
+        if url.endswith("processor.json"):
+            return {"steps": []}
         return dict(type="smolvla")
 
     monkeypatch.setattr(policy_imports, "read_json_url", fetch)
@@ -104,8 +106,8 @@ def test_remote_inspection_pins_config_fetch_and_does_not_download_weights(monke
         dict(source="huggingface", checkpoint="someone/model", profile="smolvla-libero")
     )
     assert result["revision"] == commit
-    assert urls[-1].endswith(f"/{commit}/config.json")
-    assert len(urls) == 2 and result["status"] == "unverified"
+    assert urls[1].endswith(f"/{commit}/config.json")
+    assert len(urls) == 4 and result["status"] == "unverified"
     assert not any(url.endswith(".safetensors") for url in urls)
 
 
@@ -311,3 +313,186 @@ def test_data_loop_api_exports_only_registered_recordings_and_immutable_policy_s
         assert not any(
             n["type"] == "sample" for p in retest["policies"] for n in p["graph"]["nodes"]
         )
+
+
+def test_missing_saved_normalization_state_is_rejected_before_loading_weights(tmp_path):
+    value = checkpoint(tmp_path)
+    folder = tmp_path / "checkpoint"
+    processor = {
+        "steps": [
+            {"registry_name": "normalizer_processor", "state_file": "policy_stats.safetensors"}
+        ]
+    }
+    (folder / "policy_preprocessor.json").write_text(json.dumps(processor))
+    with pytest.raises(ValueError, match="missing processor state file policy_stats"):
+        inspect_checkpoint(value)
+    (folder / "policy_stats.safetensors").write_bytes(b"not loaded during metadata inspection")
+    assert inspect_checkpoint(value)["processor_state_files"] == ["policy_stats.safetensors"]
+
+
+@pytest.mark.parametrize(
+    "reference",
+    ["../stats.safetensors", "/stats.safetensors", "C:\\stats.safetensors", "stats.pkl"],
+)
+def test_processor_state_reference_cannot_escape_checkpoint_or_load_pickles(tmp_path, reference):
+    value = checkpoint(tmp_path)
+    (tmp_path / "checkpoint/policy_preprocessor.json").write_text(
+        json.dumps({"steps": [{"registry_name": "normalizer_processor", "state_file": reference}]})
+    )
+    with pytest.raises(ValueError, match="invalid processor state file"):
+        inspect_checkpoint(value)
+
+
+def test_nested_processor_state_is_included_in_local_checkpoint_identity(tmp_path):
+    from robogogogo.workbench.checkpoint_files import (
+        fingerprint_local_checkpoint,
+        verify_local_checkpoint,
+    )
+
+    value = checkpoint(tmp_path)
+    root = tmp_path / "checkpoint"
+    (root / "stats").mkdir()
+    state = root / "stats/normalizer.safetensors"
+    state.write_bytes(b"aaaa")
+    (root / "policy_preprocessor.json").write_text(
+        json.dumps(
+            {
+                "steps": [
+                    {
+                        "registry_name": "normalizer_processor",
+                        "state_file": "stats/normalizer.safetensors",
+                    }
+                ]
+            }
+        )
+    )
+    assert inspect_checkpoint(value)["processor_state_files"] == ["stats/normalizer.safetensors"]
+    expected = fingerprint_local_checkpoint(root)
+    verify_local_checkpoint(root, expected)
+    state.write_bytes(b"bbbb")
+    with pytest.raises(ValueError, match="changed after the source run"):
+        verify_local_checkpoint(root, expected)
+
+
+def retest_source(tmp_path, monkeypatch, *, local):
+    from types import SimpleNamespace
+
+    from robogogogo.workbench.checkpoint_files import fingerprint_local_checkpoint
+    from robogogogo.workbench.workflows.graph import task_config
+    from robogogogo.workbench.workflows.models import model_config, recipe
+
+    folder = tmp_path / "model"
+    folder.mkdir()
+    (folder / "config.json").write_text(json.dumps({"type": "smolvla"}))
+    (folder / "model.safetensors").write_bytes(b"aaaa")
+    for name in ("policy_preprocessor.json", "policy_postprocessor.json"):
+        (folder / name).write_text(json.dumps({"steps": []}))
+    graph = copy.deepcopy(next(t["graph"] for t in templates() if t["id"] == "smolvla-libero"))
+    node = next(n for n in graph["nodes"] if n["type"] == "model")
+    node["parameters"].update(
+        {"local_path": str(folder)}
+        if local
+        else {"repository": "someone/model", "revision": "main"}
+    )
+    jobid = "a" * 32
+    root = tmp_path / "jobs"
+    path = root / jobid / "model/model.json"
+    path.parent.mkdir(parents=True)
+    expected = fingerprint_local_checkpoint(folder)
+    path.write_text(
+        json.dumps(
+            dict(
+                checkpoint=str(folder),
+                recipe=dict(repository="someone/model", revision="c" * 40),
+                identity=dict(local_file_sha256=expected),
+            )
+        )
+    )
+    job = dict(
+        id=jobid,
+        graph=graph,
+        nodes={
+            "model": {
+                "artifacts": [dict(kind="json", label="Model provenance", path="model/model.json")]
+            }
+        },
+    )
+    jobs = SimpleNamespace(root=root, get=lambda _: job)
+    selections = Selections(jobs)
+    identity = "b" * 32
+    config = model_config(
+        task_config({"preset": "libero-spatial"}), recipe({"recipe": "smolvla-libero"})
+    ).to_dict()
+    (selections.root / f"{identity}.json").write_text(
+        json.dumps(
+            dict(
+                id=identity,
+                episodes=[dict(job=jobid, instruction=config["instruction"])],
+                environment=config,
+            )
+        )
+    )
+    monkeypatch.setattr(selections, "paths", lambda _: [])
+    return selections, identity, folder, expected, graph
+
+
+def test_retest_freezes_actual_hub_commit_instead_of_reusing_moving_main(tmp_path, monkeypatch):
+    selections, identity, _, _, graph = retest_source(tmp_path, monkeypatch, local=False)
+    result = selections.retest(identity, {"graph": graph})
+    params = next(n for n in result["policies"][0]["graph"]["nodes"] if n["type"] == "model")[
+        "parameters"
+    ]
+    assert params["repository"] == "someone/model" and params["revision"] == "c" * 40
+    assert (
+        next(n for n in graph["nodes"] if n["type"] == "model")["parameters"]["revision"] == "main"
+    )
+
+
+def test_retest_pins_local_files_and_rejects_same_size_weight_replacement(tmp_path, monkeypatch):
+    selections, identity, folder, expected, graph = retest_source(tmp_path, monkeypatch, local=True)
+    result = selections.retest(identity, {"graph": graph})
+    params = next(n for n in result["policies"][0]["graph"]["nodes"] if n["type"] == "model")[
+        "parameters"
+    ]
+    assert params["expected_local_file_sha256"] == expected
+    (folder / "model.safetensors").write_bytes(b"bbbb")
+    with pytest.raises(ValueError, match="changed after the source run"):
+        selections.retest(identity, {"graph": graph})
+
+
+def test_model_worker_keeps_fingerprint_guard_until_execution(tmp_path, monkeypatch):
+    from robogogogo.workbench.checkpoint_files import fingerprint_local_checkpoint
+    from robogogogo.workbench.workflows import model_download
+    from robogogogo.workbench.workflows.models import recipe
+
+    checkpoint(tmp_path)
+    folder = tmp_path / "checkpoint"
+    (folder / "config.json").write_text(json.dumps({"type": "smolvla"}))
+    params = dict(
+        recipe="smolvla-libero",
+        local_path=str(folder),
+        expected_local_file_sha256=fingerprint_local_checkpoint(folder),
+    )
+    assert recipe(params)["expected_local_file_sha256"]
+    (folder / "model.safetensors").write_bytes(b"replaced after draft validation")
+    arguments = tmp_path / "parameters.json"
+    arguments.write_text(json.dumps(params))
+    import sys
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "model_download",
+            "--parameters",
+            str(arguments),
+            "--cache",
+            str(tmp_path / "cache"),
+            "--output",
+            str(tmp_path / "out.json"),
+        ],
+    )
+    monkeypatch.setattr(model_download, "download", lambda *args: folder)
+    with pytest.raises(ValueError, match="changed after the source run"):
+        model_download.main()
+    assert not (tmp_path / "out.json").exists()

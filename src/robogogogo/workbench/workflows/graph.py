@@ -186,6 +186,10 @@ def validate_graph(value):
             ):
                 raise ValueError(f"{identity}: Python policy needs module:factory")
             if policy == "lerobot":
+                if params.get("expected_local_file_sha256") is not None:
+                    from ..checkpoint_files import validate_fingerprints
+
+                    validate_fingerprints(params["expected_local_file_sha256"])
                 if any(
                     not isinstance(params.get(k), str) or not params[k].strip()
                     for k in ("checkpoint",)

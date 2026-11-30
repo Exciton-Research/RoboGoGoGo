@@ -38,3 +38,9 @@ retest links, imported workflow restoration, and replay jumps from diagnostics.
 All 16 persistent browser scenarios passed. Models, Datasets and the xArm6
 workflow also passed the same selected axe-core rules at 1600, 1024 and 390 px
 with no overflow or page errors. [Release validation](validation/workbench-0.14.json).
+
+The 0.14.1 follow-up checks exact names for import selectors, metadata reuse when
+only environment/device settings change, active short-check progress with
+duplicate-submission prevention, and automatic review of imported retest drafts.
+It also exercises the real trained SmolVLA checkpoint through local import,
+simulation, two-camera dataset export and fresh comparison.

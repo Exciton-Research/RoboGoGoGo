@@ -148,3 +148,8 @@ training contract and environment. After import, **Compare original and updated
 checkpoint** opens a resolved draft here. It uses fresh runs of both policies;
 a bundled recording is replaced by an explicitly named zero-control baseline.
 See [the complete data loop](policy-data-loop.md).
+
+Retest links open a review of the resolved policies, tasks, goals, seeds and step
+budget before execution. The original Hub revision is frozen; local checkpoint
+fingerprints are checked again by workers. Changed or unversioned legacy local
+checkpoints require restoring or rerunning the source snapshot.

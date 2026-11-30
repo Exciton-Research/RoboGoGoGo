@@ -10,6 +10,7 @@ import contextlib
 import io
 import json
 import random
+import re
 import sys
 from importlib import metadata
 from pathlib import Path
@@ -17,23 +18,37 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from .checkpoint_files import fingerprint_local_checkpoint, validate_fingerprints
 from .contracts import EnvironmentSpec
 from .lerobot_export import dataset_contract
 
 
 class LeRobotPolicy:
-    def __init__(self, checkpoint, contract_path, *, device="cpu", revision=None):
+    def __init__(
+        self, checkpoint, contract_path, *, device="cpu", revision=None, expected_local_files=None
+    ):
         import torch
         from lerobot.configs.policies import PreTrainedConfig
         from lerobot.policies.factory import get_policy_class, make_pre_post_processors
 
-        source = checkpoint
-        if revision and not Path(checkpoint).is_dir():
-            from huggingface_hub import snapshot_download
+        local = Path(checkpoint).expanduser().is_dir()
+        source = str(Path(checkpoint).expanduser().resolve()) if local else checkpoint
+        checkpoint = source
+        if not local:
+            from huggingface_hub import HfApi, snapshot_download
 
+            if not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision):
+                revision = HfApi().model_info(checkpoint, revision=revision or "main").sha
             checkpoint = snapshot_download(
                 checkpoint, revision=revision, allow_patterns=["*.json", "*.safetensors", "*.model"]
             )
+        local_identity = fingerprint_local_checkpoint(checkpoint) if local else None
+        if expected_local_files is not None:
+            expected_local_files = validate_fingerprints(expected_local_files)
+            if not local or local_identity != expected_local_files:
+                raise ValueError(
+                    "The original local checkpoint files changed after the source run. Restore its snapshot or rerun it as a new baseline."
+                )
         self.torch = torch
         self.dataset_metadata = json.loads(Path(contract_path).read_text())
         config = PreTrainedConfig.from_pretrained(checkpoint)
@@ -54,6 +69,8 @@ class LeRobotPolicy:
             "torch": str(torch.__version__),
             "device": device,
         }
+        if local:
+            self.metadata["local_file_sha256"] = local_identity
         if config.type == "act":
             self.metadata.update(uses_instruction=False, state_policy=True)
         self.ready = False
@@ -121,26 +138,51 @@ def main():
     )
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--revision")
+    parser.add_argument("--expected-local-files", type=Path)
     args = parser.parse_args()
-    # Keep stdout exclusively for protocol messages, even when dependencies print.
-    with contextlib.redirect_stdout(sys.stderr):
-        model = LeRobotPolicy(
-            args.checkpoint, args.contract, device=args.device, revision=args.revision
+    # Keep stdout exclusively for protocol messages, including initialization failures.
+    model, initialization_error = None, None
+    try:
+        with contextlib.redirect_stdout(sys.stderr):
+            model = LeRobotPolicy(
+                args.checkpoint,
+                args.contract,
+                device=args.device,
+                revision=args.revision,
+                expected_local_files=json.loads(args.expected_local_files.read_text())
+                if args.expected_local_files
+                else None,
+            )
+    except Exception as error:
+        initialization_error = f"{type(error).__name__}: {error}"
+        print(
+            f"[policy] Initialization failed: {initialization_error}", file=sys.stderr, flush=True
         )
     for line in sys.stdin:
-        request = json.loads(line)
+        request = {}
         try:
-            with contextlib.redirect_stdout(sys.stderr):
-                if request["type"] == "reset":
-                    model.reset(request["environment"], seed=request["seed"])
-                    response = dict(id=request["id"], ready=True, metadata=model.metadata)
-                elif request["type"] == "observation":
-                    response = dict(id=request["id"], action=model.act(request))
-                else:
-                    raise ValueError("Unknown model request type")
+            request = json.loads(line)
+            if not isinstance(request, dict):
+                raise ValueError("Model request must be an object")
+            if initialization_error:
+                response = dict(id=request["id"], error=initialization_error)
+            else:
+                with contextlib.redirect_stdout(sys.stderr):
+                    if request["type"] == "reset":
+                        model.reset(request["environment"], seed=request["seed"])
+                        response = dict(id=request["id"], ready=True, metadata=model.metadata)
+                    elif request["type"] == "observation":
+                        response = dict(id=request["id"], action=model.act(request))
+                    else:
+                        raise ValueError("Unknown model request type")
         except Exception as error:
-            response = dict(id=request["id"], error=f"{type(error).__name__}: {error}")
+            response = dict(
+                id=request.get("id") if isinstance(request, dict) else None,
+                error=f"{type(error).__name__}: {error}",
+            )
         print(json.dumps(response, allow_nan=False), flush=True)
+        if initialization_error:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":

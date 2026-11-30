@@ -51,15 +51,24 @@ Open **Models → Import and check your policy**:
    imported when it is not in the scene catalog.
 5. Click **Inspect checkpoint**. This reads bounded JSON metadata and filenames,
    not weights or repository code. Public Hub revisions resolve to immutable
-   commits. Safetensors and the required processor files must be present.
+   commits. Safetensors, saved processor pipelines and their referenced normalization-state
+   files must be present. Inspection checks JSON and file references without
+   deserializing tensors.
 6. Click **Create policy workflow**, then **Open imported workflow**. Edit the
    Goal directly in its node. The optional **Run 20-step interface check** creates
    a normal tracked job. It may download weights and initialize physics; follow
-   its logs and recording. Twenty steps test execution, not task competence.
+   its logs and recording. The form also shows live check progress and prevents
+   duplicate check submissions while one is active. Twenty steps test execution,
+   not task competence.
+
+Changing only the environment or device reuses the inspected checkpoint metadata.
+Create a new workflow to apply those settings. Changing the checkpoint source,
+revision, adapter profile or training contract requires another inspection.
 
 The saved workflow pins the inspected Hub commit. Custom/local checkpoints remain
 **unverified** even when their interface matches a validated recipe. Local files
-can change; archive the actual checkpoint with your experiment. Matching dimensions
+can change; archive the actual checkpoint with your experiment. New local model
+runs and LeRobot workers record file SHA-256 fingerprints. Matching dimensions
 does not prove action semantics or training embodiment. The generic LeRobot worker
 checks the exact recorded native contract before inference and rejects mismatches.
 ACT is labelled a state/image policy rather than a language-following VLA.
@@ -117,6 +126,7 @@ updated checkpoint**.
 
 Compare opens a resolved evaluation draft with the original source policy and the
 updated policy, the selected environment, seeds 0 and 1, and a 400-step budget.
+The resolved policies, environments, seeds and budget open for review automatically.
 Validate it and run fresh trials. It reruns the original policy; it does not compare
 new inference against an old recording. A selection from a bundled replay uses
 an explicitly named zero-control baseline because that replay has no runnable
@@ -130,3 +140,29 @@ path was exercised with two real xArm6 episodes (25 transitions) and a deliberat
 untrained ACT fixture. Both ACT trials completed without execution errors and
 reached no targets; the original controller reached both. This verifies plumbing,
 not an improvement produced by training.
+
+
+## Keep the original checkpoint reproducible
+
+Retesting freezes the original Hub checkpoint to the commit recorded by its model
+worker, even if the original graph used a moving branch such as `main`. For local
+model and LeRobot checkpoints, files are checked against the original run's SHA-256
+fingerprints. The check includes model weights, saved normalization states and
+checkpoint JSON. The baseline graph retains those expected fingerprints, and the
+worker checks them again before loading weights. Replacing weights in place,
+including a same-size replacement after preparing a draft, produces an explicit
+error rather than a comparison falsely labelled as the original policy.
+
+Keep fine-tuned checkpoints in new directories. If the original snapshot was
+replaced, restore it or run the current checkpoint as a new baseline and curate a
+new selection. Older local runs without file fingerprints must be rerun once.
+External Python factories and arbitrary model processes still require their own
+versioned code/weight artifacts; this check cannot freeze their dependencies.
+
+The 0.14.1 browser walkthrough used the cached, trained SmolVLA LIBERO checkpoint
+as a local import. Two seed-0/1 episodes reached the native task in 76 and 151
+steps and exported as a two-camera, 227-transition LeRobot dataset. A fresh
+original/imported comparison repeated both seeds for each policy: all four trials
+reached the native task without execution errors. Both sides used unchanged
+weights. This validates the workflow and does not establish training improvement
+or general-purpose robot performance. [Validation record](validation/workbench-0.14.1.json).

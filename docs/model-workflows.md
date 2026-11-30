@@ -195,3 +195,8 @@ See the [0.11 software validation record](validation/workbench-0.11.json) for
 installation, browser, transport and native adapter checks.
 
 See [the policy import, curation and retest guide](policy-data-loop.md) for the guided import flow, exact training contracts and the CPU xArm6 pairing.
+
+Guided inspection now checks saved processor JSON and every referenced
+normalization-state file before model setup. Local model runs record SHA-256
+fingerprints for checkpoint files so fresh comparisons can detect replaced
+weights. [Checkpoint retesting and reproducibility](policy-data-loop.md).

@@ -5,6 +5,8 @@ import json
 import re
 from pathlib import Path
 
+from ..checkpoint_files import local_processors, validate_fingerprints
+
 OPENVLA_CODE_REPO = "openvla/openvla-7b"
 OPENVLA_CODE_REVISION = "47a0ec7fc4ec123775a391911046cf33cf9ed83f"
 RECIPES = [
@@ -187,6 +189,11 @@ def recipe(parameters):
             license=None,
             url=None,
         )
+    expected = parameters.get("expected_local_file_sha256")
+    if expected is not None:
+        if not item.get("local_path"):
+            raise ValueError("A local checkpoint file guard requires a local checkpoint directory")
+        item["expected_local_file_sha256"] = validate_fingerprints(expected)
     return item
 
 
@@ -273,6 +280,7 @@ def validate_local_checkpoint(item):
         for name in ("model.safetensors", "policy_preprocessor.json", "policy_postprocessor.json"):
             if not (folder / name).is_file():
                 raise ValueError(f"Local checkpoint is missing {name}")
+        local_processors(folder)
     return folder
 
 
@@ -310,6 +318,7 @@ def download(item, directory):
         for name in ("policy_preprocessor.json", "policy_postprocessor.json"):
             if not (folder / name).is_file():
                 raise ValueError(f"Checkpoint is missing its saved {name}")
+        local_processors(folder)
         if item.get("backbone_repository"):
             snapshot_download(
                 item["backbone_repository"],
