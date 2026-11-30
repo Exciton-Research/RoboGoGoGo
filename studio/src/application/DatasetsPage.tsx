@@ -1,0 +1,334 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { api } from "../workbench/client";
+import type { Job, Recording } from "../workbench/types";
+import { useResource } from "./useResource";
+import styles from "./application.module.css";
+import local from "./catalog.module.css";
+
+type EpisodeChoice = { job: string; path: string; note: string; label: string };
+type Selection = {
+  id: string;
+  name: string;
+  created_at: number;
+  contract: unknown;
+  episodes: {
+    job: string;
+    path: string;
+    note: string;
+    seed: number;
+    steps: number;
+    success: boolean | null;
+    instruction: string;
+  }[];
+};
+const active = (job: Job) => ["queued", "running"].includes(job.status);
+function download(value: unknown, name: string) {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+export default function DatasetsPage() {
+  const runs = useResource<Job[]>("/jobs");
+  const selections = useResource<Selection[]>("/selections");
+  const [run, setRun] = useState("");
+  const [recordings, setRecordings] = useState<Recording[]>([]);
+  const [choices, setChoices] = useState<EpisodeChoice[]>([]);
+  const [name, setName] = useState("Curated robot episodes");
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [job, setJob] = useState<Job | null>(null);
+  const selectedRun =
+    run ||
+    runs.data?.find((j) =>
+      Object.values(j.nodes).some((n) =>
+        n.artifacts.some((a) => a.kind === "episode"),
+      ),
+    )?.id ||
+    "";
+  useEffect(() => {
+    if (!selectedRun) return;
+    let live = true;
+    setLoading(true);
+    setRecordings([]);
+    api<Recording[]>(`/jobs/${selectedRun}/recordings`)
+      .then((data) => {
+        if (live) setRecordings(data);
+      })
+      .catch((e) => {
+        if (live) setError(e.message);
+      })
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [selectedRun]);
+  useEffect(() => {
+    if (!job || !active(job)) return;
+    let live = true;
+    const timer = setTimeout(() => {
+      api<Job>(`/jobs/${job.id}`)
+        .then((data) => {
+          if (live) setJob(data);
+        })
+        .catch((e) => {
+          if (live) setError(e.message);
+        });
+    }, 1500);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [job]);
+  const save = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await api<Selection>("/selections", {
+        name,
+        episodes: choices.map(({ job, path, note }) => ({ job, path, note })),
+      });
+      setChoices([]);
+      await selections.refresh();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const exportData = async (id: string) => {
+    setBusy(true);
+    setError("");
+    try {
+      setJob(await api<Job>(`/selections/${id}/export`, { videos: false }));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <main className={styles.page}>
+      <section className={styles.intro}>
+        <span className={styles.eyebrow}>DATASETS</span>
+        <h1>Turn useful episodes into the next policy test.</h1>
+        <p>
+          Select recordings across runs, add quality notes and export an aligned
+          local LeRobot dataset. Success, failure and unknown outcomes remain
+          visible. Train using your preferred tools, then import the updated
+          checkpoint with the same contract and compare fresh runs.
+        </p>
+      </section>
+      {(error || runs.error || selections.error) && (
+        <p role="alert">{error || runs.error || selections.error}</p>
+      )}
+      <section className={local.form}>
+        <h2>Curate recordings</h2>
+        <label>
+          Source run
+          <select value={selectedRun} onChange={(e) => setRun(e.target.value)}>
+            <option value="" disabled>
+              Choose a run with recordings
+            </option>
+            {runs.data?.map((j) => (
+              <option value={j.id} key={j.id}>
+                {j.name} · {j.id.slice(0, 8)} · {j.status}
+              </option>
+            ))}
+          </select>
+        </label>
+        {loading ? (
+          <p role="status">Loading recordings…</p>
+        ) : recordings.length ? (
+          <div className={local.runList}>
+            {recordings.map((r) => {
+              const chosen = choices.some(
+                (c) => c.job === selectedRun && c.path === r.path,
+              );
+              return (
+                <label key={r.path}>
+                  <input
+                    type="checkbox"
+                    checked={chosen}
+                    onChange={(e) =>
+                      setChoices((current) =>
+                        e.target.checked
+                          ? [
+                              ...current,
+                              {
+                                job: selectedRun,
+                                path: r.path,
+                                note: "",
+                                label: `${r.task} · seed ${r.seed}`,
+                              },
+                            ]
+                          : current.filter(
+                              (c) =>
+                                !(c.job === selectedRun && c.path === r.path),
+                            ),
+                      )
+                    }
+                  />
+                  <span>
+                    <strong>
+                      {r.task} · seed {r.seed} · {r.steps} steps
+                    </strong>
+                    <small>
+                      {r.success === null
+                        ? "Native outcome unknown"
+                        : r.success
+                          ? "Native task reached"
+                          : "Native task not reached"}{" "}
+                      · {r.instruction || "Instruction not recorded"}
+                    </small>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        ) : (
+          <p>
+            No recorded episodes in this run. Run a simulation or open a
+            recorded example first.
+          </p>
+        )}
+        <h3>Selected episodes ({choices.length})</h3>
+        {choices.map((c) => (
+          <label key={`${c.job}/${c.path}`}>
+            {c.label}
+            <input
+              aria-label={`Quality note for ${c.label}`}
+              value={c.note}
+              placeholder="Quality note or reason to include"
+              maxLength={1000}
+              onChange={(e) =>
+                setChoices((current) =>
+                  current.map((v) =>
+                    v === c ? { ...v, note: e.target.value } : v,
+                  ),
+                )
+              }
+            />
+            <button
+              className={styles.secondaryButton}
+              onClick={() =>
+                setChoices((current) => current.filter((v) => v !== c))
+              }
+            >
+              Remove episode
+            </button>
+          </label>
+        ))}
+        <label>
+          Selection name
+          <input
+            value={name}
+            maxLength={120}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        <button
+          className={styles.primary}
+          disabled={busy || !choices.length || !name.trim()}
+          onClick={() => void save()}
+        >
+          Save immutable selection
+        </button>
+        <p>
+          Each selection pins the source archive hashes. Export requires
+          identical robot, state, action, cameras and control rate; tasks may
+          differ.
+        </p>
+      </section>
+      {job && (
+        <section className={local.form} aria-live="polite">
+          <h2>Dataset export · {job.status}</h2>
+          {Object.entries(job.nodes).map(([id, node]) => (
+            <p key={id}>
+              {node.message || id} · {node.status}
+            </p>
+          ))}
+          {job.error && <p role="alert">{job.error}</p>}
+          <a href={`/workbench/?job=${job.id}`}>
+            Open export progress and logs
+          </a>
+          {Object.values(job.nodes)
+            .flatMap((n) => n.artifacts)
+            .map((a) => (
+              <p key={a.path}>
+                <a href={a.url}>{a.label}</a>
+              </p>
+            ))}
+        </section>
+      )}
+      <section className={styles.section}>
+        <h2>Saved selections</h2>
+        {selections.loading && <p role="status">Loading selections…</p>}
+        {!selections.loading && !selections.data?.length && (
+          <p>No saved selections yet.</p>
+        )}
+        {selections.data?.map((s) => (
+          <article className={local.form} key={s.id}>
+            <h3>{s.name}</h3>
+            <p>
+              {s.episodes.length} episodes ·{" "}
+              {s.episodes.reduce((n, e) => n + e.steps, 0)} transitions
+            </p>
+            <details>
+              <summary>Episode provenance and quality notes</summary>
+              {s.episodes.map((e) => (
+                <p key={`${e.job}/${e.path}`}>
+                  {e.instruction} · seed {e.seed} ·{" "}
+                  {e.success === null
+                    ? "unknown outcome"
+                    : e.success
+                      ? "native task reached"
+                      : "native task not reached"}
+                  {e.note ? ` · ${e.note}` : ""}
+                </p>
+              ))}
+            </details>
+            <div className={styles.actions}>
+              <button
+                className={styles.primary}
+                disabled={busy}
+                onClick={() => void exportData(s.id)}
+              >
+                Export local LeRobot dataset
+              </button>
+              <button
+                className={styles.secondaryButton}
+                onClick={() => download(s, "selection.json")}
+              >
+                Download selection
+              </button>
+              <button
+                className={styles.secondaryButton}
+                onClick={() => download(s.contract, "robogogogo.json")}
+              >
+                Download training contract
+              </button>
+              <a
+                className={styles.secondaryButton}
+                href={`/models/?selection=${s.id}#import-policy`}
+              >
+                Test updated checkpoint
+              </a>
+            </div>
+          </article>
+        ))}
+      </section>
+    </main>
+  );
+}

@@ -129,6 +129,7 @@ class StepResult:
     terminated: bool
     truncated: bool
     success: bool | None  # None means the backend does not define task success.
+    diagnostics: dict = field(default_factory=dict)  # Never included in policy observations.
 
 
 class Environment(Protocol):

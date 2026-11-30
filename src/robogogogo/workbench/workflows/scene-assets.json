@@ -312,5 +312,17 @@
     "download": "On demand with RoboCasa assets",
     "url": "https://robocasa.ai/",
     "note": "Collision geometry and dynamics come from the selected native task. Original asset licenses apply."
+  },
+  {
+    "id": "reach-target",
+    "name": "Numeric reach target",
+    "kind": "Task marker",
+    "backends": [
+      "gymnasium"
+    ],
+    "source": "Pinned UFACTORY uf-gym and panda-gym",
+    "download": "Downloaded locally with the xArm6 Reach environment",
+    "url": "https://github.com/xArm-Developer/uf-gym/tree/5d93e0419193bfed8a7cefc7bbe9b045a650f049",
+    "note": "Visible native marker for the sampled numeric goal. Editing a text instruction does not reposition it. Source licenses are retained in the local asset cache."
   }
 ]

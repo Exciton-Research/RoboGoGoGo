@@ -9,21 +9,35 @@ def evaluation_scope(*, policy=None, runtime=None, instruction=None, native_inst
         or runtime.get("instruction_override")
         or native_instruction
     )
-    baseline = policy in ("motion", "random", "zero") or runtime.get("uses_instruction") is False
+    numeric_goal = runtime.get("uses_numeric_goal") is True
+    state_policy = runtime.get("state_policy") is True
+    baseline = not (numeric_goal or state_policy) and (
+        policy in ("motion", "random", "zero") or runtime.get("uses_instruction") is False
+    )
     same = bool(
         instruction
         and native_instruction
         and " ".join(instruction.casefold().split())
         == " ".join(native_instruction.casefold().split())
     )
-    if baseline:
+    if numeric_goal:
+        label = "Native numeric target; this policy does not interpret language instructions"
+    elif state_policy:
+        label = "State/image policy; native task feedback does not establish language following"
+    elif baseline:
         label = "Baseline check; does not follow language goals"
     elif same:
         label = "Native task criterion matches the configured instruction"
     else:
         label = "Custom or unknown instruction; goal completion is not independently evaluated"
     return {
-        "purpose": "baseline" if baseline else "policy",
+        "purpose": "numeric_goal"
+        if numeric_goal
+        else "state_policy"
+        if state_policy
+        else "baseline"
+        if baseline
+        else "policy",
         "instruction_matches_native_task": same,
         "label": label,
         "policy_instruction": instruction,

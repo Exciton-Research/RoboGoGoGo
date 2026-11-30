@@ -202,3 +202,25 @@
   margin-top: 10px;
   padding-right: 8px;
 }
+
+.form select,
+.form textarea {
+  padding: 12px;
+  background: var(--surface-0);
+  color: var(--text);
+  border: 1px solid var(--stroke-strong);
+  border-radius: 6px;
+  max-width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.form pre {
+  overflow: auto;
+  max-height: 300px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.form {
+  overflow-wrap: anywhere;
+  margin-bottom: 18px;
+}

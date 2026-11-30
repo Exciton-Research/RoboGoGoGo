@@ -45,7 +45,7 @@ def test_scene_library_catalog_does_not_import_simulators(tmp_path):
         assert result.status_code == 200
         value = result.json()
         assert {item["id"] for item in value["presets"]} == {item["id"] for item in presets()}
-        assert len(value["assets"]) == 26
+        assert len(value["assets"]) == 27
         assert not {"mani_skill", "robosuite", "robocasa"} & sys.modules.keys()
 
 

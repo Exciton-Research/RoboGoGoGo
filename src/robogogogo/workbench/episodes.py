@@ -29,7 +29,7 @@ class EpisodeWriter:
             origin="simulation",
             image_convention="RGB HWC, top-left origin",
         )
-        self.frames, self.results = [], []
+        self.frames, self.results, self.diagnostics = [], [], []
         try:
             self._capture(initial)
         except BaseException:
@@ -59,6 +59,7 @@ class EpisodeWriter:
         if result.success is not None and type(result.success) is not bool:
             raise ValueError("Task success must be boolean or unknown")
         self._capture(result.observation)
+        self.diagnostics.append(dict(result.diagnostics))
         self.results.append(
             (
                 action,
@@ -91,6 +92,10 @@ class EpisodeWriter:
                         "episode.json", json.dumps(metadata, indent=2, allow_nan=False)
                     )
                     archive.writestr("trajectory.npz", buffer.getvalue())
+                    if any(self.diagnostics):
+                        archive.writestr(
+                            "diagnostics.json", json.dumps(self.diagnostics, allow_nan=False)
+                        )
                     for image in sorted((self.root / "rgb").glob("*/*.png")):
                         archive.write(image, image.relative_to(self.root).as_posix())
             except BaseException:
@@ -128,6 +133,18 @@ class Episode:
             with np.load(io.BytesIO(payload), allow_pickle=False) as data:
                 self.data = {key: data[key] for key in data.files}
             expected_names = {"episode.json", "trajectory.npz"}
+            self.diagnostics = []
+            if "diagnostics.json" in names:
+                if archive.getinfo("diagnostics.json").file_size > 1_000_000:
+                    raise ValueError("Episode diagnostics are too large")
+                self.diagnostics = json.loads(archive.read("diagnostics.json"))
+                if (
+                    not isinstance(self.diagnostics, list)
+                    or len(self.diagnostics) != self.steps
+                    or any(not isinstance(row, dict) for row in self.diagnostics)
+                ):
+                    raise ValueError("Episode diagnostics must align with transitions")
+                expected_names.add("diagnostics.json")
             for index, shape in enumerate(self.spec.camera_shapes.values()):
                 if len(shape) != 3 or shape[2] != 3:
                     raise ValueError("Invalid RGB camera shape")

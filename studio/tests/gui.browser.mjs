@@ -326,6 +326,21 @@ try {
       json: packet(path === "a1.zip" ? 1 : path === "a0.zip" ? 0 : 3, index),
     });
   });
+  await p.route("**/api/workbench/jobs/*/diagnostics?*", (route) =>
+    route.fulfill({
+      json: {
+        evaluation_scope: { label: "Native task evidence" },
+        findings: [
+          {
+            category: "robot_motion_measured",
+            message: "Measured robot position changed.",
+            frame: 2,
+          },
+        ],
+        limit: "Measurements do not prove task competence.",
+      },
+    }),
+  );
   await p.goto(base + "/workbench/?template=vla-demo");
   await p.getByRole("tab", { name: "Runs", exact: true }).click();
   await p.getByRole("button", { name: /AUDIT recording A/ }).click();
@@ -344,6 +359,17 @@ try {
     async () => (await camera.getAttribute("data-step")) === "0",
   );
   checks.push("recording_seed_and_slider_match_visible_frame");
+  await p
+    .locator("summary")
+    .filter({ hasText: "Run evidence and diagnostics" })
+    .click();
+  await p.getByRole("button", { name: "Show frame 2", exact: true }).click();
+  await expectEventually(
+    async () =>
+      (await camera.getAttribute("data-step")) === "2" &&
+      (await range.inputValue()) === "2",
+  );
+  checks.push("diagnostic_evidence_jumps_to_the_exact_recorded_frame");
   await range.fill("7");
   await requested.promise;
   await p.getByRole("tab", { name: "Runs", exact: true }).click();
@@ -563,6 +589,198 @@ try {
     .click();
   await expectEventually(async () => resumes === 1);
   checks.push("interrupted_evaluation_can_resume_from_the_gui");
+  await p.close();
+  p = await page();
+  await p.route("**/api/workbench/jobs", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  let inspectionCalls = 0,
+    importBody = null;
+  await p.route("**/api/workbench/policies/inspect", (route) => {
+    inspectionCalls++;
+    return route.fulfill({
+      json: {
+        architecture: "smolvla",
+        revision: "a".repeat(40),
+        normalization: "Saved processors present",
+        warning: "Metadata only; task performance unverified",
+        input_features: {},
+        output_features: {},
+        compatible_environments: [
+          { id: "libero-spatial", name: "LIBERO Spatial" },
+        ],
+      },
+    });
+  });
+  await p.route("**/api/workbench/policies/import", (route) => {
+    importBody = route.request().postDataJSON();
+    return route.fulfill({ json: { id: "b".repeat(32), graph } });
+  });
+  await p.goto(base + "/models/");
+  await p.getByLabel("Checkpoint", { exact: true }).fill("someone/my-policy");
+  await p
+    .getByRole("button", { name: "Inspect checkpoint", exact: true })
+    .click();
+  await p
+    .getByText("Metadata only; task performance unverified", { exact: true })
+    .waitFor();
+  await p
+    .getByRole("button", { name: "Create policy workflow", exact: true })
+    .click();
+  await p
+    .getByRole("link", { name: "Open imported workflow", exact: true })
+    .waitFor();
+  assert.equal(importBody.revision, "a".repeat(40));
+  await p
+    .getByLabel("Checkpoint", { exact: true })
+    .fill("someone/other-policy");
+  assert.equal(
+    await p
+      .getByRole("button", { name: "Create policy workflow", exact: true })
+      .isDisabled(),
+    true,
+  );
+  assert.equal(
+    await p
+      .getByRole("link", { name: "Open imported workflow", exact: true })
+      .count(),
+    0,
+  );
+  assert.equal(inspectionCalls, 1);
+  checks.push(
+    "policy_import_pins_inspected_commit_and_invalidates_stale_checkpoint_checks",
+  );
+  await p.close();
+
+  p = await page();
+  const dataJob = job("a", "Curatable run");
+  dataJob.nodes = {
+    sample: {
+      status: "succeeded",
+      message: "Recorded",
+      artifacts: [{ kind: "episode", path: "sample/run/episode.zip" }],
+    },
+  };
+  const savedSelection = {
+    id: "c".repeat(32),
+    name: "Keep useful failure",
+    created_at: 1,
+    contract: { dataset_contract: {} },
+    episodes: [
+      {
+        job: dataJob.id,
+        path: "sample/run/episode.zip",
+        note: "Keep failed grasp evidence",
+        seed: 0,
+        steps: 400,
+        success: false,
+        instruction: "Reach marker",
+      },
+    ],
+  };
+  let selections = [],
+    curated = null,
+    exported = 0;
+  await p.route("**/api/workbench/jobs", (route) =>
+    route.fulfill({ json: [dataJob] }),
+  );
+  await p.route(`**/api/workbench/jobs/${dataJob.id}/recordings`, (route) =>
+    route.fulfill({
+      json: [
+        {
+          path: "sample/run/episode.zip",
+          label: "Episode",
+          task: "Reach",
+          steps: 400,
+          hz: 25,
+          seed: 0,
+          success: false,
+          instruction: "Reach marker",
+        },
+      ],
+    }),
+  );
+  await p.route("**/api/workbench/selections", (route) => {
+    if (route.request().method() === "POST") {
+      curated = route.request().postDataJSON();
+      selections = [savedSelection];
+      return route.fulfill({ json: savedSelection, status: 201 });
+    }
+    return route.fulfill({ json: selections });
+  });
+  await p.route(
+    `**/api/workbench/selections/${savedSelection.id}/export`,
+    (route) => {
+      exported++;
+      return route.fulfill({
+        json: {
+          ...job("d", "Export selection"),
+          nodes: {
+            export: {
+              status: "succeeded",
+              message: "Exported locally",
+              artifacts: [],
+            },
+          },
+        },
+        status: 202,
+      });
+    },
+  );
+  await p.goto(base + "/datasets/");
+  await p.getByRole("checkbox").check();
+  await p
+    .getByLabel("Quality note for Reach · seed 0", { exact: true })
+    .fill("Keep failed grasp evidence");
+  await p
+    .getByLabel("Selection name", { exact: true })
+    .fill("Keep useful failure");
+  await p
+    .getByRole("button", { name: "Save immutable selection", exact: true })
+    .click();
+  await p
+    .getByRole("heading", { name: "Keep useful failure", exact: true })
+    .waitFor();
+  assert.equal(curated.episodes[0].note, "Keep failed grasp evidence");
+  assert.equal(curated.episodes[0].job, dataJob.id);
+  await p
+    .getByRole("button", { name: "Export local LeRobot dataset", exact: true })
+    .click();
+  await p.getByText("Exported locally · succeeded", { exact: true }).waitFor();
+  assert.equal(exported, 1);
+  assert.equal(
+    await p
+      .getByRole("link", { name: "Test updated checkpoint", exact: true })
+      .getAttribute("href"),
+    `/models/?selection=${savedSelection.id}#import-policy`,
+  );
+  checks.push(
+    "curation_keeps_native_failures_quality_notes_and_links_export_to_checkpoint_retest",
+  );
+  await p.close();
+
+  p = await page();
+  const importedGraph = structuredClone(graph);
+  importedGraph.name = "Imported checkpoint workflow";
+  importedGraph.nodes.find((n) => n.type === "goal").parameters.text =
+    "Check the imported goal";
+  await p.route("**/api/workbench/jobs", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await p.route("**/api/workbench/policies/*", (route) =>
+    route.fulfill({ json: { id: "b".repeat(32), graph: importedGraph } }),
+  );
+  await p.goto(base + "/workbench/?policy=" + "b".repeat(32));
+  await p
+    .getByRole("textbox", { name: "Goal text for goal", exact: true })
+    .waitFor();
+  assert.equal(
+    await p
+      .getByRole("textbox", { name: "Goal text for goal", exact: true })
+      .inputValue(),
+    "Check the imported goal",
+  );
+  checks.push("imported_policy_deep_link_opens_the_saved_graph_and_goal");
   await p.close();
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ checks, page_errors: errors }, null, 2));

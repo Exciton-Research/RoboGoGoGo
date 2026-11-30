@@ -14,6 +14,7 @@ REQUIRED_PAGES = (
     "models/index.html",
     "settings/index.html",
     "compare/index.html",
+    "datasets/index.html",
 )
 
 

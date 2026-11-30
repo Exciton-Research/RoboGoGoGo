@@ -10,6 +10,7 @@ pairing. All learned-policy recipes run in isolated local Python environments.
 |---|---|---|
 | OpenVLA | `openvla/openvla-7b-finetuned-libero-spatial` | LIBERO Spatial, native Panda OSC, 256px agent camera |
 | SmolVLA | `lerobot/smolvla_libero` | LIBERO Panda OSC, two 256px cameras, 8D EEF state, saved LeRobot processors |
+| DDPG (state policy) | `UFACTORY-Developer/ddpg-XArm6Reach-v3` | Native xArm6 Reach; numeric target + EEF state, 3 world-frame position deltas, 25 Hz, CPU |
 | π0.5 | `lerobot/pi05-libero` | LIBERO Panda OSC, two 256px cameras, 8D EEF state, saved LeRobot processors |
 
 These are specific published checkpoints. The model library reports the scope
@@ -22,7 +23,10 @@ environment nodes. It preserves the selected task, robot and goal. Incompatible
 pairings fail validation before installing environments or downloading weights.
 Use the recipe's starter when unsure about camera or state requirements.
 
-Weights are fetched at immutable Hub revisions, using safetensors. OpenVLA's
+VLA weights are fetched at immutable Hub revisions, using safetensors. The pinned
+xArm6 DDPG ZIP checkpoint is checksum-verified and only `policy.pth` is read with
+PyTorch `weights_only=True`; its actor is converted to NumPy arrays. Serialized
+SB3 metadata and optimizer pickles are never loaded. OpenVLA's
 inference code is pinned separately. The additional families use LeRobot 0.7.0
 and Transformers 5.22.2 in a separate runtime. SmolVLA's backbone is also pinned.
 π0.5 uses the public Google SentencePiece tokenizer referenced by the official
@@ -189,3 +193,5 @@ policy stacks under explicit conditions.
 
 See the [0.11 software validation record](validation/workbench-0.11.json) for
 installation, browser, transport and native adapter checks.
+
+See [the policy import, curation and retest guide](policy-data-loop.md) for the guided import flow, exact training contracts and the CPU xArm6 pairing.

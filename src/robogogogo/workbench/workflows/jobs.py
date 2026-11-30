@@ -22,6 +22,7 @@ ACTIVE = {"queued", "running"}
 COMMAND_POLL_SECONDS = 1
 HEARTBEAT_SECONDS = 10
 RUNTIMES = {
+    "ufactory": ("runs/workbench/.venv-ufactory", "panda-gym"),
     "robosuite": (".venv-workbench", "robosuite"),
     "gymnasium": (".venv-workbench", "gymnasium"),
     "libero": ("runs/workbench/.venv-libero", "hf-libero"),
@@ -33,6 +34,14 @@ RUNTIMES = {
     "vla-lerobot": ("runs/workbench/.venv-vla-lerobot", "lerobot"),
     "vla-lerobot-cpu": ("runs/workbench/.venv-vla-lerobot-cpu", "lerobot"),
 }
+
+
+def task_runtime(config):
+    return (
+        "ufactory"
+        if config.task.startswith("robogogogo.environments.ufactory:")
+        else config.backend
+    )
 
 
 class Cancelled(Exception):
@@ -215,6 +224,7 @@ class JobManager:
             OMP_NUM_THREADS="1",
             NUMBA_NUM_THREADS="1",
             HF_HOME=str(self.root / "huggingface"),
+            ROBOGOGOGO_ASSET_DIR=str(self.root.parent / "assets"),
             ROBOGOGOGO_PANDA_ASSETS=str(self.root.parent / "assets/panda"),
             TMPDIR=str(self.root / "tmp"),
             UV_CACHE_DIR=str(self.root.parent / "uv-cache"),
@@ -383,7 +393,7 @@ class JobManager:
             return
         # Query native paths in the isolated environment; no simulator imports in the UI server.
         command = [
-            self.python(config.backend),
+            self.python(task_runtime(config)),
             "-m",
             "robogogogo.workbench.workflows.prepare",
             config.backend,
@@ -460,7 +470,7 @@ class JobManager:
             return {"goal": params["text"].strip()}
         if kind == "task":
             config = task_config(params)
-            self._ensure_runtime(identity, nid, config.backend)
+            self._ensure_runtime(identity, nid, task_runtime(config))
             self._assets(identity, nid, config)
             task_path = folder / "task.json"
             task_path.write_text(json.dumps(config.to_dict(), indent=2))
@@ -469,7 +479,7 @@ class JobManager:
                 identity,
                 nid,
                 [
-                    self.python(config.backend),
+                    self.python(task_runtime(config)),
                     "-m",
                     "robogogogo.workbench.workflows.scene",
                     "--config",
@@ -545,7 +555,9 @@ class JobManager:
             )
             return {
                 "policy": dict(
-                    kind="openvla" if model["recipe"]["runtime"] == "openvla" else "recipe",
+                    kind=model["recipe"]["runtime"]
+                    if model["recipe"]["runtime"] in ("openvla", "ufactory")
+                    else "recipe",
                     recipe=model["recipe"].get("base_recipe", model["recipe"]["id"]),
                     experimental_transfer=bool(params.get("experimental_transfer")),
                     runtime=model.get("runtime", model["recipe"]["runtime"]),
@@ -564,6 +576,15 @@ class JobManager:
                     **({"plan": inputs["plan"]} if "plan" in inputs else {}),
                 }
             }
+        if kind == "selection":
+            from .selections import Selections
+
+            selections = Selections(self)
+            manifest = selections.get(params["selection"])
+            path = folder / "selection.json"
+            path.write_text(json.dumps(manifest, indent=2))
+            self._artifact(identity, nid, path, "Dataset selection provenance", "json")
+            return {"episodes": selections.paths(params["selection"])}
         if kind == "sample":
             output = folder / "run"
             output.mkdir()
@@ -610,13 +631,13 @@ class JobManager:
             return dict(run=output, episodes=[archive])
         if kind == "rollout":
             config, policy = inputs["task"], inputs["policy"]
-            self._ensure_runtime(identity, nid, config.backend)
+            self._ensure_runtime(identity, nid, task_runtime(config))
             self._assets(identity, nid, config)
             path = folder / "task.json"
             path.write_text(json.dumps(config.to_dict(), indent=2))
             output = folder / "run"
             command = [
-                self.python(config.backend),
+                self.python(task_runtime(config)),
                 "-m",
                 "robogogogo.workbench",
                 "run",
@@ -638,7 +659,16 @@ class JobManager:
                 plan_path = folder / "plan.json"
                 plan_path.write_text(json.dumps(policy["plan"], indent=2))
                 command += ["--plan", str(plan_path)]
-            if policy["kind"] == "recipe":
+            if policy["kind"] == "ufactory":
+                command += [
+                    "--policy-command",
+                    self.python("ufactory"),
+                    "-m",
+                    "robogogogo.workbench.ufactory_policy",
+                    "--checkpoint",
+                    policy["checkpoint"],
+                ]
+            elif policy["kind"] == "recipe":
                 self._ensure_runtime(identity, nid, policy.get("runtime", "vla-lerobot"))
                 command += [
                     "--policy-command",
@@ -673,6 +703,10 @@ class JobManager:
                 if policy.get("revision"):
                     command += ["--revision", policy["revision"]]
             elif policy["kind"] == "lerobot":
+                contract_path = policy.get("dataset")
+                if policy.get("contract") is not None:
+                    contract_path = str(folder / "training-contract.json")
+                    Path(contract_path).write_text(json.dumps(policy["contract"], indent=2))
                 model_runtime = (
                     "lerobot-cuda" if policy.get("device", "cpu") == "cuda" else "lerobot"
                 )
@@ -685,10 +719,12 @@ class JobManager:
                     "--checkpoint",
                     policy["checkpoint"],
                     "--contract",
-                    policy["dataset"],
+                    contract_path,
                     "--device",
                     policy.get("device", "cpu"),
                 ]
+                if policy.get("revision"):
+                    command += ["--revision", policy["revision"]]
             else:
                 command += [
                     "--policy",

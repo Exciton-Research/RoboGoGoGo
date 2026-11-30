@@ -6,6 +6,7 @@ Start with the [installation guide](installation.md), then open the
 - [App navigation](app-navigation.md): workbench, robots/assets, runs, examples and help.
 - [Robot and asset library](simulation-library.md): native scenes, objects and robot choices.
 - [Custom environments](custom-environments.md): Panda as one reusable environment, configuration import, native contracts and headless graph execution.
+- [Policy and data loop](policy-data-loop.md): checkpoint import, the working xArm6 pairing, replay evidence, curation, LeRobot export and retesting.
 - [Goals](goal-nodes.md): editable instructions and policy behavior.
 - [Evaluation suites](evaluation-suites.md): task/policy/seed matrices, coverage, diagnostics and resumption.
 - [Models, planners and comparisons](model-workflows.md): recipe requirements, connections and custom policy processes.

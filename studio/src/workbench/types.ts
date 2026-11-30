@@ -60,6 +60,8 @@ export type Catalog = {
     runtime: string;
     adapter: string;
     suite: string;
+    environment_label?: string;
+    default_device?: string;
     status: string;
     validation: string;
     description: string;
@@ -113,7 +115,7 @@ export type SceneObservation = {
   environment_config?: Parameters;
   task_metadata?: Parameters;
   evaluation_scope?: {
-    purpose: "baseline" | "policy";
+    purpose: "baseline" | "policy" | "numeric_goal" | "state_policy";
     instruction_matches_native_task: boolean;
     label: string;
   };
@@ -153,6 +155,7 @@ export type SceneUpdate = {
 };
 
 export type Recording = {
+  instruction?: string;
   path: string;
   label: string;
   steps: number;

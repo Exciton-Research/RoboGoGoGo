@@ -1,5 +1,6 @@
 "use client";
 
+import ImportPolicyPanel from "./ImportPolicyPanel";
 import type { Catalog } from "../workbench/types";
 import { useResource } from "./useResource";
 import styles from "./application.module.css";
@@ -22,6 +23,17 @@ export default function ModelsPage() {
           native actions. Each checkpoint runs in its own compatible local
           runtime.
         </p>
+        <div className={styles.actions}>
+          <a className={styles.primary} href="#import-policy">
+            Import your checkpoint
+          </a>
+          <a
+            className={styles.secondaryButton}
+            href="/workbench/?template=ufactory-ddpg-reach"
+          >
+            Try the xArm6 CPU workflow
+          </a>
+        </div>
       </section>
       {error && (
         <div role="alert">
@@ -50,10 +62,10 @@ export default function ModelsPage() {
               <dl className={catalogStyles.facts}>
                 <dt>Environment</dt>
                 <dd>
-                  {model.suite === "libero_spatial"
-                    ? "LIBERO Spatial"
-                    : "LIBERO"}{" "}
-                  · native Panda OSC
+                  {model.environment_label ??
+                    (model.suite === "libero_spatial"
+                      ? "LIBERO Spatial"
+                      : "LIBERO") + " · native Panda OSC"}
                 </dd>
                 <dt>Checkpoint download</dt>
                 <dd>
@@ -61,7 +73,11 @@ export default function ModelsPage() {
                   runtime/backbone dependencies are additional
                 </dd>
                 <dt>GPU memory</dt>
-                <dd>Recommended {model.recommended_vram_gb} GB free</dd>
+                <dd>
+                  {model.recommended_vram_gb
+                    ? `Recommended ${model.recommended_vram_gb} GB free`
+                    : "CPU; no GPU required"}
+                </dd>
                 <dt>Publisher license</dt>
                 <dd>{model.license ?? "See model card"}</dd>
                 <dt>Local evidence</dt>
@@ -87,6 +103,7 @@ export default function ModelsPage() {
           </article>
         ))}
       </div>
+      {catalog && <ImportPolicyPanel catalog={catalog} />}
       <section className={styles.section}>
         <h2>Add a planner</h2>
         <p>

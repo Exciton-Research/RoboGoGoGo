@@ -35,7 +35,7 @@ def recommend_templates(parameters, *, goal=None):
         validate_graph(graph)
         options.append({**value, "reason": reason, "recommended": recommended})
 
-    for identity in ("smolvla-libero", "vla", "pi05-libero"):
+    for identity in ("smolvla-libero", "vla", "pi05-libero", "ufactory-ddpg-reach"):
         recipe_id = "openvla-libero-spatial" if identity == "vla" else identity
         item = next(item for item in RECIPES if item["id"] == recipe_id)
         environment = model_config(config, item)

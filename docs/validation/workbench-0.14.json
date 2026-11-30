@@ -1,0 +1,236 @@
+{
+  "version": "0.14.0",
+  "date": "2026-11-30",
+  "scope": "Software integration validation, not a model ranking, training improvement, language-following or general-purpose capability claim.",
+  "native_xarm": {
+    "model": "UFACTORY-Developer/ddpg-XArm6Reach-v3",
+    "revision": "afe6746bdd66fe0c2e69785018ad96060405f9a1",
+    "checkpoint_sha256": "b6ca6fd9acbcc89934ffbbd80e2757b1220c9300e839dcf382278c5479a2622c",
+    "simulator": "xArm-Developer/uf-gym",
+    "source_revision": "5d93e0419193bfed8a7cefc7bbe9b045a650f049",
+    "source_sha256": "77e14f3c53a52a7a4d0a92a909f3ed7b0e8ab6ec4664fe906ac58d27b230eb42",
+    "device": "CPU",
+    "runtime": {
+      "python": "3.11",
+      "pybullet": "3.2.7",
+      "panda_gym": "3.0.7"
+    },
+    "control_hz": 25,
+    "step_cap": 400,
+    "native_goal": "EEF within 0.05 m of explicit numeric target",
+    "direct_native_trials": [
+      {
+        "seed": 0,
+        "steps": 13,
+        "native_success": true
+      },
+      {
+        "seed": 1,
+        "steps": 12,
+        "native_success": true
+      },
+      {
+        "seed": 2,
+        "steps": 7,
+        "native_success": true
+      },
+      {
+        "seed": 3,
+        "steps": 6,
+        "native_success": true
+      },
+      {
+        "seed": 4,
+        "steps": 12,
+        "native_success": true
+      },
+      {
+        "seed": 5,
+        "steps": 11,
+        "native_success": true
+      },
+      {
+        "seed": 6,
+        "steps": 10,
+        "native_success": true
+      },
+      {
+        "seed": 7,
+        "steps": 10,
+        "native_success": true
+      },
+      {
+        "seed": 8,
+        "steps": 10,
+        "native_success": true
+      },
+      {
+        "seed": 9,
+        "steps": 12,
+        "native_success": true
+      },
+      {
+        "seed": 10,
+        "steps": 12,
+        "native_success": true
+      },
+      {
+        "seed": 11,
+        "steps": 8,
+        "native_success": true
+      },
+      {
+        "seed": 12,
+        "steps": 11,
+        "native_success": true
+      },
+      {
+        "seed": 13,
+        "steps": 11,
+        "native_success": true
+      },
+      {
+        "seed": 14,
+        "steps": 12,
+        "native_success": true
+      },
+      {
+        "seed": 15,
+        "steps": 11,
+        "native_success": true
+      },
+      {
+        "seed": 16,
+        "steps": 13,
+        "native_success": true
+      },
+      {
+        "seed": 17,
+        "steps": 12,
+        "native_success": true
+      },
+      {
+        "seed": 18,
+        "steps": 11,
+        "native_success": true
+      },
+      {
+        "seed": 19,
+        "steps": 11,
+        "native_success": true
+      }
+    ],
+    "recorded_workflow_trials": {
+      "native-xarm-job": [
+        {
+          "seed": 0,
+          "steps": 13,
+          "native_success": true
+        },
+        {
+          "seed": 1,
+          "steps": 12,
+          "native_success": true
+        },
+        {
+          "seed": 2,
+          "steps": 7,
+          "native_success": true
+        },
+        {
+          "seed": 3,
+          "steps": 6,
+          "native_success": true
+        }
+      ],
+      "zero-xarm-job": [
+        {
+          "seed": 0,
+          "steps": 400,
+          "native_success": false
+        },
+        {
+          "seed": 1,
+          "steps": 400,
+          "native_success": false
+        }
+      ]
+    },
+    "limits": "One numeric-goal reaching task; no language/image input; no held-out embodiment or task generalization."
+  },
+  "data_loop": {
+    "exported_episodes": 2,
+    "exported_transitions": 25,
+    "export_format": "LeRobot SDK 0.7.0",
+    "updated_checkpoint": "Deliberately untrained zero-output ACT integration fixture; not a trained or improved model",
+    "fresh_retest": {
+      "seeds": [
+        0,
+        1
+      ],
+      "step_cap": 400,
+      "results": [
+        {
+          "policy": "original-policy",
+          "workflow_errors": 0,
+          "expected_trials": 2,
+          "recorded_trials": 2,
+          "known_outcomes": 2,
+          "native_successes": 2,
+          "errors": 0,
+          "unknown_or_pending": 0,
+          "native_success_rate": 1.0
+        },
+        {
+          "policy": "updated-checkpoint",
+          "workflow_errors": 0,
+          "expected_trials": 2,
+          "recorded_trials": 2,
+          "known_outcomes": 2,
+          "native_successes": 0,
+          "errors": 0,
+          "unknown_or_pending": 0,
+          "native_success_rate": 0.0
+        }
+      ]
+    },
+    "uploaded": false
+  },
+  "checks": {
+    "backend_passed": 237,
+    "backend_skipped": 16,
+    "backend_subtests_passed": 4,
+    "panda_native_passed": 4,
+    "frontend_unit_passed": 9,
+    "browser_regressions_passed": 16,
+    "clean_wheel_from_sdist_without_generated_web": true,
+    "installed_wheel_browser_regressions_passed": 16,
+    "installed_wheel_no_optional_framework_imports": true,
+    "installed_wheel_fresh_managed_runtime": {
+      "python": "3.11",
+      "device": "CPU",
+      "native_seed": 0,
+      "native_success": true,
+      "steps": 13,
+      "system_packages_changed": false
+    }
+  },
+  "ui": {
+    "bundle_sha256": "b27f4814fe4b2e7a5f550ef44dece308a0518008d2d8d080a9f1b1e714e96b49",
+    "audit_widths": [
+      1600,
+      1024,
+      390
+    ],
+    "audit_pages": [
+      "models",
+      "datasets",
+      "xarm_workflow"
+    ],
+    "audited_views": 9,
+    "overflow_count": 0,
+    "page_errors": 0,
+    "wcag_rule_violations": 0
+  },
+  "artifacts": "Raw recordings, checkpoints, generated datasets and test environments remain in ignored local runs; no paper or research-results files were added."
+}

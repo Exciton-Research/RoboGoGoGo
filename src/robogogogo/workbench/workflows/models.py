@@ -77,6 +77,32 @@ RECIPES.extend(
     ]
 )
 
+RECIPES.append(
+    dict(
+        id="ufactory-ddpg-reach",
+        name="DDPG · xArm6 Reach",
+        family="DDPG",
+        architecture="ufactory-ddpg",
+        role="policy",
+        repository="UFACTORY-Developer/ddpg-XArm6Reach-v3",
+        revision="afe6746bdd66fe0c2e69785018ad96060405f9a1",
+        adapter="ufactory-reach",
+        runtime="ufactory",
+        suite="ufactory",
+        preset="ufactory-xarm6-reach",
+        default_device="cpu",
+        language_conditioned=False,
+        environment_label="xArm6 · native PyBullet Reach (numeric target)",
+        approximate_download_gb=0.026,
+        recommended_vram_gb=0,
+        license="mit",
+        status="native-smoke-verified",
+        validation="CPU integration checks: native xArm6 Reach seeds 0–19, 400-step cap; 20/20 targets reached in 6–13 steps. Four fresh recorded workflow trials also passed. Small software validation; not language or general-purpose capability.",
+        description="Vendor-published goal-conditioned state policy. Follows a numeric reach target; does not interpret language.",
+        url="https://huggingface.co/UFACTORY-Developer/ddpg-XArm6Reach-v3",
+    )
+)
+
 
 for _item in RECIPES:
     _successes = {"openvla-libero-spatial": 5, "smolvla-libero": 5, "pi05-libero": 6}.get(
@@ -94,6 +120,8 @@ def model_config(config, item, *, experimental_transfer=False):
     """Make recipe preprocessing explicit without changing the requested task/goal."""
     from dataclasses import replace
 
+    if item["adapter"] == "ufactory-reach":
+        return config
     kwargs = dict(config.kwargs)
     if item["adapter"] == "lerobot-libero":
         kwargs["state_mode"] = "eef"
@@ -118,6 +146,12 @@ def recipe(parameters):
         )
     item = dict(values[identity])
     item["base_recipe"] = identity
+    if identity == "ufactory-ddpg-reach" and (
+        parameters.get("repository") or parameters.get("local_path")
+    ):
+        raise ValueError(
+            "The vendor DDPG profile accepts only its pinned, checksum-verified checkpoint"
+        )
     custom = parameters.get("repository")
     if custom:
         if not isinstance(custom, str) or not re.fullmatch(
@@ -157,6 +191,21 @@ def recipe(parameters):
 
 
 def validate_pair(item, config):
+    if item["adapter"] == "ufactory-reach":
+        from .graph import task_config
+
+        expected = task_config({"preset": "ufactory-xarm6-reach"})
+        if (config.backend, config.task, config.robots, config.control_hz, config.kwargs) != (
+            expected.backend,
+            expected.task,
+            expected.robots,
+            expected.control_hz,
+            expected.kwargs,
+        ):
+            raise ValueError(
+                "UFACTORY DDPG requires the native xArm6 Reach 25 Hz numeric-goal contract"
+            )
+        return
     transfer = (
         config.backend == "robosuite"
         and item.get("experimental_transfer")
@@ -231,6 +280,13 @@ def download(item, directory):
     """Safe tensor weights only. User checkpoint repositories never supply runtime code."""
     from huggingface_hub import hf_hub_download, snapshot_download
 
+    if item.get("architecture") == "ufactory-ddpg":
+        from ..ufactory_policy import convert_checkpoint
+
+        checkpoint = hf_hub_download(
+            item["repository"], "ddpg-XArm6Reach-v3.pkl", revision=item["revision"]
+        )
+        return convert_checkpoint(checkpoint, directory)
     if item.get("architecture", "openvla") != "openvla":
         if item.get("local_path"):
             folder = validate_local_checkpoint(item)

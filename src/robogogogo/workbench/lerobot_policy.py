@@ -22,11 +22,18 @@ from .lerobot_export import dataset_contract
 
 
 class LeRobotPolicy:
-    def __init__(self, checkpoint, contract_path, *, device="cpu"):
+    def __init__(self, checkpoint, contract_path, *, device="cpu", revision=None):
         import torch
         from lerobot.configs.policies import PreTrainedConfig
         from lerobot.policies.factory import get_policy_class, make_pre_post_processors
 
+        source = checkpoint
+        if revision and not Path(checkpoint).is_dir():
+            from huggingface_hub import snapshot_download
+
+            checkpoint = snapshot_download(
+                checkpoint, revision=revision, allow_patterns=["*.json", "*.safetensors", "*.model"]
+            )
         self.torch = torch
         self.dataset_metadata = json.loads(Path(contract_path).read_text())
         config = PreTrainedConfig.from_pretrained(checkpoint)
@@ -40,11 +47,15 @@ class LeRobotPolicy:
         )
         self.features = config.input_features
         self.metadata = {
+            "checkpoint_source": source,
+            "revision": revision,
             "policy_type": config.type,
             "lerobot": metadata.version("lerobot"),
             "torch": str(torch.__version__),
             "device": device,
         }
+        if config.type == "act":
+            self.metadata.update(uses_instruction=False, state_policy=True)
         self.ready = False
 
     def reset(self, value, seed=0):
@@ -109,10 +120,13 @@ def main():
         help="robogogogo.json from the checkpoint's training dataset export",
     )
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--revision")
     args = parser.parse_args()
     # Keep stdout exclusively for protocol messages, even when dependencies print.
     with contextlib.redirect_stdout(sys.stderr):
-        model = LeRobotPolicy(args.checkpoint, args.contract, device=args.device)
+        model = LeRobotPolicy(
+            args.checkpoint, args.contract, device=args.device, revision=args.revision
+        )
     for line in sys.stdin:
         request = json.loads(line)
         try:

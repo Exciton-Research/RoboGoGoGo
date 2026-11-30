@@ -31,3 +31,10 @@ performance. [Detailed validation](validation/gui-audit-0.11.2.json).
 
 Repeat the browser scenarios with `npm run test:gui --prefix studio` while the
 workbench is running. See [contributing](../CONTRIBUTING.md) for browser setup.
+
+The 0.14 release adds regression coverage for metadata inspection and revision
+pinning, stale import invalidation, curation notes and native failures, export and
+retest links, imported workflow restoration, and replay jumps from diagnostics.
+All 16 persistent browser scenarios passed. Models, Datasets and the xArm6
+workflow also passed the same selected axe-core rules at 1600, 1024 and 390 px
+with no overflow or page errors. [Release validation](validation/workbench-0.14.json).

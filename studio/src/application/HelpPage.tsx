@@ -70,7 +70,8 @@ export default function HelpPage() {
               <p>
                 Use Runs to reopen an episode, replay cameras, inspect actions
                 or download its outputs. Add the dataset node for LeRobot
-                export.
+                export. The Datasets page lets you curate episodes across runs,
+                add notes, export and retest an updated checkpoint.
               </p>
             </li>
           </ol>
@@ -90,7 +91,9 @@ export default function HelpPage() {
             <p>
               Each scene supplies a robot and its native controls. The supplied
               model recipes declare their supported LIBERO camera/state/action
-              contracts. Other robots need a compatible checkpoint and adapter.
+              contracts. The CPU xArm6 DDPG example follows numeric reach
+              targets. Other pairings need their own compatible checkpoint and
+              adapter.
             </p>
           </article>
           <article className={styles.answer}>

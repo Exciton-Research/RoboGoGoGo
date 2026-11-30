@@ -70,7 +70,7 @@ def test_custom_model_adapter_sends_base_recipe_and_resolved_revision_to_worker(
 def test_three_real_checkpoint_families_have_explicit_preprocessing_contracts():
     assert len({r["family"] for r in RECIPES}) >= 3
     original = task_config({"preset": "openvla-libero"})
-    for recipe in RECIPES:
+    for recipe in (r for r in RECIPES if r["suite"].startswith("libero")):
         config = model_config(original, recipe)
         assert (config.task, config.robots, config.instruction) == (
             original.task,

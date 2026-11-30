@@ -209,7 +209,14 @@ class ManiSkillEnvironment:
         success = bool(_numpy(info["success"]).item()) if "success" in info else None
         self.ended = terminated or truncated
         return StepResult(
-            self._observation(raw), float(_numpy(reward).item()), terminated, truncated, success
+            self._observation(raw),
+            float(_numpy(reward).item()),
+            terminated,
+            truncated,
+            success,
+            diagnostics={"is_grasped": bool(_numpy(info["is_grasped"]).item())}
+            if "is_grasped" in info
+            else {},
         )
 
     def close(self):

@@ -62,6 +62,13 @@ export function controlSummary(kind?: string) {
           "Runs the selected checkpoint locally with your goal and camera observations.",
         baseline: false,
       };
+    case "ufactory":
+      return {
+        title: "DDPG · numeric-goal state policy",
+        detail:
+          "Controls xArm6 from EEF state and the sampled numeric target. Does not interpret language or images.",
+        baseline: false,
+      };
     case "recipe":
       return {
         title: "Learned model · language-conditioned policy",

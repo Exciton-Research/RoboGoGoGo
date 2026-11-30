@@ -10,6 +10,7 @@ export type AppInfo = {
 export const PRIMARY_NAVIGATION = [
   { id: "workbench", label: "Workbench", href: "/workbench/" },
   { id: "library", label: "Robots & assets", href: "/workbench/#library" },
+  { id: "datasets", label: "Datasets", href: "/datasets/" },
   { id: "models", label: "Models", href: "/models/" },
   { id: "runs", label: "Runs", href: "/workbench/#runs" },
   { id: "examples", label: "Examples", href: "/examples/" },
@@ -23,6 +24,7 @@ export function navigationSection(path: string, hash: string) {
     if (hash === "#runs") return "runs";
     return "workbench";
   }
+  if (path.startsWith("/datasets/")) return "datasets";
   if (path.startsWith("/models/")) return "models";
   if (path.startsWith("/settings/")) return "settings";
   if (path.startsWith("/compare/")) return "runs";

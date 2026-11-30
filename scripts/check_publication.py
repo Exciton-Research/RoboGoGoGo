@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Add a repository only after reviewing whether its link belongs in public content.
 PUBLIC_REPOSITORIES = {
+    "xarm-developer/uf-gym",
     "physical-intelligence/openpi",
     "huggingface/lerobot",
     "openvla/openvla",

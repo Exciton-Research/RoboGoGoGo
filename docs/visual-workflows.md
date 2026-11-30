@@ -100,7 +100,7 @@ See [backend details](integrations.md) for native requirements.
 ## Robots and assets
 
 Use **Robots & assets** to browse native scene previews and filter by robot,
-simulator or object. The library supplies 34 scenes across 12 robot types, with
+simulator or object. The library supplies 35 scenes across 13 robot variants, with
 26 asset groups and 74 supported YCB object choices. The task node's **YCB object**
 selector preserves the selection in workflow JSON. See the
 [simulation library guide](simulation-library.md) for tasks, downloads and

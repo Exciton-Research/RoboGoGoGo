@@ -51,6 +51,9 @@ For explicit backend installation or CLI experiments, see
 [simulator integrations](integrations.md) and [the platform guide](platform.md).
 Native RGB capture needs the renderer required by the selected backend. CUDA
 model inference needs a compatible NVIDIA GPU; macOS supports the CPU workflows.
+The xArm6 DDPG workflow uses a managed Python 3.11 environment for the PyBullet
+wheel and CPU inference. The launcher can obtain that interpreter locally. This
+pairing was verified on Linux; it requires no NVIDIA GPU or external service.
 No system driver changes are made by the checkout launcher.
 
 ## Update and data locations

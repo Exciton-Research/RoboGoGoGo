@@ -36,12 +36,20 @@ def main():
     identity = dict(
         config_sha256=hashlib.sha256((folder / "config.json").read_bytes()).hexdigest(),
         weight_files=[
-            dict(name=p.name, bytes=p.stat().st_size) for p in sorted(folder.glob("*.safetensors"))
+            dict(name=p.name, bytes=p.stat().st_size)
+            for p in sorted([*folder.glob("*.safetensors"), *folder.glob("*.npz")])
         ],
         source="local files; not a verified Hub revision"
         if item.get("local_path")
         else "pinned Hugging Face snapshot",
     )
+    if item.get("architecture") == "ufactory-ddpg":
+        from ..ufactory_policy import CHECKPOINT_SHA256
+
+        identity.update(
+            source_checkpoint_sha256=CHECKPOINT_SHA256,
+            converted_actor_sha256=hashlib.sha256((folder / "actor.npz").read_bytes()).hexdigest(),
+        )
     if item.get("architecture") == "pi05":
         from ..paligemma import TOKENIZER_SHA256, TOKENIZER_URL
 

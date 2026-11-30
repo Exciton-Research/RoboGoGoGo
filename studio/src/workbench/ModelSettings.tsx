@@ -26,6 +26,9 @@ export default function ModelSettings({
               repository: "",
               revision: "",
               local_path: "",
+              device:
+                catalog.models.find((m) => m.id === e.target.value)
+                  ?.default_device ?? "cuda",
             })
           }
         >
@@ -40,47 +43,59 @@ export default function ModelSettings({
       <p className={styles.help}>{model?.validation}</p>
       <p className={styles.help}>
         Approximately {model?.approximate_download_gb} GB checkpoint download;
-        recommended {model?.recommended_vram_gb} GB free GPU memory. Runtime and
-        backbone downloads are additional.
+        {model?.recommended_vram_gb
+          ? `recommended ${model.recommended_vram_gb} GB free GPU memory.`
+          : "CPU; no GPU required."}{" "}
+        Runtime and backbone downloads are additional.
       </p>
       <p className={styles.help}>
         Selecting a recipe configures its required cameras and state
         representation on connected environment nodes. The selected task and
         robot remain your choices.
       </p>
-      <label className={styles.field}>
-        Your compatible Hugging Face checkpoint (optional)
-        <input
-          value={String(p.repository ?? "")}
-          placeholder="owner/model-name"
-          onChange={(e) => update({ repository: e.target.value })}
-        />
-      </label>
-      <label className={styles.field}>
-        Checkpoint revision
-        <input
-          value={String(p.revision ?? "")}
-          placeholder="Published revision, or main for a custom checkpoint"
-          onChange={(e) => update({ revision: e.target.value })}
-        />
-      </label>
-      <label className={styles.field}>
-        Local checkpoint directory (optional)
-        <input
-          value={String(p.local_path ?? "")}
-          placeholder="Existing compatible checkpoint"
-          onChange={(e) => update({ local_path: e.target.value })}
-        />
-      </label>
+      {model?.architecture !== "ufactory-ddpg" && (
+        <>
+          <label className={styles.field}>
+            Your compatible Hugging Face checkpoint (optional)
+            <input
+              value={String(p.repository ?? "")}
+              placeholder="owner/model-name"
+              onChange={(e) => update({ repository: e.target.value })}
+            />
+          </label>
+          <label className={styles.field}>
+            Checkpoint revision
+            <input
+              value={String(p.revision ?? "")}
+              placeholder="Published revision, or main for a custom checkpoint"
+              onChange={(e) => update({ revision: e.target.value })}
+            />
+          </label>
+          <label className={styles.field}>
+            Local checkpoint directory (optional)
+            <input
+              value={String(p.local_path ?? "")}
+              placeholder="Existing compatible checkpoint"
+              onChange={(e) => update({ local_path: e.target.value })}
+            />
+          </label>
+        </>
+      )}
       <label className={styles.field}>
         Inference device
         <select
-          aria-label="VLA inference device"
-          value={String(p.device ?? "cuda")}
+          aria-label="Model inference device"
+          value={String(p.device ?? model?.default_device ?? "cuda")}
           onChange={(e) => update({ device: e.target.value })}
         >
-          <option value="cuda">CUDA GPU</option>
-          <option value="cpu">CPU (slow; large memory requirement)</option>
+          {model?.architecture !== "ufactory-ddpg" && (
+            <option value="cuda">CUDA GPU</option>
+          )}
+          <option value="cpu">
+            {model?.architecture === "ufactory-ddpg"
+              ? "CPU"
+              : "CPU (slow; large memory requirement)"}
+          </option>
         </select>
       </label>
       <p className={styles.help}>

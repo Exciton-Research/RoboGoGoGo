@@ -79,6 +79,7 @@ def check_web(names, read, prefix):
         "models/index.html",
         "settings/index.html",
         "compare/index.html",
+        "datasets/index.html",
     ):
         require(prefix + page in names, f"Missing workbench page: {prefix}{page}")
     for retired in (

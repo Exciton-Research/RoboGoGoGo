@@ -5,6 +5,12 @@ A visual robotics workbench for **testing policies in physical simulation** and
 and connect model, conversion, simulation, playback and dataset nodes. Tasks, robot embodiments, simulator
 backends, policy runtimes, and dataset formats have separate interfaces.
 
+Use **Models → Import and check your policy** for public Hugging Face or local
+checkpoints. **Datasets** curates recorded episodes, exports aligned LeRobot data
+and prepares fresh comparisons for updated checkpoints. A CPU-only **DDPG · xArm6
+Reach** workflow provides a tested second robot pairing with an explicit numeric
+goal; it does not interpret language. [Policy and data loop guide](docs/policy-data-loop.md).
+
 ## Install and open the workbench
 
 Use Python **3.12 or 3.13** on Linux or macOS (WSL2 on Windows).
@@ -35,7 +41,7 @@ and reaches its task goal; replay needs no simulator or GPU. The robot scene
 stays visible on the right, with settings on the left and the workflow graph
 in the center.
 
-Open **Robots & assets** to browse **12 robot types, 34 scenes and 26 asset
+Open **Robots & assets** to browse **13 robot variants, 35 scenes and 27 asset
 groups**. Each scene and the robot panel has **Choose compatible template**:
 select a recommended learned policy where supported, or a motion/data starter
 that keeps the chosen environment. The library includes industrial arms, Baxter,

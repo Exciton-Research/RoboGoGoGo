@@ -43,6 +43,7 @@ NODES = {
         outputs=["run", "episodes"],
         color="#4f8cff",
     ),
+    "selection": dict(name="Selected episodes", inputs=[], outputs=["episodes"], color="#72bbdb"),
     "sample": dict(name="Recorded sample", inputs=[], outputs=["run", "episodes"], color="#72bbdb"),
     "report": dict(name="Inspect episode", inputs=["run"], outputs=["report"], color="#72bbdb"),
     "dataset": dict(
@@ -139,12 +140,20 @@ def validate_graph(value):
             item = recipe(params)
             if item.get("local_path"):
                 validate_local_checkpoint(item)
+            params.setdefault("device", item.get("default_device", "cuda"))
+            if item["runtime"] == "ufactory" and params["device"] != "cpu":
+                raise ValueError("The small UFACTORY actor runs on CPU")
             if params.get("device", "cuda") not in ("cuda", "cpu"):
                 raise ValueError("Select CPU or CUDA for model inference")
         elif kind == "adapter":
             if type(params.get("experimental_transfer", False)) is not bool:
                 raise ValueError("Experimental transfer must be true or false")
-            if params.get("profile", "auto") not in ("auto", "openvla-libero", "lerobot-libero"):
+            if params.get("profile", "auto") not in (
+                "auto",
+                "openvla-libero",
+                "lerobot-libero",
+                "ufactory-reach",
+            ):
                 raise ValueError("Choose a supported robot conversion profile")
             if "instruction" in params and (
                 not isinstance(params["instruction"], str) or len(params["instruction"]) > 1000
@@ -179,9 +188,26 @@ def validate_graph(value):
             if policy == "lerobot":
                 if any(
                     not isinstance(params.get(k), str) or not params[k].strip()
-                    for k in ("checkpoint", "dataset")
+                    for k in ("checkpoint",)
                 ):
-                    raise ValueError(f"{identity}: LeRobot needs a checkpoint and dataset path")
+                    raise ValueError(f"{identity}: LeRobot needs a checkpoint")
+                if not isinstance(params.get("contract"), dict) and not isinstance(
+                    params.get("dataset"), str
+                ):
+                    raise ValueError(
+                        "LeRobot needs an inline training contract or dataset provenance path"
+                    )
+                if params.get("contract") is not None:
+                    contract = params["contract"]
+                    if not isinstance(contract.get("dataset_contract"), dict) or not isinstance(
+                        contract.get("camera_keys"), dict
+                    ):
+                        raise ValueError("Import the training dataset robogogogo.json contract")
+                revision = params.get("revision")
+                if revision is not None and (
+                    not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision)
+                ):
+                    raise ValueError("Pin a remote LeRobot checkpoint to its immutable commit SHA")
                 if params.get("device", "cpu") not in ("cpu", "cuda"):
                     raise ValueError(f"{identity}: choose cpu or cuda for model inference")
         elif kind == "rollout":
@@ -196,6 +222,11 @@ def validate_graph(value):
             steps = params.setdefault("steps", 400)
             if type(steps) is not int or not 1 <= steps <= 10000:
                 raise ValueError(f"{identity}: steps must be between 1 and 10000")
+        elif kind == "selection":
+            if not isinstance(params.get("selection"), str) or not re.fullmatch(
+                r"[a-f0-9]{32}", params["selection"]
+            ):
+                raise ValueError("Choose a saved dataset selection")
         elif kind == "sample":
             if params.get("sample", "ur5e") not in ("ur5e", "openvla"):
                 raise ValueError("Choose a bundled recorded sample")
@@ -379,15 +410,23 @@ def templates():
         graph["name"] = f"Run {item['name']} locally"
         task = next(n for n in graph["nodes"] if n["type"] == "task")
         task["parameters"] = {
-            "config": model_config(task_config(task["parameters"]), item).to_dict()
+            "config": model_config(
+                task_config(
+                    {"preset": item["preset"]} if item.get("preset") else task["parameters"]
+                ),
+                item,
+            ).to_dict()
         }
         next(n for n in graph["nodes"] if n["type"] == "model")["parameters"] = {
             "recipe": item["id"],
-            "device": "cuda",
+            "device": item.get("default_device", "cuda"),
         }
         next(n for n in graph["nodes"] if n["type"] == "adapter")["parameters"] = {
             "profile": "auto"
         }
+        next(n for n in graph["nodes"] if n["type"] == "goal")["parameters"]["text"] = task_config(
+            task["parameters"]
+        ).instruction
         added.append(dict(id=item["id"], description=item["description"], graph=graph))
     transfer = copy.deepcopy(added[0]["graph"])
     transfer["name"] = "Test SmolVLA transfer to robosuite"
@@ -456,6 +495,11 @@ def templates():
     ]
 
     details = {
+        "ufactory-ddpg-reach": (
+            "models",
+            "CPU; 26 MB checkpoint and PyBullet assets",
+            "Runs the pinned vendor DDPG policy against the native xArm6 numeric reach target; does not follow language.",
+        ),
         "vla-demo": (
             "basics",
             "No simulator, GPU or model download",

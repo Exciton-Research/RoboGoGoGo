@@ -9,6 +9,7 @@ from importlib import metadata
 from pathlib import Path
 
 EXTRAS = {
+    "ufactory": "ufactory",
     "robosuite": "workbench",
     "gymnasium": "workbench",
     "lerobot": "lerobot",
@@ -53,13 +54,23 @@ def install(backend, directory):
     os.environ["UV_CACHE_DIR"] = str(cache / "uv-cache")
     os.environ["UV_PYTHON_INSTALL_DIR"] = str(cache / "python")
     if not (directory / "bin/python").is_file():
-        subprocess.run([uv, "venv", "--python", "3.12", "--seed", str(directory)], check=True)
+        subprocess.run(
+            [
+                uv,
+                "venv",
+                "--python",
+                "3.11" if backend == "ufactory" else "3.12",
+                "--seed",
+                str(directory),
+            ],
+            check=True,
+        )
     python = str(directory / "bin/python")
 
     def pip_install(*requirements):
         subprocess.run([uv, "pip", "install", "--python", python, *requirements], check=True)
 
-    if backend in ("maniskill", "libero", "robocasa"):
+    if backend in ("maniskill", "libero", "robocasa", "ufactory"):
         cuda = backend == "maniskill" and sys.platform.startswith("linux")
         index = "https://download.pytorch.org/whl/" + ("cu126" if cuda else "cpu")
         command = ["torch==2.7.1"]

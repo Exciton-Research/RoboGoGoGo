@@ -80,6 +80,7 @@ const ICONS: Record<string, typeof Box> = {
   sample: FileVideo,
   report: Film,
   dataset: Database,
+  selection: Database,
 };
 const ACTIVE = ["queued", "running"];
 const STORAGE = "robogogogo.visual-workflow.v1";
@@ -318,7 +319,24 @@ function Editor() {
   useEffect(() => {
     let live = true;
     api<Catalog>("/catalog")
-      .then((value) => {
+      .then(async (value) => {
+        if (!live) return;
+        const policyId = new URL(window.location.href).searchParams.get(
+          "policy",
+        );
+        let importedGraph: Graph | null = null;
+        let importError = "";
+        if (policyId) {
+          try {
+            importedGraph = (
+              await api<{ graph: Graph }>(
+                `/policies/${encodeURIComponent(policyId)}`,
+              )
+            ).graph;
+          } catch (e) {
+            importError = `Could not open imported policy: ${(e as Error).message}`;
+          }
+        }
         if (!live) return;
         setCatalog(value);
         let draft: Graph | null = null;
@@ -341,9 +359,10 @@ function Editor() {
             if (node) node.parameters.provider = planner;
           }
           url.searchParams.delete("planner");
-          openedTemplate.current = !!template;
+          openedTemplate.current = !!template || !!policyId;
           loadGraph(
-            template?.graph ??
+            importedGraph ??
+              template?.graph ??
               draft ??
               (
                 value.templates.find((t) => t.id === "vla") ??
@@ -362,6 +381,7 @@ function Editor() {
         } catch {
           loadGraph(value.templates[0].graph, value);
         }
+        if (importError) setError(importError);
         loaded.current = true;
       })
       .catch((e) => {
@@ -882,6 +902,8 @@ function Editor() {
         p.sample === "openvla"
           ? "Recorded OpenVLA · native task success"
           : "Recorded UR5e · no simulator needed";
+    else if (node.data.kind === "selection")
+      subtitle = "Curated episodes · pinned source hashes";
     else if (node.data.kind === "report")
       subtitle = "RGB playback + state + actions";
     else if (node.data.kind === "planner")
@@ -891,7 +913,7 @@ function Editor() {
     else if (node.data.kind === "adapter")
       subtitle = p.experimental_transfer
         ? "Experimental native OSC transfer"
-        : "Vision + language → native robot actions";
+        : "Declared observations → native robot actions";
     else if (node.data.kind === "viewer")
       subtitle = "Native robot scene and cameras";
     else subtitle = "Aligned frames · local export";
@@ -1317,7 +1339,21 @@ function Editor() {
                             (node) => node.id === targetId,
                           );
                           return target?.type === "adapter"
-                            ? "openvla"
+                            ? catalog.models.find(
+                                (m) =>
+                                  m.id ===
+                                  graph.nodes.find(
+                                    (n) =>
+                                      n.id ===
+                                      graph.edges.find(
+                                        (e) =>
+                                          e.target === target.id &&
+                                          e.target_port === "model",
+                                      )?.source,
+                                  )?.parameters.recipe,
+                              )?.runtime === "ufactory"
+                              ? "ufactory"
+                              : "recipe"
                             : (target?.parameters.kind as string | undefined);
                         })()}
                       />
@@ -2271,14 +2307,31 @@ function NodeSettings({
                 onChange={(e) => update({ checkpoint: e.target.value })}
               />
             </label>
-            <label className={styles.field}>
-              Training dataset contract
-              <input
-                placeholder="/path/to/robogogogo.json"
-                value={String(p.dataset ?? "")}
-                onChange={(e) => update({ dataset: e.target.value })}
-              />
-            </label>
+            {p.contract ? (
+              <details className={styles.help}>
+                <summary>
+                  Training dataset contract is embedded in this workflow
+                </summary>
+                <pre>{JSON.stringify(p.contract, null, 2)}</pre>
+                <a href="/models/#import-policy">
+                  Import a different checkpoint or contract
+                </a>
+              </details>
+            ) : (
+              <label className={styles.field}>
+                Training dataset contract
+                <input
+                  placeholder="/path/to/robogogogo.json"
+                  value={String(p.dataset ?? "")}
+                  onChange={(e) => update({ dataset: e.target.value })}
+                />
+              </label>
+            )}
+            {typeof p.revision === "string" && (
+              <p className={styles.help}>
+                Pinned checkpoint commit: {p.revision}
+              </p>
+            )}
             <label className={styles.field}>
               Model device
               <select
@@ -2341,6 +2394,23 @@ function NodeSettings({
           Each seed produces its own episode with RGB, robot state, actions,
           native outcomes and provenance. Existing results are preserved.
         </p>
+      </>
+    );
+  if (node.type === "selection")
+    return (
+      <>
+        <label className={styles.field}>
+          Saved selection ID
+          <input
+            value={String(p.selection ?? "")}
+            onChange={(e) => update({ selection: e.target.value })}
+          />
+        </label>
+        <p className={styles.help}>
+          Source recordings are checked against the immutable selection hashes
+          before export.
+        </p>
+        <a href="/datasets/">Curate and export saved episodes</a>
       </>
     );
   if (node.type === "sample")

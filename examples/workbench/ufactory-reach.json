@@ -1,0 +1,27 @@
+{
+  "backend": "gymnasium",
+  "task": "robogogogo.environments.ufactory:RoboGoGoGoXArm6Reach-v0",
+  "instruction": "Reach the sampled numeric target with the xArm6 end effector.",
+  "robots": [
+    "xArm6"
+  ],
+  "cameras": [],
+  "camera_size": [
+    144,
+    240
+  ],
+  "control_hz": 25,
+  "max_steps": 400,
+  "kwargs": {
+    "state_keys": [
+      "achieved_goal",
+      "desired_goal",
+      "observation"
+    ],
+    "render_camera": "scene",
+    "render_mode": "rgb_array",
+    "render_width": 240,
+    "render_height": 144,
+    "success_key": "is_success"
+  }
+}

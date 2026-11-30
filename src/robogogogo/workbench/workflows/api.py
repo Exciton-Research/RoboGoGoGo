@@ -235,6 +235,77 @@ def create_app(*, workspace, checkout=None, static=None):
             raise HTTPException(404, "Comparison not found")
         return FileResponse(path)
 
+    def selections(request):
+        from .selections import Selections
+
+        return Selections(manager(request))
+
+    def policy_imports():
+        from .policy_imports import PolicyImports
+
+        return PolicyImports(Path(workspace).resolve().parent)
+
+    @app.post("/api/workbench/policies/inspect")
+    def inspect_policy(value: dict):
+        from .policy_imports import inspect_checkpoint
+
+        try:
+            return inspect_checkpoint(value)
+        except (ValueError, OSError, TypeError, KeyError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.post("/api/workbench/policies/import")
+    def import_policy(value: dict):
+        try:
+            return policy_imports().create(value)
+        except (ValueError, OSError, TypeError, KeyError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.get("/api/workbench/policies/{identity}")
+    def imported_policy(identity: str):
+        try:
+            return policy_imports().get(identity)
+        except KeyError:
+            raise HTTPException(404, "Imported policy not found") from None
+
+    @app.get("/api/workbench/policies/{identity}/retest")
+    def retest_policy(identity: str, request: Request):
+        try:
+            value = policy_imports().get(identity)
+            return selections(request).retest(value["selection"], value)
+        except KeyError:
+            raise HTTPException(404, "Policy or dataset selection not found") from None
+        except (ValueError, TypeError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.get("/api/workbench/selections")
+    def list_selections(request: Request):
+        return selections(request).list()
+
+    @app.post("/api/workbench/selections", status_code=201)
+    def create_selection(value: dict, request: Request):
+        try:
+            return selections(request).create(value)
+        except (ValueError, KeyError, TypeError, OSError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.get("/api/workbench/selections/{identity}")
+    def get_selection(identity: str, request: Request):
+        try:
+            return selections(request).get(identity)
+        except KeyError:
+            raise HTTPException(404, "Dataset selection not found") from None
+
+    @app.post("/api/workbench/selections/{identity}/export", status_code=202)
+    def export_selection(identity: str, value: dict, request: Request):
+        try:
+            graph = selections(request).export_graph(identity, videos=value.get("videos", False))
+            return manager(request).submit(graph)
+        except KeyError:
+            raise HTTPException(404, "Dataset selection not found") from None
+        except (ValueError, TypeError, OSError) as error:
+            raise HTTPException(422, str(error)) from error
+
     @app.get("/api/workbench/runtimes")
     def runtimes(request: Request):
         return manager(request).runtimes()
@@ -316,6 +387,8 @@ def create_app(*, workspace, checkout=None, static=None):
     def recordings(identity: str, request: Request):
         job = find(request, identity)
         root = manager(request).root / identity
+        from ..policies import recorded_instruction
+
         values = []
         for item in episode_paths(job):
             episode = recording(root / item["path"])
@@ -328,9 +401,38 @@ def create_app(*, workspace, checkout=None, static=None):
                     seed=episode.manifest["seed"],
                     task=episode.spec.config.task,
                     success=episode.summary()["success"],
+                    instruction=recorded_instruction(episode),
                 )
             )
         return values
+
+    @app.get("/api/workbench/jobs/{identity}/diagnostics")
+    def job_diagnostics(identity: str, request: Request, path: str | None = None):
+        from ..diagnostics import analyze_episode
+        from .evaluations import diagnose_failure
+
+        job = find(request, identity)
+        if path is None:
+            return dict(
+                error=job.get("error"),
+                diagnostic=diagnose_failure(
+                    job["error"],
+                    (manager(request).root / identity / "run.log").read_text(errors="replace")[
+                        -32768:
+                    ]
+                    if (manager(request).root / identity / "run.log").is_file()
+                    else "",
+                )
+                if job.get("error")
+                else None,
+            )
+        if path not in {item["path"] for item in episode_paths(job)}:
+            raise HTTPException(404, "Recording not found")
+        root = manager(request).root / identity
+        target = (root / path).resolve()
+        if not target.is_relative_to(root):
+            raise HTTPException(404, "Recording not found")
+        return analyze_episode(recording(target))
 
     @app.get("/api/workbench/jobs/{identity}/frame")
     def recorded_frame(identity: str, path: str, index: int, request: Request):

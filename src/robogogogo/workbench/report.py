@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from .diagnostics import analyze_episode
 from .episodes import Episode
 from .evaluation import evaluation_scope
 from .policies import recorded_instruction
@@ -41,6 +42,7 @@ def create_report(directory, output, *, camera_samples=120):
                     )
                 samples.append(dict(index=int(index), images=images))
             value.update(
+                diagnostics=analyze_episode(episode),
                 instruction=recorded_instruction(episode),
                 evaluation_scope=evaluation_scope(
                     policy=episode.manifest.get("policy", {}).get("name"),

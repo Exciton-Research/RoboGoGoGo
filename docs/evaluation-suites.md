@@ -140,3 +140,11 @@ declared adapter and the scope of native checks.
 
 [0.13 validation](validation/workbench-0.13.json) records executed native trials,
 software tests and browser checks.
+
+## Retest a checkpoint from curated data
+
+**Datasets → Test updated checkpoint** opens policy import with the selection's
+training contract and environment. After import, **Compare original and updated
+checkpoint** opens a resolved draft here. It uses fresh runs of both policies;
+a bundled recording is replaced by an explicitly named zero-control baseline.
+See [the complete data loop](policy-data-loop.md).

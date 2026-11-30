@@ -6,7 +6,8 @@ at `http://127.0.0.1:8765/workbench/`.
 
 - **Workbench:** settings on the left, React Flow graph in the center, robot scene on the right.
 - **Robots & assets:** native scene and object library within the current workspace.
-- **Models:** compatible learned-policy recipes and planner starters.
+- **Models:** compatible learned-policy recipes, guided checkpoint inspection/import and planner starters.
+- **Datasets:** episode selections, quality notes, local LeRobot export and updated-checkpoint retests.
 - **Runs:** jobs, logs, recordings, exports and fresh-run comparison.
 - **Examples:** recorded VLA, motion check, local OpenVLA and data collection workflows.
 - **Help:** first-run steps, controller explanations and setup guides.

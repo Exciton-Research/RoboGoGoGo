@@ -92,6 +92,21 @@ export default function EvaluationPanel({ jobs }: { jobs: Job[] }) {
     expected_trials: number;
     cells: unknown[];
   } | null>(null);
+  useEffect(() => {
+    const identity = new URL(window.location.href).searchParams.get("retest");
+    if (!identity) return;
+    let live = true;
+    api<Specification>(`/policies/${encodeURIComponent(identity)}/retest`)
+      .then((value) => {
+        if (live) setImported(value);
+      })
+      .catch((e) => {
+        if (live) setError(e.message);
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
   const specification: Specification = imported ?? {
     schema: "robogogogo-evaluation-v1",
     name,

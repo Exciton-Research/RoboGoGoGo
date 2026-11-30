@@ -1,5 +1,7 @@
 "use client";
 
+import RunEvidence from "./RunEvidence";
+
 import { useEffect, useRef, useState } from "react";
 import { Bot, Camera, RotateCcw, Cpu, Box } from "lucide-react";
 import { api } from "./client";
@@ -80,9 +82,13 @@ export default function RobotScene({
   const control = controlSummary(
     connected?.type === "adapter"
       ? catalog.models.find((item) => item.id === modelNode?.parameters.recipe)
-          ?.runtime === "vla-lerobot"
-        ? "recipe"
-        : "openvla"
+          ?.runtime === "ufactory"
+        ? "ufactory"
+        : catalog.models.find(
+              (item) => item.id === modelNode?.parameters.recipe,
+            )?.runtime === "vla-lerobot"
+          ? "recipe"
+          : "openvla"
       : (policy?.parameters.kind as string | undefined),
   );
   const canUseOpenVla =
@@ -550,6 +556,17 @@ export default function RobotScene({
             )}
           </div>
         )}
+        {source && (
+          <RunEvidence
+            job={source.id}
+            status={source.status}
+            path={selectedRecording?.path}
+            onSeek={(frame) => {
+              setPlaying(false);
+              void seek(frame);
+            }}
+          />
+        )}
         {current?.control_contract && (
           <details className={styles.contract}>
             <summary>
@@ -644,11 +661,15 @@ export default function RobotScene({
               <div className={styles.goal} aria-label="Evaluation scope">
                 <small>{baselineRun ? "BASELINE CHECK" : "RESULT SCOPE"}</small>
                 <p>
-                  {baselineRun
-                    ? "This controller checks movement or data collection; it does not follow language goals."
-                    : knownGoalOutcome
-                      ? "The native task criterion matches this run's instruction."
-                      : "Your custom instruction has no independent success evaluator. Its outcome is unknown."}
+                  {current.evaluation_scope?.purpose === "numeric_goal"
+                    ? "This policy follows the native numeric target; editing a language instruction does not move that target."
+                    : current.evaluation_scope?.purpose === "state_policy"
+                      ? current.evaluation_scope.label
+                      : baselineRun
+                        ? "This controller checks movement or data collection; it does not follow language goals."
+                        : knownGoalOutcome
+                          ? "The native task criterion matches this run's instruction."
+                          : "Your custom instruction has no independent success evaluator. Its outcome is unknown."}
                 </p>
                 {typeof current.success === "boolean" && (
                   <p>
@@ -663,9 +684,13 @@ export default function RobotScene({
             knownGoalOutcome &&
             !showPreviousGoal && (
               <div className={styles.goalReached}>
-                {current.phase === "playback" || current.phase === "recorded"
-                  ? "Recorded goal reached"
-                  : "Goal reached"}
+                {["numeric_goal", "state_policy"].includes(
+                  current.evaluation_scope?.purpose ?? "",
+                )
+                  ? "Native target reached"
+                  : current.phase === "playback" || current.phase === "recorded"
+                    ? "Recorded goal reached"
+                    : "Goal reached"}
               </div>
             )}
           <div className={styles.model}>

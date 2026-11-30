@@ -1,7 +1,7 @@
 # Robots and simulation assets
 
 Open **Robots & assets** in the left sidebar. The library has
-**12 robot types, 34 starter scenes and 26 asset groups**. Browse Scenes, Robots
+**13 robot variants, 35 starter scenes and 27 asset groups**. Browse Scenes, Robots
 or Assets, search by name, and filter by simulator, robot or asset. Thumbnails
 are native camera observations captured at reset, rather than generated artwork.
 Each scene card and the current robot panel provide **Choose compatible template**.
