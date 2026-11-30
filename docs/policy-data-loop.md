@@ -43,10 +43,12 @@ Open **Models → Import and check your policy**:
    camera layout, native actions and saved normalization. Arbitrary WMA/VLA IDs
    are not automatically executable; use a custom Python/model-process adapter
    when their interfaces differ.
-3. For another LeRobot architecture, select **LeRobot checkpoint with training
+3. For an ACT checkpoint, select **ACT checkpoint with training
    dataset contract** and import the `robogogogo.json` exported with its training
    data. This portable contract records sensors, action units/bounds, controller
    meaning, robot and rate. Its input/output shapes are checked against the model.
+   Other architectures require a declared model recipe or an explicit local
+   model process with their required dependencies.
 4. Choose an environment and device. An environment TaskConfig JSON can be
    imported when it is not in the scene catalog.
 5. Click **Inspect checkpoint**. This reads bounded JSON metadata and filenames,

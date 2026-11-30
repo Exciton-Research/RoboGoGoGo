@@ -224,3 +224,7 @@
   overflow-wrap: anywhere;
   margin-bottom: 18px;
 }
+
+.checkRow {
+  display: contents;
+}

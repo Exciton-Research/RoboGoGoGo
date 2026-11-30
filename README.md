@@ -11,6 +11,10 @@ and prepares fresh comparisons for updated checkpoints. A CPU-only **DDPG · xAr
 Reach** workflow provides a tested second robot pairing with an explicit numeric
 goal; it does not interpret language. [Policy and data loop guide](docs/policy-data-loop.md).
 
+For installation problems, open **Settings → Installation and runtime checks** or
+run `robogogogo doctor --self-test`. The report separates core installation health,
+optional runtime readiness and fresh simulation. [Support boundaries and repair](docs/support-policy.md).
+
 ## Install and open the workbench
 
 Use Python **3.12 or 3.13** on Linux or macOS (WSL2 on Windows).
@@ -19,7 +23,7 @@ Install directly from this repository:
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git'
+pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git@v0.15.0'
 robogogogo
 ```
 
@@ -62,8 +66,8 @@ supports LIBERO Spatial; other models use a matching Python or LeRobot bridge.
 It starts with a **Motion check**: smooth native controls that make robot
 movement visible. This is a scripted simulation check and ignores the goal.
 The robot panel always identifies the selected control. **Zero actions** sends
-native zero commands; it does not load a model. For language following, select your
-Python/LeRobot policy, or **Use pretrained OpenVLA** for a LIBERO Spatial scene.
+native zero commands; it does not load a model. For language following, select a compatible VLA recipe or an explicitly
+language-conditioned Python/model-process policy.
 Choose **Pendulum · CPU check** for a live check without a GPU.
 Drag nodes, connect matching ports, edit settings, and inspect the outputs.
 Import your own environment JSON in the task settings and inspect its native

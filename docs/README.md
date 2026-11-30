@@ -3,6 +3,7 @@
 Start with the [installation guide](installation.md), then open the
 [visual workflow workbench](visual-workflows.md).
 
+- [Reliability and support](support-policy.md): verified scope, diagnostics, offline self-test and setup repair.
 - [App navigation](app-navigation.md): workbench, robots/assets, runs, examples and help.
 - [Robot and asset library](simulation-library.md): native scenes, objects and robot choices.
 - [Custom environments](custom-environments.md): Panda as one reusable environment, configuration import, native contracts and headless graph execution.

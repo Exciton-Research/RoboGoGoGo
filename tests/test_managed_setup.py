@@ -3,6 +3,7 @@
 import json
 import sys
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -23,13 +24,22 @@ def test_installer_uses_workspace_caches_despite_inherited_temporary_cache(tmp_p
     monkeypatch.setenv("UV_HTTP_TIMEOUT", "300")
     calls = []
     monkeypatch.setattr(
-        environment.subprocess, "run", lambda command, **kwargs: calls.append(command)
+        environment.subprocess,
+        "run",
+        lambda command, **kwargs: (
+            calls.append(command)
+            or SimpleNamespace(
+                returncode=0, stdout=json.dumps({"python_version": "3.12", "packages": {}})
+            )
+        ),
     )
+    monkeypatch.setattr(environment, "probe_imports", lambda *a, **kw: {"ok": True, "checked": []})
     monkeypatch.setattr(environment, "package_requirement", lambda backend: "robogogogo[libero]")
     environment.install("libero", directory)
     assert environment.os.environ["UV_CACHE_DIR"] == str(root / "uv-cache")
     assert environment.os.environ["UV_PYTHON_INSTALL_DIR"] == str(root / "python")
-    assert calls[-1][-1] == "robogogogo[libero]"
+    assert any(command[-1] == "robogogogo[libero]" for command in calls)
+    assert any(command[1:3] == ["pip", "check"] for command in calls)
 
 
 def test_child_caches_are_private_and_storage_errors_are_actionable(tmp_path, monkeypatch):

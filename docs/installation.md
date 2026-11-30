@@ -28,12 +28,16 @@ make robogogogo PORT=8876 ARGS="--no-browser"
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git'
+pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git@v0.15.0'
 robogogogo
 ```
 
 The installed command and `python -m robogogogo` launch the same main workbench.
 Use `--port`, `--workspace` or `--no-browser` as needed.
+
+The versioned install above pins the tested application source. To follow
+development, install from `main`; native runtime dependency inventories remain
+available with each managed setup.
 
 ## Simulator and model setup
 
@@ -65,3 +69,11 @@ the pip command with `--upgrade`, then restart the app.
 Workspaces, model caches and recordings remain local. See
 [workspace locations and launcher options](visual-workflows.md).
 The earlier standalone examples are no longer part of the application.
+
+## Diagnose and repair
+
+Run `robogogogo doctor --self-test` or open **Settings → Installation and runtime
+checks**. Optional runtimes can be absent on a healthy installation. Incomplete
+setup is repaired by rerunning the workflow after the active setup stops. Managed
+setup verifies dependency compatibility and critical imports before becoming
+ready. [Support boundaries and setup receipts](support-policy.md).

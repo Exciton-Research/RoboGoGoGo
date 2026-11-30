@@ -5,8 +5,11 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from importlib import metadata
 from pathlib import Path
+
+from ..runtime_status import PROBE_MODULES, probe_imports, read_receipt, write_receipt
 
 EXTRAS = {
     "ufactory": "ufactory",
@@ -39,7 +42,7 @@ def package_requirement(backend):
     return f"robogogogo[{extra}]=={distribution.version}"
 
 
-def install(backend, directory):
+def _install(backend, directory):
     directory = Path(directory).resolve()
     if backend not in EXTRAS:
         raise ValueError("Unknown environment")
@@ -70,6 +73,15 @@ def install(backend, directory):
     def pip_install(*requirements):
         subprocess.run([uv, "pip", "install", "--python", python, *requirements], check=True)
 
+    write_receipt(
+        directory,
+        dict(
+            status="installing",
+            runtime=backend,
+            started_at=time.time(),
+            app_version=metadata.version("robogogogo"),
+        ),
+    )
     if backend in ("maniskill", "libero", "robocasa", "ufactory"):
         cuda = backend == "maniskill" and sys.platform.startswith("linux")
         index = "https://download.pytorch.org/whl/" + ("cu126" if cuda else "cpu")
@@ -101,6 +113,69 @@ def install(backend, directory):
             "https://download.pytorch.org/whl/cpu",
         )
     pip_install(package_requirement(backend))
+    print("[setup] Checking installed dependency compatibility", flush=True)
+    subprocess.run([uv, "pip", "check", "--python", python], check=True)
+    print("[setup] Checking runtime imports before marking setup ready", flush=True)
+    imports = probe_imports(python, PROBE_MODULES[backend], details=True)
+    if not imports["ok"]:
+        if imports.get("error_detail"):
+            print(f"[setup] {imports['error_detail']}", file=sys.stderr, flush=True)
+        raise RuntimeError(
+            f"Runtime import check failed: {imports.get('module') or 'process'} ({imports['error_type']}). Setup remains incomplete; inspect the run log and retry."
+        )
+    inventory_code = "import json,platform; from importlib.metadata import distributions; print(json.dumps({'python_version':platform.python_version(),'packages':{d.metadata['Name'].lower().replace('_','-'):d.version for d in distributions() if d.metadata['Name']}}))"
+    result = subprocess.run(
+        [python, "-I", "-c", inventory_code], capture_output=True, text=True, check=True
+    )
+    inventory = json.loads(result.stdout)
+    write_receipt(
+        directory,
+        dict(
+            status="ready",
+            runtime=backend,
+            completed_at=time.time(),
+            app_version=metadata.version("robogogogo"),
+            dependency_check="passed",
+            imports=imports,
+            **inventory,
+        ),
+    )
+    print("[setup] Runtime ready; exact installed package versions saved locally", flush=True)
+
+
+def install(backend, directory):
+    import fcntl
+
+    directory = Path(directory).resolve()
+    if backend not in EXTRAS:
+        raise ValueError("Unknown environment")
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    with (directory.parent / f".{directory.name}.setup.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError(
+                "Setup is already running for this runtime. Wait for it to finish before retrying."
+            ) from None
+        try:
+            _install(backend, directory)
+        except Exception as error:
+            receipt = read_receipt(directory / "bin/python")
+            if receipt and receipt.get("status") == "installing":
+                try:
+                    write_receipt(
+                        directory,
+                        dict(
+                            status="failed",
+                            runtime=backend,
+                            failed_at=time.time(),
+                            app_version=metadata.version("robogogogo"),
+                            error_type=type(error).__name__,
+                        ),
+                    )
+                except OSError:
+                    pass
+            raise
 
 
 if __name__ == "__main__":

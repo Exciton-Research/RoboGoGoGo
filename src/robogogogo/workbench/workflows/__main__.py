@@ -15,6 +15,23 @@ from ...frontend import static_directory
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "command",
+        nargs="?",
+        choices=["doctor"],
+        help="Check installation and local runtime readiness",
+    )
+    parser.add_argument("--json", action="store_true", help="Doctor: print a shareable JSON report")
+    parser.add_argument(
+        "--self-test",
+        action="store_true",
+        help="Doctor: run the offline recorded-workflow self-test",
+    )
+    from ..runtime_status import RUNTIMES
+
+    parser.add_argument(
+        "--runtime", choices=RUNTIMES, help="Doctor: test imports in one optional runtime"
+    )
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--workspace", type=Path)
     parser.add_argument("--checkout", type=Path, help=argparse.SUPPRESS)
@@ -40,16 +57,24 @@ def main(argv=None):
         .expanduser()
         .resolve()
     )
-    workspace.mkdir(parents=True, exist_ok=True)
-    if args.check:
-        from .jobs import JobManager
+    if args.command == "doctor":
+        from ..doctor import run_cli
 
-        manager = JobManager(workspace / "jobs", checkout=checkout)
-        try:
-            print(json.dumps(manager.runtimes(), indent=2))
-        finally:
-            manager.close()
+        return run_cli(
+            workspace,
+            checkout=checkout,
+            runtime=args.runtime,
+            self_test=args.self_test,
+            as_json=args.json,
+        )
+    if args.json or args.self_test or args.runtime:
+        parser.error("Use doctor with --json, --self-test or --runtime")
+    if args.check:
+        from ..runtime_status import runtime_inventory
+
+        print(json.dumps(runtime_inventory(workspace, checkout), indent=2))
         return 0
+    workspace.mkdir(parents=True, exist_ok=True)
     try:
         import uvicorn
 

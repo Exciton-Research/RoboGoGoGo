@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../workbench/client";
 import { useResource } from "./useResource";
+import SystemCheckPanel from "./SystemCheckPanel";
 import styles from "./application.module.css";
 import form from "./catalog.module.css";
 
@@ -128,13 +129,15 @@ export default function ConnectionsPage() {
     <main className={styles.page}>
       <section className={styles.intro}>
         <span className={styles.eyebrow}>SETTINGS</span>
-        <h1>Connections</h1>
+        <h1>Settings</h1>
         <p>
-          Connect cloud planners to your local robot workflow. Provider calls
-          happen when you run a planner node. The node shows whether it sends
-          task text only or also camera frames.
+          Check your local installation and runtime readiness, or configure
+          optional cloud planners. Provider calls happen when your workflow runs
+          a planner node.
         </p>
       </section>
+      <SystemCheckPanel />
+      <h2>Planner connections</h2>
       {error && (
         <div role="alert">
           <p>{error}</p>

@@ -1,0 +1,45 @@
+{
+  "version": "0.15.0",
+  "date": "2026-11-30",
+  "scope": "Reliability milestone: installation diagnostics, setup interruption/repair, recorded workflow self-test and explicit support boundaries. Not a claim of universal platform, robot or model support.",
+  "checks": {
+    "backend_passed": 261,
+    "backend_skipped": 16,
+    "backend_subtests_passed": 4,
+    "frontend_unit_passed": 9,
+    "browser_regressions_passed": 20,
+    "recorded_cli_self_test_passed": true,
+    "doctor_while_workspace_leased": true,
+    "terminated_setup_stays_unready": true,
+    "credential_values_excluded_from_diagnostics": true
+  },
+  "native": {
+    "pair": "Pinned UFACTORY xArm6 Reach + numeric-goal DDPG",
+    "device": "CPU",
+    "cold_managed_setup": "passed dependency check and import probes",
+    "step_cap": 400,
+    "seed": 0,
+    "cold_native_steps": 13,
+    "cold_native_success": true,
+    "repair_after_incomplete_marker": true,
+    "repaired_native_steps": 13,
+    "repaired_native_success": true,
+    "original_recording_preserved": true,
+    "runtime_receipt_registered_in_job": true,
+    "package_count": 48,
+    "python_version": "3.11.18"
+  },
+  "gui": {
+    "widths": [
+      1600,
+      1024,
+      390
+    ],
+    "tested_view": "Settings with runtime readiness expanded",
+    "page_errors": 0,
+    "overflow_count": 0,
+    "selected_wcag_rule_violations": 0
+  },
+  "ui_bundle_sha256": "50f68f4dde59d84acb9af0fe2693bcca29160dc92c2e4ad15e6370e90d1f7650",
+  "artifacts": "Raw jobs, environment inventories, screenshots and checkpoints remain in ignored local runs directories. No paper/results artifacts were added."
+}

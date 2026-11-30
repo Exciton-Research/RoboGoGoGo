@@ -16,24 +16,13 @@ from pathlib import Path
 
 from ..episodes import Episode
 from ..report import create_report
+from ..runtime_status import RUNTIMES as RUNTIMES
+from ..runtime_status import inspect_runtime, read_receipt, runtime_inventory, runtime_python
 from .graph import task_config, validate_graph
 
 ACTIVE = {"queued", "running"}
 COMMAND_POLL_SECONDS = 1
 HEARTBEAT_SECONDS = 10
-RUNTIMES = {
-    "ufactory": ("runs/workbench/.venv-ufactory", "panda-gym"),
-    "robosuite": (".venv-workbench", "robosuite"),
-    "gymnasium": (".venv-workbench", "gymnasium"),
-    "libero": ("runs/workbench/.venv-libero", "hf-libero"),
-    "maniskill": ("runs/workbench/.venv-maniskill", "mani-skill"),
-    "robocasa": ("runs/workbench/.venv-robocasa", "robocasa"),
-    "lerobot": (".venv-lerobot", "lerobot"),
-    "openvla": ("runs/workbench/.venv-openvla", "transformers"),
-    "lerobot-cuda": ("runs/workbench/.venv-lerobot-cuda", "lerobot"),
-    "vla-lerobot": ("runs/workbench/.venv-vla-lerobot", "lerobot"),
-    "vla-lerobot-cpu": ("runs/workbench/.venv-vla-lerobot-cpu", "lerobot"),
-}
 
 
 def task_runtime(config):
@@ -335,58 +324,41 @@ class JobManager:
             raise RuntimeError(f"{message} failed (exit {code}). Open the run log for details.")
 
     def python(self, backend):
-        managed = self.root.parent / "environments" / backend / "bin/python"
-        if managed.is_file():
-            return str(managed)
-        if self.checkout:
-            candidate = self.checkout / RUNTIMES[backend][0] / "bin/python"
-            if candidate.is_file():
-                return str(candidate)
-        return sys.executable
+        return runtime_python(self.root.parent, self.checkout, backend)[0]
 
     def _ready(self, backend):
-        from importlib import metadata
-
-        package = RUNTIMES[backend][1]
-        code = (
-            "import json; from importlib.metadata import version; "
-            f"print(json.dumps([version({package!r}), version('robogogogo')]))"
-        )
-        try:
-            result = subprocess.run(
-                [self.python(backend), "-c", code], capture_output=True, text=True, timeout=8
-            )
-            if result.returncode:
-                return False
-            _, app_version = json.loads(result.stdout)
-            return app_version == metadata.version("robogogogo")
-        except (OSError, ValueError, subprocess.TimeoutExpired):
-            return False
+        return inspect_runtime(self.python(backend), backend)["installed"]
 
     def runtimes(self):
-        result = []
-        for name in RUNTIMES:
-            ready = self._ready(name)
-            result.append(
-                dict(id=name, installed=ready, python=self.python(name) if ready else None)
-            )
-        return result
+        return runtime_inventory(self.root.parent, self.checkout)
 
     def _ensure_runtime(self, identity, node, backend):
-        if self._ready(backend):
-            return
-        self._command(
-            identity,
-            node,
-            [
-                sys.executable,
-                "-m",
-                "robogogogo.workbench.workflows.environment",
-                backend,
-                str(self.root.parent / "environments" / backend),
-            ],
-            f"Installing {backend} in a managed local environment; first setup may take several minutes",
-        )
+        if not self._ready(backend):
+            self._command(
+                identity,
+                node,
+                [
+                    sys.executable,
+                    "-m",
+                    "robogogogo.workbench.workflows.environment",
+                    backend,
+                    str(self.root.parent / "environments" / backend),
+                ],
+                f"Installing {backend} in a managed local environment; first setup may take several minutes",
+            )
+            if not self._ready(backend):
+                raise RuntimeError(
+                    "Runtime setup did not finish successfully. Rerun the workflow to repair it; inspect the setup log for details."
+                )
+        receipt = read_receipt(self.python(backend))
+        if receipt is not None:
+            path = self.root / identity / node / f"runtime-{backend}.json"
+            if not path.exists():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(receipt, indent=2))
+                self._artifact(
+                    identity, node, path, f"{backend} runtime versions and checks", "json"
+                )
 
     def _assets(self, identity, node, config):
         if config.backend not in ("libero", "maniskill", "robocasa"):

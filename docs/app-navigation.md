@@ -11,7 +11,7 @@ at `http://127.0.0.1:8765/workbench/`.
 - **Runs:** jobs, logs, recordings, exports and fresh-run comparison.
 - **Examples:** recorded VLA, motion check, local OpenVLA and data collection workflows.
 - **Help:** first-run steps, controller explanations and setup guides.
-- **Settings:** local provider connections; keys stay outside workflow exports.
+- **Settings:** installation/runtime diagnostics, recorded self-test and local provider connections; keys stay outside workflow exports.
 
 Robots & assets and Runs keep the editor open. Jobs run in the Python service.
 Leaving for Examples or Help does not cancel them; returning restores the selected

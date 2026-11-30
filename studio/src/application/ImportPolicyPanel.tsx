@@ -223,7 +223,7 @@ export default function ImportPolicyPanel({ catalog }: { catalog: Catalog }) {
                 </option>
               ))}
             <option value="lerobot-contract">
-              LeRobot checkpoint with training dataset contract
+              ACT checkpoint with training dataset contract
             </option>
           </select>
         </label>

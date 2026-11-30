@@ -906,6 +906,119 @@ try {
     "retest_links_open_resolved_policies_seeds_and_budget_for_review",
   );
   await p.close();
+  p = await page();
+  const systemReport = {
+    schema: "robogogogo-system-check-v1",
+    application_version: "test",
+    python_version: "3.12",
+    platform: "linux",
+    architecture: "x86_64",
+    ready: true,
+    checks: [
+      {
+        id: "core",
+        label: "Workbench Python dependencies",
+        status: "ok",
+        message: "Core imports succeeded.",
+      },
+    ],
+    runtimes: [
+      {
+        id: "ufactory",
+        state: "incomplete",
+        message: "Rerun the workflow to repair setup.",
+      },
+    ],
+    checked_runtime: null,
+    gpu: { available: false, devices: [] },
+    scope: "Imports do not establish model task performance.",
+  };
+  await p.route("**/api/workbench/system-check*", (route) =>
+    route.fulfill({
+      json: route.request().url().includes("runtime=")
+        ? {
+            ...systemReport,
+            ready: false,
+            checks: [
+              ...systemReport.checks,
+              {
+                id: "selected_runtime",
+                label: "Runtime: ufactory",
+                status: "error",
+                message: "Runtime setup incomplete.",
+              },
+            ],
+            checked_runtime: {
+              id: "ufactory",
+              state: "incomplete",
+              message: "Runtime setup incomplete.",
+            },
+          }
+        : systemReport,
+    }),
+  );
+  await p.route("**/api/workbench/connections", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await p.route("**/api/workbench/jobs", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  const diagnosticJob = {
+    ...job("6", "Installation self-test"),
+    status: "succeeded",
+    nodes: {},
+  };
+  let testsSubmitted = 0;
+  await p.route("**/api/workbench/self-test", (route) => {
+    testsSubmitted++;
+    return route.fulfill({ json: diagnosticJob, status: 202 });
+  });
+  await p.goto(base + "/settings/#diagnostics");
+  const diagnostics = p.getByRole("region", {
+    name: "Installation diagnostics",
+    exact: true,
+  });
+  await diagnostics
+    .getByText(
+      "No NVIDIA GPU reported. Recorded examples and CPU workflows remain available.",
+      { exact: true },
+    )
+    .waitFor();
+  await diagnostics
+    .getByRole("button", {
+      name: "Check selected runtime imports",
+      exact: true,
+    })
+    .click();
+  await diagnostics
+    .getByText("ufactory: Runtime setup incomplete.", { exact: true })
+    .waitFor();
+  assert.equal(
+    await diagnostics
+      .getByRole("button", {
+        name: "Run recorded workflow self-test",
+        exact: true,
+      })
+      .isEnabled(),
+    true,
+  );
+  await diagnostics
+    .getByRole("button", {
+      name: "Run recorded workflow self-test",
+      exact: true,
+    })
+    .click();
+  await diagnostics
+    .getByText(
+      "Recorded archive, workflow execution and report generation passed. Fresh physics and model inference were not tested.",
+      { exact: true },
+    )
+    .waitFor();
+  assert.equal(testsSubmitted, 1);
+  checks.push(
+    "installation_diagnostics_keep_optional_runtime_failure_separate_from_offline_self_test",
+  );
+  await p.close();
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ checks, page_errors: errors }, null, 2));
 } finally {

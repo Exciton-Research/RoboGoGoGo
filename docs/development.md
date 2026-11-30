@@ -62,3 +62,15 @@ the generated frontend, when present, and the bundled UI archive.
 
 Keep run data, checkpoints, caches and credentials local. Existing workbench
 recordings and workflows must remain readable across application updates.
+
+## Reliability checks
+
+```sh
+python -m robogogogo doctor --self-test --json --workspace runs/installation-check
+python -m pytest --noconftest -q tests/test_installation_reliability.py tests/test_managed_setup.py
+```
+
+Keep offline checks independent of model downloads and provider credentials. A
+managed runtime's incomplete setup marker must survive interruption; its ready
+receipt is written only after dependency/import checks. Native tests remain opt-in
+and should exercise changed adapters. See [the support policy](support-policy.md).

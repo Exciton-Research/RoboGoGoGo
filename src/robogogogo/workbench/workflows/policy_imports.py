@@ -78,6 +78,10 @@ def inspect_checkpoint(value):
         config.get("model_type") if config.get("model_type") == "openvla" else config.get("type")
     )
     if profile == "lerobot-contract":
+        if architecture != "act":
+            raise ValueError(
+                "The managed training-contract adapter currently supports ACT. For native LIBERO SmolVLA or π0.5 choose its declared profile; other architectures need a model-process adapter with their own dependencies."
+            )
         contract = value.get("contract")
         if (
             not isinstance(contract, dict)

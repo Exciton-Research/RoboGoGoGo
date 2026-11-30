@@ -306,6 +306,26 @@ def create_app(*, workspace, checkout=None, static=None):
         except (ValueError, TypeError, OSError) as error:
             raise HTTPException(422, str(error)) from error
 
+    @app.get("/api/workbench/system-check")
+    def system_check(runtime: str | None = None):
+        from ..doctor import collect_report
+
+        try:
+            return collect_report(
+                Path(workspace).resolve().parent, checkout=checkout, runtime=runtime
+            )
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.post("/api/workbench/self-test", status_code=202)
+    def self_test(request: Request):
+        graph = next(value["graph"] for value in templates() if value["id"] == "vla-demo")
+        graph["name"] = "Installation self-test · recorded workflow"
+        try:
+            return manager(request).submit(graph)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+
     @app.get("/api/workbench/runtimes")
     def runtimes(request: Request):
         return manager(request).runtimes()

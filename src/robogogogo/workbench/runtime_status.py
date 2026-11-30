@@ -1,0 +1,206 @@
+"""Runtime locations, setup receipts and bounded probes; no simulator imports."""
+
+import json
+import os
+import subprocess
+import sys
+import uuid
+from importlib import metadata
+from pathlib import Path
+
+RUNTIMES = {
+    "ufactory": ("runs/workbench/.venv-ufactory", "panda-gym"),
+    "robosuite": (".venv-workbench", "robosuite"),
+    "gymnasium": (".venv-workbench", "gymnasium"),
+    "libero": ("runs/workbench/.venv-libero", "hf-libero"),
+    "maniskill": ("runs/workbench/.venv-maniskill", "mani-skill"),
+    "robocasa": ("runs/workbench/.venv-robocasa", "robocasa"),
+    "lerobot": (".venv-lerobot", "lerobot"),
+    "openvla": ("runs/workbench/.venv-openvla", "transformers"),
+    "lerobot-cuda": ("runs/workbench/.venv-lerobot-cuda", "lerobot"),
+    "vla-lerobot": ("runs/workbench/.venv-vla-lerobot", "lerobot"),
+    "vla-lerobot-cpu": ("runs/workbench/.venv-vla-lerobot-cpu", "lerobot"),
+}
+RECEIPT = "robogogogo-runtime.json"
+PROBE_MODULES = {
+    "ufactory": ["gymnasium", "pybullet", "panda_gym", "torch"],
+    "robosuite": ["mujoco", "robosuite"],
+    "gymnasium": ["gymnasium", "mujoco"],
+    "libero": ["numpy", "mujoco", "torch"],
+    "maniskill": ["torch", "sapien"],
+    "robocasa": ["mujoco", "robosuite"],
+    "lerobot": ["torch", "torchvision", "lerobot"],
+    "lerobot-cuda": ["torch", "torchvision", "lerobot"],
+    "openvla": ["torch", "torchvision", "transformers", "timm"],
+    "vla-lerobot": ["torch", "torchvision", "transformers", "lerobot"],
+    "vla-lerobot-cpu": ["torch", "torchvision", "transformers", "lerobot"],
+}
+
+
+def runtime_python(workspace, checkout, identity):
+    if identity not in RUNTIMES:
+        raise ValueError("Choose a registered runtime")
+    managed = Path(workspace) / "environments" / identity / "bin/python"
+    if managed.is_file():
+        return str(managed), "workspace"
+    if checkout:
+        candidate = Path(checkout) / RUNTIMES[identity][0] / "bin/python"
+        if candidate.is_file():
+            return str(candidate), "checkout"
+    return sys.executable, "application"
+
+
+def read_receipt(python):
+    path = Path(python).parent.parent / RECEIPT
+    if not path.exists():
+        return None
+    try:
+        if path.stat().st_size > 2_000_000:
+            raise ValueError("Oversized runtime receipt")
+        value = json.loads(path.read_text())
+        if not isinstance(value, dict) or value.get("schema") != "robogogogo-runtime-v1":
+            raise ValueError("Invalid runtime receipt")
+        if value.get("status") == "ready" and (
+            value.get("dependency_check") != "passed"
+            or not isinstance(value.get("packages"), dict)
+            or not isinstance(value.get("imports"), dict)
+            or value["imports"].get("ok") is not True
+            or not isinstance(value.get("app_version"), str)
+        ):
+            raise ValueError("Incomplete ready receipt")
+        return value
+    except (OSError, ValueError):
+        return {"status": "invalid"}
+
+
+def write_receipt(directory, value):
+    path = Path(directory) / RECEIPT
+    if value.get("status") == "installing" and path.is_file():
+        previous = read_receipt(Path(directory) / "bin/python")
+        if previous and previous.get("status") == "ready":
+            history = Path(directory) / "robogogogo-runtime-history"
+            history.mkdir(exist_ok=True)
+            (history / f"{uuid.uuid4().hex}.json").write_text(json.dumps(previous, indent=2) + "\n")
+    temporary = path.with_name(path.name + f".{os.getpid()}.tmp")
+    temporary.write_text(json.dumps({"schema": "robogogogo-runtime-v1", **value}, indent=2) + "\n")
+    temporary.replace(path)
+
+
+def probe_imports(python, modules, *, timeout=30, details=False):
+    # JSON is the final output line; dependencies may print during import.
+    code = """import importlib,json
+result={'ok':True,'checked':[]}
+for name in MODULES:
+ try:
+  importlib.import_module(name)
+  result['checked'].append(name)
+ except Exception as error:
+  result.update(ok=False,module=name,error_type=type(error).__name__,error_detail=str(error)[:4000])
+  break
+print(json.dumps(result))
+""".replace("MODULES", repr(list(modules)))
+    try:
+        result = subprocess.run(
+            [str(python), "-I", "-c", code],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+        )
+        value = json.loads(result.stdout.strip().splitlines()[-1])
+        if result.returncode or not isinstance(value, dict) or type(value.get("ok")) is not bool:
+            raise ValueError("Invalid import probe response")
+        if not details:
+            value.pop("error_detail", None)
+        return value
+    except subprocess.TimeoutExpired:
+        return dict(ok=False, checked=[], error_type="Timeout", module=None)
+    except (OSError, ValueError, IndexError):
+        return dict(ok=False, checked=[], error_type="ProbeFailed", module=None)
+
+
+def inspect_runtime(python, identity, *, deep=False):
+    receipt = read_receipt(python)
+    if receipt is not None and receipt.get("status") != "ready":
+        return dict(
+            id=identity,
+            installed=False,
+            state="incomplete",
+            setup_status=receipt.get("status"),
+            message="Setup is active or did not finish. After any active setup stops, rerun the workflow to repair this runtime.",
+        )
+    package = RUNTIMES[identity][1]
+    code = (
+        "import json; from importlib.metadata import version, distributions; "
+        f"print(json.dumps([version({package!r}), version('robogogogo'), "
+        "{d.metadata['Name'].lower().replace('_','-'):d.version for d in distributions() if d.metadata['Name']}]))"
+    )
+    try:
+        result = subprocess.run(
+            [str(python), "-I", "-c", code], capture_output=True, text=True, timeout=8
+        )
+        if result.returncode:
+            raise ValueError("Runtime package unavailable")
+        package_version, app_version, packages = json.loads(result.stdout)
+    except (OSError, ValueError, TypeError, subprocess.TimeoutExpired):
+        return dict(
+            id=identity,
+            installed=False,
+            state="not_installed",
+            message="Prepared automatically when a workflow needs this runtime.",
+        )
+    if app_version != metadata.version("robogogogo") or (
+        receipt and receipt.get("app_version") != app_version
+    ):
+        return dict(
+            id=identity,
+            installed=False,
+            state="update_needed",
+            package_version=package_version,
+            message="This runtime belongs to another app version. Rerun its workflow to update it locally.",
+        )
+    if receipt and any(
+        packages.get(name) != version for name, version in receipt["packages"].items()
+    ):
+        return dict(
+            id=identity,
+            installed=False,
+            state="changed",
+            message="Installed dependencies changed since managed setup. Rerun the workflow to check and repair this runtime.",
+        )
+    value = dict(
+        id=identity,
+        installed=True,
+        state="ready" if receipt else "available",
+        package_version=package_version,
+        app_version=app_version,
+        setup_verified=bool(receipt),
+        message="Managed setup completed and dependency checks passed."
+        if receipt
+        else "Version metadata is available; no completed managed-setup receipt exists.",
+    )
+    if receipt:
+        value["setup"] = {
+            key: receipt[key]
+            for key in ("completed_at", "python_version", "packages")
+            if key in receipt
+        }
+    if deep:
+        value["imports"] = probe_imports(python, PROBE_MODULES[identity])
+        if not value["imports"]["ok"]:
+            value.update(
+                installed=False,
+                state="broken",
+                message="A required runtime import failed. Rerun setup and inspect the workflow logs before model inference.",
+            )
+    return value
+
+
+def runtime_inventory(workspace, checkout=None):
+    result = []
+    for identity in RUNTIMES:
+        python, source = runtime_python(workspace, checkout, identity)
+        value = inspect_runtime(python, identity)
+        value.update(source=source, python=python if value["installed"] else None)
+        result.append(value)
+    return result
