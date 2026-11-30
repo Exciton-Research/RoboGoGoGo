@@ -202,6 +202,7 @@ class JobManager:
             OMP_NUM_THREADS="1",
             NUMBA_NUM_THREADS="1",
             HF_HOME=str(self.root / "huggingface"),
+            ROBOGOGOGO_PANDA_ASSETS=str(self.root.parent / "assets/panda"),
             TMPDIR=str(self.root / "tmp"),
             UV_CACHE_DIR=str(self.root.parent / "uv-cache"),
             UV_PYTHON_INSTALL_DIR=str(self.root.parent / "python"),
@@ -340,7 +341,13 @@ class JobManager:
             return False
 
     def runtimes(self):
-        return [dict(id=name, installed=self._ready(name)) for name in RUNTIMES]
+        result = []
+        for name in RUNTIMES:
+            ready = self._ready(name)
+            result.append(
+                dict(id=name, installed=ready, python=self.python(name) if ready else None)
+            )
+        return result
 
     def _ensure_runtime(self, identity, node, backend):
         if self._ready(backend):

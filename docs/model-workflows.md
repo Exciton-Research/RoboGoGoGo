@@ -106,6 +106,9 @@ notice instead of a matched-experiment label.
 
 Reports contain native task outcomes, trial/error counts, mean executed steps,
 per-control-step policy latency, wall time, per-trial provenance and source hashes.
+Each trial identifies baseline controllers that ignore language, aligned native
+task instructions, or custom instructions without an independent goal evaluator.
+A native task false flag is not evidence that a different custom goal failed.
 Unknown outcomes and failures are retained. Aggregate success is withheld unless
 all outcomes are known. A small number of trials is an integration check, not a
 reliable model ranking.

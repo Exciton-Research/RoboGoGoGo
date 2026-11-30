@@ -79,9 +79,33 @@ def main(argv=None):
     )
     compare.add_argument("directories", type=Path, nargs="+")
     compare.add_argument("--output", type=Path, required=True)
+    workflow = commands.add_parser(
+        "workflow", help="Validate or run an exported GUI workflow without rebuilding it"
+    )
+    workflow.add_argument("graph", type=Path)
+    workflow.add_argument("--workspace", type=Path, default=Path("runs/workbench/headless"))
+    workflow.add_argument(
+        "--server", help="Submit to an existing workbench, for example http://127.0.0.1:8765"
+    )
+    workflow.add_argument(
+        "--check",
+        action="store_true",
+        help="Validate configuration only; no setup, download or execution",
+    )
     args = parser.parse_args(argv)
     try:
-        if args.command == "compare":
+        if args.command == "workflow":
+            from .workflow_run import run_workflow
+
+            result = run_workflow(
+                json.loads(args.graph.read_text()),
+                workspace=args.workspace,
+                server=args.server,
+                check=args.check,
+            )
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return 0 if args.check or result["status"] == "succeeded" else 1
+        elif args.command == "compare":
             from .comparison import write_comparison
 
             result = write_comparison(args.directories, args.output)
@@ -223,7 +247,15 @@ def main(argv=None):
             )
         print(json.dumps(result, indent=2, allow_nan=False))
         return 0
-    except (ValueError, TypeError, KeyError, ImportError, OSError, zipfile.BadZipFile) as error:
+    except (
+        ValueError,
+        TypeError,
+        KeyError,
+        ImportError,
+        OSError,
+        RuntimeError,
+        zipfile.BadZipFile,
+    ) as error:
         print(f"Workbench: {type(error).__name__}: {error}", file=sys.stderr)
         return 2
 

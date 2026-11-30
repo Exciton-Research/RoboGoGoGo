@@ -14,6 +14,7 @@ type Result = {
     notes: string[];
     runs: {
       label: string;
+      evaluation_scopes?: { label: string; purpose: string }[];
       trials: number;
       errors: number;
       native_success_rate: number | null;
@@ -113,6 +114,17 @@ export default function ComparePage() {
               <span>
                 <strong>{job.name}</strong>
                 <small>
+                  {job.graph.nodes.some(
+                    (node) =>
+                      node.type === "policy" &&
+                      ["motion", "random", "zero"].includes(
+                        String(node.parameters.kind),
+                      ),
+                  )
+                    ? "Baseline check · ignores language goals"
+                    : "Configured policy run"}
+                </small>
+                <small>
                   {job.id.slice(0, 8)} · {job.status} ·{" "}
                   {new Date(job.created_at * 1000).toLocaleString()}
                 </small>
@@ -151,7 +163,18 @@ export default function ComparePage() {
               <tbody>
                 {result.result.runs.map((run, index) => (
                   <tr key={index}>
-                    <td>{run.label}</td>
+                    <td>
+                      {run.label}
+                      {run.evaluation_scopes && (
+                        <small className={local.scope}>
+                          {[
+                            ...new Set(
+                              run.evaluation_scopes.map((scope) => scope.label),
+                            ),
+                          ].join("; ")}
+                        </small>
+                      )}
+                    </td>
                     <td>{run.trials}</td>
                     <td>
                       {run.native_success_rate === null

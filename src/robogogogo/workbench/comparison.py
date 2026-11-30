@@ -7,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .evaluation import trial_scope
+
 
 def _conditions(summary):
     tasks = []
@@ -50,6 +52,7 @@ def compare_runs(paths, *, labels=None):
         rows.append(
             {
                 "label": labels[index] if labels else path.name,
+                "evaluation_scopes": [trial_scope(summary, episode) for episode in episodes],
                 "trials": len(episodes),
                 "known_outcomes": len(known),
                 "errors": errors,
@@ -122,7 +125,7 @@ def write_comparison(paths, directory, *, labels=None):
             else f"{row['mean_inference_seconds'] * 1000:.1f} ms"
         )
         cells.append(
-            f"<tr><td>{html.escape(str(row['label']))}</td><td>{row['trials']}</td><td>{rate}</td><td>{row['errors']}</td><td>{latency}</td><td>{row['mean_steps']:.1f}</td></tr>"
+            f"<tr><td>{html.escape(str(row['label']))}<br><small>{html.escape('; '.join(dict.fromkeys(scope['label'] for scope in row['evaluation_scopes'])))}</small></td><td>{row['trials']}</td><td>{rate}</td><td>{row['errors']}</td><td>{latency}</td><td>{row['mean_steps']:.1f}</td></tr>"
         )
     document = '<!doctype html><meta charset="utf-8"><title>robogogogo · Run comparison</title><style>body{font:16px system-ui;background:#14171d;color:#edf2fa;margin:40px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:14px;border-bottom:1px solid #394252}p,li{color:#a8b3c6}a{color:#a7c6ff}</style>'
     document += (

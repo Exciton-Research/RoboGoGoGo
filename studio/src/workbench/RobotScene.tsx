@@ -314,7 +314,13 @@ export default function RobotScene({
     !!current &&
     ["running", "complete", "playback", "recorded"].includes(current.phase) &&
     recordedGoal !== policyGoal;
-  const knownGoalOutcome = recordedGoal === instruction;
+  const knownGoalOutcome =
+    current?.evaluation_scope?.instruction_matches_native_task ??
+    recordedGoal === instruction;
+  const baselineRun = current?.evaluation_scope
+    ? current.evaluation_scope.purpose === "baseline"
+    : current?.policy?.uses_instruction === false ||
+      (current?.phase === "ready" && control.baseline);
 
   const modelLabel = modelNode
     ? modelNode.parameters.local_path
@@ -544,6 +550,53 @@ export default function RobotScene({
             )}
           </div>
         )}
+        {current?.control_contract && (
+          <details className={styles.contract}>
+            <summary>
+              Environment contract ·{" "}
+              {current.control_contract.action_names.length} controls
+            </summary>
+            <p>
+              {String(
+                current.control_contract.action_semantics.representation ??
+                  "Native controller",
+              )}{" "}
+              · {current.control_contract.control_hz} Hz
+            </p>
+            <p>
+              {current.control_contract.state_names.length} state fields ·
+              cameras:{" "}
+              {Object.keys(current.control_contract.camera_shapes).join(", ") ||
+                "none"}
+            </p>
+            <pre
+              tabIndex={0}
+              role="region"
+              aria-label="Environment contract JSON"
+            >
+              {JSON.stringify(current.control_contract, null, 2)}
+            </pre>
+            <button
+              onClick={() => {
+                const url = URL.createObjectURL(
+                  new Blob(
+                    [JSON.stringify(current.control_contract, null, 2)],
+                    { type: "application/json" },
+                  ),
+                );
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "environment-contract.json";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+              }}
+            >
+              Save environment contract
+            </button>
+          </details>
+        )}
         <div className={styles.details}>
           <div className={styles.environmentName}>
             <small>ENVIRONMENT</small>
@@ -584,7 +637,29 @@ export default function RobotScene({
               </span>
             </div>
           )}
+          {current &&
+            ["running", "complete", "playback", "recorded"].includes(
+              current.phase,
+            ) && (
+              <div className={styles.goal} aria-label="Evaluation scope">
+                <small>{baselineRun ? "BASELINE CHECK" : "RESULT SCOPE"}</small>
+                <p>
+                  {baselineRun
+                    ? "This controller checks movement or data collection; it does not follow language goals."
+                    : knownGoalOutcome
+                      ? "The native task criterion matches this run's instruction."
+                      : "Your custom instruction has no independent success evaluator. Its outcome is unknown."}
+                </p>
+                {typeof current.success === "boolean" && (
+                  <p>
+                    Native task criterion:{" "}
+                    {current.success ? "reached" : "not reached at this frame"}.
+                  </p>
+                )}
+              </div>
+            )}
           {current?.success === true &&
+            !baselineRun &&
             knownGoalOutcome &&
             !showPreviousGoal && (
               <div className={styles.goalReached}>

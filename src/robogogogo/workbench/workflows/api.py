@@ -82,6 +82,18 @@ def create_app(*, workspace, checkout=None, static=None):
         except (ValueError, TypeError, KeyError) as error:
             raise HTTPException(422, str(error)) from error
 
+    @app.post("/api/workbench/environment-config")
+    async def import_environment_config(request: Request):
+        from .graph import task_config
+
+        try:
+            value = await request.json()
+            if not isinstance(value, dict):
+                raise ValueError("Import a TaskConfig JSON object")
+            return task_config({"config": value.get("config", value)}).to_dict()
+        except (ValueError, TypeError, KeyError) as error:
+            raise HTTPException(422, f"Invalid environment configuration: {error}") from error
+
     @app.get("/api/workbench/previews/{preset}")
     def preview_image(preset: str):
         from importlib.resources import files
@@ -305,6 +317,9 @@ def create_app(*, workspace, checkout=None, static=None):
             reward=float(episode.data["reward"][previous]) if index else None,
             success=bool(episode.data["success"][previous])
             if index and episode.data["success_known"][previous]
+            else None,
+            policy_name=episode.manifest["policy"].get("name")
+            if isinstance(episode.manifest["policy"], dict)
             else None,
             policy=episode.manifest["policy"].get("runtime", {})
             if isinstance(episode.manifest["policy"], dict)

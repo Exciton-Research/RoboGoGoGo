@@ -980,5 +980,45 @@
       "blocks"
     ],
     "requirements": "robosuite; a compatible learned policy and transfer adapter"
+  },
+  {
+    "id": "panda-tabletop",
+    "name": "Panda \u00b7 reusable tabletop environment",
+    "description": "The original MuJoCo Panda physics exposed as a Gymnasium environment: 7 joint-position targets plus finger opening, two cameras, seeded resets and a native placement check.",
+    "category": "Reference environments",
+    "assets": [
+      "blocks"
+    ],
+    "requirements": "MuJoCo graphics; pinned Panda robot assets download on first use. No learned policy is bundled for this action contract.",
+    "config": {
+      "backend": "gymnasium",
+      "task": "robogogogo.environments.panda:RoboGoGoGoPandaPlace-v0",
+      "instruction": "Grasp the orange cube, place it on the marked target, and withdraw.",
+      "robots": [
+        "Panda"
+      ],
+      "control_hz": 20,
+      "max_steps": 400,
+      "cameras": [],
+      "camera_size": [
+        144,
+        240
+      ],
+      "kwargs": {
+        "observation_mode": "rgb",
+        "render_mode": "rgb_array",
+        "download_assets": true,
+        "state_keys": [
+          "proprio",
+          "previous_action",
+          "time"
+        ],
+        "image_keys": {
+          "overhead": "overhead",
+          "wrist": "wrist"
+        },
+        "success_key": "success"
+      }
+    }
   }
 ]

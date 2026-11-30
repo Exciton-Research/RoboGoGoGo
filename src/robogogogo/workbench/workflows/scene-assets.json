@@ -5,7 +5,8 @@
     "kind": "Task objects",
     "backends": [
       "maniskill",
-      "robosuite"
+      "robosuite",
+      "gymnasium"
     ],
     "source": "Native simulator assets",
     "download": "Included in the simulator or benchmark asset pack",

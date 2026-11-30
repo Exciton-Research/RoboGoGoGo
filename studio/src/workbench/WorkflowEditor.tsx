@@ -203,8 +203,10 @@ function exportGraph(graph: Graph) {
   const link = document.createElement("a");
   link.href = url;
   link.download = `${graph.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || "workflow"}.json`;
+  document.body.appendChild(link);
   link.click();
-  URL.revokeObjectURL(url);
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function Editor() {
@@ -222,7 +224,7 @@ function Editor() {
   const [showLog, setShowLog] = useState(false);
   const [preview, setPreview] = useState<Artifact | null>(null);
   const [runtimes, setRuntimes] = useState<
-    { id: string; installed: boolean }[]
+    { id: string; installed: boolean; python?: string | null }[]
   >([]);
   const [showRuntimes, setShowRuntimes] = useState(false);
   const [showLibrary, setShowLibrary] = useState(false);
@@ -700,10 +702,11 @@ function Editor() {
     const nextPreset = catalog?.presets.find(
       (value) => value.id === changes.preset,
     );
+    const nextConfig = changes.config as Parameters | undefined;
     const replaceExample =
       selectNode?.data.kind === "task" &&
       context.goal &&
-      nextPreset &&
+      (nextPreset || nextConfig) &&
       context.text === nativeGoal(context.goal.id);
     setNodes((previous) =>
       previous.map((n) =>
@@ -722,7 +725,10 @@ function Editor() {
                   ...n.data,
                   parameters: {
                     ...n.data.parameters,
-                    text: nextPreset.config.instruction,
+                    text:
+                      nextPreset?.config.instruction ??
+                      nextConfig?.instruction ??
+                      context.text,
                   },
                 },
               }
@@ -1882,7 +1888,12 @@ function Editor() {
           {runtimes.length ? (
             runtimes.map((r) => (
               <div key={r.id}>
-                <span>{r.id}</span>
+                <span>
+                  {r.id}
+                  {r.python && (
+                    <code className={styles.runtimePython}>{r.python}</code>
+                  )}
+                </span>
                 <strong>
                   {r.installed ? "Installed" : "Install on first use"}
                 </strong>
@@ -1948,6 +1959,7 @@ function NodeSettings({
   goalControl?: string;
 }) {
   const p = node.parameters;
+  const environmentInput = useRef<HTMLInputElement>(null);
   const [jsonText, setJsonText] = useState("");
   const [jsonError, setJsonError] = useState("");
   const [seedText, setSeedText] = useState("");
@@ -2112,6 +2124,36 @@ function NodeSettings({
           </button>
         </div>
         <YCBObjectSettings parameters={p} catalog={catalog} update={update} />
+        <button onClick={() => environmentInput.current?.click()}>
+          Import environment JSON
+        </button>
+        <input
+          ref={environmentInput}
+          type="file"
+          hidden
+          accept="application/json,.json"
+          aria-label="Environment JSON file"
+          onChange={async (event) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+              if (file.size > 1024 * 1024)
+                throw new Error("Environment configuration exceeds 1 MB");
+              const config = await api<Parameters>(
+                "/environment-config",
+                JSON.parse(await file.text()),
+              );
+              update({ config, preset: undefined });
+              setJsonError("");
+            } catch (error) {
+              setJsonError((error as Error).message);
+            } finally {
+              event.target.value = "";
+            }
+          }}
+        />
+        {jsonError && <p role="alert">{jsonError}</p>}
+
         <p className={styles.help}>
           The first run prepares this simulator locally. RoboCasa downloads
           several GB; ManiSkill RGB needs a compatible NVIDIA GPU.
@@ -2127,12 +2169,16 @@ function NodeSettings({
             onChange={(e) => setJsonText(e.target.value)}
           />
           <button
-            onClick={() => {
+            onClick={async () => {
               try {
                 const value = JSON.parse(jsonText) as unknown;
                 if (!value || typeof value !== "object" || Array.isArray(value))
                   throw new Error("Use a JSON object");
-                update({ config: value });
+                const config = await api<Parameters>(
+                  "/environment-config",
+                  value,
+                );
+                update({ config, preset: undefined });
                 setJsonError("");
               } catch (e) {
                 setJsonError((e as Error).message);
@@ -2141,7 +2187,6 @@ function NodeSettings({
           >
             Apply configuration
           </button>
-          {jsonError && <p role="alert">{jsonError}</p>}
         </details>
       </>
     );

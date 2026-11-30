@@ -1,0 +1,120 @@
+{
+  "version": "0.12.0",
+  "date": "2026-11-30",
+  "scope": "Software integration checks; baselines do not establish task-solving performance or model generalization.",
+  "environment": {
+    "id": "robogogogo.environments.panda:RoboGoGoGoPandaPlace-v0",
+    "backend": "gymnasium",
+    "physics": "MuJoCo",
+    "actions": 8,
+    "state_fields": 34,
+    "cameras": {
+      "overhead": [
+        144,
+        240,
+        3
+      ],
+      "wrist": [
+        144,
+        240,
+        3
+      ]
+    },
+    "control_hz": 20,
+    "default_steps": 400,
+    "model_revision": "fb36886b3023db08c198264e1e9956ab202c3e3b"
+  },
+  "checks": {
+    "python_regression": {
+      "passed": 196,
+      "skipped": 16,
+      "subtests_passed": 4
+    },
+    "native_panda_tests": {
+      "passed": 4
+    },
+    "frontend_unit_tests": {
+      "passed": 9
+    },
+    "browser_regressions": {
+      "passed": 10,
+      "page_errors": []
+    },
+    "native_direct_400_steps": {
+      "steps": 400,
+      "errors": 0,
+      "native_success": false,
+      "policy": "motion"
+    },
+    "native_gui": {
+      "job": "3ce4e2ab4d934731954b46a1df9a67ad",
+      "status": "succeeded",
+      "live_camera_hashes": 20,
+      "import_replaces_example_goal": true,
+      "import_preserves_custom_goal": true,
+      "invalid_import_does_not_run": true,
+      "contract_download": true,
+      "playback": true,
+      "graph_export": true,
+      "page_errors": []
+    },
+    "headless_server_run": {
+      "job": "cf3f0de044574278a34485881633c37e",
+      "status": "succeeded",
+      "same_job_engine": true
+    },
+    "dataset_export": {
+      "episodes": 2,
+      "frames": 80,
+      "state_dimensions": 34,
+      "action_dimensions": 8,
+      "current_next_alignment_verified": true,
+      "cameras": {
+        "overhead": "camera_0",
+        "wrist": "camera_1"
+      },
+      "uploaded": false
+    },
+    "accessibility": [
+      {
+        "width": 1600,
+        "overflow": false,
+        "violations": []
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "violations": []
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "violations": []
+      },
+      {
+        "comparison_scope_visible": true,
+        "violations": []
+      }
+    ],
+    "typescript": true,
+    "ruff": true,
+    "ui_build": true,
+    "clean_wheel_install": {
+      "version": "0.12.0",
+      "source": "wheel built from sdist without generated web directory or Node build",
+      "scenes": 32,
+      "environment_import": true,
+      "headless_recorded_job": "bd45d451a2774b8e996944aa868ec097",
+      "recorded_frame": true,
+      "bundled_ui": true,
+      "native_environment_module_present": true
+    }
+  },
+  "ui_sha256": "b96262ed8853a96ddd9b8e231ca7a24152c928c36cc6fde3e40cf8810b2fffc9",
+  "limitations": [
+    "No trained policy is supplied for the Panda absolute-joint action contract.",
+    "The bundled LIBERO VLA adapters are incompatible with this environment and are rejected.",
+    "Custom language goals have no independent evaluator; native checker output is reported separately.",
+    "Native RGB was checked on Linux with the existing EGL renderer; other platforms were not exercised in this check."
+  ]
+}

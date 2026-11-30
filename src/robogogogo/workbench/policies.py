@@ -41,8 +41,39 @@ class MotionCheckPolicy:
         self.center = np.clip(np.zeros(len(low)), low, high)
         self.amplitude = 0.15 * (high - low) / 2
         self.phase = np.arange(len(low)) * 0.35
+        reference = spec.action_semantics.get("reference_state")
+        self.reference = None
+        self.anchored = False
+        if reference is not None:
+            if (
+                not isinstance(reference, list)
+                or len(reference) != len(low)
+                or any(
+                    not isinstance(names, list)
+                    or not names
+                    or any(name not in spec.state_names for name in names)
+                    for names in reference
+                )
+            ):
+                raise ValueError(
+                    "Motion check requires its declared reference_state fields in the policy observations"
+                )
+            self.reference = [
+                [spec.state_names.index(name) for name in names] for names in reference
+            ]
+        elif spec.action_semantics.get("representation") == "joint_position_targets":
+            raise ValueError(
+                "Motion checks for absolute joint targets need an explicit reference_state mapping"
+            )
 
     def act(self, observation, *, instruction):
+        if self.reference is not None and not self.anchored:
+            self.center = np.clip(
+                [sum(observation.state[i] for i in indices) for indices in self.reference],
+                self.spec.action_low,
+                self.spec.action_high,
+            )
+            self.anchored = True
         signal = np.sin(2 * np.pi * observation.timestamp / 4 + self.phase + 0.4)
         return self.spec.validate_action(
             np.clip(

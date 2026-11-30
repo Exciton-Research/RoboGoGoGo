@@ -1,0 +1,30 @@
+{
+  "backend": "gymnasium",
+  "task": "robogogogo.environments.panda:RoboGoGoGoPandaPlace-v0",
+  "instruction": "Grasp the orange cube, place it on the marked target, and withdraw.",
+  "robots": [
+    "Panda"
+  ],
+  "control_hz": 20,
+  "max_steps": 400,
+  "cameras": [],
+  "camera_size": [
+    144,
+    240
+  ],
+  "kwargs": {
+    "observation_mode": "rgb",
+    "render_mode": "rgb_array",
+    "download_assets": true,
+    "state_keys": [
+      "proprio",
+      "previous_action",
+      "time"
+    ],
+    "image_keys": {
+      "overhead": "overhead",
+      "wrist": "wrist"
+    },
+    "success_key": "success"
+  }
+}

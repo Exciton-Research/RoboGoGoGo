@@ -23,8 +23,11 @@ class GymEnvironment:
         self.image_keys = dict(kwargs.pop("image_keys", {}))
         self.render_camera = kwargs.pop("render_camera", None)
         self.semantics = kwargs.pop("action_semantics", None)
-        if not self.semantics:
-            raise ValueError("Gym tasks must explicitly declare action_semantics")
+        self.success_key = kwargs.pop("success_key", "is_success")
+        if self.success_key is not None and (
+            not isinstance(self.success_key, str) or not self.success_key
+        ):
+            raise ValueError("success_key must be a nonempty info key or null")
         self.env = gym.make(config.task, **kwargs)
         if (
             not isinstance(self.env.action_space, gym.spaces.Box)
@@ -32,6 +35,22 @@ class GymEnvironment:
         ):
             self.env.close()
             raise ValueError("This Gym adapter supports one-dimensional continuous Box actions")
+        self.native_spec = copy.deepcopy(getattr(self.env.unwrapped, "workbench_spec", {}))
+        if not isinstance(self.native_spec, dict):
+            self.env.close()
+            raise ValueError("Native workbench_spec must be a dictionary")
+        declared = self.native_spec.get("action_semantics")
+        if self.semantics and declared and self.semantics != declared:
+            self.env.close()
+            raise ValueError(
+                "Configured action_semantics disagree with the native environment contract"
+            )
+        self.semantics = self.semantics or declared
+        if not isinstance(self.semantics, dict) or not self.semantics:
+            self.env.close()
+            raise ValueError(
+                "Gym tasks must explicitly declare action_semantics or expose a native workbench_spec"
+            )
 
     def reset(self, seed):
         if type(seed) is not int or seed < 0:
@@ -50,16 +69,38 @@ class GymEnvironment:
         self.spec = EnvironmentSpec(
             config=self.config,
             backend_version=gym.__version__,
-            state_names=tuple(f"state_{i}" for i in range(state.size)),
-            action_names=tuple(f"action_{i}" for i in range(space.shape[0])),
+            state_names=self._state_names(raw),
+            action_names=tuple(
+                self.native_spec.get("action_names", [f"action_{i}" for i in range(space.shape[0])])
+            ),
             action_low=tuple(map(float, space.low)),
             action_high=tuple(map(float, space.high)),
             action_semantics=self.semantics,
             camera_shapes={k: tuple(v.shape) for k, v in images.items()},
+            task_metadata=self.native_spec.get("task_metadata", {}),
+            runtime_versions=self.native_spec.get("runtime_versions", {}),
         )
         observation = Observation(state, images, 0.0)
         observation.validate(self.spec)
         return observation
+
+    def _state_names(self, raw):
+        if not isinstance(raw, dict):
+            return tuple(f"state_{i}" for i in range(np.asarray(raw).size))
+        names = self.native_spec.get("observation_names", {})
+        if not names:
+            return tuple(
+                f"state_{i}"
+                for i in range(sum(np.asarray(raw[key]).size for key in self.state_keys))
+            )
+        result = []
+        for key in self.state_keys:
+            count = np.asarray(raw[key]).size
+            labels = names.get(key, [f"{key}.{i}" for i in range(count)])
+            if len(labels) != count:
+                raise ValueError(f"Native observation_names do not match {key}")
+            result.extend(labels)
+        return tuple(result)
 
     def _convert(self, raw):
         if isinstance(raw, dict):
@@ -84,9 +125,9 @@ class GymEnvironment:
         state, images = self._convert(raw)
         observation = Observation(state, images, self.steps / self.config.control_hz)
         observation.validate(self.spec)
-        success = info.get("is_success")
+        success = info.get(self.success_key) if self.success_key else None
         if success is not None and not isinstance(success, (bool, np.bool_)):
-            raise ValueError("Gym is_success must be boolean when provided")
+            raise ValueError("Gym success flag must be boolean when provided")
         return StepResult(
             observation,
             float(reward),

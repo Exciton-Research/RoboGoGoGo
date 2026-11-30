@@ -112,6 +112,20 @@ export type Job = {
 export type SceneObservation = {
   environment_config?: Parameters;
   task_metadata?: Parameters;
+  evaluation_scope?: {
+    purpose: "baseline" | "policy";
+    instruction_matches_native_task: boolean;
+    label: string;
+  };
+  control_contract?: {
+    action_names: string[];
+    action_low: number[];
+    action_high: number[];
+    action_semantics: Parameters;
+    state_names: string[];
+    camera_shapes: Record<string, number[]>;
+    control_hz: number;
+  };
   phase: string;
   backend: string;
   task: string;

@@ -374,6 +374,60 @@ try {
   );
   checks.push("new_simulation_nodes_default_to_400");
   await p.close();
+  p = await page();
+  await p.goto(base + "/workbench/?template=policy");
+  await p.getByLabel("Configure node", { exact: true }).selectOption("task");
+  const panda = catalog.presets.find(
+    (preset) => preset.id === "panda-tabletop",
+  ).config;
+  const importEnvironment = async (value) => {
+    const response = p.waitForResponse("**/api/workbench/environment-config");
+    await p.getByLabel("Environment JSON file", { exact: true }).setInputFiles({
+      name: "environment.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(value)),
+    });
+    return (await response).status();
+  };
+  const exportGraph = async () => {
+    const pending = p.waitForEvent("download");
+    await p.getByTitle("Export workflow JSON", { exact: true }).click();
+    const fs = await import("node:fs/promises");
+    return JSON.parse(await fs.readFile(await (await pending).path(), "utf8"));
+  };
+  assert.equal(await importEnvironment(panda), 200);
+  await expectEventually(
+    async () =>
+      (await p.getByLabel("Task preset", { exact: true }).inputValue()) ===
+      "custom",
+  );
+  assert.equal(
+    (await exportGraph()).nodes.find((n) => n.type === "goal").parameters.text,
+    panda.instruction,
+  );
+  await p.getByLabel("Configure node", { exact: true }).selectOption("goal");
+  await p.getByLabel("Your goal", { exact: true }).fill("Inspect the cube.");
+  await p.getByLabel("Configure node", { exact: true }).selectOption("task");
+  assert.equal(await importEnvironment({ config: panda }), 200);
+  assert.equal(
+    (await exportGraph()).nodes.find((n) => n.type === "goal").parameters.text,
+    "Inspect the cube.",
+  );
+  assert.equal(await importEnvironment({}), 422);
+  await p
+    .getByRole("alert")
+    .filter({ hasText: /backend|required|task|instruction/i })
+    .first()
+    .waitFor();
+  assert.equal(
+    (await exportGraph()).nodes.find((n) => n.type === "task").parameters.config
+      .task,
+    panda.task,
+  );
+  checks.push(
+    "environment_import_updates_example_preserves_custom_goal_and_rejects_invalid_config",
+  );
+  await p.close();
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ checks, page_errors: errors }, null, 2));
 } finally {

@@ -1067,3 +1067,12 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+
+.runtimePython {
+  display: block;
+  overflow-wrap: anywhere;
+  max-width: 260px;
+  font-size: 9px;
+  margin-top: 8px;
+  color: var(--text-muted);
+}

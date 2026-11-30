@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image
 
 from .episodes import Episode
+from .evaluation import evaluation_scope
 from .policies import recorded_instruction
 
 
@@ -41,6 +42,12 @@ def create_report(directory, output, *, camera_samples=120):
                 samples.append(dict(index=int(index), images=images))
             value.update(
                 instruction=recorded_instruction(episode),
+                evaluation_scope=evaluation_scope(
+                    policy=episode.manifest.get("policy", {}).get("name"),
+                    runtime=episode.manifest.get("policy", {}).get("runtime"),
+                    instruction=recorded_instruction(episode),
+                    native_instruction=episode.spec.config.instruction,
+                ),
                 native_instruction=episode.spec.config.instruction,
                 metadata=episode.manifest,
                 states=episode.data["state"].tolist(),

@@ -29,7 +29,14 @@ function Thumbnail({ scene }: { scene: Preset }) {
   const [failed, setFailed] = useState(false);
   return (
     <div className={styles.thumbnail}>
-      {failed || scene.config.backend === "gymnasium" ? (
+      {failed ||
+      (scene.config.backend === "gymnasium" &&
+        !Object.keys(
+          ((scene.config.kwargs ?? {}) as Record<string, unknown>).image_keys ??
+            {},
+        ).length &&
+        !((scene.config.kwargs ?? {}) as Record<string, unknown>)
+          .render_camera) ? (
         <Camera size={32} />
       ) : (
         <img

@@ -1,7 +1,7 @@
 # Robots and simulation assets
 
 Open **Robots & assets** in the left sidebar. The library has
-**12 robot types, 31 starter scenes and 26 asset groups**. Browse Scenes, Robots
+**12 robot types, 32 starter scenes and 26 asset groups**. Browse Scenes, Robots
 or Assets, search by name, and filter by simulator, robot or asset. Thumbnails
 are native camera observations captured at reset, rather than generated artwork.
 Each scene card and the current robot panel provide **Choose compatible template**.
@@ -48,7 +48,7 @@ not make policies interchangeable. Selecting a scene incompatible with the
 provided OpenVLA adapter loads a **Motion check** workflow. It sends smooth,
 bounded native controls so movement is visible, and explicitly ignores language.
 The panel identifies the selected control and provides **Choose policy**.
-**Zero actions** deliberately holds the robot still. Existing saved zero-action
+**Zero actions** sends native zero commands; its effect depends on the controller. Existing saved zero-action
 workflows retain their selection; **Try motion check** switches them with one
 click. A compatible learned policy is needed to attempt a language goal.
 

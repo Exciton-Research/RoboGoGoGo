@@ -44,9 +44,9 @@ export function controlSummary(kind?: string) {
     case "zero":
     case undefined:
       return {
-        title: "Zero actions · holds the robot still",
+        title: "Zero actions · native baseline",
         detail:
-          "Sends zero commands. No learned model is loaded, and the goal is ignored.",
+          "Sends native zero commands clipped to the controller bounds. Position-target controllers can move toward zero. Ignores the goal.",
         baseline: true,
       };
     case "random":

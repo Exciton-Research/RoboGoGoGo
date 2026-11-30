@@ -1,6 +1,6 @@
 # Visual robotics workflows
 
-RoboGoGoGo 0.11 combines a native robot scene with a node canvas backed by actual Python execution. Its purpose
+robogogogo 0.12 combines a native robot scene with a node canvas backed by actual Python execution. Its purpose
 is to make simulation, policy testing, inspection, and data collection accessible
 from one local application. The UI uses Next.js and React Flow; Python handles
 jobs, simulator environments, recording, and exports.
@@ -18,7 +18,7 @@ robogogogo
 ```
 
 A release wheel, when provided, can instead be installed with
-`pip install ./robogogogo-0.11.2-py3-none-any.whl`. Both the wheel and source
+`pip install ./robogogogo-0.12.0-py3-none-any.whl`. Both the wheel and source
 package include a prebuilt frontend, a recorded sample, and starter workflows.
 No Node.js or npm is needed to install or run the editor.
 
@@ -76,7 +76,7 @@ Each side panel scrolls independently. On narrow screens, the panels stack.
 3. Choose **Test a robot policy** for other robot/task presets and policies.
    Its default **Motion check** moves native controls with a scripted signal;
    it ignores the goal. **Selected control** identifies this mode and provides
-   **Choose policy**. Zero actions deliberately holds the robot still.
+   **Choose policy**. Zero actions sends native zero commands; position-target controllers can move toward zero.
    **Pendulum · CPU check** runs without GPU rendering.
 4. Select nodes to configure the model, adapter, controls, steps and seeds.
    New simulations default to **400 steps per episode** across all starters,
@@ -99,7 +99,7 @@ See [backend details](integrations.md) for native requirements.
 ## Robots and assets
 
 Use **Robots & assets** to browse native scene previews and filter by robot,
-simulator or object. The library supplies 31 scenes across 12 robot types, with
+simulator or object. The library supplies 32 scenes across 12 robot types, with
 26 asset groups and 74 supported YCB object choices. The task node's **YCB object**
 selector preserves the selection in workflow JSON. See the
 [simulation library guide](simulation-library.md) for tasks, downloads and
@@ -134,6 +134,14 @@ a time to avoid concurrent simulator installation. Up to eight runs may queue.
 Failed nodes preserve an error and block dependent nodes; independent branches
 can continue. Cancelling stops the job's own process group. Stopping the app
 cancels active jobs; unexpected shutdowns appear as interrupted after restart.
+
+## Add an environment or run a graph from the CLI
+
+The task settings accept **Import environment JSON**. **Reset & preview** exposes
+the native control contract in the robot panel. The reusable Panda tabletop is
+one ordinary Gymnasium environment with the shared viewer and recorder. Exported
+graphs also run with `robogogogo-workbench workflow graph.json --server URL` or a
+separate headless workspace. See [custom environments](custom-environments.md).
 
 ## Test your own policy
 

@@ -35,7 +35,7 @@ and reaches its task goal; replay needs no simulator or GPU. The robot scene
 stays visible on the right, with settings on the left and the workflow graph
 in the center.
 
-Open **Robots & assets** to browse **12 robot types, 31 scenes and 26 asset
+Open **Robots & assets** to browse **12 robot types, 32 scenes and 26 asset
 groups**. Each scene and the robot panel has **Choose compatible template**:
 select a recommended learned policy where supported, or a motion/data starter
 that keeps the chosen environment. The library includes industrial arms, Baxter,
@@ -55,11 +55,16 @@ supports LIBERO Spatial; other models use a matching Python or LeRobot bridge.
 **Test a robot policy** covers other robot presets and your own policies.
 It starts with a **Motion check**: smooth native controls that make robot
 movement visible. This is a scripted simulation check and ignores the goal.
-The robot panel always identifies the selected control. **Zero actions** holds
-the robot still; it does not load a model. For language following, select your
+The robot panel always identifies the selected control. **Zero actions** sends
+native zero commands; it does not load a model. For language following, select your
 Python/LeRobot policy, or **Use pretrained OpenVLA** for a LIBERO Spatial scene.
 Choose **Pendulum · CPU check** for a live check without a GPU.
 Drag nodes, connect matching ports, edit settings, and inspect the outputs.
+Import your own environment JSON in the task settings and inspect its native
+observation/action contract after reset. The original Panda tabletop physics is
+one reusable Gymnasium environment with the same recorder, policies and viewer.
+[Custom environment and headless workflow guide](docs/custom-environments.md).
+
 Workflows export/import as JSON; drafts save in your browser and run history
 persists on disk. **Collect a reusable dataset** also exports through LeRobot.
 Motion, zero and random controls are pipeline baselines, not task-solving policies.
@@ -114,7 +119,9 @@ performs the control loop. Plan transitions do not assert subtask success.
 
 Use **Runs → Compare policy runs** to compare fresh attempts under declared
 task, goal, seed and step-budget conditions. Reports retain errors, unknown
-outcomes, latency and provenance. Recorded demos are for replay and are excluded
+outcomes, latency and provenance. They identify baselines that ignore language
+and custom instructions without an independent goal evaluator. Recorded demos
+are for replay and are excluded
 from fresh-run comparisons.
 
 [Model, planner, custom-process and comparison guide](docs/model-workflows.md).
@@ -241,7 +248,8 @@ to choose an interpreter. The checkout launcher manages its environment locally.
 
 The application and installed command are both **robogogogo**. The earlier
 standalone Panda demo and Mobile Duo prototype apps have been removed. Panda
-robot scenes remain available through the general simulator integrations.
+robot scenes remain available through the general simulator integrations and
+the reusable tabletop environment.
 Existing workbench workspaces, recordings and downloaded model caches are preserved.
 
 ## Guides
@@ -249,6 +257,7 @@ Existing workbench workspaces, recordings and downloaded model caches are preser
 - [App navigation and local services](docs/app-navigation.md)
 - [Visual workflow editor](docs/visual-workflows.md)
 - [Robots, scenes and asset library](docs/simulation-library.md)
+- [Custom environments and headless workflows](docs/custom-environments.md)
 - [Goals and policy language](docs/goal-nodes.md)
 - [Models, planners and comparison](docs/model-workflows.md)
 - [Local VLA models and robot conversion](docs/vla-playground.md)

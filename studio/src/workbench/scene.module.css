@@ -148,6 +148,7 @@
   font-weight: 500;
   line-height: 1.5;
   margin: 6px 0;
+  overflow-wrap: anywhere;
 }
 .environmentName span {
   font: 10px var(--mono);
@@ -297,4 +298,24 @@
   background: var(--accent-soft);
   color: var(--accent-text);
   border-color: var(--accent);
+}
+
+.contract {
+  border: 1px solid var(--stroke-strong);
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 12px;
+}
+.contract summary {
+  cursor: pointer;
+  color: var(--accent-text);
+}
+.contract pre {
+  max-height: 240px;
+  overflow: auto;
+  font-size: 10px;
+}
+.contract button {
+  padding: 8px;
+  border: 1px solid var(--stroke-strong);
 }

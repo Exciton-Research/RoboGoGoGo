@@ -286,6 +286,7 @@ def test_offline_report_retains_frames_and_escapes_embedded_instruction(tmp_path
         'id="run-data" type="application/json">'
     )
     embedded = json.loads(html[start : html.index("</script>", start)])
+    assert embedded["episodes"][0]["evaluation_scope"]["purpose"] == "baseline"
     assert len(embedded["episodes"][0]["states"]) == 4
     assert len(embedded["episodes"][0]["samples"]) == 2
     with pytest.raises(FileExistsError):

@@ -9,6 +9,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from .evaluation import evaluation_scope
+
 
 class ScenePublisher:
     def __init__(self, path):
@@ -58,7 +60,17 @@ class ScenePublisher:
 
 
 def scene_packet(
-    spec, observation, *, phase, step=0, seed=0, action=None, reward=None, success=None, policy=None
+    spec,
+    observation,
+    *,
+    phase,
+    step=0,
+    seed=0,
+    action=None,
+    reward=None,
+    success=None,
+    policy=None,
+    policy_name=None,
 ):
     observation.validate(spec)
     images = {}
@@ -76,6 +88,18 @@ def scene_packet(
         robots=list(spec.config.robots),
         environment_config=spec.config.to_dict(),
         task_metadata=spec.task_metadata,
+        evaluation_scope=evaluation_scope(
+            policy=policy_name, runtime=policy, native_instruction=spec.config.instruction
+        ),
+        control_contract={
+            "action_names": list(spec.action_names),
+            "action_low": list(spec.action_low),
+            "action_high": list(spec.action_high),
+            "action_semantics": spec.action_semantics,
+            "state_names": list(spec.state_names),
+            "camera_shapes": {name: list(shape) for name, shape in spec.camera_shapes.items()},
+            "control_hz": spec.config.control_hz,
+        },
         instruction=spec.config.instruction,
         seed=seed,
         step=step,

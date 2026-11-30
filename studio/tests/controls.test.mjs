@@ -8,7 +8,7 @@ test("zero, random and motion controllers explicitly disclose that they ignore g
     assert.equal(value.baseline, true);
     assert.match(value.detail.toLowerCase(), /goal.*ignored|ignores the goal/);
   }
-  assert.match(controlSummary("zero").title, /holds the robot still/);
+  assert.match(controlSummary("zero").title, /native baseline/);
   assert.equal(controlSummary("openvla").baseline, false);
 });
 
