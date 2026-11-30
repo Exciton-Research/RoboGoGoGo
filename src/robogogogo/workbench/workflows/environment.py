@@ -12,6 +12,7 @@ from pathlib import Path
 from ..runtime_status import PROBE_MODULES, probe_imports, read_receipt, write_receipt
 
 EXTRAS = {
+    "robomimic": "robomimic",
     "diffusion-toolhang": "diffusion-toolhang",
     "ufactory": "ufactory",
     "robosuite": "workbench",
@@ -146,7 +147,14 @@ def _install(backend, directory):
     python = str(directory / "bin/python")
 
     def pip_install(*requirements):
-        subprocess.run([uv, "pip", "install", "--python", python, *requirements], check=True)
+        subprocess.run(
+            [uv, "pip", "install", "--python", python, *requirements],
+            check=True,
+            env={
+                **os.environ,
+                "PATH": str(directory / "bin") + os.pathsep + os.environ.get("PATH", ""),
+            },
+        )
 
     write_receipt(
         directory,
@@ -157,11 +165,20 @@ def _install(backend, directory):
             app_version=metadata.version("robogogogo"),
         ),
     )
-    if backend in ("maniskill", "libero", "robocasa", "ufactory", "diffusion-toolhang"):
+    if backend == "robomimic":
+        pip_install("cmake>=3.22,<4")
+    if backend in (
+        "maniskill",
+        "libero",
+        "robocasa",
+        "ufactory",
+        "diffusion-toolhang",
+        "robomimic",
+    ):
         cuda = backend == "maniskill" and sys.platform.startswith("linux")
         index = "https://download.pytorch.org/whl/" + ("cu126" if cuda else "cpu")
         command = ["torch==2.7.1"]
-        if backend == "robocasa":
+        if backend in ("robocasa", "robomimic"):
             command += ["torchvision==0.22.1"]
         pip_install(*command, "--index-url", index)
     if backend in ("openvla", "vla-lerobot", "vla-lerobot-cpu") and sys.platform == "darwin":

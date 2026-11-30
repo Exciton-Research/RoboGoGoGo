@@ -18,6 +18,7 @@ PUBLIC_REPOSITORIES = {
     "zloirock/core-js",
     "robocasa/robocasa",
     "arise-initiative/robosuite",
+    "arise-initiative/robomimic",
     "allenai/vla-evaluation-harness",
     "lerobot/libero",
     "lifelong-robot-learning/libero",

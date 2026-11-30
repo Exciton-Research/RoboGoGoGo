@@ -21,6 +21,10 @@ collect/train/evaluate loop and exports a workflow into this workbench. Its firs
 reference model learns two color-reaching instructions from RGB and robot state
 in a small physical arm environment. [Learning integration](docs/robopolicy.md).
 
+Public robomimic datasets and native checkpoints trained outside this workbench
+can also be connected through an isolated runtime that preserves their original
+robot, controller and observations. [Native robomimic integration](docs/robomimic.md).
+
 For installation problems, open **Settings → Installation and runtime checks** or
 run `robogogogo doctor --self-test`. The report separates core installation health,
 optional runtime readiness and fresh simulation. [Support boundaries and repair](docs/support-policy.md).
@@ -33,7 +37,7 @@ Install directly from this repository:
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git@v0.17.0'
+pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git@v0.18.0'
 robogogogo
 ```
 

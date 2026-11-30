@@ -9,6 +9,7 @@ from importlib import metadata
 from pathlib import Path
 
 RUNTIMES = {
+    "robomimic": ("runs/workbench/.venv-robomimic", "robomimic"),
     "diffusion-toolhang": ("runs/workbench/.venv-diffusion-toolhang", "diffusion-policy"),
     "ufactory": ("runs/workbench/.venv-ufactory", "panda-gym"),
     "robosuite": (".venv-workbench", "robosuite"),
@@ -24,6 +25,7 @@ RUNTIMES = {
 }
 RECEIPT = "robogogogo-runtime.json"
 PROBE_MODULES = {
+    "robomimic": ["mujoco", "robosuite", "robomimic", "gymnasium", "torch", "torchvision"],
     "diffusion-toolhang": [
         "numpy",
         "mujoco",

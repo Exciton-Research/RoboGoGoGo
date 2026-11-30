@@ -26,6 +26,8 @@ HEARTBEAT_SECONDS = 10
 
 
 def task_runtime(config):
+    if config.task.startswith("robogogogo.environments.robomimic:"):
+        return "robomimic"
     if config.kwargs.get("policy_profile") == "diffusion-toolhang":
         return "diffusion-toolhang"
     return (
