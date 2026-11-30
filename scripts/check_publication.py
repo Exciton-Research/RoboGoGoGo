@@ -24,6 +24,7 @@ PUBLIC_REPOSITORIES = {
     "haosulab/maniskill",
     "david-oconnor/pyflow",
     "exciton-research/robogogogo",
+    "exciton-research/robopolicy",
     "github/gitignore",
     "google-deepmind/mujoco_menagerie",
     "googlefonts/dm-fonts",

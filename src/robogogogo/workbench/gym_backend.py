@@ -5,6 +5,7 @@ are accepted directly. No privileged info fields are supplied to policies.
 """
 
 import copy
+from dataclasses import replace
 
 import numpy as np
 
@@ -58,6 +59,9 @@ class GymEnvironment:
         import gymnasium as gym
 
         raw, _ = self.env.reset(seed=seed)
+        self.native_spec = copy.deepcopy(getattr(self.env.unwrapped, "workbench_spec", {}))
+        if isinstance(self.native_spec.get("instruction"), str):
+            self.config = replace(self.config, instruction=self.native_spec["instruction"])
         native_dt = getattr(self.env.unwrapped, "dt", None)
         if native_dt is not None and not np.isclose(
             float(native_dt), 1 / self.config.control_hz, atol=1e-8, rtol=0
@@ -101,6 +105,28 @@ class GymEnvironment:
                 raise ValueError(f"Native observation_names do not match {key}")
             result.extend(labels)
         return tuple(result)
+
+    def configure_episode_goal(self, instruction):
+        """Use an environment's explicit evaluator for a recognized finite task goal."""
+        configure = getattr(self.env.unwrapped, "configure_episode_goal", None)
+        if configure is None:
+            return
+        result = configure(instruction)
+        if result is None:
+            return
+        if (
+            not isinstance(result, dict)
+            or not isinstance(result.get("instruction"), str)
+            or not isinstance(result.get("kwargs", {}), dict)
+        ):
+            raise ValueError("Native goal evaluator must return instruction and constructor kwargs")
+        self.config = replace(
+            self.config,
+            instruction=result["instruction"],
+            kwargs={**self.config.kwargs, **result.get("kwargs", {})},
+        )
+        self.native_spec = copy.deepcopy(getattr(self.env.unwrapped, "workbench_spec", {}))
+        self.spec = replace(self.spec, config=self.config)
 
     def _convert(self, raw):
         if isinstance(raw, dict):
