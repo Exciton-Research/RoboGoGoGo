@@ -46,11 +46,13 @@ function Thumbnail({ scene }: { scene: Preset }) {
 export default function SceneLibrary({
   catalog,
   onSelect,
+  onChooseTemplate,
   onClose,
   selectionDisabled = false,
 }: {
   catalog: Catalog;
   onSelect: (preset: string) => void;
+  onChooseTemplate: (preset: string) => void;
   onClose: () => void;
   selectionDisabled?: boolean;
 }) {
@@ -229,10 +231,18 @@ export default function SceneLibrary({
                     </div>
                     <p className={styles.requirements}>{s.requirements}</p>
                     <button
+                      onClick={() => onChooseTemplate(s.id)}
+                      disabled={selectionDisabled}
+                      aria-label={`Choose compatible template for ${s.name}`}
+                    >
+                      Choose compatible template
+                    </button>
+                    <button
                       onClick={() => {
                         onSelect(s.id);
                         onClose();
                       }}
+                      className={styles.secondaryButton}
                       aria-label={`Use scene ${s.name}`}
                       disabled={selectionDisabled}
                     >

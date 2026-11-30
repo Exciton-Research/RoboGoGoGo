@@ -29,15 +29,17 @@ Node.js, npm, or a Next.js build. Only frontend development needs Node.js.
 An existing compatible Python interpreter is required; the checkout launcher can
 also use `uv` to obtain Python 3.12 if `uv` is installed.
 
-Open **Workflows** in the left sidebar and choose **Watch a real pretrained VLA rollout**, click **Run workflow**, then
+Open **Templates** in the left sidebar and choose **Watch a real pretrained VLA rollout**, click **Run workflow**, then
 **Play recording**. The bundled OpenVLA example controls the native LIBERO robot
 and reaches its task goal; replay needs no simulator or GPU. The robot scene
 stays visible on the right, with settings on the left and the workflow graph
 in the center.
 
 Open **Robots & assets** to browse **12 robot types, 31 scenes and 26 asset
-groups**: industrial arms, Baxter, Fetch, SO100, WidowX, assembly fixtures, grocery
-objects and kitchens. YCB task settings let you select any of **74 graspable
+groups**. Each scene and the robot panel has **Choose compatible template**:
+select a recommended learned policy where supported, or a motion/data starter
+that keeps the chosen environment. The library includes industrial arms, Baxter,
+Fetch, SO100, WidowX, assembly fixtures, grocery objects and kitchens. YCB task settings let you select any of **74 graspable
 scanned household objects**. Scene-specific assets download when needed.
 [Simulation library guide](docs/simulation-library.md).
 

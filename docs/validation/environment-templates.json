@@ -1,0 +1,177 @@
+{
+  "schema": "robogogogo-template-validation-v1",
+  "date_utc": "2026-11-30",
+  "scope": "Template execution, environment-specific recommendations, managed caches and setup feedback; software validation only.",
+  "ui_bundle_sha256": "22fd53b9d42580dc8ff115d90ba3b4dbb948b1d71087ffccd8879559a0b5be3e",
+  "shipped_templates": [
+    {
+      "template": "sample",
+      "execution_status": "succeeded"
+    },
+    {
+      "template": "policy",
+      "execution_status": "succeeded",
+      "trials": [
+        {
+          "seed": 0,
+          "steps": 40,
+          "success": false,
+          "error": null
+        }
+      ],
+      "summary_sha256": "a28a866dc7049f8894fab8cd04f6f235fc784b5baae0222545895a9127b969be"
+    },
+    {
+      "template": "dataset",
+      "execution_status": "succeeded",
+      "trials": [
+        {
+          "seed": 0,
+          "steps": 40,
+          "success": false,
+          "error": null
+        },
+        {
+          "seed": 1,
+          "steps": 40,
+          "success": false,
+          "error": null
+        }
+      ],
+      "summary_sha256": "f2a4431bfbbe87ca737d73566c36ede8eb43dadc0b857631f068b337fe4051f4",
+      "export": {
+        "episodes": 2,
+        "frames": 80,
+        "uploaded": false
+      }
+    },
+    {
+      "template": "vla",
+      "execution_status": "succeeded",
+      "trials": [
+        {
+          "seed": 0,
+          "steps": 86,
+          "success": true,
+          "error": null
+        }
+      ],
+      "summary_sha256": "0db334605b24188670e40fd07ff0a7f8c46989fcc5178361fa622033c2241274"
+    },
+    {
+      "template": "vla-demo",
+      "execution_status": "succeeded"
+    },
+    {
+      "template": "smolvla-libero",
+      "execution_status": "succeeded",
+      "trials": [
+        {
+          "seed": 0,
+          "steps": 78,
+          "success": true,
+          "error": null
+        }
+      ],
+      "summary_sha256": "cd14a4b9dea589bb700c04974e1a2fe8694a62a30bfc46e8bd8c1fd48f9e2a68"
+    },
+    {
+      "template": "pi05-libero",
+      "execution_status": "succeeded",
+      "trials": [
+        {
+          "seed": 0,
+          "steps": 75,
+          "success": true,
+          "error": null
+        }
+      ],
+      "summary_sha256": "f99086fbeb0a35c0e8987785fe8d4488166fe8126879fced0979477ba9083cb1"
+    },
+    {
+      "template": "smolvla-transfer",
+      "execution_status": "succeeded",
+      "trials": [
+        {
+          "seed": 0,
+          "steps": 220,
+          "success": false,
+          "error": null
+        }
+      ],
+      "summary_sha256": "41f4ed578f7f7f1a7fe4ca673eea4cfb7a503e86d4f6bf8562d61b2225e80ae6"
+    },
+    {
+      "template": "planned-policy",
+      "execution_status": "succeeded",
+      "trials": [
+        {
+          "seed": 0,
+          "steps": 78,
+          "success": true,
+          "error": null
+        }
+      ],
+      "summary_sha256": "a60e52d7e38ef3cafeeb21331baf9e68ebd7ca71413b55cb19244d69d24e223b"
+    }
+  ],
+  "checks": {
+    "backend": {
+      "passed": 161,
+      "skipped": 14,
+      "subtests_passed": 4
+    },
+    "frontend": {
+      "passed": 9
+    },
+    "recommendations": {
+      "presets_checked": 31,
+      "identity_and_goal_preserved": true,
+      "graph_validation": true,
+      "no_installation_or_execution": true
+    },
+    "browser": {
+      "nine_templates": true,
+      "basic_first": true,
+      "experimental_last": true,
+      "requirements_visible": true,
+      "recorded_template_runs": true,
+      "checkpoint_progress_display_fixture": true,
+      "storage_error_display_fixture": true,
+      "page_errors": []
+    },
+    "environment_picker_browser": {
+      "current_environment_button": true,
+      "library_environment_button": true,
+      "recommended_native_policy": true,
+      "explicit_generic_fallback": true,
+      "preserves_environment_and_custom_goal": true,
+      "sets_required_model_observations": true,
+      "no_automatic_jobs_or_downloads": true,
+      "recorded_scene_can_create_live_setup": true,
+      "native_recommended_motion_job": "764124ace5d24ea59f965988f66cde1f",
+      "page_errors": []
+    },
+    "typescript": "passed",
+    "production_build": "passed",
+    "ruff": "passed",
+    "clean_python_wheel": {
+      "version": "0.11.1",
+      "node_on_path": false,
+      "generated_web_present": false,
+      "all_main_routes": true,
+      "recommendations": true,
+      "no_automatic_setup_or_jobs": true,
+      "model_progress_module": true,
+      "ui_bundle_sha256": "22fd53b9d42580dc8ff115d90ba3b4dbb948b1d71087ffccd8879559a0b5be3e"
+    },
+    "wheel_sdist_inventory": "passed"
+  },
+  "limits": [
+    "Native template runs reused local runtimes and checkpoint caches. Managed installer cache isolation and storage failure handling have subprocess/installer regression coverage.",
+    "Template execution completion does not imply task success: motion/random controls are baselines and the experimental transfer did not solve Lift.",
+    "Three learned-policy successes are one LIBERO task/seed per family; recommendations use compatibility and setup size, not a performance ranking.",
+    "All 31 environment recommendations were validated structurally. A selected UR5e recommendation also ran natively through the browser.",
+    "Live cloud inference and additional WMA checkpoints remain outside this check."
+  ]
+}

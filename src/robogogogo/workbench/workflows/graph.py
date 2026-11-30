@@ -424,7 +424,7 @@ def templates():
             graph=planned,
         )
     )
-    return [
+    values = [
         dict(
             id="sample",
             description="No simulator or GPU needed. Inspect real recorded RGB and robot state.",
@@ -452,3 +452,54 @@ def templates():
         ),
         *added,
     ]
+
+    details = {
+        "vla-demo": (
+            "basics",
+            "No simulator, GPU or model download",
+            "Plays a saved OpenVLA episode. Editing the goal does not change this recording.",
+        ),
+        "sample": (
+            "basics",
+            "No simulator, GPU or model download",
+            "Inspects a saved episode. Editing the goal does not change this recording.",
+        ),
+        "policy": (
+            "basics",
+            "Local robosuite simulator; installs on first run",
+            "Scripted motion check. It moves the robot without following language goals.",
+        ),
+        "dataset": (
+            "basics",
+            "Local robosuite and LeRobot export runtimes",
+            "Collects random-control episodes and exports them. Connect a learned policy for goal-directed demonstrations.",
+        ),
+        "vla": (
+            "models",
+            "NVIDIA CUDA GPU; approximately 15.1 GB of checkpoint weights",
+            "Runs new OpenVLA inference with your goal in LIBERO.",
+        ),
+        "smolvla-libero": (
+            "models",
+            "NVIDIA CUDA GPU; approximately 0.91 GB of checkpoint weights plus backbone",
+            "Runs new SmolVLA inference with your goal in LIBERO.",
+        ),
+        "pi05-libero": (
+            "models",
+            "NVIDIA CUDA GPU; approximately 9.36 GB of checkpoint weights",
+            "Runs new π0.5 inference with your goal in LIBERO. First download can take several minutes.",
+        ),
+        "planned-policy": (
+            "models",
+            "SmolVLA requirements; manual planner needs no API key",
+            "A manual instruction plan controls SmolVLA. OpenAI/Claude require a configured provider connection.",
+        ),
+        "smolvla-transfer": (
+            "experimental",
+            "SmolVLA requirements and the robosuite Panda adapter",
+            "Tests transfer outside LIBERO. The local 220-step test ran but did not solve Lift.",
+        ),
+    }
+    for value in values:
+        value["category"], value["requirements"], value["behavior"] = details[value["id"]]
+    return values

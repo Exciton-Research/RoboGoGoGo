@@ -50,8 +50,8 @@ def install(backend, directory):
         )
     cache = directory.parent.parent
     os.environ.setdefault("UV_HTTP_TIMEOUT", "300")
-    os.environ.setdefault("UV_CACHE_DIR", str(cache / "uv-cache"))
-    os.environ.setdefault("UV_PYTHON_INSTALL_DIR", str(cache / "python"))
+    os.environ["UV_CACHE_DIR"] = str(cache / "uv-cache")
+    os.environ["UV_PYTHON_INSTALL_DIR"] = str(cache / "python")
     if not (directory / "bin/python").is_file():
         subprocess.run([uv, "venv", "--python", "3.12", "--seed", str(directory)], check=True)
     python = str(directory / "bin/python")

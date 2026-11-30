@@ -54,7 +54,9 @@ import ModelSettings from "./ModelSettings";
 import PlannerSettings from "./PlannerSettings";
 import PlanPreview from "./PlanPreview";
 import SceneLibrary from "./SceneLibrary";
+import EnvironmentTemplates from "./EnvironmentTemplates";
 import { api } from "./client";
+import { templateSections } from "./templates";
 import { taskGoal, withDefaultGoal } from "./goals";
 import { controlSummary, openVlaWorkflow } from "./controls";
 import type {
@@ -224,6 +226,10 @@ function Editor() {
   >([]);
   const [showRuntimes, setShowRuntimes] = useState(false);
   const [showLibrary, setShowLibrary] = useState(false);
+  const [templateEnvironment, setTemplateEnvironment] = useState<{
+    parameters: Parameters;
+    goal?: string;
+  } | null>(null);
   const [history, setHistory] = useState<Graph[]>([]);
   const [fitKey, setFitKey] = useState(0);
   const [sidebarTab, setSidebarTab] = useState<
@@ -1121,15 +1127,44 @@ function Editor() {
     }
   };
 
+  const closeLibrary = () => {
+    setShowLibrary(false);
+    if (window.location.hash === "#library") {
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    }
+  };
+
   return (
     <div className={styles.app}>
       {showLibrary && (
         <SceneLibrary
           catalog={catalog}
           onSelect={selectPreset}
-          onClose={() => {
-            setShowLibrary(false);
-            if (window.location.hash === "#library") {
+          onChooseTemplate={(preset) => {
+            if (active) return;
+            closeLibrary();
+            setTemplateEnvironment({ parameters: { preset } });
+          }}
+          onClose={closeLibrary}
+          selectionDisabled={active}
+        />
+      )}
+      {templateEnvironment && (
+        <EnvironmentTemplates
+          {...templateEnvironment}
+          onClose={() => setTemplateEnvironment(null)}
+          onSelect={(value) => {
+            if (active) return;
+            remember();
+            clearResult();
+            loadGraph(value, catalog);
+            setTemplateEnvironment(null);
+            if (window.location.hash) {
               window.history.replaceState(
                 null,
                 "",
@@ -1137,8 +1172,10 @@ function Editor() {
               );
               window.dispatchEvent(new HashChangeEvent("hashchange"));
             }
+            setNotice(
+              "Compatible setup loaded. Review the goal and settings, then run when ready.",
+            );
           }}
-          selectionDisabled={active}
         />
       )}
       <div className={styles.workspace}>
@@ -1185,7 +1222,7 @@ function Editor() {
             {(
               [
                 ["settings", "Settings"],
-                ["workflows", "Workflows"],
+                ["workflows", "Templates"],
                 ["nodes", "Nodes"],
                 ["runs", "Runs"],
               ] as const
@@ -1347,33 +1384,38 @@ function Editor() {
             )}
             {sidebarTab === "workflows" && (
               <>
-                <div className={styles.sideTitle}>START A WORKFLOW</div>{" "}
-                <div className={styles.templates}>
-                  {[...catalog.templates]
-                    .sort((a, b) => {
-                      const order = [
-                        "vla-demo",
-                        "vla",
-                        "policy",
-                        "dataset",
-                        "sample",
-                      ];
-                      return order.indexOf(a.id) - order.indexOf(b.id);
-                    })
-                    .map((template) => (
-                      <button
-                        key={template.id}
-                        onClick={() => {
-                          remember();
-                          clearResult();
-                          loadGraph(template.graph, catalog);
-                        }}
-                      >
-                        <strong>{template.graph.name}</strong>
-                        <span>{template.description}</span>
-                      </button>
-                    ))}
-                </div>
+                <div className={styles.sideTitle}>CHOOSE A TEMPLATE</div>
+                <p className={styles.help}>
+                  Load a starting setup, then review its settings on the canvas.
+                </p>
+                {templateSections(catalog.templates).map((section) => (
+                  <section
+                    key={section.title}
+                    className={styles.templateSection}
+                  >
+                    <h3>{section.title}</h3>
+                    <div className={styles.templates}>
+                      {section.templates.map((template) => (
+                        <button
+                          key={template.id}
+                          onClick={() => {
+                            remember();
+                            clearResult();
+                            loadGraph(template.graph, catalog);
+                          }}
+                        >
+                          <strong>{template.graph.name}</strong>
+                          <span>
+                            {template.behavior ?? template.description}
+                          </span>
+                          {template.requirements && (
+                            <small>{template.requirements}</small>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                ))}
               </>
             )}
             {sidebarTab === "nodes" && (
@@ -1630,6 +1672,11 @@ function Editor() {
                 )}
               </div>
             </div>
+            {job?.error && (
+              <p className={styles.runError} role="alert">
+                {job.error}
+              </p>
+            )}
             {job &&
               ACTIVE.includes(job.status) &&
               (() => {
@@ -1783,6 +1830,34 @@ function Editor() {
               followLog.current = true;
             }}
             onSelectControl={selectControl}
+            onChooseTemplate={() => {
+              if (active) return;
+              const task = graph.nodes.find((node) => node.type === "task");
+              if (task)
+                setTemplateEnvironment({
+                  parameters: task.parameters,
+                  goal: taskGoal(graph, task.id).text || undefined,
+                });
+              else {
+                const sample = graph.nodes.find(
+                  (node) => node.type === "sample",
+                );
+                if (sample)
+                  setTemplateEnvironment({
+                    parameters: {
+                      preset:
+                        sample.parameters.sample === "openvla"
+                          ? "openvla-libero"
+                          : "ur5e-lift",
+                    },
+                    goal:
+                      String(
+                        graph.nodes.find((node) => node.type === "goal")
+                          ?.parameters.text || "",
+                      ) || undefined,
+                  });
+              }
+            }}
           />
         </aside>
       </div>
@@ -2338,10 +2413,17 @@ function formatElapsed(seconds: number) {
 function progressText(
   progress?: {
     phase?: string;
+    bytes_on_disk?: number;
+    approximate_bytes?: number | null;
     step?: number;
     max_steps?: number;
   } | null,
 ) {
+  if (progress?.phase === "preparing_model") {
+    const gb = (value: number) => (value / 1_000_000_000).toFixed(2);
+    return `Preparing model · checkpoint ${gb(progress.bytes_on_disk ?? 0)}${progress.approximate_bytes ? ` / ~${gb(progress.approximate_bytes)}` : ""} GB on disk`;
+  }
+  if (progress?.phase === "model_ready") return "Checkpoint ready";
   if (progress?.phase === "loading_policy") return "Loading policy";
   if (progress?.phase === "running" || progress?.phase === "complete")
     return `Step ${progress.step ?? 0}/${progress.max_steps ?? 0}`;

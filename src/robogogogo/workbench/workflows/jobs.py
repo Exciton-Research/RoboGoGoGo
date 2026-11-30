@@ -203,6 +203,8 @@ class JobManager:
             NUMBA_NUM_THREADS="1",
             HF_HOME=str(self.root / "huggingface"),
             TMPDIR=str(self.root / "tmp"),
+            UV_CACHE_DIR=str(self.root.parent / "uv-cache"),
+            UV_PYTHON_INSTALL_DIR=str(self.root.parent / "python"),
             NUMBA_CACHE_DIR=str(self.root / "numba-cache"),
             TORCHINDUCTOR_CACHE_DIR=str(self.root / "torchinductor-cache"),
             TRITON_CACHE_DIR=str(self.root / "triton-cache"),
@@ -238,11 +240,18 @@ class JobManager:
                 self.processes[identity] = process
             try:
                 started = last_heartbeat = time.monotonic()
-                is_scene = any(
-                    item["id"] == node and item["type"] == "task"
+                kind = next(
+                    item["type"]
                     for item in self.jobs[identity]["graph"]["nodes"]
+                    if item["id"] == node
                 )
-                progress_path = directory / node / ("scene.json" if is_scene else "run/live.json")
+                progress_path = (
+                    directory
+                    / node
+                    / {"task": "scene.json", "model": "model.progress.json"}.get(
+                        kind, "run/live.json"
+                    )
+                )
                 progress_stamp = None
 
                 def refresh_progress():
@@ -260,6 +269,8 @@ class JobManager:
                                     "seed",
                                     "simulation_time",
                                     "instruction",
+                                    "bytes_on_disk",
+                                    "approximate_bytes",
                                 )
                             }
                             self._update(identity, node, progress=progress)
@@ -288,6 +299,15 @@ class JobManager:
                     self.processes.pop(identity, None)
         self._check_cancelled(identity)
         if code:
+            with (directory / "run.log").open("rb") as failure_log:
+                failure_log.seek(max(0, failure_log.seek(0, 2) - 16_000))
+                tail = failure_log.read().decode(errors="replace").lower()
+            if "disk quota exceeded" in tail or "no space left on device" in tail:
+                raise RuntimeError(
+                    "Local storage quota or disk space was exhausted during setup/run. "
+                    "Free space in the workbench workspace or choose --workspace on a larger disk, "
+                    "then retry. Open the run log for details."
+                )
             raise RuntimeError(f"{message} failed (exit {code}). Open the run log for details.")
 
     def python(self, backend):
@@ -783,9 +803,16 @@ class JobManager:
                     self._update(
                         identity, nid, status="failed", message=str(error), finished_at=time.time()
                     )
-            failed = any(row["status"] == "failed" for row in self.jobs[identity]["nodes"].values())
+            failed = next(
+                (
+                    (nid, row)
+                    for nid, row in self.jobs[identity]["nodes"].items()
+                    if row["status"] == "failed"
+                ),
+                None,
+            )
             status, error = (
-                ("failed", "One or more nodes failed. Select the node and open the run log.")
+                ("failed", f"{failed[0]}: {failed[1]['message']}")
                 if failed
                 else ("succeeded", None)
             )

@@ -4,8 +4,21 @@ Open **Robots & assets** in the left sidebar. The library has
 **12 robot types, 31 starter scenes and 26 asset groups**. Browse Scenes, Robots
 or Assets, search by name, and filter by simulator, robot or asset. Thumbnails
 are native camera observations captured at reset, rather than generated artwork.
-Selecting a scene changes the workflow without downloading its simulator or
-assets. **Reset & preview** prepares it locally and shows a fresh observation.
+Each scene card and the current robot panel provide **Choose compatible template**.
+The picker recommends a setup using the selected environment's declared policy
+adapters and shows the goal, behavior and setup requirements. It preserves the
+robot, native task, objects and supplied goal. Policy-specific camera/state settings
+are applied when required. Selecting a setup loads the canvas without starting a
+run or downloading assets. **Reset & preview** prepares the simulator locally.
+
+Native LIBERO scenes offer SmolVLA, π0.5 and, for Spatial, OpenVLA. SmolVLA is
+recommended for its native adapter and smaller download; this is not a performance
+ranking. Environments without a verified learned-policy recipe get a motion check
+and random-control data collection. Their cards explicitly say these do not follow
+language goals. The configured transfer profile exposes its experimental option
+separately. **Use scene** remains available to change an existing setup directly.
+
+![Choose a compatible template for the selected environment](images/environment-template-picker.png)
 
 ![Robot library with native simulation previews](images/robot-library.png)
 
@@ -121,3 +134,6 @@ Physics, robot descriptions and asset rights remain with their upstream sources:
 [YCB](https://www.ycbbenchmarks.com/), and
 [RoboCasa](https://robocasa.ai/). The library does not relicense third-party meshes,
 textures or benchmark assets.
+
+[Environment picker and template execution checks](validation/environment-templates.json)
+cover all 31 recommendation configurations and fresh execution of the nine shipped templates.

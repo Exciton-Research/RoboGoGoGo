@@ -70,6 +70,18 @@ def create_app(*, workspace, checkout=None, static=None):
             ycb_objects=json.loads(files(__package__).joinpath("ycb-objects.json").read_text()),
         )
 
+    @app.post("/api/workbench/recommendations")
+    async def environment_templates(request: Request):
+        from .recommendations import recommend_templates
+
+        value = await request.json()
+        if not isinstance(value, dict) or set(value) - {"parameters", "goal"}:
+            raise HTTPException(422, "Select an environment and optional goal")
+        try:
+            return recommend_templates(value.get("parameters"), goal=value.get("goal"))
+        except (ValueError, TypeError, KeyError) as error:
+            raise HTTPException(422, str(error)) from error
+
     @app.get("/api/workbench/previews/{preset}")
     def preview_image(preset: str):
         from importlib.resources import files

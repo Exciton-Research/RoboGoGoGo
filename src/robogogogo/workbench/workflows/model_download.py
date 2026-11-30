@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from .model_progress import checkpoint_progress
 from .models import download, recipe
 
 
@@ -18,7 +19,18 @@ def main():
         from huggingface_hub import HfApi
 
         item["revision"] = HfApi().model_info(item["repository"], revision=item["revision"]).sha
-    folder = download(item, args.cache / item["id"] / (item["revision"] or "local"))
+    directory = args.cache / item["id"] / (item["revision"] or "local")
+    progress_directory = (
+        Path(item["local_path"]).expanduser() if item.get("local_path") else directory
+    )
+    with checkpoint_progress(
+        progress_directory,
+        args.output.with_suffix(".progress.json"),
+        approximate_bytes=int(item["approximate_download_gb"] * 1_000_000_000)
+        if item.get("curated", True) and not item.get("local_path")
+        else None,
+    ):
+        folder = download(item, directory)
     import hashlib
 
     identity = dict(

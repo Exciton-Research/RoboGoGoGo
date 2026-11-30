@@ -22,12 +22,14 @@ export default function RobotScene({
   job,
   onPreview,
   onSelectControl,
+  onChooseTemplate,
 }: {
   catalog: Catalog;
   graph: Graph;
   job: Job | null;
   onPreview: (job: Job) => void;
   onSelectControl: (kind: "motion" | "openvla" | "configure") => void;
+  onChooseTemplate: () => void;
 }) {
   const task = graph.nodes.find((node) => node.type === "task");
   const recordedVla = graph.nodes.some(
@@ -333,6 +335,11 @@ export default function RobotScene({
         </button>
       </div>
       <div className={styles.body}>
+        {(task || graph.nodes.some((node) => node.type === "sample")) && (
+          <button disabled={active} onClick={onChooseTemplate}>
+            Choose compatible template
+          </button>
+        )}
         {(policy || modelNode) && (
           <div
             className={styles.controlStatus}

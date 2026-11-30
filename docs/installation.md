@@ -39,7 +39,12 @@ Use `--port`, `--workspace` or `--no-browser` as needed.
 
 The workbench prepares isolated simulator and model environments when a workflow
 needs them. First setup and model downloads can take time; the run panel shows
-logs and progress. Reset & preview prepares a simulator without downloading VLA
+logs and progress. Model preparation shows checkpoint bytes on disk with an
+approximate checkpoint size; runtime and backbone downloads can be additional.
+Managed setup keeps its package and Python caches in the workspace, including
+when the launching shell has different uv cache settings. Storage quota failures
+show an explicit error with the option to choose another `--workspace`.
+Reset & preview prepares a simulator without downloading VLA
 weights. A recorded OpenVLA example can be replayed without a simulator or GPU.
 
 For explicit backend installation or CLI experiments, see

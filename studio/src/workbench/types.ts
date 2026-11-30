@@ -66,7 +66,14 @@ export type Catalog = {
   }[];
   nodes: Record<string, NodeDefinition>;
   presets: Preset[];
-  templates: { id: string; description: string; graph: Graph }[];
+  templates: {
+    id: string;
+    description: string;
+    graph: Graph;
+    category: string;
+    requirements: string;
+    behavior: string;
+  }[];
 };
 export type Artifact = {
   label: string;
@@ -80,6 +87,8 @@ export type NodeRun = {
   heartbeat_at?: number;
   progress?: {
     phase?: string;
+    bytes_on_disk?: number;
+    approximate_bytes?: number | null;
     step?: number;
     max_steps?: number;
     seed?: number;

@@ -18,6 +18,13 @@ job, logs, cancel control and camera updates. The header links to active jobs.
 Draft edits flush to browser storage on navigation, including recent changes
 that precede the normal save debounce.
 
+The **Templates** tab groups starters into **Start here**, **Run learned policies**
+and **Experimental transfer**. Each card states its behavior and setup requirements.
+For an environment-specific list, use **Choose compatible template** on its library
+card or the current robot panel. Recorded scenes can use it to create a live setup.
+Recorded examples replay saved data; motion checks and random data collection do
+not interpret language goals. Learned-policy starters run fresh inference.
+
 Example cards open a starter graph for review. They do not install environments,
 download a model or execute a run. A `?template=` link is consumed once so a later
 refresh preserves edits instead of resetting the graph.

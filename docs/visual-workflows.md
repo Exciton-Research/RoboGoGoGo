@@ -18,7 +18,7 @@ robogogogo
 ```
 
 A release wheel, when provided, can instead be installed with
-`pip install ./robogogogo-0.11.0-py3-none-any.whl`. Both the wheel and source
+`pip install ./robogogogo-0.11.1-py3-none-any.whl`. Both the wheel and source
 package include a prebuilt frontend, a recorded sample, and starter workflows.
 No Node.js or npm is needed to install or run the editor.
 
@@ -67,7 +67,7 @@ Each side panel scrolls independently. On narrow screens, the panels stack.
 
 ## First run
 
-1. Open **Workflows** in the left sidebar. Choose **Watch a real pretrained VLA rollout**, then **Run workflow** and
+1. Open **Templates** in the left sidebar. Choose **Watch a real pretrained VLA rollout**, then **Run workflow** and
    **Play recording** in the robot scene. No GPU or simulator is required.
 2. Choose **Run pretrained OpenVLA locally**. **Reset & preview** creates the
    native robot scene without model weights. **Run workflow** downloads and runs

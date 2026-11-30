@@ -30,7 +30,7 @@ export default function HelpPage() {
             <li>
               <strong>Choose a starting workflow.</strong>
               <p>
-                Use Examples or the Workflows tab. Recorded examples play
+                Use Examples or the Templates tab. Recorded examples play
                 existing data; live workflows create new simulator runs.
               </p>
             </li>
