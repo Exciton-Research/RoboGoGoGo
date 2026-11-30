@@ -12,7 +12,10 @@ from robogogogo.workbench.workflows.jobs import JobManager
 from robogogogo.workbench.workflows.model_progress import checkpoint_progress
 
 
-def test_installer_uses_workspace_caches_despite_inherited_temporary_cache(tmp_path, monkeypatch):
+@pytest.mark.parametrize("local_sdk", [False, True])
+def test_installer_uses_workspace_caches_despite_inherited_temporary_cache(
+    tmp_path, monkeypatch, local_sdk
+):
     from robogogogo.workbench.workflows import environment
 
     root = tmp_path / "workspace"
@@ -22,6 +25,14 @@ def test_installer_uses_workspace_caches_despite_inherited_temporary_cache(tmp_p
     monkeypatch.setenv("UV_CACHE_DIR", str(tmp_path / "unusable-cache"))
     monkeypatch.setenv("UV_PYTHON_INSTALL_DIR", str(tmp_path / "unusable-python"))
     monkeypatch.setenv("UV_HTTP_TIMEOUT", "300")
+    if local_sdk:
+        checkout = tmp_path / "source-checkout"
+        sdk = checkout / "packages/robogogogo-sdk"
+        sdk.mkdir(parents=True)
+        (sdk / "pyproject.toml").write_text("# Synthetic local SDK fixture\n")
+        monkeypatch.setenv("ROBOGOGOGO_PACKAGE_SOURCE", checkout.as_uri())
+    else:
+        monkeypatch.delenv("ROBOGOGOGO_PACKAGE_SOURCE", raising=False)
     calls = []
     monkeypatch.setattr(
         environment.subprocess,
@@ -38,7 +49,10 @@ def test_installer_uses_workspace_caches_despite_inherited_temporary_cache(tmp_p
     environment.install("libero", directory)
     assert environment.os.environ["UV_CACHE_DIR"] == str(root / "uv-cache")
     assert environment.os.environ["UV_PYTHON_INSTALL_DIR"] == str(root / "python")
-    assert any(command[-1] == "robogogogo[libero]" for command in calls)
+    assert any("robogogogo[libero]" in command for command in calls)
+    if local_sdk:
+        assert any("--overrides" in command for command in calls)
+        assert sdk.as_uri() in (root / "local-sdk-override.txt").read_text()
     assert any(command[1:3] == ["pip", "check"] for command in calls)
 
 

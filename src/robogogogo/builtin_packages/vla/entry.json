@@ -1,0 +1,141 @@
+{
+  "schema": "robogogogo-workflow-v1",
+  "name": "Run pretrained OpenVLA locally",
+  "nodes": [
+    {
+      "id": "task",
+      "type": "task",
+      "position": {
+        "x": 20,
+        "y": 30
+      },
+      "parameters": {
+        "preset": "openvla-libero"
+      }
+    },
+    {
+      "id": "model",
+      "type": "model",
+      "position": {
+        "x": 20,
+        "y": 280
+      },
+      "parameters": {
+        "recipe": "openvla-libero-spatial",
+        "device": "cuda"
+      }
+    },
+    {
+      "id": "adapter",
+      "type": "adapter",
+      "position": {
+        "x": 350,
+        "y": 220
+      },
+      "parameters": {
+        "profile": "openvla-libero"
+      }
+    },
+    {
+      "id": "simulate",
+      "type": "rollout",
+      "position": {
+        "x": 680,
+        "y": 100
+      },
+      "parameters": {
+        "steps": 400,
+        "seeds": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "viewer",
+      "type": "viewer",
+      "position": {
+        "x": 350,
+        "y": 10
+      },
+      "parameters": {}
+    },
+    {
+      "id": "inspect",
+      "type": "report",
+      "position": {
+        "x": 1010,
+        "y": 100
+      },
+      "parameters": {}
+    },
+    {
+      "id": "goal",
+      "type": "goal",
+      "position": {
+        "x": 20,
+        "y": 520
+      },
+      "parameters": {
+        "text": "pick up the black bowl between the plate and the ramekin and place it on the plate"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "goal-goal-adapter",
+      "source": "goal",
+      "target": "adapter",
+      "source_port": "goal",
+      "target_port": "goal"
+    },
+    {
+      "id": "task-task-adapter",
+      "source": "task",
+      "target": "adapter",
+      "source_port": "task",
+      "target_port": "task"
+    },
+    {
+      "id": "task-task-simulate",
+      "source": "task",
+      "target": "simulate",
+      "source_port": "task",
+      "target_port": "task"
+    },
+    {
+      "id": "task-scene-viewer",
+      "source": "task",
+      "target": "viewer",
+      "source_port": "scene",
+      "target_port": "scene"
+    },
+    {
+      "id": "model-model-adapter",
+      "source": "model",
+      "target": "adapter",
+      "source_port": "model",
+      "target_port": "model"
+    },
+    {
+      "id": "adapter-policy-simulate",
+      "source": "adapter",
+      "target": "simulate",
+      "source_port": "policy",
+      "target_port": "policy"
+    },
+    {
+      "id": "simulate-run-inspect",
+      "source": "simulate",
+      "target": "inspect",
+      "source_port": "run",
+      "target_port": "run"
+    }
+  ],
+  "catalog": {
+    "id": "vla",
+    "description": "A robot, physical scene and published Hugging Face VLA running on your GPU. First model download is ~15 GB.",
+    "category": "models",
+    "requirements": "NVIDIA CUDA GPU; approximately 15.1 GB of checkpoint weights",
+    "behavior": "Runs new OpenVLA inference with your goal in LIBERO."
+  }
+}

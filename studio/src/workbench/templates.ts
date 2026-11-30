@@ -16,6 +16,7 @@ export function templateSections(templates: Template[]) {
     { category: "basics", title: "Start here" },
     { category: "models", title: "Run learned policies" },
     { category: "experimental", title: "Experimental transfer" },
+    { category: "Installed packages", title: "Installed packages" },
   ]
     .map((section) => ({
       ...section,

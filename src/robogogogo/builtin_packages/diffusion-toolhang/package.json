@@ -1,0 +1,25 @@
+{
+  "schema": "robogogogo-package-v1",
+  "id": "robogogogo/diffusion-toolhang",
+  "version": "0.1.0",
+  "kind": "workflow",
+  "name": "Run Diffusion Policy \u00b7 ToolHang locally",
+  "description": "Trained assembly policy for this ToolHang/Panda contract. Uses object poses and assembly flags; no image or language input. Other robots require another policy.",
+  "license": "Apache-2.0",
+  "platform": {
+    "min": "0.19.0",
+    "max_exclusive": "1.0.0"
+  },
+  "entry": "entry.json",
+  "dependencies": [],
+  "files": {
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "entry.json": {
+      "bytes": 3677,
+      "sha256": "29ebd3ad247146371493c23aa4fe546b7fb6c1a9e098a8cd306bb6bbb92976f7"
+    }
+  }
+}

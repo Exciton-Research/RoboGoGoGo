@@ -1,0 +1,25 @@
+{
+  "schema": "robogogogo-package-v1",
+  "id": "robogogogo/model-ufactory-ddpg-reach",
+  "version": "0.1.0",
+  "kind": "policy",
+  "name": "DDPG \u00b7 xArm6 Reach",
+  "description": "Vendor-published goal-conditioned state policy. Follows a numeric reach target; does not interpret language.",
+  "license": "Apache-2.0",
+  "platform": {
+    "min": "0.19.0",
+    "max_exclusive": "1.0.0"
+  },
+  "entry": "entry.json",
+  "dependencies": [],
+  "files": {
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "entry.json": {
+      "bytes": 1152,
+      "sha256": "04c0be00114478d199222a0f02c69d9d8dc0c0b70c6c463fc50c8ca004d40021"
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "schema": "robogogogo-workflow-v1",
+  "name": "Test SmolVLA transfer to robosuite",
+  "nodes": [
+    {
+      "id": "task",
+      "type": "task",
+      "position": {
+        "x": 20,
+        "y": 30
+      },
+      "parameters": {
+        "config": {
+          "backend": "robosuite",
+          "task": "Lift",
+          "instruction": "Lift the cube off the table.",
+          "robots": [
+            "Panda"
+          ],
+          "control_hz": 20,
+          "max_steps": 400,
+          "cameras": [
+            "agentview",
+            "robot0_eye_in_hand"
+          ],
+          "camera_size": [
+            256,
+            256
+          ],
+          "kwargs": {
+            "state_mode": "eef",
+            "policy_profile": "libero-osc"
+          }
+        }
+      }
+    },
+    {
+      "id": "model",
+      "type": "model",
+      "position": {
+        "x": 20,
+        "y": 280
+      },
+      "parameters": {
+        "recipe": "smolvla-libero",
+        "device": "cuda"
+      }
+    },
+    {
+      "id": "adapter",
+      "type": "adapter",
+      "position": {
+        "x": 350,
+        "y": 220
+      },
+      "parameters": {
+        "profile": "auto",
+        "experimental_transfer": true
+      }
+    },
+    {
+      "id": "simulate",
+      "type": "rollout",
+      "position": {
+        "x": 680,
+        "y": 100
+      },
+      "parameters": {
+        "steps": 400,
+        "seeds": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "viewer",
+      "type": "viewer",
+      "position": {
+        "x": 350,
+        "y": 10
+      },
+      "parameters": {}
+    },
+    {
+      "id": "inspect",
+      "type": "report",
+      "position": {
+        "x": 1010,
+        "y": 100
+      },
+      "parameters": {}
+    },
+    {
+      "id": "goal",
+      "type": "goal",
+      "position": {
+        "x": 20,
+        "y": 520
+      },
+      "parameters": {
+        "text": "Lift the cube off the table."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "goal-goal-adapter",
+      "source": "goal",
+      "target": "adapter",
+      "source_port": "goal",
+      "target_port": "goal"
+    },
+    {
+      "id": "task-task-adapter",
+      "source": "task",
+      "target": "adapter",
+      "source_port": "task",
+      "target_port": "task"
+    },
+    {
+      "id": "task-task-simulate",
+      "source": "task",
+      "target": "simulate",
+      "source_port": "task",
+      "target_port": "task"
+    },
+    {
+      "id": "task-scene-viewer",
+      "source": "task",
+      "target": "viewer",
+      "source_port": "scene",
+      "target_port": "scene"
+    },
+    {
+      "id": "model-model-adapter",
+      "source": "model",
+      "target": "adapter",
+      "source_port": "model",
+      "target_port": "model"
+    },
+    {
+      "id": "adapter-policy-simulate",
+      "source": "adapter",
+      "target": "simulate",
+      "source_port": "policy",
+      "target_port": "policy"
+    },
+    {
+      "id": "simulate-run-inspect",
+      "source": "simulate",
+      "target": "inspect",
+      "source_port": "run",
+      "target_port": "run"
+    }
+  ],
+  "catalog": {
+    "id": "smolvla-transfer",
+    "description": "Experimental: test a LIBERO-trained checkpoint in robosuite with declared world-frame OSC and EEF observation conversion. Task success is not guaranteed.",
+    "category": "experimental",
+    "requirements": "SmolVLA requirements and the robosuite Panda adapter",
+    "behavior": "Tests transfer outside LIBERO. The local 220-step test ran but did not solve Lift."
+  }
+}

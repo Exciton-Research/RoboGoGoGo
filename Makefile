@@ -3,7 +3,7 @@
 PORT ?= 8765
 ARGS ?=
 
-.PHONY: help robogogogo run workbench setup check doctor
+.PHONY: help robogogogo run workbench setup check doctor packages
 
 help: ## List commands and options
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  make %-16s %s\n", $$1, $$2}' Makefile
@@ -23,3 +23,6 @@ doctor: ## Check installation without a GPU or model download
 
 check: ## Show installed simulator/model environments without starting a server
 	./robogogogo --check
+
+packages: ## List installed content packages in the local workbench workspace
+	./robogogogo package list

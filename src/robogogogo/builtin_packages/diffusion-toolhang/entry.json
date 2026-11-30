@@ -1,0 +1,162 @@
+{
+  "schema": "robogogogo-workflow-v1",
+  "name": "Run Diffusion Policy \u00b7 ToolHang locally",
+  "nodes": [
+    {
+      "id": "task",
+      "type": "task",
+      "position": {
+        "x": 20,
+        "y": 30
+      },
+      "parameters": {
+        "config": {
+          "backend": "robosuite",
+          "task": "ToolHang",
+          "instruction": "Assemble the frame and hang the tool on it.",
+          "robots": [
+            "Panda"
+          ],
+          "control_hz": 20,
+          "max_steps": 400,
+          "cameras": [
+            "agentview",
+            "robot0_eye_in_hand"
+          ],
+          "camera_size": [
+            256,
+            256
+          ],
+          "kwargs": {
+            "policy_profile": "diffusion-toolhang",
+            "state_mode": "toolhang-state"
+          }
+        }
+      }
+    },
+    {
+      "id": "model",
+      "type": "model",
+      "position": {
+        "x": 20,
+        "y": 280
+      },
+      "parameters": {
+        "recipe": "diffusion-toolhang",
+        "device": "cpu"
+      }
+    },
+    {
+      "id": "adapter",
+      "type": "adapter",
+      "position": {
+        "x": 350,
+        "y": 220
+      },
+      "parameters": {
+        "profile": "auto"
+      }
+    },
+    {
+      "id": "simulate",
+      "type": "rollout",
+      "position": {
+        "x": 680,
+        "y": 100
+      },
+      "parameters": {
+        "steps": 400,
+        "seeds": [
+          100001
+        ]
+      }
+    },
+    {
+      "id": "viewer",
+      "type": "viewer",
+      "position": {
+        "x": 350,
+        "y": 10
+      },
+      "parameters": {}
+    },
+    {
+      "id": "inspect",
+      "type": "report",
+      "position": {
+        "x": 1010,
+        "y": 100
+      },
+      "parameters": {}
+    },
+    {
+      "id": "goal",
+      "type": "goal",
+      "position": {
+        "x": 20,
+        "y": 520
+      },
+      "parameters": {
+        "text": "Assemble the frame and hang the tool on it."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "goal-goal-adapter",
+      "source": "goal",
+      "target": "adapter",
+      "source_port": "goal",
+      "target_port": "goal"
+    },
+    {
+      "id": "task-task-adapter",
+      "source": "task",
+      "target": "adapter",
+      "source_port": "task",
+      "target_port": "task"
+    },
+    {
+      "id": "task-task-simulate",
+      "source": "task",
+      "target": "simulate",
+      "source_port": "task",
+      "target_port": "task"
+    },
+    {
+      "id": "task-scene-viewer",
+      "source": "task",
+      "target": "viewer",
+      "source_port": "scene",
+      "target_port": "scene"
+    },
+    {
+      "id": "model-model-adapter",
+      "source": "model",
+      "target": "adapter",
+      "source_port": "model",
+      "target_port": "model"
+    },
+    {
+      "id": "adapter-policy-simulate",
+      "source": "adapter",
+      "target": "simulate",
+      "source_port": "policy",
+      "target_port": "policy"
+    },
+    {
+      "id": "simulate-run-inspect",
+      "source": "simulate",
+      "target": "inspect",
+      "source_port": "run",
+      "target_port": "run"
+    }
+  ],
+  "catalog": {
+    "id": "diffusion-toolhang",
+    "description": "Trained assembly policy for this ToolHang/Panda contract. Uses object poses and assembly flags; no image or language input. Other robots require another policy.",
+    "category": "models",
+    "requirements": "CPU; 144 MB publisher checkpoint and isolated robosuite 1.4.1 runtime",
+    "behavior": "Trained ToolHang assembly policy with full simulator state. The starter uses checked publisher test seed 100001 and a 400-step cap. Other initial states may require the published 700-step budget. Does not interpret language."
+  }
+}

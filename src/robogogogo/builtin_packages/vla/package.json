@@ -1,0 +1,25 @@
+{
+  "schema": "robogogogo-package-v1",
+  "id": "robogogogo/vla",
+  "version": "0.1.0",
+  "kind": "workflow",
+  "name": "Run pretrained OpenVLA locally",
+  "description": "A robot, physical scene and published Hugging Face VLA running on your GPU. First model download is ~15 GB.",
+  "license": "Apache-2.0",
+  "platform": {
+    "min": "0.19.0",
+    "max_exclusive": "1.0.0"
+  },
+  "entry": "entry.json",
+  "dependencies": [],
+  "files": {
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "entry.json": {
+      "bytes": 2925,
+      "sha256": "701b7a2824b36877688b4741a407ada46ce293c87b00e798fe242e7ac4c12475"
+    }
+  }
+}

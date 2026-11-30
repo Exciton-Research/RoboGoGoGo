@@ -12,3 +12,6 @@ recursive-include examples *.py *.json *.yaml *.urdf *.zip
 recursive-include tests *.py
 recursive-include src/robogogogo/web *
 recursive-include src/robogogogo/assets *.urdf
+recursive-include src/robogogogo/builtin_packages *.json LICENSE
+include packages/robogogogo-sdk/pyproject.toml packages/robogogogo-sdk/README.md packages/robogogogo-sdk/LICENSE packages/robogogogo-sdk/NOTICE
+recursive-include packages/robogogogo-sdk/src *.py *.json

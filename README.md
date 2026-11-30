@@ -28,6 +28,11 @@ robot, controller and observations. [Native robomimic integration](docs/robomimi
 Portable model releases can carry checkpoint-bound evidence and a simulation
 binding. [Connect releases and assess simulation reliability](docs/model-releases.md).
 
+**Portable packages:** the Packages page installs and exports versioned environment,
+policy, pipeline, workflow and settings content. The default examples use that same
+format. A small independent SDK defines manifests, file verification and dependency
+pins. [Package standard, local commands and migration status](docs/package-standard.md).
+
 For installation problems, open **Settings → Installation and runtime checks** or
 run `robogogogo doctor --self-test`. The report separates core installation health,
 optional runtime readiness and fresh simulation. [Support boundaries and repair](docs/support-policy.md).
@@ -40,7 +45,7 @@ Install directly from this repository:
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git@v0.19.0'
+pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git@v0.20.0'
 robogogogo
 ```
 

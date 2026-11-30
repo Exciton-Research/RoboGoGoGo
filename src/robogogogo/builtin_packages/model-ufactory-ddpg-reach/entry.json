@@ -1,0 +1,25 @@
+{
+  "recipe": {
+    "id": "ufactory-ddpg-reach",
+    "name": "DDPG \u00b7 xArm6 Reach",
+    "family": "DDPG",
+    "architecture": "ufactory-ddpg",
+    "role": "policy",
+    "repository": "UFACTORY-Developer/ddpg-XArm6Reach-v3",
+    "revision": "afe6746bdd66fe0c2e69785018ad96060405f9a1",
+    "adapter": "ufactory-reach",
+    "runtime": "ufactory",
+    "suite": "ufactory",
+    "preset": "ufactory-xarm6-reach",
+    "default_device": "cpu",
+    "language_conditioned": false,
+    "environment_label": "xArm6 \u00b7 native PyBullet Reach (numeric target)",
+    "approximate_download_gb": 0.026,
+    "recommended_vram_gb": 0,
+    "license": "mit",
+    "status": "native-smoke-verified",
+    "validation": "CPU integration checks: native xArm6 Reach seeds 0\u201319, 400-step cap; 20/20 targets reached in 6\u201313 steps. Four fresh recorded workflow trials also passed. Small software validation; not language or general-purpose capability.",
+    "description": "Vendor-published goal-conditioned state policy. Follows a numeric reach target; does not interpret language.",
+    "url": "https://huggingface.co/UFACTORY-Developer/ddpg-XArm6Reach-v3"
+  }
+}

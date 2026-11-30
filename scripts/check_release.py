@@ -5,7 +5,9 @@ No archive extraction, network access, or publication occurs here.
 """
 
 import argparse
+import hashlib
 import io
+import json
 import tarfile
 import tomllib
 import zipfile
@@ -78,6 +80,7 @@ def check_web(names, read, prefix):
         "help/index.html",
         "models/index.html",
         "settings/index.html",
+        "packages/index.html",
         "compare/index.html",
         "datasets/index.html",
     ):
@@ -113,7 +116,6 @@ def check_workflows(names, read, prefix):
         "ui.zip",
         "sample.zip",
         "openvla-sample.zip",
-        "presets.json",
         "scene-assets.json",
         "ycb-objects.json",
     ):
@@ -127,6 +129,25 @@ def check_workflows(names, read, prefix):
     with zipfile.ZipFile(io.BytesIO(read(prefix + "ui.zip"))) as frontend:
         check_names(frontend.namelist())
         check_web(set(frontend.namelist()), frontend.read, "")
+
+
+def check_bundled_packages(names, read, prefix):
+    root = prefix + "builtin_packages/"
+    require(root + "index.json" in names, "Missing bundled package index")
+    index = json.loads(read(root + "index.json"))
+    require(len(index) >= 18, "Bundled package catalog is incomplete")
+    for folder in index:
+        base = root + folder + "/"
+        require(base + "package.json" in names, "Missing bundled package manifest")
+        manifest = json.loads(read(base + "package.json"))
+        for name, identity in manifest["files"].items():
+            require(base + name in names, "Missing bundled package file")
+            data = read(base + name)
+            require(
+                len(data) == identity["bytes"]
+                and hashlib.sha256(data).hexdigest() == identity["sha256"],
+                "Bundled package checksum differs from its manifest",
+            )
 
 
 def check_wheel(path):
@@ -164,6 +185,7 @@ def check_wheel(path):
         if "robogogogo/web/index.html" in names:
             check_web(names, archive.read, "robogogogo/web/")
         check_workflows(names, archive.read, "robogogogo/workbench/workflows/")
+        check_bundled_packages(names, archive.read, "robogogogo/")
 
 
 def check_sdist(path):
@@ -194,6 +216,7 @@ def check_sdist(path):
         if "src/robogogogo/web/index.html" in names:
             check_web(names, read, "src/robogogogo/web/")
         check_workflows(names, read, "src/robogogogo/workbench/workflows/")
+        check_bundled_packages(names, read, "src/robogogogo/")
         require(
             not any(
                 n.startswith(("src/robogogogo/demo/", "src/robogogogo/studio/"))

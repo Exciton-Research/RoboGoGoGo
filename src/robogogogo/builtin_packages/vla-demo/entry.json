@@ -1,0 +1,53 @@
+{
+  "schema": "robogogogo-workflow-v1",
+  "name": "Watch a real pretrained VLA rollout",
+  "nodes": [
+    {
+      "id": "sample",
+      "type": "sample",
+      "position": {
+        "x": 40,
+        "y": 130
+      },
+      "parameters": {
+        "sample": "openvla"
+      }
+    },
+    {
+      "id": "inspect",
+      "type": "report",
+      "position": {
+        "x": 390,
+        "y": 130
+      },
+      "parameters": {}
+    },
+    {
+      "id": "goal",
+      "type": "goal",
+      "position": {
+        "x": 40,
+        "y": 330
+      },
+      "parameters": {
+        "text": "pick up the black bowl between the plate and the ramekin and place it on the plate"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "sample-run-inspect",
+      "source": "sample",
+      "target": "inspect",
+      "source_port": "run",
+      "target_port": "run"
+    }
+  ],
+  "catalog": {
+    "id": "vla-demo",
+    "description": "Recorded OpenVLA controls the real LIBERO simulation and reaches the task goal. No model download or GPU needed for playback.",
+    "category": "basics",
+    "requirements": "No simulator, GPU or model download",
+    "behavior": "Plays a saved OpenVLA episode. Editing the goal does not change this recording."
+  }
+}

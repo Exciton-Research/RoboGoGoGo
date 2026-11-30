@@ -1,0 +1,118 @@
+{
+  "schema": "robogogogo-workflow-v1",
+  "name": "Collect a reusable dataset",
+  "nodes": [
+    {
+      "id": "task",
+      "type": "task",
+      "position": {
+        "x": 20,
+        "y": 30
+      },
+      "parameters": {
+        "preset": "ur5e-lift"
+      }
+    },
+    {
+      "id": "policy",
+      "type": "policy",
+      "position": {
+        "x": 20,
+        "y": 250
+      },
+      "parameters": {
+        "kind": "random"
+      }
+    },
+    {
+      "id": "simulate",
+      "type": "rollout",
+      "position": {
+        "x": 350,
+        "y": 130
+      },
+      "parameters": {
+        "seeds": [
+          0,
+          1
+        ],
+        "steps": 400
+      }
+    },
+    {
+      "id": "inspect",
+      "type": "report",
+      "position": {
+        "x": 680,
+        "y": 40
+      },
+      "parameters": {}
+    },
+    {
+      "id": "goal",
+      "type": "goal",
+      "position": {
+        "x": 20,
+        "y": 490
+      },
+      "parameters": {
+        "text": "Lift the cube off the table."
+      }
+    },
+    {
+      "id": "export",
+      "type": "dataset",
+      "position": {
+        "x": 680,
+        "y": 270
+      },
+      "parameters": {
+        "videos": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "goal-goal-policy",
+      "source": "goal",
+      "target": "policy",
+      "source_port": "goal",
+      "target_port": "goal"
+    },
+    {
+      "id": "task-task-simulate",
+      "source": "task",
+      "target": "simulate",
+      "source_port": "task",
+      "target_port": "task"
+    },
+    {
+      "id": "policy-policy-simulate",
+      "source": "policy",
+      "target": "simulate",
+      "source_port": "policy",
+      "target_port": "policy"
+    },
+    {
+      "id": "simulate-run-inspect",
+      "source": "simulate",
+      "target": "inspect",
+      "source_port": "run",
+      "target_port": "run"
+    },
+    {
+      "id": "simulate-episodes-export",
+      "source": "simulate",
+      "target": "export",
+      "source_port": "episodes",
+      "target_port": "episodes"
+    }
+  ],
+  "catalog": {
+    "id": "dataset",
+    "description": "Run multiple seeds and export aligned data through the LeRobot SDK.",
+    "category": "basics",
+    "requirements": "Local robosuite and LeRobot export runtimes",
+    "behavior": "Collects random-control episodes and exports them. Connect a learned policy for goal-directed demonstrations."
+  }
+}

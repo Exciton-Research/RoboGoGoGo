@@ -1,0 +1,21 @@
+{
+  "recipe": {
+    "id": "pi05-libero",
+    "name": "\u03c00.5 \u00b7 LIBERO",
+    "family": "\u03c00.5",
+    "architecture": "pi05",
+    "role": "policy",
+    "repository": "lerobot/pi05-libero",
+    "revision": "9ba5431256f4136a01c224ab0307b0d3035cc92c",
+    "adapter": "lerobot-libero",
+    "runtime": "vla-lerobot",
+    "suite": "libero",
+    "approximate_download_gb": 9.36,
+    "recommended_vram_gb": 16,
+    "license": "gemma",
+    "status": "native-smoke-verified",
+    "validation": "Fresh integration checks: LIBERO Spatial tasks 0\u20132, seeds 0 and 1, 400-step budget; 6/6 native task checks reached, no execution errors. Small software validation, not a benchmark ranking.",
+    "description": "Published LIBERO checkpoint with saved normalization, chunked actions and an 8D EEF state.",
+    "url": "https://huggingface.co/lerobot/pi05-libero"
+  }
+}

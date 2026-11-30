@@ -204,7 +204,20 @@ def _install(backend, directory):
             "--index-url",
             "https://download.pytorch.org/whl/cpu",
         )
-    pip_install(package_requirement(backend))
+    requirement = package_requirement(backend)
+    # A source checkout already contains the SDK. Resolve it locally instead of
+    # downloading this same repository again for every private runtime.
+    source = os.environ.get("ROBOGOGOGO_PACKAGE_SOURCE", "")
+    overrides = []
+    if source.startswith("file://"):
+        from urllib.parse import unquote, urlparse
+
+        sdk = Path(unquote(urlparse(source).path)) / "packages/robogogogo-sdk"
+        if (sdk / "pyproject.toml").is_file():
+            override = cache / "local-sdk-override.txt"
+            override.write_text("robogogogo-sdk @ " + sdk.as_uri() + "\n")
+            overrides = ["--overrides", str(override)]
+    pip_install(requirement, *overrides)
     if backend == "diffusion-toolhang":
         _install_diffusion_namespace(uv, python, cache)
     print("[setup] Checking installed dependency compatibility", flush=True)

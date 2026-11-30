@@ -58,6 +58,56 @@ def create_app(*, workspace, checkout=None, static=None):
     def manager(request):
         return request.app.state.jobs
 
+    def package_store():
+        from ...packages.store import PackageStore
+
+        return PackageStore(Path(workspace).resolve().parent, include_bundled=True)
+
+    @app.get("/api/workbench/packages")
+    def installed_packages():
+        return package_store().list()
+
+    @app.post("/api/workbench/packages/install")
+    def install_package(value: dict):
+        try:
+            return package_store().install(value["path"], max_gb=value.get("max_gb", 2))
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.get("/api/workbench/packages/{identity}/workflow")
+    def package_workflow(identity: str, settings: str | None = None):
+        from ...packages.compiler import compile_workflow
+
+        try:
+            store = package_store()
+            return {
+                "graph": compile_workflow(
+                    store,
+                    store.by_hash(identity),
+                    settings=store.by_hash(settings) if settings else None,
+                )
+            }
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.get("/api/workbench/packages/{identity}/export")
+    def export_package(identity: str):
+        try:
+            store = package_store()
+            entry = store.by_hash(identity)
+            folder = Path(workspace).resolve().parent / "package-exports"
+            folder.mkdir(parents=True, exist_ok=True)
+            output = folder / (identity + ".zip")
+            if not output.exists():
+                store.export(identity, output)
+            with store.source(output) as checked:
+                store.verify(checked, identity)
+            return FileResponse(
+                output, filename=entry["id"].replace("/", "-") + "-" + entry["version"] + ".zip"
+            )
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            raise HTTPException(422, str(error)) from error
+
     @app.post("/api/workbench/evaluations/validate")
     async def validate_evaluation(request: Request):
         try:
@@ -100,8 +150,11 @@ def create_app(*, workspace, checkout=None, static=None):
         import json
         from importlib.resources import files
 
+        from ...packages.compiler import catalog as package_catalog
         from ..contracts import TaskConfig
         from .models import compatible_policy_recipes
+
+        package_presets, package_templates = package_catalog(package_store())
 
         return dict(
             nodes=NODES,
@@ -112,9 +165,9 @@ def create_app(*, workspace, checkout=None, static=None):
                         TaskConfig.from_dict(preset["config"])
                     ),
                 }
-                for preset in presets()
+                for preset in [*presets(), *package_presets]
             ],
-            templates=templates(),
+            templates=[*templates(), *package_templates],
             workspace=str(Path(workspace).resolve().parent),
             models=RECIPES,
             assets=json.loads(files(__package__).joinpath("scene-assets.json").read_text()),

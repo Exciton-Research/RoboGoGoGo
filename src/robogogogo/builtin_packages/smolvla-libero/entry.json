@@ -1,0 +1,171 @@
+{
+  "schema": "robogogogo-workflow-v1",
+  "name": "Run SmolVLA \u00b7 LIBERO locally",
+  "nodes": [
+    {
+      "id": "task",
+      "type": "task",
+      "position": {
+        "x": 20,
+        "y": 30
+      },
+      "parameters": {
+        "config": {
+          "backend": "libero",
+          "task": "libero_spatial/0",
+          "instruction": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "robots": [
+            "Panda"
+          ],
+          "control_hz": 20,
+          "max_steps": 400,
+          "cameras": [
+            "agentview",
+            "robot0_eye_in_hand"
+          ],
+          "camera_size": [
+            256,
+            256
+          ],
+          "kwargs": {
+            "settle_steps": 10,
+            "settle_action": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -1
+            ],
+            "state_mode": "eef"
+          }
+        }
+      }
+    },
+    {
+      "id": "model",
+      "type": "model",
+      "position": {
+        "x": 20,
+        "y": 280
+      },
+      "parameters": {
+        "recipe": "smolvla-libero",
+        "device": "cuda"
+      }
+    },
+    {
+      "id": "adapter",
+      "type": "adapter",
+      "position": {
+        "x": 350,
+        "y": 220
+      },
+      "parameters": {
+        "profile": "auto"
+      }
+    },
+    {
+      "id": "simulate",
+      "type": "rollout",
+      "position": {
+        "x": 680,
+        "y": 100
+      },
+      "parameters": {
+        "steps": 400,
+        "seeds": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "viewer",
+      "type": "viewer",
+      "position": {
+        "x": 350,
+        "y": 10
+      },
+      "parameters": {}
+    },
+    {
+      "id": "inspect",
+      "type": "report",
+      "position": {
+        "x": 1010,
+        "y": 100
+      },
+      "parameters": {}
+    },
+    {
+      "id": "goal",
+      "type": "goal",
+      "position": {
+        "x": 20,
+        "y": 520
+      },
+      "parameters": {
+        "text": "pick up the black bowl between the plate and the ramekin and place it on the plate"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "goal-goal-adapter",
+      "source": "goal",
+      "target": "adapter",
+      "source_port": "goal",
+      "target_port": "goal"
+    },
+    {
+      "id": "task-task-adapter",
+      "source": "task",
+      "target": "adapter",
+      "source_port": "task",
+      "target_port": "task"
+    },
+    {
+      "id": "task-task-simulate",
+      "source": "task",
+      "target": "simulate",
+      "source_port": "task",
+      "target_port": "task"
+    },
+    {
+      "id": "task-scene-viewer",
+      "source": "task",
+      "target": "viewer",
+      "source_port": "scene",
+      "target_port": "scene"
+    },
+    {
+      "id": "model-model-adapter",
+      "source": "model",
+      "target": "adapter",
+      "source_port": "model",
+      "target_port": "model"
+    },
+    {
+      "id": "adapter-policy-simulate",
+      "source": "adapter",
+      "target": "simulate",
+      "source_port": "policy",
+      "target_port": "policy"
+    },
+    {
+      "id": "simulate-run-inspect",
+      "source": "simulate",
+      "target": "inspect",
+      "source_port": "run",
+      "target_port": "run"
+    }
+  ],
+  "catalog": {
+    "id": "smolvla-libero",
+    "description": "Published LIBERO checkpoint through LeRobot's saved processors and two-camera EEF adapter.",
+    "category": "models",
+    "requirements": "NVIDIA CUDA GPU; approximately 0.91 GB of checkpoint weights plus backbone",
+    "behavior": "Runs new SmolVLA inference with your goal in LIBERO."
+  }
+}

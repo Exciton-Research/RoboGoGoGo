@@ -1,0 +1,99 @@
+{
+  "schema": "robogogogo-workflow-v1",
+  "name": "Check robot motion or connect your policy",
+  "nodes": [
+    {
+      "id": "task",
+      "type": "task",
+      "position": {
+        "x": 20,
+        "y": 30
+      },
+      "parameters": {
+        "preset": "ur5e-lift"
+      }
+    },
+    {
+      "id": "policy",
+      "type": "policy",
+      "position": {
+        "x": 20,
+        "y": 250
+      },
+      "parameters": {
+        "kind": "motion"
+      }
+    },
+    {
+      "id": "simulate",
+      "type": "rollout",
+      "position": {
+        "x": 350,
+        "y": 130
+      },
+      "parameters": {
+        "seeds": [
+          0
+        ],
+        "steps": 400
+      }
+    },
+    {
+      "id": "inspect",
+      "type": "report",
+      "position": {
+        "x": 680,
+        "y": 130
+      },
+      "parameters": {}
+    },
+    {
+      "id": "goal",
+      "type": "goal",
+      "position": {
+        "x": 20,
+        "y": 490
+      },
+      "parameters": {
+        "text": "Lift the cube off the table."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "goal-goal-policy",
+      "source": "goal",
+      "target": "policy",
+      "source_port": "goal",
+      "target_port": "goal"
+    },
+    {
+      "id": "task-task-simulate",
+      "source": "task",
+      "target": "simulate",
+      "source_port": "task",
+      "target_port": "task"
+    },
+    {
+      "id": "policy-policy-simulate",
+      "source": "policy",
+      "target": "simulate",
+      "source_port": "policy",
+      "target_port": "policy"
+    },
+    {
+      "id": "simulate-run-inspect",
+      "source": "simulate",
+      "target": "inspect",
+      "source_port": "run",
+      "target_port": "run"
+    }
+  ],
+  "catalog": {
+    "id": "policy",
+    "description": "Scripted movement check. Connect a trained policy to attempt the task; this starter ignores the goal.",
+    "category": "basics",
+    "requirements": "Local robosuite simulator; installs on first run",
+    "behavior": "Scripted motion check. It moves the robot without following language goals."
+  }
+}

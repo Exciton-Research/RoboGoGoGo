@@ -17,6 +17,8 @@ export type Graph = {
   name: string;
   nodes: GraphNode[];
   edges: GraphEdge[];
+  package_lock?: Parameters;
+  settings_lock?: Parameters;
 };
 export type NodeDefinition = {
   name: string;
@@ -34,6 +36,7 @@ export type Preset = {
   requirements: string;
   compatible_policy_recipes?: string[];
   config: Parameters;
+  package?: { id: string; version: string; sha256: string };
 };
 export type Catalog = {
   workspace: string;

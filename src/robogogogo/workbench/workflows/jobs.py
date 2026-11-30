@@ -126,6 +126,11 @@ class JobManager:
 
     def submit(self, graph, *, identity=None):
         graph, order = validate_graph(graph)
+        for label in ("package_lock", "settings_lock"):
+            if graph.get(label) is not None:
+                from ...packages.store import PackageStore
+
+                PackageStore(self.root.parent).verify_lock(graph[label])
         if identity is not None and (
             not isinstance(identity, str) or not re.fullmatch(r"[0-9a-f]{32}", identity)
         ):

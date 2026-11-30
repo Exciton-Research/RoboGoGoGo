@@ -1,0 +1,25 @@
+{
+  "schema": "robogogogo-package-v1",
+  "id": "robogogogo/environments",
+  "version": "0.1.0",
+  "kind": "environment",
+  "name": "Bundled environment examples",
+  "description": "Native environment presets; model compatibility is declared separately",
+  "license": "Apache-2.0",
+  "platform": {
+    "min": "0.19.0",
+    "max_exclusive": "1.0.0"
+  },
+  "entry": "entry.json",
+  "dependencies": [],
+  "files": {
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "entry.json": {
+      "bytes": 28907,
+      "sha256": "27ddb18ce166d0bb7cd72bfe8df1f3e3285035dedb63660ebd39f6363876a444"
+    }
+  }
+}

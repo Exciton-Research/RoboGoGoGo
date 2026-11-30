@@ -4,6 +4,87 @@ Status: implementation in progress. This document specifies the local public
 platform boundary. Deployment planning and operational configuration are kept
 outside this repository.
 
+## Delivered local milestone: v0.20.0
+
+- Independently buildable `robogogogo-sdk` v0.1.1, with JSON Schema and a verifier
+  that imports no application, simulator or model framework.
+- Immutable local store, exact dependency locks, directory/ZIP installation and
+  export. Package compilation resolves file references on the executing host.
+- Packages GUI, CLI, installed environment/workflow discovery and settings profiles.
+- Typed reusable pipelines and environment/policy dependency nodes compile to the
+  existing execution graph; saved drafts preserve package locks.
+- Eighteen bundled packages contain the default environment presets, model recipe
+  metadata, workflow examples and execution defaults. The legacy public IDs and
+  execution behavior remain available.
+- Explicit conversion of a verified native model release into a portable workflow,
+  environment or policy package. Raw training directories are never scanned.
+
+Executable simulator/model adapters and runtime installation tables remain in the
+application during this milestone. Curated model-recipe packages describe the
+existing supported adapters; they do not install arbitrary model architectures.
+Independent adapter distributions and a remote worker protocol remain migration
+work. Package Hub distribution is also future work; existing model-release Hub
+downloads remain available. These limits are intentional and are not claims of
+completed cloud support.
+
+The [local validation record](validation/packages-0.20.json) records the exported
+and reimported Lift package reproducing the reference 45-step success and 400-step
+timeout, with changed state and camera frames. These checks reuse the reference
+seeds and do not increase the model's benchmark trial count.
+
+## Use the local package library
+
+Launch the workbench and open **Packages**. Bundled content is registered locally;
+install another package directory or exported ZIP, select an optional settings
+profile and choose **Open package workflow**. Installed environment packages also
+appear in the environment library. **Export portable ZIP** shares only the verified
+inventory. Install exact dependencies before importing a dependent package.
+
+From a checkout, `./robogogogo package` uses the same workspace as the source
+launcher. In an installed environment, use `robogogogo package --workspace <path>`.
+
+```sh
+./robogogogo package list
+./robogogogo package inspect examples/my-package
+./robogogogo package install examples/my-package
+./robogogogo package export --id example/my-workflow --version 0.1.0 \
+  --output runs/my-workflow.zip
+```
+
+The paths and IDs above are placeholders for your own package. To create a real
+package from a compatible downloaded model release:
+
+```sh
+robogogogo package from-release --release models/lift --id example/lift-demo \
+  --output runs/lift-package
+robogogogo package --workspace runs/first install runs/lift-package
+robogogogo package --workspace runs/first export --id example/lift-demo \
+  --version 0.1.0 --output runs/lift-demo.zip
+robogogogo package --workspace runs/second install runs/lift-demo.zip
+```
+
+Use `--kind environment` or `--kind policy` for an environment/policy package.
+For a directly editable example, inspect `src/robogogogo/builtin_packages/`.
+The installed Python wheel carries these same package files. A complete package
+contains `package.json`, its JSON entry, license and exact declared files.
+
+`package workflow --id ... --version ... --output ...` generates a local execution
+graph. Its resolved filesystem paths belong to that workspace. Share the portable
+package ZIP rather than that materialized execution graph.
+
+Pipeline entry documents wrap the ordinary graph in `graph`, `inputs` and `outputs`.
+Each exported port maps to `{ "node": "node-id", "port": "run" }`; port names retain
+their artifact types. Workflow pipeline nodes reference a declared dependency with
+`parameters: { "package": "example/component", "version": "0.1.0" }`. Environment and
+policy nodes use `kind: "package"` with the same dependency reference. Native policy
+packages contain a `policy` descriptor; curated recipe packages contain `recipe`
+metadata and use their compatible model workflow.
+
+Settings profiles allow `steps`, `seeds`, `camera_size` and `device`. Explicit step
+defaults update the rollout and native environment horizon together. `auto` preserves
+the model's declared device; the current native release adapter uses CPU. Settings
+profiles never change the publisher's recorded evaluation protocol or success score.
+
 ## Architecture and compatibility
 
 Separate a small SDK, reusable content packages, executable runtime adapters and

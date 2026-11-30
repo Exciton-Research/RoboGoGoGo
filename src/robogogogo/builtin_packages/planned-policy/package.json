@@ -1,0 +1,25 @@
+{
+  "schema": "robogogogo-package-v1",
+  "id": "robogogogo/planned-policy",
+  "version": "0.1.0",
+  "kind": "workflow",
+  "name": "Plan instructions, then run a policy",
+  "description": "Reviewable manual/OpenAI/Claude instruction plan connected to your chosen robot policy. The starter uses SmolVLA with its native LIBERO adapter.",
+  "license": "Apache-2.0",
+  "platform": {
+    "min": "0.19.0",
+    "max_exclusive": "1.0.0"
+  },
+  "entry": "entry.json",
+  "dependencies": [],
+  "files": {
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "entry.json": {
+      "bytes": 4574,
+      "sha256": "1feb890729517474565f86499ee315323d6f158320b041ea23c3fd05c2507520"
+    }
+  }
+}

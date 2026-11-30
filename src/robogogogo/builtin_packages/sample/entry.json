@@ -1,0 +1,51 @@
+{
+  "schema": "robogogogo-workflow-v1",
+  "name": "Explore a recorded episode",
+  "nodes": [
+    {
+      "id": "sample",
+      "type": "sample",
+      "position": {
+        "x": 40,
+        "y": 130
+      },
+      "parameters": {}
+    },
+    {
+      "id": "inspect",
+      "type": "report",
+      "position": {
+        "x": 390,
+        "y": 130
+      },
+      "parameters": {}
+    },
+    {
+      "id": "goal",
+      "type": "goal",
+      "position": {
+        "x": 40,
+        "y": 330
+      },
+      "parameters": {
+        "text": "Lift the cube off the table."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "sample-run-inspect",
+      "source": "sample",
+      "target": "inspect",
+      "source_port": "run",
+      "target_port": "run"
+    }
+  ],
+  "catalog": {
+    "id": "sample",
+    "description": "No simulator or GPU needed. Inspect real recorded RGB and robot state.",
+    "category": "basics",
+    "requirements": "No simulator, GPU or model download",
+    "behavior": "Inspects a saved episode. Editing the goal does not change this recording."
+  }
+}

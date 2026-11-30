@@ -1,0 +1,23 @@
+{
+  "recipe": {
+    "id": "openvla-libero-spatial",
+    "name": "OpenVLA 7B \u00b7 LIBERO Spatial",
+    "repository": "openvla/openvla-7b-finetuned-libero-spatial",
+    "revision": "962318cec55ac10993ff0f5f43eda9a270b4c873",
+    "adapter": "openvla-libero",
+    "runtime": "openvla",
+    "suite": "libero_spatial",
+    "code_repository": "openvla/openvla-7b",
+    "code_revision": "47a0ec7fc4ec123775a391911046cf33cf9ed83f",
+    "approximate_download_gb": 15.1,
+    "recommended_vram_gb": 20,
+    "license": "mit",
+    "description": "Published task-finetuned VLA. Runs locally on a CUDA GPU with the LIBERO Panda controller.",
+    "url": "https://huggingface.co/openvla/openvla-7b-finetuned-libero-spatial",
+    "family": "OpenVLA",
+    "architecture": "openvla",
+    "role": "policy",
+    "status": "verified",
+    "validation": "Fresh integration checks: LIBERO Spatial tasks 0\u20132, seeds 0 and 1, 400-step budget; 5/6 native task checks reached, no execution errors. Small software validation, not a benchmark ranking."
+  }
+}

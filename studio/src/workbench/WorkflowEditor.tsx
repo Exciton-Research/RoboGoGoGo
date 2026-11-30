@@ -218,6 +218,10 @@ function exportGraph(graph: Graph) {
 function Editor() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [name, setName] = useState("My robot workflow");
+  const [packageMetadata, setPackageMetadata] = useState<{
+    package_lock?: Parameters;
+    settings_lock?: Parameters;
+  }>({});
   const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -254,6 +258,7 @@ function Editor() {
 
   const graph = useMemo<Graph>(
     () => ({
+      ...packageMetadata,
       schema: "robogogogo-workflow-v1",
       name,
       nodes: nodes.map((n) => ({
@@ -270,7 +275,7 @@ function Editor() {
         target_port: e.targetHandle ?? "",
       })),
     }),
-    [name, nodes, edges],
+    [name, nodes, edges, packageMetadata],
   );
 
   const loadGraph = useCallback(
@@ -285,6 +290,10 @@ function Editor() {
         throw new Error("The workflow contains an unsupported node type.");
       value = withDefaultGoal(value, definitions);
       setName(value.name);
+      setPackageMetadata({
+        package_lock: value.package_lock,
+        settings_lock: value.settings_lock,
+      });
       setSelected(
         value.nodes.find((n) => n.type === "task")?.id ??
           value.nodes[0]?.id ??
@@ -331,7 +340,20 @@ function Editor() {
         );
         let importedGraph: Graph | null = null;
         let importError = "";
-        if (policyId) {
+        const packageUrl = new URL(window.location.href);
+        const packageId = packageUrl.searchParams.get("package");
+        if (packageId) {
+          try {
+            const settings = packageUrl.searchParams.get("packageSettings");
+            importedGraph = (
+              await api<{ graph: Graph }>(
+                `/packages/${encodeURIComponent(packageId)}/workflow${settings ? `?settings=${encodeURIComponent(settings)}` : ""}`,
+              )
+            ).graph;
+          } catch (e) {
+            importError = `Could not open package workflow: ${(e as Error).message}`;
+          }
+        } else if (policyId) {
           try {
             importedGraph = (
               await api<{ graph: Graph }>(
@@ -364,7 +386,7 @@ function Editor() {
             if (node) node.parameters.provider = planner;
           }
           url.searchParams.delete("planner");
-          openedTemplate.current = !!template || !!policyId;
+          openedTemplate.current = !!template || !!policyId || !!packageId;
           loadGraph(
             importedGraph ??
               template?.graph ??
@@ -375,8 +397,13 @@ function Editor() {
               ).graph,
             value,
           );
-          if (url.searchParams.has("template")) {
+          if (
+            url.searchParams.has("template") ||
+            url.searchParams.has("package")
+          ) {
             url.searchParams.delete("template");
+            url.searchParams.delete("package");
+            url.searchParams.delete("packageSettings");
             window.history.replaceState(
               null,
               "",
@@ -1057,6 +1084,9 @@ function Editor() {
     if (active) return;
     const scene = catalog.presets.find((value) => value.id === preset);
     if (!scene) return;
+    const environmentParameters = scene.package
+      ? { config: scene.config, package: scene.package }
+      : { preset };
     remember();
     clearResult();
     setError("");
@@ -1091,7 +1121,8 @@ function Editor() {
         catalog.templates.find((t) => t.id === "policy")!.graph,
       );
       base.name = workflowName;
-      base.nodes.find((n) => n.type === "task")!.parameters = { preset };
+      base.nodes.find((n) => n.type === "task")!.parameters =
+        environmentParameters;
       base.nodes.find((n) => n.type === "goal")!.parameters.text =
         context.goal && context.text !== nativeGoal(context.goal.id)
           ? context.text
@@ -1117,7 +1148,7 @@ function Editor() {
       setNodes((previous) =>
         previous.map((n) =>
           n.id === existing.id
-            ? { ...n, data: { ...n.data, parameters: { preset } } }
+            ? { ...n, data: { ...n.data, parameters: environmentParameters } }
             : replaceExample && n.id === context.goal?.id
               ? {
                   ...n,
@@ -2206,8 +2237,24 @@ function NodeSettings({
             aria-label="Task preset"
             value={p.config ? "custom" : String(p.preset ?? "ur5e-lift")}
             onChange={(e) => {
-              if (e.target.value !== "custom")
-                update({ preset: e.target.value, config: undefined });
+              if (e.target.value !== "custom") {
+                const selected = catalog.presets.find(
+                  (p) => p.id === e.target.value,
+                );
+                update(
+                  selected?.package
+                    ? {
+                        config: selected.config,
+                        preset: undefined,
+                        package: selected.package,
+                      }
+                    : {
+                        preset: e.target.value,
+                        config: undefined,
+                        package: undefined,
+                      },
+                );
+              }
             }}
           >
             <option value="custom" disabled>

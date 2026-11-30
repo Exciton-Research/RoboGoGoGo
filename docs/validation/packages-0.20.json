@@ -1,0 +1,43 @@
+{
+  "schema": "robogogogo-package-integration-v1",
+  "version": "0.20.0",
+  "sdk": "0.1.1",
+  "scope": "Local software integration on the same reference seeds; not additional benchmark evidence",
+  "package_lock": {
+    "schema": "robogogogo-package-lock-v1",
+    "packages": [
+      {
+        "id": "example/lift-demo",
+        "version": "0.1.0",
+        "sha256": "72ea5cbd8a80c3b2dd7813937155fe57e3e6784f1a76f26a24388993326e3c62"
+      }
+    ]
+  },
+  "export_import_preserves_manifest": true,
+  "portable_package_has_host_paths": false,
+  "model_files_committed": false,
+  "gui_checks": [
+    "install",
+    "export link",
+    "native graph",
+    "saved package lock"
+  ],
+  "trials": [
+    {
+      "seed": 200000,
+      "steps": 45,
+      "success": true,
+      "camera_changed": true,
+      "state_changed": true,
+      "matches_reference": true
+    },
+    {
+      "seed": 200001,
+      "steps": 400,
+      "success": false,
+      "camera_changed": true,
+      "state_changed": true,
+      "matches_reference": true
+    }
+  ]
+}

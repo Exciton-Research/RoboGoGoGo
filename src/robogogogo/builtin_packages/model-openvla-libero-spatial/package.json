@@ -1,0 +1,25 @@
+{
+  "schema": "robogogogo-package-v1",
+  "id": "robogogogo/model-openvla-libero-spatial",
+  "version": "0.1.0",
+  "kind": "policy",
+  "name": "OpenVLA 7B \u00b7 LIBERO Spatial",
+  "description": "Published task-finetuned VLA. Runs locally on a CUDA GPU with the LIBERO Panda controller.",
+  "license": "Apache-2.0",
+  "platform": {
+    "min": "0.19.0",
+    "max_exclusive": "1.0.0"
+  },
+  "entry": "entry.json",
+  "dependencies": [],
+  "files": {
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "entry.json": {
+      "bytes": 1033,
+      "sha256": "33b515a5e41721e9883546e30ba8239de46f688d89fac0b4fa4dae7bdea08d29"
+    }
+  }
+}

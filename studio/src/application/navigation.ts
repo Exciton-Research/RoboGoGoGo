@@ -12,6 +12,7 @@ export const PRIMARY_NAVIGATION = [
   { id: "library", label: "Robots & assets", href: "/workbench/#library" },
   { id: "datasets", label: "Datasets", href: "/datasets/" },
   { id: "models", label: "Models", href: "/models/" },
+  { id: "packages", label: "Packages", href: "/packages/" },
   { id: "runs", label: "Runs", href: "/workbench/#runs" },
   { id: "examples", label: "Examples", href: "/examples/" },
   { id: "help", label: "Help", href: "/help/" },
@@ -26,6 +27,7 @@ export function navigationSection(path: string, hash: string) {
   }
   if (path.startsWith("/datasets/")) return "datasets";
   if (path.startsWith("/models/")) return "models";
+  if (path.startsWith("/packages/")) return "packages";
   if (path.startsWith("/settings/")) return "settings";
   if (path.startsWith("/compare/")) return "runs";
   if (path.startsWith("/help/")) return "help";

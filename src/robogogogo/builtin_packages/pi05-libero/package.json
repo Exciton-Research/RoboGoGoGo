@@ -1,0 +1,25 @@
+{
+  "schema": "robogogogo-package-v1",
+  "id": "robogogogo/pi05-libero",
+  "version": "0.1.0",
+  "kind": "workflow",
+  "name": "Run \u03c00.5 \u00b7 LIBERO locally",
+  "description": "Published LIBERO checkpoint with saved normalization, chunked actions and an 8D EEF state.",
+  "license": "Apache-2.0",
+  "platform": {
+    "min": "0.19.0",
+    "max_exclusive": "1.0.0"
+  },
+  "entry": "entry.json",
+  "dependencies": [],
+  "files": {
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "entry.json": {
+      "bytes": 3659,
+      "sha256": "80160bee330803a3f017bee391adaf850c07eb4f8e7a3b1847a9687b35a08331"
+    }
+  }
+}

@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robogogogo"
-version = "0.19.0"
+version = "0.20.0"
 description = "Extensible robotics simulation, policy evaluation, and synchronized data collection"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.11"
-dependencies = ["jax>=0.4.35", "numpy>=1.26", "pillow>=10", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "uv>=0.13,<0.14"]
+dependencies = ["jax>=0.4.35", "numpy>=1.26", "pillow>=10", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "uv>=0.13,<0.14", "robogogogo-sdk @ git+https://github.com/Exciton-Research/RoboGoGoGo.git@491900d9f4337a5b40490d078979bef457bff500#subdirectory=packages/robogogogo-sdk"]
 
 [project.optional-dependencies]
 robomimic = ["robomimic @ git+https://github.com/ARISE-Initiative/robomimic.git@ae5799f0fae05c4559ee1f9645b0f77eb5251929", "robosuite==1.5.1", "mujoco==3.3.7", "gymnasium>=1.1,<2", "torch==2.7.1", "torchvision==0.22.1", "cmake>=3.22,<4", "safetensors>=0.5,<1"]
@@ -45,7 +45,7 @@ Repository = "https://github.com/Exciton-Research/robogogogo"
 Issues = "https://github.com/Exciton-Research/robogogogo/issues"
 
 [tool.setuptools.package-data]
-robogogogo = ["assets/*.urdf", "web/*", "web/assets/*", "workbench/*.html", "workbench/workflows/*.json", "workbench/workflows/*.zip", "workbench/workflows/previews/*.jpg"]
+robogogogo = ["assets/*.urdf", "web/*", "web/assets/*", "builtin_packages/*.json", "builtin_packages/*/*.json", "builtin_packages/*/LICENSE", "workbench/*.html", "workbench/workflows/*.json", "workbench/workflows/*.zip", "workbench/workflows/previews/*.jpg"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,0 +1,167 @@
+{
+  "schema": "robogogogo-workflow-v1",
+  "name": "Run DDPG \u00b7 xArm6 Reach locally",
+  "nodes": [
+    {
+      "id": "task",
+      "type": "task",
+      "position": {
+        "x": 20,
+        "y": 30
+      },
+      "parameters": {
+        "config": {
+          "backend": "gymnasium",
+          "task": "robogogogo.environments.ufactory:RoboGoGoGoXArm6Reach-v0",
+          "instruction": "Reach the sampled numeric target with the xArm6 end effector.",
+          "robots": [
+            "xArm6"
+          ],
+          "control_hz": 25,
+          "max_steps": 400,
+          "cameras": [],
+          "camera_size": [
+            144,
+            240
+          ],
+          "kwargs": {
+            "state_keys": [
+              "achieved_goal",
+              "desired_goal",
+              "observation"
+            ],
+            "render_camera": "scene",
+            "render_mode": "rgb_array",
+            "render_width": 240,
+            "render_height": 144,
+            "success_key": "is_success"
+          }
+        }
+      }
+    },
+    {
+      "id": "model",
+      "type": "model",
+      "position": {
+        "x": 20,
+        "y": 280
+      },
+      "parameters": {
+        "recipe": "ufactory-ddpg-reach",
+        "device": "cpu"
+      }
+    },
+    {
+      "id": "adapter",
+      "type": "adapter",
+      "position": {
+        "x": 350,
+        "y": 220
+      },
+      "parameters": {
+        "profile": "auto"
+      }
+    },
+    {
+      "id": "simulate",
+      "type": "rollout",
+      "position": {
+        "x": 680,
+        "y": 100
+      },
+      "parameters": {
+        "steps": 400,
+        "seeds": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "viewer",
+      "type": "viewer",
+      "position": {
+        "x": 350,
+        "y": 10
+      },
+      "parameters": {}
+    },
+    {
+      "id": "inspect",
+      "type": "report",
+      "position": {
+        "x": 1010,
+        "y": 100
+      },
+      "parameters": {}
+    },
+    {
+      "id": "goal",
+      "type": "goal",
+      "position": {
+        "x": 20,
+        "y": 520
+      },
+      "parameters": {
+        "text": "Reach the sampled numeric target with the xArm6 end effector."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "goal-goal-adapter",
+      "source": "goal",
+      "target": "adapter",
+      "source_port": "goal",
+      "target_port": "goal"
+    },
+    {
+      "id": "task-task-adapter",
+      "source": "task",
+      "target": "adapter",
+      "source_port": "task",
+      "target_port": "task"
+    },
+    {
+      "id": "task-task-simulate",
+      "source": "task",
+      "target": "simulate",
+      "source_port": "task",
+      "target_port": "task"
+    },
+    {
+      "id": "task-scene-viewer",
+      "source": "task",
+      "target": "viewer",
+      "source_port": "scene",
+      "target_port": "scene"
+    },
+    {
+      "id": "model-model-adapter",
+      "source": "model",
+      "target": "adapter",
+      "source_port": "model",
+      "target_port": "model"
+    },
+    {
+      "id": "adapter-policy-simulate",
+      "source": "adapter",
+      "target": "simulate",
+      "source_port": "policy",
+      "target_port": "policy"
+    },
+    {
+      "id": "simulate-run-inspect",
+      "source": "simulate",
+      "target": "inspect",
+      "source_port": "run",
+      "target_port": "run"
+    }
+  ],
+  "catalog": {
+    "id": "ufactory-ddpg-reach",
+    "description": "Vendor-published goal-conditioned state policy. Follows a numeric reach target; does not interpret language.",
+    "category": "models",
+    "requirements": "CPU; 26 MB checkpoint and PyBullet assets",
+    "behavior": "Runs the pinned vendor DDPG policy against the native xArm6 numeric reach target; does not follow language."
+  }
+}

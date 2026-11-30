@@ -1,0 +1,25 @@
+{
+  "schema": "robogogogo-package-v1",
+  "id": "robogogogo/smolvla-libero",
+  "version": "0.1.0",
+  "kind": "workflow",
+  "name": "Run SmolVLA \u00b7 LIBERO locally",
+  "description": "Published LIBERO checkpoint through LeRobot's saved processors and two-camera EEF adapter.",
+  "license": "Apache-2.0",
+  "platform": {
+    "min": "0.19.0",
+    "max_exclusive": "1.0.0"
+  },
+  "entry": "entry.json",
+  "dependencies": [],
+  "files": {
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "entry.json": {
+      "bytes": 3634,
+      "sha256": "47dd3399165367ff0a3866156ade90d4c831121d2422ebe0f0eb8e0177401db6"
+    }
+  }
+}

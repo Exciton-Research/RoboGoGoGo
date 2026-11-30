@@ -18,7 +18,12 @@ def main():
     (cache / "tmp").mkdir(exist_ok=True)
     env = os.environ.copy()
     env.update(TMPDIR=str(cache / "tmp"), PIP_CACHE_DIR=str(cache / "pip-cache"))
-    signature = hashlib.sha256((root / "pyproject.toml").read_bytes()).hexdigest()
+    digest = hashlib.sha256((root / "pyproject.toml").read_bytes())
+    sdk_root = root / "packages/robogogogo-sdk"
+    for file in [sdk_root / "pyproject.toml", *sorted((sdk_root / "src").rglob("*"))]:
+        if file.is_file() and file.suffix in {".toml", ".py", ".json"}:
+            digest.update(file.read_bytes())
+    signature = digest.hexdigest()
     marker = environment / ".robogogogo-installed"
     if not python.is_file():
         print("Creating a local RoboGoGoGo environment…", flush=True)
@@ -31,15 +36,50 @@ def main():
         log_path = cache / "install.log"
         with log_path.open("w") as log:
             result = subprocess.run(
-                [str(python), "-m", "pip", "install", "-e", str(root)],
+                [str(python), "-m", "pip", "install", "uv>=0.13,<0.14"],
                 stdout=log,
                 stderr=subprocess.STDOUT,
                 env=env,
             )
+            if not result.returncode:
+                override = cache / "local-sdk-override.txt"
+                override.write_text(
+                    "robogogogo-sdk @ " + (root / "packages/robogogogo-sdk").as_uri() + "\n"
+                )
+                result = subprocess.run(
+                    [
+                        str(environment / "bin/uv"),
+                        "pip",
+                        "install",
+                        "--python",
+                        str(python),
+                        "--editable",
+                        str(root),
+                        "--overrides",
+                        str(override),
+                    ],
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    env=env,
+                )
         if result.returncode:
             print(log_path.read_text()[-6000:], file=sys.stderr)
             sys.exit(f"Installation failed. Full log: {log_path}")
         marker.write_text(signature)
+    if sys.argv[1:2] == ["package"]:
+        os.execve(
+            str(python),
+            [
+                str(python),
+                "-m",
+                "robogogogo",
+                "package",
+                "--workspace",
+                str(root / "runs/visual-workbench"),
+                *sys.argv[2:],
+            ],
+            env,
+        )
     os.execve(
         str(python),
         [

@@ -1,0 +1,23 @@
+{
+  "recipe": {
+    "id": "smolvla-libero",
+    "name": "SmolVLA \u00b7 LIBERO",
+    "family": "SmolVLA",
+    "architecture": "smolvla",
+    "backbone_repository": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+    "backbone_revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+    "role": "policy",
+    "repository": "lerobot/smolvla_libero",
+    "revision": "a24f1f380461b665158d52acd140152c79e8b36d",
+    "adapter": "lerobot-libero",
+    "runtime": "vla-lerobot",
+    "suite": "libero",
+    "approximate_download_gb": 0.91,
+    "recommended_vram_gb": 8,
+    "license": "apache-2.0",
+    "status": "native-smoke-verified",
+    "validation": "Fresh integration checks: LIBERO Spatial tasks 0\u20132, seeds 0 and 1, 400-step budget; 5/6 native task checks reached, no execution errors. Small software validation, not a benchmark ranking.",
+    "description": "Published LIBERO checkpoint through LeRobot's saved processors and two-camera EEF adapter.",
+    "url": "https://huggingface.co/lerobot/smolvla_libero"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "recipe": {
+    "id": "diffusion-toolhang",
+    "name": "Diffusion Policy \u00b7 ToolHang",
+    "family": "Diffusion Policy",
+    "architecture": "diffusion-toolhang-transformer",
+    "role": "policy",
+    "repository": "real-stanford/diffusion_policy",
+    "revision": "a0ebb5aec0da31c5f2f18be326e73275460e17c855b9a6bc1ad264c929922fff",
+    "adapter": "diffusion-toolhang-state",
+    "runtime": "diffusion-toolhang",
+    "suite": "robosuite-toolhang",
+    "preset": "panda-toolhang-policy",
+    "default_device": "cpu",
+    "language_conditioned": false,
+    "example_seed": 100001,
+    "published_step_budget": 700,
+    "environment_label": "Panda \u00b7 ToolHang \u00b7 robosuite 1.4.1 \u00b7 full simulator state",
+    "approximate_download_gb": 0.144,
+    "recommended_vram_gb": 0,
+    "license": null,
+    "status": "native-smoke-verified",
+    "validation": "Fresh workbench trials: Panda ToolHang seeds 100001, 0 and 1 reached the native assembly criterion in 339, 427 and 447 steps (700-step cap). The 400-step starter uses selected test seed 100001. Full simulator-state input; no language-following or Sawyer transfer claim.",
+    "description": "Trained assembly policy for this ToolHang/Panda contract. Uses object poses and assembly flags; no image or language input. Other robots require another policy.",
+    "url": "https://diffusion-policy.cs.columbia.edu/data/experiments/low_dim/tool_hang_ph/diffusion_policy_transformer/"
+  }
+}
