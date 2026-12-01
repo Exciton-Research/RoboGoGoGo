@@ -1,0 +1,83 @@
+{
+  "schema": "robogogogo-data-formats-v1",
+  "workspace": "W is the server-side workspace: checkout runs/visual-workbench; installed app ~/.local/share/robogogogo; --workspace overrides it. Only installed packages and managed records are discovered automatically.",
+  "formats": [
+    {
+      "id": "environment",
+      "name": "Environment package",
+      "files": "entry.json \u2192 presets[].config",
+      "storage": "Author anywhere; install into W/packages/objects/<manifest-sha>/",
+      "load": "Packages \u2192 install directory or ZIP; presets appear in Robots & assets."
+    },
+    {
+      "id": "policy",
+      "name": "Policy package",
+      "files": "entry.json \u2192 policy or recipe",
+      "storage": "Author anywhere; install into W/packages/objects/<manifest-sha>/",
+      "load": "Install in Packages; reference a policy descriptor from a workflow dependency. Recipe metadata uses its declared model adapter."
+    },
+    {
+      "id": "pipeline",
+      "name": "Pipeline package",
+      "files": "entry.json \u2192 graph, inputs, outputs",
+      "storage": "Author anywhere; install into W/packages/objects/<manifest-sha>/",
+      "load": "Install dependencies first, then compose a pipeline node in a workflow package."
+    },
+    {
+      "id": "workflow",
+      "name": "Workflow package",
+      "files": "entry.json \u2192 schema, name, nodes, edges",
+      "storage": "Author anywhere; install into W/packages/objects/<manifest-sha>/",
+      "load": "Packages \u2192 install \u2192 Open package workflow."
+    },
+    {
+      "id": "settings",
+      "name": "Settings package",
+      "files": "entry.json \u2192 steps, seeds, camera_size, device",
+      "storage": "Author anywhere; install into W/packages/objects/<manifest-sha>/",
+      "load": "Choose the installed profile in Packages before opening a workflow."
+    },
+    {
+      "id": "model-release",
+      "name": "Model release",
+      "files": "release.json, workbench.json, weights, provenance, results/",
+      "storage": "Keep exports in runs/releases/<model>/<version>/; managed downloads in W/models/releases/<cache-key>/",
+      "load": "Models \u2192 Hugging Face model releases \u2192 inspect local server path or Hub ID. robopolicy release package --archive creates an installable ZIP."
+    },
+    {
+      "id": "workflow-json",
+      "name": "Local workflow JSON",
+      "files": "robogogogo-workflow-v1",
+      "storage": "Save anywhere you choose; editor drafts also use browser storage.",
+      "load": "Workbench \u2192 Import workflow JSON. Regenerate process workflows after moving interpreter or model paths."
+    },
+    {
+      "id": "episode",
+      "name": "Simulation recording",
+      "files": "ZIP: episode.json, trajectory.npz, rgb/",
+      "storage": "Generated under W/jobs/<job-id>/<node-id>/run/",
+      "load": "Runs \u2192 recording/replay; Datasets \u2192 select episodes. Arbitrary ZIP files are not package archives."
+    },
+    {
+      "id": "training-data",
+      "name": "Training dataset",
+      "files": "Native LeRobot or robomimic HDF5 plus dataset-source.json",
+      "storage": "robopolicy download: runs/datasets/<dataset>/data/ with source manifest beside data/.",
+      "load": "Train with robopolicy using the dataset directory. Dataset downloads are not executable workflow packages."
+    },
+    {
+      "id": "dataset-contract",
+      "name": "Observation/action contract",
+      "files": "robogogogo.json \u2192 dataset_contract",
+      "storage": "Keep beside the exported LeRobot dataset; managed exports under the dataset node output.",
+      "load": "Models \u2192 Import and check your policy \u2192 ACT training dataset contract. Preserve robot, cameras, controls and normalization."
+    },
+    {
+      "id": "evaluation",
+      "name": "Evaluation evidence",
+      "files": "robopolicy-results-v1; workbench suite robogogogo-evaluation-v1",
+      "storage": "Release evidence in results/evaluation.json; workbench suites under W/evaluations/.",
+      "load": "Inspect release evidence in Models; workbench suites use their own declared protocol. Importing a score does not execute its model."
+    }
+  ]
+}

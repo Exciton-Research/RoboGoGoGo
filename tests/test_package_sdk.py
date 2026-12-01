@@ -3,6 +3,8 @@ import subprocess
 import sys
 
 import pytest
+from jsonschema import Draft202012Validator
+from robogogogo_sdk import data_formats, entry_schema
 from robogogogo_sdk.packages import sha256, verify_package
 
 
@@ -80,3 +82,31 @@ def test_sdk_preserves_nested_asset_licenses(tmp_path):
     (tmp_path / "assets/LICENSE").write_text("Synthetic license fixture")
     seal(tmp_path)
     verify_package(tmp_path)
+
+
+@pytest.mark.parametrize("kind", ["environment", "policy", "pipeline", "workflow", "settings"])
+def test_shared_entry_schemas_reject_malformed_components(tmp_path, kind):
+    schema = entry_schema(kind)
+    Draft202012Validator.check_schema(schema)
+    (tmp_path / "entry.json").write_text('{"wrong-field":true}')
+    seal(tmp_path, kind=kind)
+    with pytest.raises(ValueError, match="entry|portable execution"):
+        verify_package(tmp_path)
+
+
+def test_format_reference_covers_package_and_training_boundaries():
+    formats = data_formats()
+    assert formats["schema"] == "robogogogo-data-formats-v1"
+    identities = [item["id"] for item in formats["formats"]]
+    assert len(set(identities)) == len(identities)
+    assert {
+        "environment",
+        "policy",
+        "workflow",
+        "pipeline",
+        "settings",
+        "model-release",
+        "episode",
+        "training-data",
+        "dataset-contract",
+    } <= set(identities)

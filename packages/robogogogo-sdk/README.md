@@ -34,3 +34,21 @@ machine. No simulator, application, torch or robopolicy import is needed to auth
 or verify them. Creating a package does not add benchmark evidence.
 
 See the platform's `docs/package-standard.md` for the local migration plan.
+
+Version 0.3 adds `entry_schema(kind)` for all five package kinds and validates
+entries during `verify_package()`. These are structural schemas; the application
+still validates graph ports, native adapters and model contracts. `data_formats()`
+returns the common format/storage/import catalog used by both CLIs and Help.
+
+```python
+from robogogogo_sdk import entry_schema, data_formats
+from robogogogo_sdk.archives import export_package
+
+schema = entry_schema("pipeline")
+export_package("packages/lift", "exports/lift.zip")
+```
+
+ZIP export inventories only verified declared files, preserves the manifest and
+never overwrites its output. Dependencies remain separate packages. See
+[the format and storage guide](../../docs/data-formats.md) and
+[all five examples](../../examples/packages/README.md).

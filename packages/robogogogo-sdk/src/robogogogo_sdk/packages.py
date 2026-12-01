@@ -76,6 +76,21 @@ def manifest_schema():
     return json.loads(files("robogogogo_sdk").joinpath("schemas/package-v1.json").read_text())
 
 
+def entry_schema(kind):
+    """Return the package-v1 entry contract for editors and external publishers."""
+    if kind == "settings":
+        return json.loads(files("robogogogo_sdk").joinpath("schemas/settings-v1.json").read_text())
+    if kind not in {"environment", "policy", "pipeline", "workflow"}:
+        raise ValueError("Unknown content package kind")
+    schema = json.loads(files("robogogogo_sdk").joinpath("schemas/content-v1.json").read_text())
+    return {**schema, "$ref": f"#/$defs/{kind}"}
+
+
+def data_formats():
+    """Shared user-facing format and storage reference; no workspace access."""
+    return json.loads(files("robogogogo_sdk").joinpath("schemas/formats-v1.json").read_text())
+
+
 def validate_manifest(manifest, *, platform_version=None):
     errors = sorted(
         Draft202012Validator(manifest_schema()).iter_errors(manifest), key=lambda e: str(e.path)
@@ -141,11 +156,9 @@ def verify_package(root, *, expected=None, platform_version=None):
     if actual != {"package.json", *manifest["files"]}:
         raise ValueError("Package contains unlisted files; export only the declared inventory")
     entry = read_json(root / manifest["entry"])
-    if manifest["kind"] == "settings":
-        schema = json.loads(
-            files("robogogogo_sdk").joinpath("schemas/settings-v1.json").read_text()
-        )
-        errors = list(Draft202012Validator(schema).iter_errors(entry))
-        if errors:
+    errors = list(Draft202012Validator(entry_schema(manifest["kind"])).iter_errors(entry))
+    if errors:
+        if manifest["kind"] == "settings":
             raise ValueError("Settings packages may contain only portable execution defaults")
+        raise ValueError(f"Invalid {manifest['kind']} package entry: {errors[0].message}")
     return manifest
