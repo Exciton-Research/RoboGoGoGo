@@ -1,0 +1,23 @@
+{
+  "schema": "robogogogo-runtime-timeout-validation-v1",
+  "code_revision": "1293564",
+  "original_failed_job": "d997fd9266fd4a048275c993f7e9c797",
+  "verified_job": "73db7a68783e4e248601fbfb68e22543",
+  "status": "succeeded",
+  "backend": "robocasa",
+  "task": "OpenCabinet",
+  "policy": "scripted motion diagnostic",
+  "steps": 400,
+  "native_task_success": false,
+  "runtime_reinstalled": false,
+  "runtime_receipt_sha256_before_and_after": "0c15c7d920d059be3a4d01fb90fd3fb8b5bea2ad52d54c275bf66a485af61a7c",
+  "regression_tests_passed": 52,
+  "checks": [
+    "Long workflow metadata timeout with ordinary UI probe budget preserved",
+    "Dependency changes remain detected",
+    "Unknown readiness cannot trigger installation",
+    "Workflow runtime worker can be cancelled",
+    "Native 400-step run, schema-valid recording, and playback available"
+  ],
+  "scope": "Integration recovery only; scripted motion does not solve the cabinet task."
+}
