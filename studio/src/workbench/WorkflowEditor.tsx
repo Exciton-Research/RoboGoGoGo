@@ -1299,7 +1299,11 @@ function Editor() {
               onChange={(e) => setName(e.target.value)}
               maxLength={120}
             />
-            <span className={styles.saved}>Draft saved in this browser</span>
+            <span className={styles.saved}>
+              {savedDraft?.json === graphJson
+                ? "Link saved in this workspace"
+                : "Draft saved in this browser"}
+            </span>
           </div>
 
           <div className={styles.setupButtons}>
