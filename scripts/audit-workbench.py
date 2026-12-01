@@ -14,21 +14,38 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 
-def request(base, path, value=None):
+def request(base, path, value=None, *, request_id=None):
     data = json.dumps(value).encode() if value is not None else None
-    req = urllib.request.Request(
-        base + "/api/workbench" + path,
-        data=data,
-        headers={"Content-Type": "application/json"} if data else {},
-    )
-    with urllib.request.urlopen(req, timeout=60) as response:
-        return json.load(response)
+    headers = {"Content-Type": "application/json"} if data else {}
+    if request_id:
+        headers["Idempotency-Key"] = request_id
+    req = urllib.request.Request(base + "/api/workbench" + path, data=data, headers=headers)
+    # Read-only polling may be retried under disk/memory pressure. A timed-out
+    # submission is recovered by its ID; it is never blindly submitted again.
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as response:
+                return json.load(response)
+        except urllib.error.HTTPError:
+            raise
+        except (OSError, TimeoutError):
+            if data is not None:
+                if request_id:
+                    try:
+                        return request(base, "/jobs/" + request_id)
+                    except (OSError, TimeoutError):
+                        pass
+                raise
+            if attempt == 2:
+                raise
+            time.sleep(1)
 
 
 def main():
@@ -37,6 +54,9 @@ def main():
     parser.add_argument("--steps", type=int, default=2)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--retry-failed", action="store_true")
+    parser.add_argument(
+        "--case", action="append", help="Run only these environment/ or workflow/ case IDs"
+    )
     parser.add_argument(
         "--skip-models",
         action="store_true",
@@ -80,6 +100,11 @@ def main():
         ]
     if args.models_first:
         cases.sort(key=lambda item: not any(node["type"] == "model" for node in item[1]["nodes"]))
+    if args.case:
+        unknown = set(args.case) - {key for key, _ in cases}
+        if unknown:
+            parser.error("Unknown or excluded cases: " + ", ".join(sorted(unknown)))
+        cases = [item for item in cases if item[0] in args.case]
     report = (
         json.loads(args.output.read_text())
         if args.output.exists()
@@ -118,6 +143,7 @@ def main():
             "steps_requested": args.steps,
             "started_at": time.time(),
         }
+        row["submission_id"] = uuid.uuid4().hex
         report["cases"][key] = row
         save()
         try:
@@ -128,7 +154,7 @@ def main():
             job = (
                 request(case_base, "/jobs/" + identity)
                 if identity
-                else request(case_base, "/jobs", graph)
+                else request(case_base, "/jobs", graph, request_id=row["submission_id"])
             )
             row["job"] = job["id"]
             save()

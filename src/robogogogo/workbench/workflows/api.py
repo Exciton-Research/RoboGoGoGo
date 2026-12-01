@@ -514,7 +514,9 @@ def create_app(*, workspace, checkout=None, static=None):
     @app.post("/api/workbench/jobs", status_code=202)
     async def submit(request: Request):
         try:
-            return manager(request).submit(await request.json())
+            return manager(request).submit(
+                await request.json(), identity=request.headers.get("Idempotency-Key")
+            )
         except (ValueError, TypeError, KeyError) as exc:
             raise HTTPException(422, str(exc)) from exc
 

@@ -182,3 +182,30 @@ def test_interrupted_run_is_visible_after_restart(tmp_path):
         assert manager.get(root.name)["nodes"]["one"]["status"] == "interrupted"
     finally:
         manager.close()
+
+
+def test_job_submission_idempotency_preserves_one_run_and_rejects_other_graphs(tmp_path):
+    from uuid import uuid4
+
+    from fastapi.testclient import TestClient
+
+    from robogogogo.workbench.workflows.api import create_app
+
+    identity = uuid4().hex
+    graph = copy.deepcopy(templates()[0]["graph"])
+    with TestClient(create_app(workspace=tmp_path / "jobs")) as client:
+        headers = {"Idempotency-Key": identity}
+        first = client.post("/api/workbench/jobs", json=graph, headers=headers)
+        repeated = client.post("/api/workbench/jobs", json=graph, headers=headers)
+        assert first.status_code == repeated.status_code == 202
+        assert first.json()["id"] == repeated.json()["id"] == identity
+        assert len(client.get("/api/workbench/jobs").json()) == 1
+        graph["name"] = "Different workflow"
+        assert client.post("/api/workbench/jobs", json=graph, headers=headers).status_code == 422
+        assert (
+            client.post(
+                "/api/workbench/jobs", json=graph, headers={"Idempotency-Key": "../invalid"}
+            ).status_code
+            == 422
+        )
+        assert wait(client.app.state.jobs, identity)["status"] == "succeeded"

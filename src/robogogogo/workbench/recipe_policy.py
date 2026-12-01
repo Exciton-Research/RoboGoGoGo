@@ -37,6 +37,27 @@ def decode_observation(request, torch):
     return result
 
 
+def load_pi05_checkpoint(policy_class, config, checkpoint, device):
+    """Load local weights strictly while avoiding a full FP32 CPU model copy."""
+    import torch
+    from safetensors.torch import load_file
+
+    weights = Path(checkpoint) / "model.safetensors"
+    if not weights.is_file():
+        raise FileNotFoundError(f"Missing PI05 checkpoint weights: {weights}")
+    # The upstream constructor starts in FP32 before casting selected parameters.
+    # Create that temporary model on the chosen device so GPU inference does not
+    # require tens of gigabytes of additional CPU RAM.
+    with torch.device(device):
+        policy = policy_class(config)
+    state = load_file(str(weights), device="cpu")
+    converted = policy._convert_openpi_state_dict(state)
+    # Upstream's conversion loader catches load errors and returns the initialized
+    # model. A runnable policy here must contain the complete saved checkpoint.
+    policy.load_state_dict(converted, strict=True)
+    return policy
+
+
 class RecipePolicy:
     def __init__(
         self, checkpoint, recipe_id, *, device="cuda", experimental_transfer=False, revision=None
@@ -81,9 +102,11 @@ class RecipePolicy:
             file=sys.stderr,
             flush=True,
         )
-        self.policy = get_policy_class(self.config.type).from_pretrained(
-            checkpoint, config=self.config
-        )
+        policy_class = get_policy_class(self.config.type)
+        if self.config.type == "pi05":
+            self.policy = load_pi05_checkpoint(policy_class, self.config, checkpoint, device)
+        else:
+            self.policy = policy_class.from_pretrained(checkpoint, config=self.config)
         self.policy.to(device).eval()
         print("[policy] Preparing saved observation/action processors", file=sys.stderr, flush=True)
         overrides = {"device_processor": {"device": device}}

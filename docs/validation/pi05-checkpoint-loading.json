@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "seconds": 424.5905057869386,
+  "cpu_peak_rss_mb": 4445.39453125,
+  "gpu_allocated_mb": 8942.8544921875,
+  "gpu_peak_allocated_mb": 16832.6865234375,
+  "parameters": 4143404816,
+  "schema": "robogogogo-pi05-native-checkpoint-loading-v1",
+  "checkpoint": {
+    "repository": "lerobot/pi05-libero",
+    "revision": "9ba5431256f4136a01c224ab0307b0d3035cc92c"
+  },
+  "validation": [
+    "Loaded the full pinned checkpoint on CUDA using the installed reviewed converter",
+    "Strict state-dictionary loading rejects missing, unexpected, or mismatched weights",
+    "Checkpoint file existence is checked before model allocation",
+    "Two real Torch/safetensors regression tests passed"
+  ],
+  "reason": "The previous worker exited while allocating the temporary FP32 CPU model on a memory-constrained host. Constructing directly on CUDA avoids that CPU allocation.",
+  "scope": "Actual full checkpoint loading; native closed-loop rollout is validated separately."
+}
