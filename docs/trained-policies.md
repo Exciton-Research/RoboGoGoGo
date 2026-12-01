@@ -5,6 +5,8 @@ Open **Models → Trained locally**, find your trained candidate, and click
 controls, then opens the new run with camera feedback and recording playback.
 No workflow file import or environment selection is needed.
 
+![Trained policies with their saved Panda/Lift binding and Run simulation buttons](images/trained-policies.png)
+
 Each card shows the source run, training seed, update count and saved evaluation.
 A candidate remains available even if the improvement round retained its parent.
 The saved evaluation is previous evidence; each simulation creates a fresh run.
@@ -49,3 +51,18 @@ the training report or move weights. Native candidate paths and interpreters mus
 be accessible on the machine running the app. Use a prepared portable release
 and the existing **Import another checkpoint** flow when transferring models
 between machines. This local discovery does not implement a cloud model registry.
+
+## Validation
+
+The browser test discovered both real Lift candidates, opened candidate 00, ran
+a new native simulation from its Models card, played the recording and sought
+to its final frame. Lift succeeded in 46 steps. The recorded policy reported
+checkpoint SHA-256 `39e73671efcc7da10a1ae6db438fcf5e28270d395fde9fdd6a747febe2be9d5b`,
+matching the newly trained candidate rather than its parent. Desktop and mobile
+layouts were inspected; the final camera showed the robot holding the cube.
+[Validation record](validation/trained-policy-ux.json).
+
+Local checks: 26 Python tests, 11 frontend tests, TypeScript checking, the
+production build and the real browser flow. To repeat the browser check against
+a prepared local workbench, set `ROBOGOGOGO_GUI_BASE_URL` and run
+`npm run test:trained-policies` from `studio/`.

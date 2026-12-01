@@ -1,0 +1,64 @@
+{
+  "schema": "robogogogo-trained-policy-ux-validation-v1",
+  "code_revision": "7d2992cbb0dcb1ebb7109526b8949ffdc8e46d8d",
+  "flow": [
+    "Models",
+    "Trained locally",
+    "Lift \u00b7 trained candidate 00",
+    "Run simulation",
+    "Play recording"
+  ],
+  "automatic_candidates": [
+    {
+      "name": "Lift \u00b7 trained candidate 00",
+      "seed": 1,
+      "updates": 100,
+      "ready": true
+    },
+    {
+      "name": "Lift \u00b7 trained candidate 01",
+      "seed": 2,
+      "updates": 100,
+      "ready": true
+    }
+  ],
+  "native_job": {
+    "id": "7813dc7684e145778f09d941e674dee9",
+    "status": "succeeded",
+    "recordings": [
+      {
+        "path": "simulate/run/task-000-seed-510000.zip",
+        "label": "task-000-seed-510000.zip",
+        "steps": 46,
+        "hz": 20,
+        "seed": 510000,
+        "task": "robogogogo.environments.robomimic:RoboGoGoGoRobomimic-v0",
+        "success": true,
+        "instruction": "Complete the native Lift task."
+      }
+    ],
+    "playback_final_frame": "46/46",
+    "checkpoint_proof": {
+      "checkpoint_sha256": "39e73671efcc7da10a1ae6db438fcf5e28270d395fde9fdd6a747febe2be9d5b",
+      "job": "7813dc7684e145778f09d941e674dee9",
+      "camera_neighbor_difference": {
+        "scene": 2.4706034660339355
+      },
+      "browser_evidence_sha256": "03620371c5157e3358084b146cbed5ac5543b940289c3705f48cd21666a64bcf"
+    }
+  },
+  "checks": {
+    "python_tests": 26,
+    "frontend_tests": 11,
+    "typescript": "passed",
+    "production_build": "passed",
+    "real_browser": "passed",
+    "desktop_mobile_no_horizontal_overflow": "passed",
+    "first_font_probe": "Test infrastructure lacked Fontconfig configuration; corrected before the real browser run; no native job was started by that failed probe"
+  },
+  "raw_evidence": {
+    "path": "runs/trained-policy-ux/browser-check.json",
+    "sha256": "03620371c5157e3358084b146cbed5ac5543b940289c3705f48cd21666a64bcf"
+  },
+  "scope": "Local completed RoboAgent candidates and prepared RoboPolicy releases; no cloud discovery, no retraining, saved environment binding preserved"
+}
