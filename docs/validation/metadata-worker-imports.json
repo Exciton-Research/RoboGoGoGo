@@ -1,0 +1,12 @@
+{
+  "before_seconds": 9.781037668930367,
+  "before_numpy_loaded": "True",
+  "returncode": 0,
+  "after_seconds": 3.3876138138584793,
+  "after_numpy_loaded": "False",
+  "schema": "robogogogo-metadata-worker-import-validation-v1",
+  "regression_tests_passed": 66,
+  "public_contract_exports": "EnvironmentSpec, Observation, StepResult and TaskConfig preserve class identity",
+  "native_lerobot_checks_passed": 2,
+  "native_lerobot_runtime": "dedicated dataset environment; inference VLA environment intentionally excludes dataset extras"
+}

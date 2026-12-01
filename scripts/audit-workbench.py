@@ -107,7 +107,17 @@ def main():
             if node["type"] == "rollout":
                 node["parameters"]["steps"] = args.steps
                 node["parameters"]["seeds"] = [0]
-        row = {"status": "running", "steps_requested": args.steps, "started_at": time.time()}
+        case_base = (
+            previous.get("base", args.base)
+            if previous and previous.get("status") == "running"
+            else args.base
+        )
+        row = {
+            "base": case_base,
+            "status": "running",
+            "steps_requested": args.steps,
+            "started_at": time.time(),
+        }
         report["cases"][key] = row
         save()
         try:
@@ -116,9 +126,9 @@ def main():
                 previous.get("job") if previous and previous.get("status") == "running" else None
             )
             job = (
-                request(args.base, "/jobs/" + identity)
+                request(case_base, "/jobs/" + identity)
                 if identity
-                else request(args.base, "/jobs", graph)
+                else request(case_base, "/jobs", graph)
             )
             row["job"] = job["id"]
             save()
@@ -128,18 +138,18 @@ def main():
                 if time.monotonic() > deadline:
                     raise RuntimeError("Native workflow exceeded 40 minutes")
                 time.sleep(5)
-                job = request(args.base, "/jobs/" + job["id"])
+                job = request(case_base, "/jobs/" + job["id"])
             row["job_status"] = job["status"]
             if job["status"] != "succeeded":
                 raise RuntimeError(job.get("error") or job["status"])
-            recordings = request(args.base, "/jobs/" + job["id"] + "/recordings")
+            recordings = request(case_base, "/jobs/" + job["id"] + "/recordings")
             row["recordings"] = recordings
             row["cameras"] = []
             for recording in recordings:
                 query = urllib.parse.urlencode(
                     {"path": recording["path"], "index": recording["steps"]}
                 )
-                packet = request(args.base, "/jobs/" + job["id"] + "/frame?" + query)
+                packet = request(case_base, "/jobs/" + job["id"] + "/frame?" + query)
                 if not packet["available"]:
                     raise RuntimeError("Recorded frame unavailable")
                 images = packet["observation"]["images"]

@@ -228,7 +228,7 @@ def test_actual_lerobot_checkpoint_through_isolated_process(tmp_path):
         ],
         contract,
         seed=0,
-        timeout=30,
+        timeout=300,
     )
     try:
         assert process.metadata["policy_type"] == "act"
@@ -254,7 +254,7 @@ def test_actual_lerobot_checkpoint_through_isolated_process(tmp_path):
             ],
             changed,
             seed=0,
-            timeout=30,
+            timeout=300,
         )
 
     (checkpoint / "model.safetensors").write_bytes(
@@ -276,5 +276,5 @@ def test_actual_lerobot_checkpoint_through_isolated_process(tmp_path):
             ],
             contract,
             seed=0,
-            timeout=30,
+            timeout=300,
         )

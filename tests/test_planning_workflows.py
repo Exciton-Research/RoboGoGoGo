@@ -142,7 +142,7 @@ def test_manual_multiline_plan_preserves_order_and_total_budget(tmp_path):
 
 
 def test_planner_only_job_executes_without_installing_simulators(tmp_path, monkeypatch):
-    import time
+    from test_visual_workflows import wait
 
     from robogogogo.workbench.workflows.jobs import JobManager
 
@@ -172,12 +172,7 @@ def test_planner_only_job_executes_without_installing_simulators(tmp_path, monke
         lambda *args: pytest.fail("Planning must not install a simulator"),
     )
     try:
-        job = manager.submit(graph)
-        for _ in range(100):
-            job = manager.get(job["id"])
-            if job["status"] not in ("queued", "running"):
-                break
-            time.sleep(0.02)
+        job = wait(manager, manager.submit(graph)["id"])
         assert job["status"] == "succeeded", job
         artifact = job["nodes"]["plan"]["artifacts"][0]
         plan = json.loads((manager.root / job["id"] / artifact["path"]).read_text())
