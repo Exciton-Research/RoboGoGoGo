@@ -34,6 +34,30 @@ seeds and do not increase the model's benchmark trial count.
 
 ## Use the local package library
 
+SDK 0.2.0 also supports independent release authoring. In a robopolicy checkout,
+install its optional `packages` extra, then export without installing the
+application or simulator:
+
+```sh
+robopolicy release package --release models/lift --id example/lift-evaluation \
+  --output runs/lift-package --evaluation
+```
+
+This uses the same converter as `robogogogo package from-release`. The default
+workflow is one 400-step demonstration; `--evaluation` preserves the release's
+recorded reset seeds and step cap, including the native environment horizon.
+The workbench accepts at most 32 distinct seeds below 2^32 and 10,000 steps;
+larger protocols fail explicitly. Environment/policy components do not accept
+`--evaluation`. Invalid or unsupported releases leave no partial output package.
+The independent [SDK guide](../packages/robogogogo-sdk/README.md) describes the
+Python API. This adds an authoring path, without changing published model scores.
+
+The [SDK 0.2 integration record](validation/packages-sdk-0.2.json) covers a package
+authored by the built robopolicy wheel without installed training/simulation
+frameworks, ZIP transfer and native replay in another workspace. The replay
+matched the existing 45-step success and 400-step timeout, with changing state
+and camera frames. It reused the verified runtime and cached assets.
+
 Launch the workbench and open **Packages**. Bundled content is registered locally;
 install another package directory or exported ZIP, select an optional settings
 profile and choose **Open package workflow**. Installed environment packages also

@@ -31,6 +31,9 @@ def main(argv=None):
     p.add_argument("--id", required=True)
     p.add_argument("--version", default="0.1.0")
     p.add_argument("--kind", choices=["workflow", "environment", "policy"], default="workflow")
+    p.add_argument(
+        "--evaluation", action="store_true", help="Use the release's recorded seeds and step cap"
+    )
     args = parser.parse_args(argv)
     try:
         if args.operation == "inspect":
@@ -44,6 +47,7 @@ def main(argv=None):
                 identity=args.id,
                 package_version=args.version,
                 kind=args.kind,
+                evaluation=args.evaluation,
             )
         else:
             store = PackageStore(args.workspace)
