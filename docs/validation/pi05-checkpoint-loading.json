@@ -17,5 +17,15 @@
     "Two real Torch/safetensors regression tests passed"
   ],
   "reason": "The previous worker exited while allocating the temporary FP32 CPU model on a memory-constrained host. Constructing directly on CUDA avoids that CPU allocation.",
-  "scope": "Actual full checkpoint loading; native closed-loop rollout is validated separately."
+  "scope": "Actual full checkpoint loading and one native closed-loop LIBERO task; not a benchmark success-rate estimate.",
+  "closed_loop": {
+    "job": "846afa2d22d949eb9f79001d18c2bf53",
+    "backend": "libero",
+    "task": "libero_spatial/0",
+    "seed": 0,
+    "steps": 75,
+    "native_success": true,
+    "errors": 0,
+    "link": "http://localhost:8765/workbench/?job=846afa2d22d949eb9f79001d18c2bf53"
+  }
 }
