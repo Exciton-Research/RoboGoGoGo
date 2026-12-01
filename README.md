@@ -112,8 +112,10 @@ observation/action contract after reset. The original Panda tabletop physics is
 one reusable Gymnasium environment with the same recorder, policies and viewer.
 [Custom environment and headless workflow guide](docs/custom-environments.md).
 
-Workflows export/import as JSON; drafts save in your browser and run history
-persists on disk. **Collect a reusable dataset** also exports through LeRobot.
+Workflows export/import as JSON. The workbench URL tracks the selected task,
+model, node and run; copy it to reopen the same graph in this workspace. Saved
+graph snapshots and run history persist on disk, with browser autosave as a
+local fallback. **Collect a reusable dataset** also exports through LeRobot.
 Motion, zero and random controls are pipeline baselines, not task-solving policies.
 
 Every starter workflow includes a **Goal** node with an example instruction.

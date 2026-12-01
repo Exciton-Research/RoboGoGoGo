@@ -169,6 +169,16 @@ it; review its task and policy settings before clicking Run. Recent runs retain
 the exact graph snapshot used for that execution, node outcomes and artifact
 links. Run history survives application restarts.
 
+The address bar tracks your selection, for example
+`/workbench/?draft=<snapshot-id>&node=model&backend=libero&task=libero_spatial%2F0&robot=Panda&model=smolvla-libero`.
+The `draft` identifies an immutable graph snapshot saved in this workspace;
+readable parameters identify its task, robot, model and selected node. A run
+adds `job=<run-id>` while its graph matches the editor. Editing execution settings
+removes that run binding. Back/Forward, copied links and reload restore the saved
+graph and selection. Opening a link does not start a simulation. The link requires
+access to the same server workspace; use exported JSON or packages to move work
+between servers.
+
 The workflow schema is `robogogogo-workflow-v1`. Each node has `id`, `type`,
 `parameters`, and `position`. Connections specify `source`, `target`,
 `source_port`, and `target_port`. Definitions and examples are served by
@@ -178,6 +188,7 @@ running; `POST /api/workbench/jobs` starts a run.
 Installed packages default to `~/.local/share/robogogogo`. Checkout launches use
 `runs/visual-workbench`. Under that workspace:
 
+- `drafts/<snapshot-id>.json` stores immutable graph snapshots used by workbench links.
 - `jobs/<run-id>/job.json` stores graph and execution state.
 - `jobs/<run-id>/run.log` stores subprocess logs.
 - `jobs/<run-id>/<node-id>/run/` stores portable simulation episodes and summaries.
