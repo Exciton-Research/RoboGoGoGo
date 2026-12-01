@@ -54,14 +54,16 @@ export default function PackagesPage() {
         <p>
           Packages carry environments, policies, reusable pipelines, workflows
           and execution defaults. The local platform checks their files and
-          pinned dependencies before installation. Install dependencies first.
+          pinned dependencies before installation. Dependency bundles carry the
+          complete set and install in one step. For a single-package ZIP,
+          install its dependencies first.
         </p>
       </section>
       <section className={styles.section}>
         <h2>Install a local package</h2>
         <div className={local.form}>
           <label>
-            Package directory or ZIP on this server
+            Package or dependency bundle on this server
             <input
               aria-label="Package path"
               value={path}
@@ -162,6 +164,14 @@ export default function PackagesPage() {
                 >
                   Export portable ZIP
                 </a>
+                {p.dependencies.length > 0 && (
+                  <a
+                    className={styles.secondaryButton}
+                    href={`/api/workbench/packages/${p.sha256}/export?include_dependencies=true`}
+                  >
+                    Export with dependencies
+                  </a>
+                )}
               </div>
             </div>
           </article>

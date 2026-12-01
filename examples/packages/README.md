@@ -23,8 +23,18 @@ only when the workflow runs. The profile requests 50 steps instead of 400.
 Inspect each `entry.json` and `package.json`. Dependency IDs/versions and manifest
 hashes are exact. Editing a component requires resealing it with
 `robogogogo_sdk.builders.seal`, updating dependent pins and choosing a new version
-if the identity was already installed. Exporting just the workflow ZIP does not
-include its three dependencies; transfer and install them in the same order.
+if the identity was already installed. To share the complete composed workflow:
+
+```sh
+./robogogogo package export --id example/pendulum-workflow --version 0.1.0 \
+  --include-dependencies --output runs/pendulum-bundle.zip
+robogogogo package --workspace runs/another-workspace install runs/pendulum-bundle.zip
+```
+
+This one ZIP carries the environment, policy, pipeline and workflow with the
+original manifest hashes. The optional settings profile is separate because this
+workflow does not declare it as a dependency. Without `--include-dependencies`,
+an export still contains only the selected package, so install dependencies first.
 
 See [the format and storage reference](../../docs/data-formats.md) for schemas,
 native data/model formats, server workspace paths and robopolicy release export.

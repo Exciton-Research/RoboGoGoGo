@@ -9,6 +9,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from robogogogo_sdk.archives import export_package
+from robogogogo_sdk.bundles import MAX_BUNDLE_FILES, export_bundle, verify_bundle
 from robogogogo_sdk.packages import read_json, relative_file, sha256, verify_package
 
 
@@ -17,31 +18,59 @@ class PackageStore:
         self.root = Path(workspace).expanduser().resolve() / "packages"
         self.objects = self.root / "objects"
         self.objects.mkdir(parents=True, exist_ok=True)
+        self.bundles = self.root / "bundles"
+        self.bundles.mkdir(exist_ok=True)
         self._pending = {}
+        self._pending_entries = {}
         if include_bundled:
             from .builtins import entries
 
             for folder, _ in entries():
                 path = Path(str(folder))
-                if not (self.objects / sha256(path / "package.json")).is_dir():
+                if not self.path(sha256(path / "package.json")).is_dir():
                     self.install(path)
 
     def path(self, identity):
-        return self._pending.get(identity, self.objects / identity)
+        if identity in self._pending:
+            return self._pending[identity]
+        ordinary = self.objects / identity
+        if ordinary.is_dir():
+            return ordinary
+        # A bundle's package directories become visible together in one rename.
+        if len(identity) == 64 and all(c in "0123456789abcdef" for c in identity):
+            for folder in sorted(self.bundles.iterdir()):
+                candidate = folder / "packages" / identity
+                if not folder.name.startswith(".") and candidate.is_dir():
+                    return candidate
+        return ordinary
 
     def verify(self, path, expected=None):
         return verify_package(path, expected=expected, platform_version=version("robogogogo"))
 
     def list(self):
-        entries = []
-        for folder in sorted(self.objects.iterdir()):
+        entries = {}
+        folders = list(sorted(self.objects.iterdir()))
+        for bundle in sorted(self.bundles.iterdir()):
+            if bundle.name.startswith(".") or not bundle.is_dir():
+                continue
+            if sha256(bundle / "bundle.json") != bundle.name:
+                raise ValueError("Installed bundle manifest changed")
+            metadata = read_json(bundle / "bundle.json")
+            folders.extend(bundle / "packages" / p["sha256"] for p in metadata["packages"])
+        for folder in folders:
             if folder.name.startswith(".") or not folder.is_dir():
                 continue
             manifest = read_json(folder / "package.json")
             if sha256(folder / "package.json") != folder.name:
                 raise ValueError("Installed package manifest changed")
-            entries.append({**manifest, "sha256": folder.name})
-        return entries
+            entries.setdefault(folder.name, {**manifest, "sha256": folder.name})
+        entries.update(self._pending_entries)
+        return list(entries.values())
+
+    def verify_source(self, path):
+        if (Path(path) / "bundle.json").is_file():
+            return verify_bundle(path, platform_version=version("robogogogo"))
+        return self.verify(path)
 
     def get(self, identity, package_version=None):
         choices = [
@@ -119,35 +148,48 @@ class PackageStore:
             raise ValueError("Choose a package budget between 0 and 100 GB")
         budget = int(max_gb * 1_000_000_000)
         if path.is_dir():
-            manifest = self.verify(path)
-            if sum(p["bytes"] for p in manifest["files"].values()) > budget:
+            self.verify_source(path)
+            if sum(p.stat().st_size for p in path.rglob("*") if p.is_file()) > budget:
                 raise ValueError("Package exceeds the size budget")
             yield path
             return
         with tempfile.TemporaryDirectory(prefix=".import-", dir=self.root) as folder:
             folder = Path(folder)
-            with zipfile.ZipFile(path) as archive:
+            try:
+                archive = zipfile.ZipFile(path)
+            except zipfile.BadZipFile as error:
+                raise ValueError("Invalid package or bundle ZIP") from error
+            with archive:
                 names = set()
                 total = 0
+                file_limit = MAX_BUNDLE_FILES if "bundle.json" in archive.namelist() else 4097
                 for item in archive.infolist():
-                    if item.is_dir():
-                        continue
+                    if item.flag_bits & 1:
+                        raise ValueError("Package and bundle ZIP files must not be encrypted")
                     if item.filename in names or item.external_attr >> 16 & 0o170000 == 0o120000:
                         raise ValueError("Package ZIP contains duplicate files or symlinks")
+                    if item.is_dir():
+                        relative_file(folder, item.filename.rstrip("/"))
+                        continue
                     names.add(item.filename)
                     total += item.file_size
-                    if total > budget or len(names) > 4097:
+                    if total > budget or len(names) > file_limit:
                         raise ValueError("Package ZIP exceeds the size/file budget")
                     destination = relative_file(folder, item.filename)
                     destination.parent.mkdir(parents=True, exist_ok=True)
-                    with archive.open(item) as source, destination.open("xb") as output:
-                        shutil.copyfileobj(source, output)
-            self.verify(folder)
+                    try:
+                        with archive.open(item) as source, destination.open("xb") as output:
+                            shutil.copyfileobj(source, output)
+                    except (zipfile.BadZipFile, NotImplementedError) as error:
+                        raise ValueError("Invalid or unsupported package ZIP contents") from error
+            self.verify_source(folder)
             yield folder
 
     def install(self, path, *, max_gb=2):
         with self.source(path, max_gb) as source, (self.root / ".install.lock").open("a") as lease:
             fcntl.flock(lease, fcntl.LOCK_EX)
+            if (source / "bundle.json").is_file():
+                return self._install_bundle(source)
             manifest = self.verify(source)
             identity = sha256(source / "package.json")
             current = [
@@ -186,10 +228,72 @@ class PackageStore:
             self.lock(result)
             return result
 
-    def export(self, identity, output):
+    def _install_bundle(self, source):
+        """Validate a private snapshot, then publish the whole closure atomically."""
+        from .compiler import validate_content
+
+        bundle = self.verify_source(source)
+        bundle_identity = sha256(source / "bundle.json")
+        installed = {(p["id"], p["version"]): p for p in self.list()}
+        for pin in bundle["packages"]:
+            current = installed.get((pin["id"], pin["version"]))
+            if current:
+                if current["sha256"] != pin["sha256"]:
+                    raise ValueError(
+                        "Package versions are immutable; bundle conflicts with an installed package"
+                    )
+                self.lock(current)
+        if all((p["id"], p["version"]) in installed for p in bundle["packages"]):
+            return self.by_hash(bundle["root"]["sha256"])
+        destination = self.bundles / bundle_identity
+        if destination.is_dir():
+            self.verify_source(destination)
+            result = self.by_hash(bundle["root"]["sha256"])
+            self.lock(result)
+            return result
+        with tempfile.TemporaryDirectory(prefix=".install-", dir=self.bundles) as temporary:
+            temporary = Path(temporary)
+            shutil.copy2(source / "bundle.json", temporary / "bundle.json")
+            for pin in bundle["packages"]:
+                prefix = Path("packages") / pin["sha256"]
+                manifest = self.verify(source / prefix, pin["sha256"])
+                for name in ("package.json", *manifest["files"]):
+                    target = temporary / prefix / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(relative_file(source / prefix, name), target)
+            self.verify_source(temporary)
+            if sha256(temporary / "bundle.json") != bundle_identity:
+                raise ValueError("Bundle manifest changed during installation")
+            try:
+                for pin in bundle["packages"]:
+                    identity = pin["sha256"]
+                    folder = temporary / "packages" / identity
+                    self._pending[identity] = folder
+                    self._pending_entries[identity] = {
+                        **self.verify(folder, identity),
+                        "sha256": identity,
+                    }
+                # All dependencies are staged, so graph validation cannot require
+                # an install order or publish a partial dependency on failure.
+                for selected in self._pending_entries.values():
+                    self.lock(selected)
+                    validate_content(self, selected)
+            finally:
+                self._pending.clear()
+                self._pending_entries.clear()
+            temporary.rename(destination)
+        result = self.by_hash(bundle["root"]["sha256"])
+        self.lock(result)
+        return result
+
+    def export(self, identity, output, *, include_dependencies=False):
         manifest = self.by_hash(identity)
-        self.lock(manifest)
+        lock = self.lock(manifest)
         output = Path(output).expanduser().absolute()
         if output.exists() or output.is_symlink() or output.resolve().is_relative_to(self.root):
             raise ValueError("Choose a new export path outside the installed package store")
-        return export_package(self.objects / identity, output)
+        if include_dependencies:
+            return export_bundle(
+                [self.path(p["sha256"]) for p in lock["packages"]], output, root=identity
+            )
+        return export_package(self.path(identity), output)

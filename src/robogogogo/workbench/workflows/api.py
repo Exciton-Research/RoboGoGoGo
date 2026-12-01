@@ -97,19 +97,29 @@ def create_app(*, workspace, checkout=None, static=None):
             raise HTTPException(422, str(error)) from error
 
     @app.get("/api/workbench/packages/{identity}/export")
-    def export_package(identity: str):
+    def export_package(identity: str, include_dependencies: bool = False):
         try:
             store = package_store()
             entry = store.by_hash(identity)
             folder = Path(workspace).resolve().parent / "package-exports"
             folder.mkdir(parents=True, exist_ok=True)
-            output = folder / (identity + ".zip")
+            suffix = "-bundle" if include_dependencies else ""
+            output = folder / (identity + suffix + ".zip")
             if not output.exists():
-                store.export(identity, output)
-            with store.source(output) as checked:
-                store.verify(checked, identity)
+                store.export(identity, output, include_dependencies=include_dependencies)
+            with store.source(output, max_gb=100) as checked:
+                if include_dependencies:
+                    bundle = store.verify_source(checked)
+                    if bundle["root"] != {k: entry[k] for k in ("id", "version", "sha256")}:
+                        raise ValueError("Exported bundle differs from the selected package")
+                    expected = store.lock(entry)["packages"]
+                    if bundle["packages"] != expected:
+                        raise ValueError("Exported bundle differs from the dependency lock")
+                else:
+                    store.verify(checked, identity)
             return FileResponse(
-                output, filename=entry["id"].replace("/", "-") + "-" + entry["version"] + ".zip"
+                output,
+                filename=entry["id"].replace("/", "-") + "-" + entry["version"] + suffix + ".zip",
             )
         except (ValueError, OSError, KeyError, TypeError) as error:
             raise HTTPException(422, str(error)) from error

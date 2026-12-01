@@ -139,7 +139,7 @@ def expand_graph(store, package, graph):
         return selected
 
     for node in list(graph["nodes"]):
-        parameters = node["parameters"]
+        parameters = node.setdefault("parameters", {})
         if node["type"] in {"task", "policy"} and parameters.get("kind") == "package":
             kind = "environment" if node["type"] == "task" else "policy"
             selected = dependency(parameters, kind)

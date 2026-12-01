@@ -36,3 +36,9 @@ cloud providers or launch learned policies. Set `ROBOGOGOGO_GUI_BASE_URL` when
 using a port other than 8765, and `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use an
 existing browser. Otherwise install a local browser with
 `npx playwright install chromium` from `studio`.
+
+For dependency bundles, run `node studio/tests/bundles.browser.mjs` against a
+disposable workbench, setting `ROBOGOGOGO_GUI_BASE_URL` and
+`ROBOGOGOGO_TEST_BUNDLE` to an exported `example/pendulum-workflow` dependency
+bundle. It checks one-step import, unique components, dependency export download,
+the composed graph and preserved package lock without starting physics.

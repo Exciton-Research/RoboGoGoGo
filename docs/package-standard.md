@@ -9,6 +9,12 @@ start with [Data formats and where to put them](data-formats.md). SDK 0.3.0 adds
 entry validation for all five package kinds and independent ZIP export, shared
 with robopolicy; the package-v1 envelope and existing valid entries are preserved.
 
+SDK 0.4.0 adds `robogogogo-package-bundle-v1`: one root plus its exact transitive
+dependency inventories. **Export with dependencies** and CLI
+`export --include-dependencies` create a self-contained ZIP. The ordinary package
+installer verifies every component and graph before publishing the entire set in
+one atomic directory rename. Single-package exports retain their original format.
+
 ## Delivered local milestone: v0.20.0
 
 - Independently buildable `robogogogo-sdk` v0.1.1, with JSON Schema and a verifier
@@ -67,7 +73,8 @@ Launch the workbench and open **Packages**. Bundled content is registered locall
 install another package directory or exported ZIP, select an optional settings
 profile and choose **Open package workflow**. Installed environment packages also
 appear in the environment library. **Export portable ZIP** shares only the verified
-inventory. Install exact dependencies before importing a dependent package.
+inventory. Single-package imports require exact dependencies first; a bundle
+installs the complete set together.
 
 From a checkout, `./robogogogo package` uses the same workspace as the source
 launcher. In an installed environment, use `robogogogo package --workspace <path>`.

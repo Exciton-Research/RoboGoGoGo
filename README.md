@@ -39,6 +39,11 @@ The same reference is available in **Help → Data formats and storage** and thr
 `./robogogogo package formats`. [Runnable format examples](examples/packages/README.md)
 cover all five package kinds.
 
+**Share a complete experiment:** Packages → **Export with dependencies** creates
+one verified ZIP containing a workflow and its exact environment/policy/pipeline
+dependencies. Another workspace installs the complete bundle in one step; failed
+validation leaves its library unchanged. CLI: `package export --include-dependencies`.
+
 For installation problems, open **Settings → Installation and runtime checks** or
 run `robogogogo doctor --self-test`. The report separates core installation health,
 optional runtime readiness and fresh simulation. [Support boundaries and repair](docs/support-policy.md).

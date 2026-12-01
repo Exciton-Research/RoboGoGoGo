@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from robogogogo_sdk.bundles import verify_bundle
 from robogogogo_sdk.packages import data_formats, verify_package
 
 from .compiler import compile_workflow
@@ -26,6 +27,12 @@ def main(argv=None):
         p.add_argument("--id", required=True)
         p.add_argument("--version", required=True)
         p.add_argument("--output", required=True, type=Path)
+        if action == "export":
+            p.add_argument(
+                "--include-dependencies",
+                action="store_true",
+                help="Export a self-contained dependency bundle",
+            )
     p = sub.add_parser("from-release")
     p.add_argument("--release", required=True, type=Path)
     p.add_argument("--output", required=True, type=Path)
@@ -40,7 +47,11 @@ def main(argv=None):
         if args.operation == "formats":
             result = data_formats()
         elif args.operation == "inspect":
-            result = verify_package(args.path)
+            result = (
+                verify_bundle(args.path)
+                if (args.path / "bundle.json").is_file()
+                else verify_package(args.path)
+            )
         elif args.operation == "from-release":
             from .builders import from_release
 
@@ -61,7 +72,15 @@ def main(argv=None):
             else:
                 package = store.get(args.id, args.version)
                 if args.operation == "export":
-                    result = {"output": str(store.export(package["sha256"], args.output))}
+                    result = {
+                        "output": str(
+                            store.export(
+                                package["sha256"],
+                                args.output,
+                                include_dependencies=args.include_dependencies,
+                            )
+                        )
+                    }
                 else:
                     result = compile_workflow(store, package)
                     with args.output.open("x") as output:

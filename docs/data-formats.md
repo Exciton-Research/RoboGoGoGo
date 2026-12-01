@@ -31,11 +31,12 @@ or hand-edit job records to register them.
 
 | Part | Format / defining files | Where to store it | Load into robogogogo |
 |---|---|---|---|
-| Robot, task, scene, cameras and controller configuration | Environment package: `entry.json` with `presets[].config` (`TaskConfig`) | Author under `packages/<name>/`; installation copies into `W/packages/objects/<manifest-sha>/` | **Packages → Install**; presets then appear in **Robots & assets** |
+| Robot, task, scene, cameras and controller configuration | Environment package: `entry.json` with `presets[].config` (`TaskConfig`) | Author under `packages/<name>/`; managed copies under `W/packages/objects/` or `W/packages/bundles/` | **Packages → Install**; presets then appear in **Robots & assets** |
 | Model or policy component | Policy package: `entry.json` with `policy` descriptor or curated `recipe` metadata | Same package authoring/store locations; explicitly inventory weights/assets if included | Install package, then reference its exact dependency from a workflow; recipe metadata uses its declared adapter |
 | Reusable graph component | Pipeline package: `entry.json` with `graph`, `inputs`, `outputs` | Same package locations; install dependencies first | Compose a `pipeline` node in a workflow package |
 | Complete experiment | Workflow package: `robogogogo-workflow-v1` entry | Same package locations | **Packages → Open package workflow** |
 | Execution defaults | Settings package: `steps`, `seeds`, `camera_size`, `device` | Same package locations | Select the profile in Packages before opening the workflow |
+| Complete dependency set | Bundle ZIP: `bundle.json` and `packages/<manifest-sha>/` inventories | Managed snapshot at `W/packages/bundles/<bundle-sha>/` | **Packages → Verify and install package** installs the root and all dependencies together |
 | Inference weights and their evidence | `robopolicy-model-release-v1`: `release.json`, `workbench.json`, native weights/processors, provenance and `results/evaluation.json` | Suggested `runs/releases/<model>/<version>/`; managed copies under `W/models/releases/<cache-key>/` | **Models → Hugging Face model releases → Inspect release**, using a local directory or Hub ID; or convert to a package |
 | Editable local graph | JSON with `schema: robogogogo-workflow-v1`, `name`, `nodes`, `edges` | Any file you choose; editor drafts also live in browser storage | **Workbench → Import workflow JSON**; process paths may need regeneration after moving |
 | Recorded simulation episode | ZIP with `episode.json`, `trajectory.npz`, optional `diagnostics.json`, `rgb/<camera-index>/<frame>.png` | Created under `W/jobs/<job-id>/<rollout-node>/run/` | **Runs → replay/inspect**, **Datasets → select episodes**; this ZIP is not a package ZIP |
@@ -87,7 +88,61 @@ Host paths are resolved only when compiling an installed graph. The resulting
 `robogogogo-package-lock-v1` pins every transitive package; a selected settings
 profile has its own lock. Share the source package/ZIP rather than the graph with
 resolved host paths. Dependency packages are separate artifacts and must be
-installed first; an exported root ZIP does not embed its dependencies.
+installed first for a single-package ZIP. Choose **Export with dependencies** or
+CLI `export --include-dependencies` for a self-contained bundle instead.
+
+## Share a complete workflow in one file
+
+After installing the source workflow and its components, export the exact set:
+
+```sh
+./robogogogo package export --id example/pendulum-workflow --version 0.1.0 \
+  --include-dependencies --output runs/pendulum-bundle.zip
+```
+
+Another workspace needs only that one file:
+
+```sh
+robogogogo package --workspace runs/another-workspace install runs/pendulum-bundle.zip
+```
+
+The Packages page provides the same **Export with dependencies** action. Import
+uses its ordinary package path and size-budget controls. The complete bundle is
+verified and staged before it becomes visible. A conflicting installed version,
+changed file or invalid graph rejects the installation without publishing any
+new components. Reimporting identical content does not duplicate library entries.
+Existing single-package ZIPs continue to work and keep their original inventory.
+
+```text
+experiment-bundle.zip
+  bundle.json
+  packages/<root-manifest-sha>/package.json
+  packages/<root-manifest-sha>/entry.json
+  packages/<dependency-manifest-sha>/package.json
+  packages/<dependency-manifest-sha>/entry.json
+  ... exact declared assets, licenses and inference weights ...
+```
+
+`bundle.json` uses `schema: robogogogo-package-bundle-v1`, `root` and `packages`.
+The root and every package reference contain `id`, `version`, `sha256`. It includes
+exactly the transitive closure: no missing, conflicting or unrelated packages.
+Original manifests and their file hashes remain unchanged. The SDK ships
+`bundle-v1.json`, `bundle_schema()`, `verify_bundle(directory)` and
+`robogogogo_sdk.bundles.export_bundle(...)`, without simulator/application imports.
+Limits are 256 distinct package IDs, 65,537 total files, and the application's
+selected aggregate import byte budget (2 GB by default, at most 100 GB).
+
+A selected opening/settings profile is included only if it is a declared package
+dependency; otherwise transfer it separately. Runtime adapters, installed Python
+environments, credentials and workspace caches are not bundled. A bundle is a
+transport envelope for existing package kinds, not another executable adapter.
+
+[Recorded integration](validation/bundles-0.4.json) transferred the four-component
+example into another workspace with its exact lock, then executed 50 native
+Pendulum steps with changing state. Browser checks also covered one-step import,
+unique library entries, dependency ZIP download and the opened workflow's saved
+lock. This validates transport/execution interfaces; zero-action Pendulum is not
+evidence of learned control or task success.
 
 The default simulation horizon is 400 steps. Profiles and evaluation exports are
 limited to 1–32 distinct seeds below 2^32 and 1–10,000 steps. A settings override

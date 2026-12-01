@@ -1,0 +1,21 @@
+{
+  "schema": "robogogogo-bundle-validation-v1",
+  "sdk": "0.4.0",
+  "scope": "Package transfer and 50-step zero-action native Pendulum interface check; not learned-policy or task-success evidence",
+  "bundle_sha256": "94e43972a42b80642b4b230267c83b57ce2a2eacce9de4545d929856fea234fb",
+  "root": {
+    "id": "example/pendulum-workflow",
+    "version": "0.1.0",
+    "sha256": "f7619deeffc41d5380947f3a24295ec0cc23c56ca7204c55182cbe3174fdfe54"
+  },
+  "package_count": 4,
+  "exact_lock_preserved": true,
+  "compiled_nodes": 4,
+  "native_steps": 50,
+  "native_state_changed": true,
+  "native_success": null,
+  "date_utc": "2026-12-01",
+  "backend_tests_passed": 46,
+  "frontend_unit_tests_passed": 11,
+  "robopolicy_compatibility_tests_passed": 19
+}
