@@ -89,7 +89,8 @@ class JobManager:
                 job = json.loads(path.read_text())
                 if job["id"] != path.parent.name or uuid.UUID(job["id"]).hex != job["id"]:
                     continue
-                if job["status"] in ACTIVE:
+                interrupted = job["status"] in ACTIVE
+                if interrupted:
                     job["status"], job["error"] = (
                         "interrupted",
                         "The workbench stopped before this run finished. Run the workflow again.",
@@ -98,7 +99,8 @@ class JobManager:
                         if node["status"] in ACTIVE:
                             node["status"] = "interrupted"
                 self.jobs[job["id"]] = job
-                self._save(job)
+                if interrupted:
+                    self._save(job)
             except (ValueError, KeyError, OSError):
                 continue
 

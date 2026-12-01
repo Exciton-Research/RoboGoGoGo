@@ -66,3 +66,8 @@ Local checks: 26 Python tests, 11 frontend tests, TypeScript checking, the
 production build and the real browser flow. To repeat the browser check against
 a prepared local workbench, set `ROBOGOGOGO_GUI_BASE_URL` and run
 `npm run test:trained-policies` from `studio/`.
+
+Opening a workspace preserves completed job metadata rather than rewriting every
+record. Interrupted active jobs still receive their recovery status. The normal
+workspace was reopened with 104 existing run records and both trained candidates
+available; 46 job-engine, recovery and headless-workflow regression checks passed.

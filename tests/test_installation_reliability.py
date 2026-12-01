@@ -334,3 +334,38 @@ def test_metadata_timeout_does_not_reinstall_an_existing_runtime(tmp_path, monke
         assert not (python.parent.parent / RECEIPT).exists()
     finally:
         manager.close()
+
+
+def test_startup_preserves_finished_history_and_only_persists_interrupted_runs(tmp_path):
+    import os
+
+    root = tmp_path / "jobs"
+    done = "a" * 32
+    pending = "b" * 32
+    for identity, status in ((done, "succeeded"), (pending, "running")):
+        folder = root / identity
+        folder.mkdir(parents=True)
+        (folder / "job.json").write_text(
+            json.dumps(
+                {
+                    "id": identity,
+                    "status": status,
+                    "created_at": 1,
+                    "nodes": {"task": {"status": status}},
+                    "name": "Preserved user run",
+                }
+            )
+        )
+    completed = root / done / "job.json"
+    original = completed.read_bytes()
+    os.utime(completed, ns=(1, 1))
+    manager = JobManager(root)
+    try:
+        assert manager.get(done)["status"] == "succeeded"
+        assert completed.read_bytes() == original
+        assert completed.stat().st_mtime_ns == 1
+        interrupted = json.loads((root / pending / "job.json").read_text())
+        assert interrupted["status"] == interrupted["nodes"]["task"]["status"] == "interrupted"
+        assert interrupted["name"] == "Preserved user run"
+    finally:
+        manager.close()
