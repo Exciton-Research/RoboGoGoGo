@@ -44,7 +44,12 @@ def test_installer_uses_workspace_caches_despite_inherited_temporary_cache(
             )
         ),
     )
-    monkeypatch.setattr(environment, "probe_imports", lambda *a, **kw: {"ok": True, "checked": []})
+    probes = []
+    monkeypatch.setattr(
+        environment,
+        "probe_imports",
+        lambda *a, **kw: probes.append(kw) or {"ok": True, "checked": []},
+    )
     monkeypatch.setattr(environment, "package_requirement", lambda backend: "robogogogo[libero]")
     environment.install("libero", directory)
     assert environment.os.environ["UV_CACHE_DIR"] == str(root / "uv-cache")
@@ -54,6 +59,7 @@ def test_installer_uses_workspace_caches_despite_inherited_temporary_cache(
         assert any("--overrides" in command for command in calls)
         assert sdk.as_uri() in (root / "local-sdk-override.txt").read_text()
     assert any(command[1:3] == ["pip", "check"] for command in calls)
+    assert probes == [{"timeout": 300, "details": True}]
 
 
 def test_child_caches_are_private_and_storage_errors_are_actionable(tmp_path, monkeypatch):

@@ -27,6 +27,10 @@ EXTRAS = {
     "robocasa": "robocasa",
 }
 
+# First imports can load large CUDA libraries from a cold filesystem cache.
+# Keep ordinary health probes short; setup is already a long-running worker job.
+SETUP_IMPORT_TIMEOUT = 300
+
 
 def package_requirement(backend):
     distribution = metadata.distribution("robogogogo")
@@ -222,8 +226,13 @@ def _install(backend, directory):
         _install_diffusion_namespace(uv, python, cache)
     print("[setup] Checking installed dependency compatibility", flush=True)
     subprocess.run([uv, "pip", "check", "--python", python], check=True)
-    print("[setup] Checking runtime imports before marking setup ready", flush=True)
-    imports = probe_imports(python, PROBE_MODULES[backend], details=True)
+    print(
+        f"[setup] Checking runtime imports before marking setup ready (up to {SETUP_IMPORT_TIMEOUT}s)",
+        flush=True,
+    )
+    imports = probe_imports(
+        python, PROBE_MODULES[backend], timeout=SETUP_IMPORT_TIMEOUT, details=True
+    )
     if not imports["ok"]:
         if imports.get("error_detail"):
             print(f"[setup] {imports['error_detail']}", file=sys.stderr, flush=True)

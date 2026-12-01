@@ -45,6 +45,9 @@ The workbench prepares isolated simulator and model environments when a workflow
 needs them. First setup and model downloads can take time; the run panel shows
 logs and progress. Model preparation shows checkpoint bytes on disk with an
 approximate checkpoint size; runtime and backbone downloads can be additional.
+After installation, setup allows up to five minutes to verify critical imports;
+CUDA and Transformers libraries can take longer than 30 seconds on a cold start.
+If that check times out, the run log identifies the import being checked.
 Managed setup keeps its package and Python caches in the workspace, including
 when the launching shell has different uv cache settings. Storage quota failures
 show an explicit error with the option to choose another `--workspace`.

@@ -154,6 +154,27 @@ def test_import_probe_distinguishes_abi_failures_and_ignores_dependency_stdout(m
     assert runtime_status.probe_imports(sys.executable, ["torch"])["error_type"] == "Timeout"
 
 
+def test_import_timeout_preserves_completed_and_stalled_modules(monkeypatch):
+    import robogogogo.workbench.runtime_status as runtime_status
+
+    def timeout(*args, **kwargs):
+        raise subprocess.TimeoutExpired(
+            "probe",
+            kwargs["timeout"],
+            output=b'dependency banner\n{"checked":["torch"],"module":"torchvision"}\n',
+        )
+
+    monkeypatch.setattr(runtime_status.subprocess, "run", timeout)
+    result = runtime_status.probe_imports(
+        sys.executable, ["torch", "torchvision"], timeout=300, details=True
+    )
+    assert result["checked"] == ["torch"]
+    assert result["module"] == "torchvision"
+    assert result["error_type"] == "Timeout"
+    assert "300 seconds" in result["error_detail"]
+    assert "error_detail" not in runtime_status.probe_imports(sys.executable, ["torch"])
+
+
 def test_failed_dependency_check_stays_unready_and_cached_retry_repairs_it(tmp_path, monkeypatch):
     from robogogogo.workbench.workflows import environment
 

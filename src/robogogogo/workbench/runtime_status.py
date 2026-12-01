@@ -110,6 +110,7 @@ def probe_imports(python, modules, *, timeout=30, details=False):
     code = """import importlib,json
 result={'ok':True,'checked':[]}
 for name in MODULES:
+ print(json.dumps({'checked':result['checked'],'module':name}),flush=True)
  try:
   importlib.import_module(name)
   result['checked'].append(name)
@@ -132,8 +133,37 @@ print(json.dumps(result))
         if not details:
             value.pop("error_detail", None)
         return value
-    except subprocess.TimeoutExpired:
-        return dict(ok=False, checked=[], error_type="Timeout", module=None)
+    except subprocess.TimeoutExpired as error:
+        # Keep the last announced import, even if it never returned. TimeoutExpired
+        # may carry bytes despite text=True. Dependency banners are not probe events.
+        output = error.stdout or ""
+        if isinstance(output, bytes):
+            output = output.decode(errors="replace")
+        progress = {}
+        for line in output.splitlines():
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            if (
+                isinstance(event, dict)
+                and isinstance(event.get("checked"), list)
+                and all(isinstance(name, str) for name in event["checked"])
+                and isinstance(event.get("module"), str)
+            ):
+                progress = event
+        value = dict(
+            ok=False,
+            checked=progress.get("checked", []),
+            error_type="Timeout",
+            module=progress.get("module"),
+        )
+        if details:
+            value["error_detail"] = (
+                f"Import check exceeded {timeout} seconds while importing "
+                f"{value['module'] or 'runtime dependencies'}."
+            )
+        return value
     except (OSError, ValueError, IndexError):
         return dict(ok=False, checked=[], error_type="ProbeFailed", module=None)
 
