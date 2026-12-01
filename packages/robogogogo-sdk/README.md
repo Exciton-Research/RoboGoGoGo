@@ -79,3 +79,22 @@ including manifests. Application import adds an aggregate byte budget, native
 graph checks and atomic publication of the complete set. `export_package` retains
 its original single-package behavior. Runtime adapters and Python environments
 are installed separately by the consuming application.
+
+Version 0.5 exposes `BlobReference`, `PackageReference` and
+`reference_schema("blob" | "package")`. Their schemas derive from the existing
+package-v1 inventory and dependency fields; no new wire shape or storage provider
+is introduced. Bundles and local locks use the same package identity models.
+
+```python
+from robogogogo_sdk import BlobReference, PackageReference
+
+package = PackageReference.from_directory("packages/lift")
+manifest = BlobReference.from_file("packages/lift/package.json")
+assert package.sha256 == manifest.sha256
+manifest.verify_file("downloaded/package.json")
+```
+
+Persistence adapters can store these references in private DB records and resolve
+them through their chosen storage layer. Keep ownership IDs, locations, access
+URLs, cache state and dispatch/lease data outside the shared reference. Preserve
+the original manifest bytes; JSON reserialization is not identity-preserving.

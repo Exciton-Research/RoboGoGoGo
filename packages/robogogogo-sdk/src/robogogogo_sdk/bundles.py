@@ -9,6 +9,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from .packages import read_json, relative_file, sha256, verify_package
+from .references import PackageReference
 
 SCHEMA = "robogogogo-package-bundle-v1"
 MAX_BUNDLE_FILES = 65_537
@@ -19,7 +20,7 @@ def bundle_schema():
 
 
 def reference(manifest, identity):
-    return {"id": manifest["id"], "version": manifest["version"], "sha256": identity}
+    return PackageReference(manifest["id"], manifest["version"], identity).to_dict()
 
 
 def validate_bundle(bundle, manifests):
