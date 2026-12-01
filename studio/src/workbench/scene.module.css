@@ -252,6 +252,19 @@
   width: 60px;
   accent-color: var(--text-secondary);
 }
+.replayPosition {
+  display: grid;
+  min-width: 7em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.replayPosition small {
+  min-height: 1.4em;
+  font-size: 9px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
 .replay select {
   font-size: 10px !important;
   padding: 6px !important;

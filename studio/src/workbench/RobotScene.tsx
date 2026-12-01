@@ -125,10 +125,20 @@ export default function RobotScene({
   const pendingSeek = useRef<{ epoch: number; index: number } | null>(null);
   const selectionEpoch = useRef({ key: "", epoch: 0 });
   const [seeking, setSeeking] = useState(false);
+  const [slowSeek, setSlowSeek] = useState(false);
   const [imageUnavailable, setImageUnavailable] = useState(false);
   const source = job;
   const recordings =
     recordingData?.sourceId === source?.id ? (recordingData?.items ?? []) : [];
+
+  useEffect(() => {
+    if (!seeking) {
+      setSlowSeek(false);
+      return;
+    }
+    const timer = setTimeout(() => setSlowSeek(true), 350);
+    return () => clearTimeout(timer);
+  }, [seeking]);
 
   useEffect(() => {
     setFrame(null);
@@ -542,10 +552,13 @@ export default function RobotScene({
                 void seek(Number(e.target.value));
               }}
             />
-            <span>
-              {seeking
-                ? "Loading frame…"
-                : `${displayedIndex}/${selectedRecording.steps}`}
+            <span className={styles.replayPosition} aria-busy={seeking}>
+              <span data-testid="recording-frame-position" aria-live="off">
+                {displayedIndex}/{selectedRecording.steps}
+              </span>
+              <small role="status">
+                {slowSeek ? (playing ? "Buffering…" : "Loading frame…") : ""}
+              </small>
             </span>
             {recordings.length > 1 && (
               <select

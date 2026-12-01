@@ -289,7 +289,9 @@ try {
         ]
       : [{ path: "b0.zip", seed: 3 }];
   let late = gate(),
-    requested = gate();
+    requested = gate(),
+    playingFrame = gate(),
+    playingRequested = gate();
   await p.route("**/api/workbench/jobs", (route) =>
     route.fulfill({ json: [a, b] }),
   );
@@ -321,6 +323,10 @@ try {
     if (path === "a0.zip" && index === 7) {
       requested.release();
       await late.promise;
+    }
+    if (path === "a0.zip" && index === 1) {
+      playingRequested.release();
+      await playingFrame.promise;
     }
     await route.fulfill({
       json: packet(path === "a1.zip" ? 1 : path === "a0.zip" ? 0 : 3, index),
@@ -359,6 +365,24 @@ try {
     async () => (await camera.getAttribute("data-step")) === "0",
   );
   checks.push("recording_seed_and_slider_match_visible_frame");
+  await p.getByRole("button", { name: "Play recording", exact: true }).click();
+  await playingRequested.promise;
+  assert.equal(
+    await p.getByTestId("recording-frame-position").innerText(),
+    "0/20",
+  );
+  assert.equal(await p.getByText("Loading frame…", { exact: true }).count(), 0);
+  await p.getByText("Buffering…", { exact: true }).waitFor();
+  assert.equal(
+    await p.getByTestId("recording-frame-position").innerText(),
+    "0/20",
+  );
+  await p.getByRole("button", { name: "Pause recording", exact: true }).click();
+  playingFrame.release();
+  await expectEventually(
+    async () => (await camera.getAttribute("data-step")) === "1",
+  );
+  checks.push("playback_buffers_without_replacing_the_frame_counter");
   await p
     .locator("summary")
     .filter({ hasText: "Run evidence and diagnostics" })
@@ -372,6 +396,16 @@ try {
   checks.push("diagnostic_evidence_jumps_to_the_exact_recorded_frame");
   await range.fill("7");
   await requested.promise;
+  assert.equal(
+    await p.getByTestId("recording-frame-position").innerText(),
+    "2/20",
+  );
+  await p.getByText("Loading frame…", { exact: true }).waitFor();
+  assert.equal(
+    await p.getByTestId("recording-frame-position").innerText(),
+    "2/20",
+  );
+  checks.push("slow_seek_preserves_visible_frame_counter");
   await p.getByRole("tab", { name: "Runs", exact: true }).click();
   await p.getByRole("button", { name: /AUDIT recording B/ }).click();
   await expectEventually(

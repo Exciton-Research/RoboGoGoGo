@@ -44,3 +44,11 @@ only environment/device settings change, active short-check progress with
 duplicate-submission prevention, and automatic review of imported retest drafts.
 It also exercises the real trained SmolVLA checkpoint through local import,
 simulation, two-camera dataset export and fresh comparison.
+
+The December 2026 playback regression keeps the displayed frame count and slider
+stable while the next frame loads. Loading/buffering feedback appears separately
+after 350 ms, so ordinary playback requests do not flash text in place of the
+counter. Browser fixtures hold both playback and manual seek responses, then
+switch recordings to verify that late frames cannot replace the selected run.
+All 25 current browser scenarios passed with no page errors; frontend unit tests,
+TypeScript checks and the bundled static build also passed.
