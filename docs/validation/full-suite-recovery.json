@@ -1,0 +1,27 @@
+{
+  "nodes": [
+    "tests/test_goal_nodes.py::test_goal_node_routes_through_native_workflow_to_recording[Keep the pendulum upright.]",
+    "tests/test_goal_nodes.py::test_goal_node_routes_through_native_workflow_to_recording[--help]",
+    "tests/test_installation_reliability.py::test_doctor_can_run_while_workspace_is_leased_and_excludes_credentials",
+    "tests/test_installation_reliability.py::test_system_check_and_self_test_api_are_usable_during_normal_jobs",
+    "tests/test_mobile_planning.py::test_real_blocked_edge_gets_certified_detour",
+    "tests/test_planning_workflows.py::test_planner_only_job_executes_without_installing_simulators",
+    "tests/test_shoulder_wiring.py::test_export_does_not_depend_on_simulation_precision"
+  ],
+  "exit_code": 0,
+  "seconds": 102.42619752883911,
+  "schema": "robogogogo-full-suite-recovery-v1",
+  "full_suite": {
+    "passed": 662,
+    "failed_before_corrections": 7,
+    "skipped": 16,
+    "subtests_passed": 4,
+    "seconds": 4514.38
+  },
+  "recheck_passed": 7,
+  "scope": "All seven failures from the complete local suite passed together after corrections; unaffected tests were not repeated.",
+  "notes": [
+    "The precision-export test now supports older JAX experimental.enable_x64; no production exporter change was needed.",
+    "Native subprocess waits and collision-certificate test budgets account for the loaded host. Production collision planner deadlines still fail closed."
+  ]
+}

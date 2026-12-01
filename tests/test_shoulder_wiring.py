@@ -117,7 +117,10 @@ def test_cover_shell_inertias_are_positive_and_added_to_model(model):
 
 
 def test_export_does_not_depend_on_simulation_precision():
-    from jax import enable_x64
+    try:
+        from jax import enable_x64
+    except ImportError:
+        from jax.experimental import enable_x64
 
     with enable_x64(False):
         single = mobile_dual_arm_urdf()
