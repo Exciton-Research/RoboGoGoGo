@@ -48,6 +48,10 @@ For installation problems, open **Settings → Installation and runtime checks**
 run `robogogogo doctor --self-test`. The report separates core installation health,
 optional runtime readiness and fresh simulation. [Support boundaries and repair](docs/support-policy.md).
 
+Policies from completed local RoboAgent runs are available in **Models → Trained
+locally**. Click **Run simulation** to use the trained weights with their saved
+robot and environment. [Local trained-policy guide](docs/trained-policies.md).
+
 ## Install and open the workbench
 
 Use Python **3.12 or 3.13** on Linux or macOS (WSL2 on Windows).

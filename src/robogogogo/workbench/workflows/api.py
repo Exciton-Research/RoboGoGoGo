@@ -3,6 +3,7 @@
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
+from subprocess import TimeoutExpired
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
@@ -324,6 +325,29 @@ def create_app(*, workspace, checkout=None, static=None):
         from .policy_imports import PolicyImports
 
         return PolicyImports(Path(workspace).resolve().parent)
+
+    def trained_policies(request):
+        from .trained_policies import TrainedPolicies
+
+        return TrainedPolicies(Path(workspace).resolve().parent, checkout=manager(request).checkout)
+
+    @app.get("/api/workbench/trained-policies")
+    def local_trained_policies(request: Request):
+        return trained_policies(request).list()
+
+    @app.post("/api/workbench/trained-policies/{identity}/open")
+    def open_trained_policy(identity: str, request: Request):
+        try:
+            result = trained_policies(request).workflow(identity)
+            return policy_imports().save(result, {})
+        except KeyError as error:
+            raise HTTPException(404, str(error)) from error
+        except TimeoutExpired as error:
+            raise HTTPException(
+                422, "Opening the trained policy timed out. Retry when the machine is less busy."
+            ) from error
+        except (ValueError, OSError, TypeError) as error:
+            raise HTTPException(422, str(error)) from error
 
     @app.post("/api/workbench/policies/inspect")
     def inspect_policy(value: dict):

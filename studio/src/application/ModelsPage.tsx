@@ -1,6 +1,7 @@
 "use client";
 
 import ImportPolicyPanel from "./ImportPolicyPanel";
+import TrainedPoliciesPanel from "./TrainedPoliciesPanel";
 import ModelReleasesPanel from "./ModelReleasesPanel";
 import type { Catalog } from "../workbench/types";
 import { useResource } from "./useResource";
@@ -18,30 +19,23 @@ export default function ModelsPage() {
     <main className={styles.page}>
       <section className={styles.intro}>
         <span className={styles.eyebrow}>MODEL LIBRARY</span>
-        <h1>Run a supported policy and environment pair.</h1>
+        <h1>Run your trained policies.</h1>
         <p>
-          Model recipes declare their robot, cameras, state representation and
-          native actions. Each checkpoint runs in its own compatible local
-          runtime.
-        </p>
-        <p>
-          The simulation library covers more robots and scenes than the trained
-          policy library. Motion and random controls are movement/recording
-          checks. Choose a recipe below for its declared task, or connect your
-          own policy for another environment.
+          Choose a saved policy and run it with its matching robot and
+          environment. You can also use a published model recipe or import
+          another checkpoint.
         </p>
         <div className={styles.actions}>
-          <a className={styles.primary} href="#import-policy">
-            Import your checkpoint
+          <a className={styles.primary} href="#trained-locally">
+            Your trained policies
           </a>
-          <a
-            className={styles.secondaryButton}
-            href="/workbench/?template=ufactory-ddpg-reach"
-          >
-            Try the xArm6 CPU workflow
+          <a className={styles.secondaryButton} href="#import-policy">
+            Import another checkpoint
           </a>
         </div>
       </section>
+      <TrainedPoliciesPanel />
+      <h2>Published model recipes</h2>
       {error && (
         <div role="alert">
           <p>{error}</p>

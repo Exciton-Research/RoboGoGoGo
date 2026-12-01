@@ -4,6 +4,11 @@ robogogogo separates the environment, learned policy, instruction planner and
 experiment outputs. Use **Models** to start from a declared model/environment
 pairing. All learned-policy recipes run in isolated local Python environments.
 
+For policies you trained locally, start with **Models → Trained locally → Run
+simulation**. The app discovers completed RoboAgent candidates and prepared
+RoboPolicy models and uses their saved environment automatically.
+[Discovery and storage details](trained-policies.md).
+
 ## Model recipes
 
 | Family | Checkpoint | Adapter |
