@@ -11,6 +11,7 @@ from pathlib import Path
 from robogogogo_sdk.archives import export_package
 from robogogogo_sdk.bundles import MAX_BUNDLE_FILES, export_bundle, verify_bundle
 from robogogogo_sdk.packages import read_json, relative_file, sha256, verify_package
+from robogogogo_sdk.references import PackageReference
 
 
 class PackageStore:
@@ -117,7 +118,7 @@ class PackageStore:
         return {
             "schema": "robogogogo-package-lock-v1",
             "packages": [
-                {"id": key, "version": value[0], "sha256": value[1]}
+                PackageReference(key, value[0], value[1]).to_dict()
                 for key, value in sorted(resolved.items())
             ],
         }

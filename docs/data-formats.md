@@ -12,6 +12,14 @@ these same contracts when exporting. The application additionally checks install
 dependencies, graph connections, native adapters and observation/action semantics.
 Schema validation describes structure; it does not establish model capability.
 
+Storage adapters preserve these contracts. SDK `PackageReference` uses the
+existing `{id, version, sha256}` dependency identity; `BlobReference` uses the
+existing `{sha256, bytes}` file-inventory identity. A filesystem path, database
+row ID, bucket/key, signed URL or queue message is a location/operational envelope,
+not a different package or robot data format. Such fields remain outside portable
+references. Preserve raw manifest bytes when storing them elsewhere: normalizing
+JSON for database indexing does not preserve its original SHA256.
+
 ## Storage and discovery
 
 **W** below means the workspace on the machine running the Python server:
