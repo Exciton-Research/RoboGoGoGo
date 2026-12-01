@@ -1,0 +1,19 @@
+{
+  "schema": "robogogogo-workbench-location-validation-v1",
+  "status": "passed",
+  "checks": [
+    "Model and node selection update readable URL parameters",
+    "Back and Forward restore model selection and inspector",
+    "Copied link works in a fresh browser context and after reload",
+    "Run link restores the saved run graph after reload"
+  ],
+  "python_draft_api_tests": 3,
+  "frontend_unit_tests": 15,
+  "typescript": "passed",
+  "production_build": "passed",
+  "browser_evidence": "runs/platform-audit/location-browser.json",
+  "browser_evidence_sha256": "ba496c764f79bdabd8e35c701fded9012a2a659551efd84bb1702f513e9e8382",
+  "scope": "Real built UI and local API; model/node selection, Back/Forward, fresh browser, reload, saved run graph; no new training or inference in browser checks.",
+  "existing_gui_regression_checks": 25,
+  "existing_gui_page_errors": []
+}

@@ -24,7 +24,8 @@
     "test:gui": "node tests/gui.browser.mjs",
     "test:releases": "node tests/releases.browser.mjs",
     "test:packages": "node tests/packages.browser.mjs",
-    "test:trained-policies": "node tests/trained-policies.browser.mjs"
+    "test:trained-policies": "node tests/trained-policies.browser.mjs",
+    "test:location": "node tests/location.browser.mjs"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.0",

@@ -70,6 +70,24 @@ def create_app(*, workspace, checkout=None, static=None):
 
         return PackageStore(Path(workspace).resolve().parent, include_bundled=True)
 
+    @app.post("/api/workbench/drafts")
+    def save_workflow_draft(value: dict):
+        from .drafts import save_draft
+
+        try:
+            return save_draft(Path(workspace).resolve().parent, value)
+        except (ValueError, TypeError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.get("/api/workbench/drafts/{identity}")
+    def workflow_draft(identity: str):
+        from .drafts import load_draft
+
+        try:
+            return load_draft(Path(workspace).resolve().parent, identity)
+        except (ValueError, OSError) as error:
+            raise HTTPException(404, "Workflow draft not found in this workspace") from error
+
     @app.get("/api/workbench/packages")
     def installed_packages():
         return package_store().list()

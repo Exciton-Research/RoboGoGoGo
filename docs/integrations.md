@@ -227,3 +227,20 @@ keeps its short 8-second budget for UI requests. A slow workflow check does
 not trigger installation: only a completed check reporting missing, outdated
 or changed dependencies can request managed setup. An exhausted metadata
 budget identifies the runtime and leaves its environment intact.
+
+Reopenable workbench links
+-------------------------
+
+Choosing an environment, policy model, graph node or run updates the workbench
+URL. The query identifies `backend`, `task`, `robot`, `model`, `node`, and
+`job` when a matching run is selected. A `draft` content hash restores the
+exact graph and settings; descriptive query fields are labels for that snapshot.
+Back/Forward, reload and another browser connected to the same workspace
+restore the selection. Opening a link never starts a simulation or installation.
+
+Immutable draft JSON files live in `<workspace>/drafts/<sha256>.json`. Moving
+the workspace together with its `drafts` and `jobs` folders preserves these
+links. Links need the same workspace; they do not upload drafts or embed local
+checkpoint paths or goal text. The existing workflow export remains portable
+to a different workspace. Missing draft/run references show an explicit error
+instead of silently reopening an unrelated browser draft.

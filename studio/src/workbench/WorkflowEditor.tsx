@@ -57,6 +57,7 @@ import SceneLibrary from "./SceneLibrary";
 import EnvironmentTemplates from "./EnvironmentTemplates";
 import { api } from "./client";
 import { templateSections } from "./templates";
+import { selectionChanged, workbenchUrl, workflowContent } from "./location";
 import { taskGoal, withDefaultGoal } from "./goals";
 import {
   controlSummary,
@@ -254,7 +255,15 @@ function Editor() {
   const [now, setNow] = useState(Date.now());
   const loaded = useRef(false);
   const runRestored = useRef(false);
-  const openedTemplate = useRef(false);
+  const [locationRevision, setLocationRevision] = useState(0);
+  const [locationReady, setLocationReady] = useState(false);
+  const [savedDraft, setSavedDraft] = useState<{
+    json: string;
+    id: string;
+  } | null>(null);
+  const replaceNextLocation = useRef(true);
+  const route = useRef("");
+  const draftCache = useRef(new Map<string, string>());
 
   const graph = useMemo<Graph>(
     () => ({
@@ -279,7 +288,7 @@ function Editor() {
   );
 
   const loadGraph = useCallback(
-    (value: Graph, definitions: Catalog) => {
+    (value: Graph, definitions: Catalog, preferredNode?: string | null) => {
       if (
         !Array.isArray(value.nodes) ||
         !Array.isArray(value.edges) ||
@@ -295,7 +304,8 @@ function Editor() {
         settings_lock: value.settings_lock,
       });
       setSelected(
-        value.nodes.find((n) => n.type === "task")?.id ??
+        value.nodes.find((n) => n.id === preferredNode)?.id ??
+          value.nodes.find((n) => n.type === "task")?.id ??
           value.nodes[0]?.id ??
           null,
       );
@@ -331,94 +341,104 @@ function Editor() {
   );
 
   useEffect(() => {
+    const restore = () => {
+      const next = window.location.pathname + window.location.search;
+      if (next === route.current) return; // Hash-only navigation keeps the canvas.
+      route.current = next;
+      setLocationReady(false);
+      replaceNextLocation.current = true;
+      setLocationRevision((value) => value + 1);
+    };
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+
+  useEffect(() => {
     let live = true;
-    api<Catalog>("/catalog")
-      .then(async (value) => {
-        if (!live) return;
-        const policyId = new URL(window.location.href).searchParams.get(
-          "policy",
+    loaded.current = false;
+    runRestored.current = false;
+    setLocationReady(false);
+    const url = new URL(window.location.href);
+    route.current = url.pathname + url.search;
+    const requestedJob = url.searchParams.get("job");
+    const draftId = url.searchParams.get("draft");
+    const packageId = url.searchParams.get("package");
+    const policyId = url.searchParams.get("policy");
+    const templateId = url.searchParams.get("template");
+    void (async () => {
+      const value = await api<Catalog>("/catalog");
+      let next: Graph | null = null;
+      let restoredJob: Job | null = null;
+      // Explicit links take precedence over this browser's previous draft/run.
+      if (requestedJob) {
+        restoredJob = await api<Job>(
+          `/jobs/${encodeURIComponent(requestedJob)}`,
         );
-        let importedGraph: Graph | null = null;
-        let importError = "";
-        const packageUrl = new URL(window.location.href);
-        const packageId = packageUrl.searchParams.get("package");
-        if (packageId) {
-          try {
-            const settings = packageUrl.searchParams.get("packageSettings");
-            importedGraph = (
-              await api<{ graph: Graph }>(
-                `/packages/${encodeURIComponent(packageId)}/workflow${settings ? `?settings=${encodeURIComponent(settings)}` : ""}`,
-              )
-            ).graph;
-          } catch (e) {
-            importError = `Could not open package workflow: ${(e as Error).message}`;
-          }
-        } else if (policyId) {
-          try {
-            importedGraph = (
-              await api<{ graph: Graph }>(
-                `/policies/${encodeURIComponent(policyId)}`,
-              )
-            ).graph;
-          } catch (e) {
-            importError = `Could not open imported policy: ${(e as Error).message}`;
-          }
-        }
-        if (!live) return;
-        setCatalog(value);
-        let draft: Graph | null = null;
+        next = restoredJob.graph;
+      } else if (draftId) {
+        next = (
+          await api<{ graph: Graph }>(`/drafts/${encodeURIComponent(draftId)}`)
+        ).graph;
+      } else if (packageId) {
+        const settings = url.searchParams.get("packageSettings");
+        next = (
+          await api<{ graph: Graph }>(
+            `/packages/${encodeURIComponent(packageId)}/workflow${settings ? `?settings=${encodeURIComponent(settings)}` : ""}`,
+          )
+        ).graph;
+      } else if (policyId) {
+        next = (
+          await api<{ graph: Graph }>(
+            `/policies/${encodeURIComponent(policyId)}`,
+          )
+        ).graph;
+      } else if (templateId) {
+        const template = value.templates.find((item) => item.id === templateId);
+        if (!template)
+          throw new Error("The requested workflow template does not exist.");
+        next = structuredClone(template.graph);
+        const planner = url.searchParams.get("planner");
+        const node = next.nodes.find((node) => node.type === "planner");
+        if (node && (planner === "openai" || planner === "anthropic"))
+          node.parameters.provider = planner;
+      } else {
         try {
           const saved = localStorage.getItem(STORAGE);
-          if (saved) draft = JSON.parse(saved) as Graph;
-        } catch {
-          /* A damaged browser draft should not prevent startup. */
-        }
-        try {
-          const url = new URL(window.location.href);
-          const template = value.templates.find(
-            (item) => item.id === url.searchParams.get("template"),
-          );
-          const planner = url.searchParams.get("planner");
-          if (template && (planner === "openai" || planner === "anthropic")) {
-            const node = template.graph.nodes.find(
-              (node) => node.type === "planner",
+          if (saved) next = JSON.parse(saved) as Graph;
+          const identity = localStorage.getItem(RUN_STORAGE + value.workspace);
+          if (identity) {
+            const previous = await api<Job>(
+              `/jobs/${encodeURIComponent(identity)}`,
             );
-            if (node) node.parameters.provider = planner;
-          }
-          url.searchParams.delete("planner");
-          openedTemplate.current = !!template || !!policyId || !!packageId;
-          loadGraph(
-            importedGraph ??
-              template?.graph ??
-              draft ??
-              (
-                value.templates.find((t) => t.id === "vla") ??
-                value.templates[0]
-              ).graph,
-            value,
-          );
-          if (
-            url.searchParams.has("template") ||
-            url.searchParams.has("package")
-          ) {
-            url.searchParams.delete("template");
-            url.searchParams.delete("package");
-            url.searchParams.delete("packageSettings");
-            window.history.replaceState(
-              null,
-              "",
-              url.pathname + url.search + url.hash,
-            );
+            if (
+              !next ||
+              workflowContent(withDefaultGoal(next, value)) ===
+                workflowContent(withDefaultGoal(previous.graph, value))
+            ) {
+              restoredJob = previous;
+              next ??= previous.graph;
+            }
           }
         } catch {
-          loadGraph(value.templates[0].graph, value);
+          /* A damaged local draft or old run cannot block startup. */
         }
-        if (importError) setError(importError);
-        loaded.current = true;
-      })
-      .catch((e) => {
-        if (live) setError(String(e.message));
-      });
+      }
+      if (!live) return;
+      next ??= (
+        value.templates.find((t) => t.id === "vla") ?? value.templates[0]
+      ).graph;
+      setCatalog(value);
+      loadGraph(next, value, url.searchParams.get("node"));
+      setJob(restoredJob);
+      setShowLog(!!restoredJob && ACTIVE.includes(restoredJob.status));
+      setHistory([]);
+      replaceNextLocation.current = true;
+      loaded.current = true;
+      runRestored.current = true;
+      setLocationReady(true);
+    })().catch((error) => {
+      if (live) setError(`Could not open workbench link: ${error.message}`);
+    });
     api<Job[]>("/jobs")
       .then((value) => {
         if (live) setJobs(value);
@@ -427,51 +447,65 @@ function Editor() {
     return () => {
       live = false;
     };
-  }, [loadGraph]);
+  }, [loadGraph, locationRevision]);
 
+  const graphJson = JSON.stringify(graph);
   useEffect(() => {
-    if (!catalog) return;
+    if (!locationReady) return;
+    const cached = draftCache.current.get(graphJson);
+    if (cached) {
+      setSavedDraft({ json: graphJson, id: cached });
+      return;
+    }
     let live = true;
-    const key = RUN_STORAGE + catalog.workspace;
-    try {
-      const requestedJob = new URL(window.location.href).searchParams.get(
-        "job",
-      );
-      if (openedTemplate.current && !requestedJob) {
-        localStorage.removeItem(key);
-        runRestored.current = true;
-        return;
-      }
-      const identity = requestedJob ?? localStorage.getItem(key);
-      if (!identity) {
-        runRestored.current = true;
-        return;
-      }
-      api<Job>(`/jobs/${encodeURIComponent(identity)}`)
-        .then((value) => {
-          if (live) {
-            if (requestedJob) loadGraph(value.graph, catalog);
-            setJob(value);
-            setShowLog(ACTIVE.includes(value.status));
-          }
+    const timer = setTimeout(() => {
+      void api<{ id: string }>("/drafts", JSON.parse(graphJson))
+        .then(({ id }) => {
+          draftCache.current.set(graphJson, id);
+          if (live) setSavedDraft({ json: graphJson, id });
         })
         .catch((error) => {
-          if (live) {
-            localStorage.removeItem(key);
-            if (requestedJob)
-              setError(`Could not open requested run: ${error.message}`);
-          }
-        })
-        .finally(() => {
-          if (live) runRestored.current = true;
+          if (live)
+            setNotice(
+              `The workbench link could not be saved: ${error.message}. Your browser draft is still available.`,
+            );
         });
-    } catch {
-      runRestored.current = true;
-    }
+    }, 350);
     return () => {
       live = false;
+      clearTimeout(timer);
     };
-  }, [catalog, loadGraph]);
+  }, [graphJson, locationReady]);
+
+  useEffect(() => {
+    if (!locationReady || !catalog || savedDraft?.json !== graphJson) return;
+    const previous = new URL(window.location.href);
+    const matchingJob =
+      job &&
+      workflowContent(withDefaultGoal(job.graph, catalog)) ===
+        workflowContent(graph)
+        ? job.id
+        : null;
+    const next = workbenchUrl(
+      previous.href,
+      graph,
+      catalog,
+      savedDraft.id,
+      selected,
+      matchingJob,
+    );
+    if (next.href !== previous.href) {
+      const push =
+        !replaceNextLocation.current && selectionChanged(previous, next);
+      window.history[push ? "pushState" : "replaceState"](
+        window.history.state,
+        "",
+        next.pathname + next.search + next.hash,
+      );
+    }
+    route.current = next.pathname + next.search;
+    replaceNextLocation.current = false;
+  }, [locationReady, catalog, savedDraft, graphJson, graph, selected, job?.id]);
 
   useEffect(() => {
     if (!catalog || !runRestored.current) return;
