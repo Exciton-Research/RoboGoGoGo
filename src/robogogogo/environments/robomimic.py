@@ -153,6 +153,11 @@ class RobomimicEnv(gym.Env):
         return {"success": bool(self.native.is_success()["task"])}
 
     def render(self):
+        # robosuite 1.5.1 binds its context only when it is created. Cleanup
+        # of an older reset context can unbind it later, leaving readPixels
+        # to return uninitialized memory. Restore this simulator's context.
+        context = self.native.env.sim._render_context_offscreen
+        context.gl_ctx.make_current()
         return self.native.render(
             mode="rgb_array", height=self.height, width=self.width, camera_name=self.camera
         ).copy()
