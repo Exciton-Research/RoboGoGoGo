@@ -1,0 +1,36 @@
+{
+  "schema": "robogogogo-workflow-v1",
+  "name": "Portable Pendulum package example",
+  "nodes": [
+    {
+      "id": "experiment",
+      "type": "pipeline",
+      "parameters": {
+        "package": "example/pendulum-pipeline",
+        "version": "0.1.0"
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "inspect",
+      "type": "report",
+      "parameters": {},
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "experiment-run-inspect",
+      "source": "experiment",
+      "target": "inspect",
+      "source_port": "run",
+      "target_port": "run"
+    }
+  ]
+}

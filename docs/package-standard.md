@@ -4,6 +4,11 @@ Status: implementation in progress. This document specifies the local public
 platform boundary. Deployment planning and operational configuration are kept
 outside this repository.
 
+For the user-facing contracts, schemas, examples and exact import/storage routes,
+start with [Data formats and where to put them](data-formats.md). SDK 0.3.0 adds
+entry validation for all five package kinds and independent ZIP export, shared
+with robopolicy; the package-v1 envelope and existing valid entries are preserved.
+
 ## Delivered local milestone: v0.20.0
 
 - Independently buildable `robogogogo-sdk` v0.1.1, with JSON Schema and a verifier

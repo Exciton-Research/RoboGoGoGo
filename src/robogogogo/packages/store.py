@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from importlib.metadata import version
 from pathlib import Path
 
+from robogogogo_sdk.archives import export_package
 from robogogogo_sdk.packages import read_json, relative_file, sha256, verify_package
 
 
@@ -191,16 +192,4 @@ class PackageStore:
         output = Path(output).expanduser().absolute()
         if output.exists() or output.is_symlink() or output.resolve().is_relative_to(self.root):
             raise ValueError("Choose a new export path outside the installed package store")
-        output.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(
-            dir=output.parent, suffix=".zip", delete=False
-        ) as temporary:
-            temporary = Path(temporary.name)
-        try:
-            with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-                for name in ("package.json", *manifest["files"]):
-                    archive.write(self.objects / identity / name, name)
-            temporary.rename(output)
-        finally:
-            temporary.unlink(missing_ok=True)
-        return output
+        return export_package(self.objects / identity, output)

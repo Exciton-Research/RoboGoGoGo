@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from robogogogo_sdk.packages import verify_package
+from robogogogo_sdk.packages import data_formats, verify_package
 
 from .compiler import compile_workflow
 from .store import PackageStore
@@ -20,6 +20,7 @@ def main(argv=None):
     p.add_argument("path", type=Path)
     p.add_argument("--max-gb", type=float, default=2)
     sub.add_parser("list")
+    sub.add_parser("formats", help="Show shared formats, storage locations and import routes")
     for action in ("export", "workflow"):
         p = sub.add_parser(action)
         p.add_argument("--id", required=True)
@@ -36,7 +37,9 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
     try:
-        if args.operation == "inspect":
+        if args.operation == "formats":
+            result = data_formats()
+        elif args.operation == "inspect":
             result = verify_package(args.path)
         elif args.operation == "from-release":
             from .builders import from_release

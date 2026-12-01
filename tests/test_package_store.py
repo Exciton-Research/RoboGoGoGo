@@ -58,7 +58,7 @@ def test_missing_dependency_and_bad_graph_leave_no_installed_package(tmp_path):
     dependency = {"id": "example/missing", "version": "0.1.0", "sha256": "a" * 64}
     dependent = package(
         tmp_path / "dependent",
-        {},
+        {"policy": {"kind": "zero"}},
         kind="policy",
         identity="example/dependent",
         dependencies=[dependency],
@@ -227,3 +227,29 @@ def test_conflicting_transitive_versions_do_not_install_root(tmp_path):
     with pytest.raises(ValueError, match="Conflicting"):
         store.install(root)
     assert store.list() == before
+
+
+def test_documented_examples_compose_and_format_api_matches_sdk(tmp_path):
+    from robogogogo_sdk import data_formats
+
+    source = Path(__file__).resolve().parents[1] / "examples/packages"
+    store = PackageStore(tmp_path / "workspace")
+    for name in (
+        "pendulum-environment",
+        "zero-policy",
+        "pendulum-pipeline",
+        "pendulum-workflow",
+        "short-settings",
+    ):
+        store.install(source / name)
+    workflow = store.get("example/pendulum-workflow", "0.1.0")
+    graph = compile_workflow(store, workflow, settings=store.get("example/short-settings", "0.1.0"))
+    assert next(n for n in graph["nodes"] if n["type"] == "rollout")["parameters"] == {
+        "steps": 50,
+        "seeds": [0],
+    }
+    assert len(graph["package_lock"]["packages"]) == 4
+    with TestClient(create_app(workspace=tmp_path / "api/jobs")) as client:
+        response = client.get("/api/workbench/formats")
+        assert response.status_code == 200
+        assert response.json() == {**data_formats(), "workspace_root": str(tmp_path / "api")}

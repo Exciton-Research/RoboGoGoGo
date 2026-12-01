@@ -1,9 +1,24 @@
 "use client";
 
 import { CopyCommands } from "./RuntimeGate";
+import { useResource } from "./useResource";
 import styles from "./application.module.css";
+import local from "./catalog.module.css";
+
+type FormatReference = {
+  workspace_root: string;
+  workspace: string;
+  formats: {
+    id: string;
+    name: string;
+    files: string;
+    storage: string;
+    load: string;
+  }[];
+};
 
 export default function HelpPage() {
+  const formats = useResource<FormatReference>("/formats");
   return (
     <main className={styles.page}>
       <section className={styles.intro}>
@@ -106,6 +121,79 @@ export default function HelpPage() {
           </article>
         </section>
       </div>
+      <section className={styles.section} id="data-formats">
+        <h2>Data formats and storage</h2>
+        <p>
+          Environments, policies, pipelines, workflows and settings share one
+          portable package format. Install a package directory or ZIP in{" "}
+          <a href="/packages/">Packages</a>. Put the source anywhere on the
+          machine running this server, then install it; copying files into a
+          folder alone does not register them.
+        </p>
+        {formats.loading && <p>Loading the format reference…</p>}
+        {formats.error && (
+          <p role="alert">
+            {formats.error}{" "}
+            <button
+              className={styles.secondaryButton}
+              onClick={() => void formats.refresh().catch(() => {})}
+            >
+              Retry
+            </button>
+          </p>
+        )}
+        {formats.data && (
+          <>
+            <p>
+              Your server workspace (W):{" "}
+              <code>{formats.data.workspace_root}</code>
+            </p>
+            <div className={local.tableWrap}>
+              <table>
+                <caption>
+                  Supported formats, storage locations and loading steps
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Part and format</th>
+                    <th scope="col">Where to store it</th>
+                    <th scope="col">How to load it</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {formats.data.formats.map((item) => (
+                    <tr key={item.id}>
+                      <th scope="row">
+                        {item.name}
+                        <br />
+                        <code>{item.files}</code>
+                      </th>
+                      <td>{item.storage}</td>
+                      <td>{item.load}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+        <h3>From robopolicy to this workbench</h3>
+        <p>
+          Export a compatible prepared release as a ZIP, then install the ZIP in
+          Packages and choose Open package workflow.
+        </p>
+        <CopyCommands
+          commands={[
+            "robopolicy release package --release models/lift --id mylab/lift --archive --output runs/packages/lift.zip",
+          ]}
+        />
+        <p>
+          Add <code>--evaluation</code> to use the recorded seeds and step cap.
+          Environment and policy components use <code>--kind environment</code>{" "}
+          or <code>--kind policy</code>. The release must declare a supported
+          simulator and controller binding.
+        </p>
+      </section>
       <section className={styles.section}>
         <h2>Start the main app</h2>
         <p>
@@ -121,6 +209,13 @@ export default function HelpPage() {
       <section className={styles.section}>
         <h2>Detailed guides</h2>
         <div className={styles.prototypeLinks}>
+          <a
+            href="https://github.com/Exciton-Research/RoboGoGoGo/blob/main/docs/data-formats.md"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Data formats and storage reference
+          </a>
           <a
             href="https://github.com/Exciton-Research/RoboGoGoGo/blob/main/docs/visual-workflows.md"
             target="_blank"

@@ -33,6 +33,12 @@ policy, pipeline, workflow and settings content. The default examples use that s
 format. A small independent SDK defines manifests, file verification and dependency
 pins. [Package standard, local commands and migration status](docs/package-standard.md).
 
+**Bring your own data:** [Formats, storage locations and import routes](docs/data-formats.md)
+defines each component and shows how robopolicy exports a directly installable ZIP.
+The same reference is available in **Help → Data formats and storage** and through
+`./robogogogo package formats`. [Runnable format examples](examples/packages/README.md)
+cover all five package kinds.
+
 For installation problems, open **Settings → Installation and runtime checks** or
 run `robogogogo doctor --self-test`. The report separates core installation health,
 optional runtime readiness and fresh simulation. [Support boundaries and repair](docs/support-policy.md).

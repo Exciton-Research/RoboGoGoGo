@@ -1,0 +1,36 @@
+{
+  "schema": "robogogogo-package-v1",
+  "id": "example/pendulum-pipeline",
+  "version": "0.1.0",
+  "kind": "pipeline",
+  "name": "Example pendulum-pipeline",
+  "description": "Public format example; zero actions check interfaces, not trained task performance.",
+  "license": "Apache-2.0",
+  "platform": {
+    "min": "0.20.0",
+    "max_exclusive": "1.0.0"
+  },
+  "entry": "entry.json",
+  "dependencies": [
+    {
+      "id": "example/pendulum-environment",
+      "version": "0.1.0",
+      "sha256": "49106f6089a36039f18de5c374c32936b085828763ce5e3fe53fc3ff98e3b456"
+    },
+    {
+      "id": "example/zero-policy",
+      "version": "0.1.0",
+      "sha256": "0afd85b13ef58adaff4d31225c16d6ae11f39429342a7d3c10c4e75f766799b0"
+    }
+  ],
+  "files": {
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "entry.json": {
+      "bytes": 1464,
+      "sha256": "de3b8129416d67b90faf5c79f13d041cc6b5c80ddd45ed78e6542c02bf19c127"
+    }
+  }
+}

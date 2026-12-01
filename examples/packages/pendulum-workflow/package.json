@@ -1,0 +1,31 @@
+{
+  "schema": "robogogogo-package-v1",
+  "id": "example/pendulum-workflow",
+  "version": "0.1.0",
+  "kind": "workflow",
+  "name": "Example pendulum-workflow",
+  "description": "Public format example; zero actions check interfaces, not trained task performance.",
+  "license": "Apache-2.0",
+  "platform": {
+    "min": "0.20.0",
+    "max_exclusive": "1.0.0"
+  },
+  "entry": "entry.json",
+  "dependencies": [
+    {
+      "id": "example/pendulum-pipeline",
+      "version": "0.1.0",
+      "sha256": "7635887eb00d47584726fd61b445c1e900df688a5f840a7bb683f926df857d40"
+    }
+  ],
+  "files": {
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "entry.json": {
+      "bytes": 658,
+      "sha256": "013c57a30631ef956b6bb25fe751a494274e45171ea007cff96fad1694435885"
+    }
+  }
+}

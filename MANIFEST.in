@@ -8,7 +8,7 @@ recursive-include studio/scripts *.mjs
 recursive-include studio/tests *.mjs
 recursive-include studio/public *.svg *.jpg *.png
 recursive-include docs *.md *.json *.png
-recursive-include examples *.py *.json *.yaml *.urdf *.zip
+recursive-include examples *.py *.json *.yaml *.urdf *.zip *.md LICENSE NOTICE
 recursive-include tests *.py
 recursive-include src/robogogogo/web *
 recursive-include src/robogogogo/assets *.urdf

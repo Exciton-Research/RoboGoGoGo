@@ -1,0 +1,75 @@
+{
+  "graph": {
+    "schema": "robogogogo-workflow-v1",
+    "name": "Pendulum zero-action pipeline",
+    "nodes": [
+      {
+        "id": "task",
+        "type": "task",
+        "parameters": {
+          "kind": "package",
+          "package": "example/pendulum-environment",
+          "version": "0.1.0"
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": "policy",
+        "type": "policy",
+        "parameters": {
+          "kind": "package",
+          "package": "example/zero-policy",
+          "version": "0.1.0"
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": "simulate",
+        "type": "rollout",
+        "parameters": {
+          "steps": 400,
+          "seeds": [
+            0
+          ]
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "task-task-simulate",
+        "source": "task",
+        "target": "simulate",
+        "source_port": "task",
+        "target_port": "task"
+      },
+      {
+        "id": "policy-policy-simulate",
+        "source": "policy",
+        "target": "simulate",
+        "source_port": "policy",
+        "target_port": "policy"
+      }
+    ]
+  },
+  "inputs": {},
+  "outputs": {
+    "run": {
+      "node": "simulate",
+      "port": "run"
+    },
+    "episodes": {
+      "node": "simulate",
+      "port": "episodes"
+    }
+  }
+}

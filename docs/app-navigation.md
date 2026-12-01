@@ -7,6 +7,7 @@ at `http://127.0.0.1:8765/workbench/`.
 - **Workbench:** settings on the left, React Flow graph in the center, robot scene on the right.
 - **Robots & assets:** native scene and object library within the current workspace.
 - **Models:** compatible learned-policy recipes, guided checkpoint inspection/import and planner starters.
+- **Packages:** install versioned environment, policy, pipeline, workflow and settings content; open workflows and export portable ZIPs.
 - **Datasets:** episode selections, quality notes, local LeRobot export and updated-checkpoint retests.
 - **Runs:** jobs, logs, recordings, exports and fresh-run comparison.
 - **Examples:** recorded VLA, motion check, local OpenVLA and data collection workflows.
@@ -33,6 +34,10 @@ refresh preserves edits instead of resetting the graph.
 The frontend reads `/api/app` for application details and active-run navigation.
 This endpoint does not create a simulator or load a model. The Python package
 includes the frontend archive, so running the app does not require Node.js.
+
+**Help → Data formats and storage** shows the shared SDK reference, the actual
+server workspace, each format's import route and the direct robopolicy ZIP export
+command. See [the complete format guide](data-formats.md) for schemas and examples.
 
 ## Commands
 

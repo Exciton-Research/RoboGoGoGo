@@ -1,0 +1,23 @@
+{
+  "presets": [
+    {
+      "name": "Pendulum CPU format example",
+      "description": "Native state-only Gymnasium Pendulum with explicit torque units.",
+      "config": {
+        "backend": "gymnasium",
+        "task": "Pendulum-v1",
+        "instruction": "Balance the pendulum upright.",
+        "control_hz": 20,
+        "max_steps": 400,
+        "kwargs": {
+          "action_semantics": {
+            "representation": "motor torque",
+            "units": [
+              "N m"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

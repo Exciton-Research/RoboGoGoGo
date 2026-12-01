@@ -58,6 +58,12 @@ def create_app(*, workspace, checkout=None, static=None):
     def manager(request):
         return request.app.state.jobs
 
+    @app.get("/api/workbench/formats")
+    def format_reference():
+        from robogogogo_sdk import data_formats
+
+        return {**data_formats(), "workspace_root": str(Path(workspace).resolve().parent)}
+
     def package_store():
         from ...packages.store import PackageStore
 
