@@ -13,7 +13,7 @@ process management is not supported by this release. From a clean virtualenv:
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git'
+pip install 'robogogogo @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git'
 robogogogo
 ```
 

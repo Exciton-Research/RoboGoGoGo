@@ -1,6 +1,6 @@
 # Train a policy with robopolicy
 
-[robopolicy](https://github.com/Exciton-Research/robopolicy) is the separate
+[robopolicy](https://github.com/RoboGoGoGo/RoboPolicy) is the separate
 learning repository. robogogogo owns environments, recording, evaluation and
 the workbench; model training, processors and checkpoints belong in robopolicy.
 

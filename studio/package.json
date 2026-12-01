@@ -5,7 +5,7 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Exciton-Research/robogogogo.git",
+    "url": "https://github.com/RoboGoGoGo/RoboGoGoGo.git",
     "directory": "studio"
   },
   "type": "module",

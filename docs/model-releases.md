@@ -7,7 +7,7 @@ Model training and publication can happen independently in other tools.
 
 ## Connect a published model
 
-[robopolicy](https://github.com/Exciton-Research/robopolicy) v0.4.0 can prepare a
+[robopolicy](https://github.com/RoboGoGoGo/RoboPolicy) v0.4.0 can prepare a
 portable inference bundle with safetensors, a model card, dataset provenance,
 checkpoint-bound results and a `workbench.json` compatibility binding.
 

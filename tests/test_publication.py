@@ -10,8 +10,8 @@ from scripts.check_publication import content_issues, file_issues
 class PublicationChecks(unittest.TestCase):
     def test_reviewed_public_links_and_sponsorships(self):
         for value in (
-            b"https://github.com/Exciton-Research/robogogogo.git",
-            b"git@github.com:Exciton-Research/RoboGoGoGo.git",
+            b"https://github.com/RoboGoGoGo/RoboGoGoGo.git",
+            b"git@github.com:RoboGoGoGo/RoboGoGoGo.git",
             b"https://github.com/google-deepmind/mujoco_menagerie/tree/main",
             b"https://github.com/sponsors/ai",
         ):

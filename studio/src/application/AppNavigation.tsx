@@ -61,7 +61,7 @@ export default function AppNavigation() {
         {info && <span className={styles.service}>{info.label}</span>}
         <a
           className={styles.source}
-          href="https://github.com/Exciton-Research/RoboGoGoGo"
+          href="https://github.com/RoboGoGoGo/RoboGoGoGo"
           target="_blank"
           rel="noreferrer"
           aria-label="Source on GitHub"

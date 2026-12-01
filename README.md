@@ -16,7 +16,7 @@ its pinned Panda environment. It uses full simulator state and does not interpre
 language. The Sawyer ToolHang scene still requires your own task policy.
 [Run the trained assembly example](docs/trained-toolhang.md).
 
-[robopolicy](https://github.com/Exciton-Research/robopolicy) provides a local
+[robopolicy](https://github.com/RoboGoGoGo/RoboPolicy) provides a local
 collect/train/evaluate loop and exports a workflow into this workbench. Its first
 reference model learns two color-reaching instructions from RGB and robot state
 in a small physical arm environment. [Learning integration](docs/robopolicy.md).
@@ -56,7 +56,7 @@ Install directly from this repository:
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git@v0.20.0'
+pip install 'robogogogo @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@v0.20.0'
 robogogogo
 ```
 
@@ -226,7 +226,7 @@ the selected group; you do not need to create or activate an environment first.
 From a fresh checkout, with Python 3.12+ already available:
 
 ```sh
-git clone https://github.com/Exciton-Research/RoboGoGoGo.git
+git clone https://github.com/RoboGoGoGo/RoboGoGoGo.git
 cd RoboGoGoGo
 PYTHON=python3.12 bash scripts/setup-workbench.sh
 ```

@@ -210,28 +210,28 @@ export default function HelpPage() {
         <h2>Detailed guides</h2>
         <div className={styles.prototypeLinks}>
           <a
-            href="https://github.com/Exciton-Research/RoboGoGoGo/blob/main/docs/data-formats.md"
+            href="https://github.com/RoboGoGoGo/RoboGoGoGo/blob/main/docs/data-formats.md"
             target="_blank"
             rel="noreferrer"
           >
             Data formats and storage reference
           </a>
           <a
-            href="https://github.com/Exciton-Research/RoboGoGoGo/blob/main/docs/visual-workflows.md"
+            href="https://github.com/RoboGoGoGo/RoboGoGoGo/blob/main/docs/visual-workflows.md"
             target="_blank"
             rel="noreferrer"
           >
             Workflow guide
           </a>
           <a
-            href="https://github.com/Exciton-Research/RoboGoGoGo/blob/main/docs/simulation-library.md"
+            href="https://github.com/RoboGoGoGo/RoboGoGoGo/blob/main/docs/simulation-library.md"
             target="_blank"
             rel="noreferrer"
           >
             Robot & asset library
           </a>
           <a
-            href="https://github.com/Exciton-Research/RoboGoGoGo/blob/main/docs/platform.md"
+            href="https://github.com/RoboGoGoGo/RoboGoGoGo/blob/main/docs/platform.md"
             target="_blank"
             rel="noreferrer"
           >

@@ -24,6 +24,8 @@ PUBLIC_REPOSITORIES = {
     "lifelong-robot-learning/libero",
     "haosulab/maniskill",
     "david-oconnor/pyflow",
+    "robogogogo/robogogogo",
+    "robogogogo/robopolicy",
     "exciton-research/robogogogo",
     "exciton-research/robopolicy",
     "github/gitignore",

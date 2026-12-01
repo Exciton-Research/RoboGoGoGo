@@ -4,7 +4,7 @@ robogogogo v0.18.0 adds a native robomimic environment adapter and an isolated
 runtime. It uses the original robot/controller and policy-observation definition
 instead of inferring compatibility from action dimensions.
 
-In [robopolicy](https://github.com/Exciton-Research/robopolicy), train on a public
+In [robopolicy](https://github.com/RoboGoGoGo/RoboPolicy), train on a public
 robomimic dataset or import a native checkpoint trained elsewhere, then export
 its workflow. Import that JSON with the graph toolbar's **Import workflow JSON**
 button. The workbench installs its local robomimic runtime when needed. The model

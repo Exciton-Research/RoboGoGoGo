@@ -230,7 +230,7 @@ The current release converter supports verified robomimic native bindings. SO-10
 ACT releases remain explicitly unpaired until their simulator/controller mapping
 is verified. GoalBC uses `robopolicy export-workflow` with its local interpreter.
 An ordinary native training directory is not automatically a portable release.
-The [robopolicy producer guide](https://github.com/Exciton-Research/robopolicy/blob/main/docs/data-formats.md)
+The [robopolicy producer guide](https://github.com/RoboGoGoGo/RoboPolicy/blob/main/docs/data-formats.md)
 maps its dataset/run/checkpoint/release outputs to these consumers.
 
 For a machine-readable reference, run `./robogogogo package formats` or

@@ -5,7 +5,7 @@ Use Python 3.12 or 3.13 on Linux or macOS, or WSL2 on Windows.
 ## From a checkout
 
 ```sh
-git clone https://github.com/Exciton-Research/RoboGoGoGo.git
+git clone https://github.com/RoboGoGoGo/RoboGoGoGo.git
 cd RoboGoGoGo
 make robogogogo
 ```
@@ -28,7 +28,7 @@ make robogogogo PORT=8876 ARGS="--no-browser"
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install 'robogogogo @ git+https://github.com/Exciton-Research/RoboGoGoGo.git@v0.20.0'
+pip install 'robogogogo @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@v0.20.0'
 robogogogo
 ```
 
