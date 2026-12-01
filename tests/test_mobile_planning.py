@@ -25,7 +25,9 @@ def test_real_blocked_edge_gets_certified_detour(model):
     dynamics = MobileDynamics(model, 5)
     a, b = configuration(model, EDGE_A), configuration(model, EDGE_B)
     assert not dynamics.collision_world.edge_free(a, b)
-    plan = plan_mobile(dynamics, a, b, seed=0)
+    # Certify the detour on busy hosts; the zero-budget check below separately
+    # verifies that planning deadlines still fail closed.
+    plan = plan_mobile(dynamics, a, b, seed=0, budget_seconds=120)
     assert plan.method in ("rrt_connect", "neutral_detour")
     assert len(plan.waypoints) > 2
     np.testing.assert_allclose(plan.waypoints[0], a)

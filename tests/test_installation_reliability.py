@@ -217,6 +217,7 @@ def test_unwritable_workspace_is_reported_without_exposing_raw_error(tmp_path, m
 
 def test_doctor_can_run_while_workspace_is_leased_and_excludes_credentials(tmp_path, monkeypatch):
     jobs = JobManager(tmp_path / "jobs")
+    monkeypatch.setattr(doctor, "probe_imports", lambda *a, **kw: {"ok": True, "checked": []})
     try:
         monkeypatch.setenv("HF_TOKEN", "PRIVATE_HF_VALUE")
         monkeypatch.setenv("OPENAI_API_KEY", "PRIVATE_OPENAI_VALUE")
@@ -241,6 +242,7 @@ def test_offline_self_test_never_installs_runtimes_or_downloads_models(tmp_path,
 
 def test_system_check_and_self_test_api_are_usable_during_normal_jobs(tmp_path, monkeypatch):
     monkeypatch.setattr(doctor, "runtime_inventory", lambda *a: [])
+    monkeypatch.setattr(doctor, "probe_imports", lambda *a, **kw: {"ok": True, "checked": []})
     with TestClient(create_app(workspace=tmp_path / "jobs")) as client:
         assert client.get("/api/workbench/system-check").json()["ready"]
         assert client.get("/api/workbench/system-check?runtime=invalid").status_code == 422
@@ -476,3 +478,25 @@ def test_runtime_inspection_worker_can_be_cancelled(tmp_path, monkeypatch):
         assert not (tmp_path / RECEIPT).exists()
     finally:
         manager.close()
+
+
+def test_slow_core_inspection_is_unconfirmed_and_never_recommends_reinstallation(
+    tmp_path, monkeypatch
+):
+    budgets = []
+
+    def slow(*args, **kwargs):
+        budgets.append(kwargs["timeout"])
+        return {"ok": False, "checked": ["numpy"], "module": "PIL", "error_type": "Timeout"}
+
+    monkeypatch.setattr(doctor, "probe_imports", slow)
+    monkeypatch.setattr(doctor, "runtime_inventory", lambda *a: [])
+    monkeypatch.setattr(doctor, "gpu_inventory", lambda: {"available": False, "devices": []})
+    report = doctor.collect_report(tmp_path)
+    assert budgets == [60]
+    assert not report["ready"]
+    core = next(row for row in report["checks"] if row["id"] == "core")
+    assert core["status"] == "warning"
+    assert "unconfirmed" in core["message"]
+    assert "Reinstall" not in core["message"]
+    assert core["imports"]["error_type"] == "Timeout"

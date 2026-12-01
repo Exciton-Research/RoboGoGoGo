@@ -110,14 +110,17 @@ def collect_report(workspace, *, checkout=None, runtime=None):
     imports = probe_imports(
         sys.executable,
         ["numpy", "PIL", "fastapi", "uvicorn", "robogogogo.workbench.workflows.api"],
-        timeout=15,
+        timeout=60,
     )
+    timed_out = imports.get("error_type") == "Timeout"
     core = dict(
         id="core",
         label="Workbench Python dependencies",
-        status="ok" if imports["ok"] else "error",
+        status="ok" if imports["ok"] else "warning" if timed_out else "error",
         message="Core workbench imports succeeded."
         if imports["ok"]
+        else "Core dependency inspection exceeded 60 seconds. Readiness is unconfirmed; the existing environment was left intact. Retry the system check when disk reads have completed."
+        if timed_out
         else "A core Python import failed. Reinstall robogogogo in its local environment.",
         imports=imports,
     )

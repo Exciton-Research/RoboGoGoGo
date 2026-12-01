@@ -254,3 +254,21 @@ when the runtime identity/version and watched asset folders and extraction
 receipts match. Changes or missing paths fall back to native preparation. This
 avoids importing the whole simulator solely to recheck an unchanged cache;
 scene creation and simulation still initialize the actual native environment.
+
+Local platform audit
+--------------------
+
+With the workbench running, use its normal job queue to check each shipped
+environment and model workflow. Reports are checkpointed after each case and
+resume when the command is repeated. Use a separate report for each step budget:
+
+```bash
+.venv-workbench/bin/python scripts/audit-workbench.py --skip-models --steps 2 --output runs/platform-audit/native-matrix.json
+.venv-workbench/bin/python scripts/audit-workbench.py --models-only --steps 400 --output runs/platform-audit/policy-matrix.json
+```
+
+The audit checks native setup, action execution, recordings, frame retrieval,
+and blank/corrupted camera frames. It preserves run IDs and image evidence.
+Use `--retry-failed` after fixing a failed case. Task outcomes remain separate
+from workflow status: scripted motion checks validate integration, and a
+single policy episode is not a benchmark success-rate estimate.

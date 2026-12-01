@@ -37,7 +37,22 @@ def main():
     parser.add_argument("--steps", type=int, default=2)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--retry-failed", action="store_true")
+    parser.add_argument(
+        "--skip-models",
+        action="store_true",
+        help="Check environments and non-model workflows; run models separately at full budget",
+    )
+    parser.add_argument(
+        "--models-only", action="store_true", help="Run only workflows with pretrained models"
+    )
+    parser.add_argument(
+        "--models-first",
+        action="store_true",
+        help="Check model workflows before remaining environment-only cases",
+    )
     args = parser.parse_args()
+    if args.models_only and args.skip_models:
+        parser.error("Choose --models-only or --skip-models")
     catalog = request(args.base, "/catalog")
     base = next(t["graph"] for t in catalog["templates"] if t["id"] == "policy")
     cases = []
@@ -55,6 +70,16 @@ def main():
         graph = copy.deepcopy(template["graph"])
         graph["name"] = "Workflow audit · " + template["id"]
         cases.append(("workflow/" + template["id"], graph))
+    if args.skip_models:
+        cases = [
+            item for item in cases if not any(node["type"] == "model" for node in item[1]["nodes"])
+        ]
+    if args.models_only:
+        cases = [
+            item for item in cases if any(node["type"] == "model" for node in item[1]["nodes"])
+        ]
+    if args.models_first:
+        cases.sort(key=lambda item: not any(node["type"] == "model" for node in item[1]["nodes"]))
     report = (
         json.loads(args.output.read_text())
         if args.output.exists()

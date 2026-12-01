@@ -10,13 +10,14 @@ from robogogogo.workbench.workflows.graph import templates, validate_graph
 from robogogogo.workbench.workflows.jobs import JobManager
 
 
-def wait(manager, identity):
-    for _ in range(300):
+def wait(manager, identity, *, timeout=60):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
         job = manager.get(identity)
         if job["status"] not in ("queued", "running"):
             return job
         time.sleep(0.02)
-    pytest.fail("Workflow did not finish")
+    pytest.fail(f"Workflow {identity} did not finish within {timeout}s: {job['status']}")
 
 
 @pytest.mark.parametrize("template", templates(), ids=lambda t: t["id"])

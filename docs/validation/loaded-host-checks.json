@@ -1,0 +1,22 @@
+{
+  "schema": "robogogogo-loaded-host-validation-v1",
+  "affected_regression_tests_passed": 66,
+  "mobile_planning_tests_passed": 2,
+  "native_contract_tests": {
+    "robosuite": 6,
+    "libero": 1,
+    "maniskill": 2,
+    "robocasa": 1
+  },
+  "system_check": {
+    "ready": true,
+    "elapsed_seconds": 40.24599264306016
+  },
+  "changes": [
+    "Workflow test waits use a 60-second deadline instead of cancelling healthy native jobs after six seconds",
+    "Core diagnostic import checks use 60 seconds and identify timeouts as unconfirmed readiness",
+    "Privacy and API unit tests use controlled probe results; a separate native system check passed",
+    "Collision-certificate test uses a 120-second budget; production planner default and zero-budget enforcement are unchanged"
+  ],
+  "scope": "Loaded-host correctness checks; full native environment and 400-step model matrices continue separately."
+}
