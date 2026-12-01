@@ -1,0 +1,112 @@
+{
+  "status": "passed",
+  "jobs": [
+    {
+      "id": "43e3342a49014bb08b21721386bc973d",
+      "max": 86,
+      "frames": [
+        {
+          "index": 0,
+          "camera": "agentview",
+          "sha256": "35a6cb8119f02395897d9f3fd3d897ac4993753f2da0beb1d6e9440804c8a007"
+        },
+        {
+          "index": 0,
+          "camera": "robot0_eye_in_hand",
+          "sha256": "ed51a964d7771b5f2d1537f8f30028e9f1dc40a409d0df80d5e3e6dad13635d0"
+        },
+        {
+          "index": 43,
+          "camera": "agentview",
+          "sha256": "c699a3ea67654a95e8aac43e42fc95fd35ee5d53ba08984fe6a32b22a5f81f77"
+        },
+        {
+          "index": 43,
+          "camera": "robot0_eye_in_hand",
+          "sha256": "5f0cec9acf2f8da28c84b176c54a5b4e218891cbd58dc4a73cbe4ee87611c2e3"
+        },
+        {
+          "index": 86,
+          "camera": "agentview",
+          "sha256": "764347f66367facc6eda80a3550cbae9044d665bd45bfa1ad80abb6498edb8dc"
+        },
+        {
+          "index": 86,
+          "camera": "robot0_eye_in_hand",
+          "sha256": "6d17d0698e20de343f9a54b2ce3fcb7d9e8c73ef46512c0820174cfc4adbce2f"
+        }
+      ],
+      "playback": {
+        "missingImages": 0,
+        "emptyPositions": 0,
+        "steps": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "link": "http://127.0.0.1:8765/workbench/?draft=c410f5f6b123bd429f7d652e88d2b22ab04a04b5dab31b46380ae9f98c93a8be&job=43e3342a49014bb08b21721386bc973d&node=task&backend=libero&task=libero_spatial%2F0&robot=Panda&model=openvla-libero-spatial"
+    },
+    {
+      "id": "9a32fd7fe4e54973b015978a57fa09b9",
+      "max": 78,
+      "frames": [
+        {
+          "index": 0,
+          "camera": "agentview",
+          "sha256": "35a6cb8119f02395897d9f3fd3d897ac4993753f2da0beb1d6e9440804c8a007"
+        },
+        {
+          "index": 0,
+          "camera": "robot0_eye_in_hand",
+          "sha256": "ed51a964d7771b5f2d1537f8f30028e9f1dc40a409d0df80d5e3e6dad13635d0"
+        },
+        {
+          "index": 39,
+          "camera": "agentview",
+          "sha256": "fc7f1be2f81ab006b54fc3b17b520e0018b0392dc1ab6ad88e366ff5a63535e4"
+        },
+        {
+          "index": 39,
+          "camera": "robot0_eye_in_hand",
+          "sha256": "dd6af0cca493cb946877506cb8f43e41df9c429b3347d1a14db225cc7df86f26"
+        },
+        {
+          "index": 78,
+          "camera": "agentview",
+          "sha256": "b68ac23f0327868a2c2a691b9efa9d8ef5ec301ba2692df3816c9fc181029a2c"
+        },
+        {
+          "index": 78,
+          "camera": "robot0_eye_in_hand",
+          "sha256": "ede16b8fa4dc45e65bee3b430d030bc3325f3ed4e8f24ab4d00f530712f50857"
+        }
+      ],
+      "playback": {
+        "missingImages": 0,
+        "emptyPositions": 0,
+        "steps": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "link": "http://127.0.0.1:8765/workbench/?draft=7ca31c2f496bb0e915ab69dc00aa42e64fe0b39d214c20a01542d480bf7246ef&job=9a32fd7fe4e54973b015978a57fa09b9&node=task&backend=libero&task=libero_spatial%2F0&robot=Panda&model=smolvla-libero"
+    }
+  ],
+  "page_errors": [],
+  "schema": "robogogogo-native-playback-browser-v1",
+  "scope": "Built UI and real local APIs for completed OpenVLA and SmolVLA native recordings; no fixture routes or generated observations."
+}

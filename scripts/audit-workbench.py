@@ -52,6 +52,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:8765")
     parser.add_argument("--steps", type=int, default=2)
+    parser.add_argument(
+        "--seed", type=int, help="Override preset/template seeds (default: preserve them)"
+    )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--retry-failed", action="store_true")
     parser.add_argument(
@@ -131,7 +134,8 @@ def main():
         for node in graph["nodes"]:
             if node["type"] == "rollout":
                 node["parameters"]["steps"] = args.steps
-                node["parameters"]["seeds"] = [0]
+                if args.seed is not None:
+                    node["parameters"]["seeds"] = [args.seed]
         case_base = (
             previous.get("base", args.base)
             if previous and previous.get("status") == "running"
@@ -141,6 +145,12 @@ def main():
             "base": case_base,
             "status": "running",
             "steps_requested": args.steps,
+            "seeds_requested": [
+                seed
+                for node in graph["nodes"]
+                if node["type"] == "rollout"
+                for seed in node["parameters"].get("seeds", [0])
+            ],
             "started_at": time.time(),
         }
         row["submission_id"] = uuid.uuid4().hex
