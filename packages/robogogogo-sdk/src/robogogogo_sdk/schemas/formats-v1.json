@@ -6,36 +6,43 @@
       "id": "environment",
       "name": "Environment package",
       "files": "entry.json \u2192 presets[].config",
-      "storage": "Author anywhere; install into W/packages/objects/<manifest-sha>/",
+      "storage": "Author anywhere; managed copies live under W/packages/objects/ or W/packages/bundles/.",
       "load": "Packages \u2192 install directory or ZIP; presets appear in Robots & assets."
     },
     {
       "id": "policy",
       "name": "Policy package",
       "files": "entry.json \u2192 policy or recipe",
-      "storage": "Author anywhere; install into W/packages/objects/<manifest-sha>/",
+      "storage": "Author anywhere; managed copies live under W/packages/objects/ or W/packages/bundles/.",
       "load": "Install in Packages; reference a policy descriptor from a workflow dependency. Recipe metadata uses its declared model adapter."
     },
     {
       "id": "pipeline",
       "name": "Pipeline package",
       "files": "entry.json \u2192 graph, inputs, outputs",
-      "storage": "Author anywhere; install into W/packages/objects/<manifest-sha>/",
+      "storage": "Author anywhere; managed copies live under W/packages/objects/ or W/packages/bundles/.",
       "load": "Install dependencies first, then compose a pipeline node in a workflow package."
     },
     {
       "id": "workflow",
       "name": "Workflow package",
       "files": "entry.json \u2192 schema, name, nodes, edges",
-      "storage": "Author anywhere; install into W/packages/objects/<manifest-sha>/",
+      "storage": "Author anywhere; managed copies live under W/packages/objects/ or W/packages/bundles/.",
       "load": "Packages \u2192 install \u2192 Open package workflow."
     },
     {
       "id": "settings",
       "name": "Settings package",
       "files": "entry.json \u2192 steps, seeds, camera_size, device",
-      "storage": "Author anywhere; install into W/packages/objects/<manifest-sha>/",
+      "storage": "Author anywhere; managed copies live under W/packages/objects/ or W/packages/bundles/.",
       "load": "Choose the installed profile in Packages before opening a workflow."
+    },
+    {
+      "id": "package-bundle",
+      "name": "Self-contained dependency bundle",
+      "files": "ZIP: bundle.json and packages/<manifest-sha>/ inventories",
+      "storage": "Author anywhere; one verified snapshot is stored under W/packages/bundles/<bundle-sha>/.",
+      "load": "Packages \u2192 Verify and install package. All exact transitive dependencies install together; conflicts leave the library unchanged."
     },
     {
       "id": "model-release",

@@ -52,3 +52,30 @@ ZIP export inventories only verified declared files, preserves the manifest and
 never overwrites its output. Dependencies remain separate packages. See
 [the format and storage guide](../../docs/data-formats.md) and
 [all five examples](../../examples/packages/README.md).
+
+Version 0.4 adds self-contained dependency bundles. A bundle's `bundle.json`
+(`robogogogo-package-bundle-v1`) pins one root and every transitive dependency by
+ID, version and manifest SHA256. Each unchanged package inventory lives at
+`packages/<manifest-sha>/`; original entry documents, licenses and weights keep
+their hashes. The verifier rejects missing/conflicting dependencies, cycles,
+unrelated packages, unlisted files and changed inventories.
+
+```python
+from robogogogo_sdk import bundle_schema, verify_bundle
+from robogogogo_sdk.bundles import export_bundle
+from robogogogo_sdk.packages import sha256
+
+export_bundle(
+    ["packages/environment", "packages/policy", "packages/workflow"],
+    "exports/experiment-bundle.zip",
+    root=sha256("packages/workflow/package.json"),
+)
+# verify_bundle("extracted-bundle") checks the complete directory without an app.
+```
+
+Provide the exact transitive closure; this API does not scan a workspace or fetch
+missing packages. Bundles allow at most 256 distinct package IDs and 65,537 files
+including manifests. Application import adds an aggregate byte budget, native
+graph checks and atomic publication of the complete set. `export_package` retains
+its original single-package behavior. Runtime adapters and Python environments
+are installed separately by the consuming application.
