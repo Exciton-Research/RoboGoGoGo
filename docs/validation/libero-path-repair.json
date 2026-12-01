@@ -1,0 +1,76 @@
+{
+  "schema": "robogogogo-libero-path-repair-validation-v1",
+  "code_revision": "4f15b1c",
+  "failure": {
+    "job": "38c2de994e5e40d7a3cac161d8fe564c",
+    "cause": "Saved LIBERO configuration referenced the removed excitonresearch checkout while the downloader populated the current checkout cache."
+  },
+  "repair": {
+    "asset_directory": "runs/workbench/libero-assets",
+    "original_config_backup": "runs/workbench/libero-config/config.yaml.before-relocation-5397edf09100",
+    "cached_assets_reused": true,
+    "datasets_moved": false
+  },
+  "native_job": {
+    "id": "e711afc60c964f7c83859515c8c64147",
+    "status": "succeeded",
+    "recipe": "smolvla-libero",
+    "revision": "a24f1f380461b665158d52acd140152c79e8b36d",
+    "backend": "libero",
+    "task": "libero_spatial/0",
+    "robot": "Panda",
+    "seed": 0,
+    "steps": 78,
+    "native_success": true,
+    "episodes_completed": 1,
+    "errors": 0,
+    "episode_sha256": "715b1ab2924bb16165f5fafe853d7e09382e4ee5cf764b16465da26e34518a65"
+  },
+  "playback": {
+    "recordings_api": [
+      {
+        "path": "simulate/run/task-000-seed-0.zip",
+        "label": "task-000-seed-0.zip",
+        "steps": 78,
+        "hz": 20,
+        "seed": 0,
+        "task": "libero_spatial/0",
+        "success": true,
+        "instruction": "pick up the black bowl between the plate and the ramekin and place it on the plate"
+      }
+    ],
+    "frame_api": [
+      {
+        "index": 0,
+        "status": 200,
+        "cameras": [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      },
+      {
+        "index": 39,
+        "status": 200,
+        "cameras": [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      },
+      {
+        "index": 78,
+        "status": 200,
+        "cameras": [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      }
+    ],
+    "visual_inspection": "First, middle and final frames from agentview and robot0_eye_in_hand show valid rendered scenes and motion; final bowl placement agrees with native success.",
+    "episode_schema_validation": "passed"
+  },
+  "local_tests": {
+    "regression_suite_before_error_summary_test": 58,
+    "asset_path_and_setup_suite_including_error_summary_test": 15
+  },
+  "scope": "One deterministic LIBERO episode verifies this repair and recorded playback; this is not a benchmark success-rate estimate."
+}
