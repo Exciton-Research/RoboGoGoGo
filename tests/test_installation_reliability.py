@@ -310,3 +310,27 @@ environment.install('ufactory',root)
         if process.poll() is None:
             process.kill()
             process.wait()
+
+
+def test_metadata_timeout_does_not_reinstall_an_existing_runtime(tmp_path, monkeypatch):
+    python = interpreter(tmp_path)
+
+    def timed_out(*args, **kwargs):
+        raise subprocess.TimeoutExpired(args[0], kwargs["timeout"])
+
+    monkeypatch.setattr(runtime_status.subprocess, "run", timed_out)
+    assert inspect_runtime(python, "ufactory")["state"] == "probe_timeout"
+    manager = JobManager(tmp_path / "jobs")
+    monkeypatch.setattr(manager, "python", lambda backend: str(python))
+    monkeypatch.setattr(
+        manager,
+        "_command",
+        lambda *a, **kw: pytest.fail("A slow metadata probe must not start setup"),
+    )
+    try:
+        with pytest.raises(RuntimeError, match="inspection timed out"):
+            manager._ensure_runtime("unused-job", "task", "ufactory")
+        assert python.exists()
+        assert not (python.parent.parent / RECEIPT).exists()
+    finally:
+        manager.close()

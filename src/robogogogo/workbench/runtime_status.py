@@ -179,11 +179,22 @@ def inspect_runtime(python, identity, *, deep=False):
             message="Setup is active or did not finish. After any active setup stops, rerun the workflow to repair this runtime.",
         )
     package = RUNTIMES[identity][1]
-    code = (
-        "import json; from importlib.metadata import version, distributions; "
-        f"print(json.dumps([version({package!r}), version('robogogogo'), "
-        "{d.metadata['Name'].lower().replace('_','-'):d.version for d in distributions() if d.metadata['Name']}]))"
-    )
+    # Inspect the distributions Python actually resolves. Scanning every METADATA
+    # file is slow on busy disks and can pick an inactive duplicate distribution
+    # from a reused dependency environment instead of the active version.
+    tracked = list(receipt["packages"]) if receipt else []
+    code = """import json
+from importlib.metadata import version, PackageNotFoundError
+
+def installed(name):
+ try:
+  return version(name)
+ except PackageNotFoundError:
+  return None
+
+print(json.dumps([version(PACKAGE), version('robogogogo'),
+                  {name:installed(name) for name in TRACKED}]))
+""".replace("PACKAGE", repr(package)).replace("TRACKED", repr(tracked))
     try:
         result = subprocess.run(
             [str(python), "-I", "-c", code], capture_output=True, text=True, timeout=8
@@ -191,7 +202,14 @@ def inspect_runtime(python, identity, *, deep=False):
         if result.returncode:
             raise ValueError("Runtime package unavailable")
         package_version, app_version, packages = json.loads(result.stdout)
-    except (OSError, ValueError, TypeError, subprocess.TimeoutExpired):
+    except subprocess.TimeoutExpired:
+        return dict(
+            id=identity,
+            installed=False,
+            state="probe_timeout",
+            message="Runtime inspection timed out. The existing environment was left intact; retry the workflow when the machine is less busy.",
+        )
+    except (OSError, ValueError, TypeError):
         return dict(
             id=identity,
             installed=False,

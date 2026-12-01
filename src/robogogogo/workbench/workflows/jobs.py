@@ -336,7 +336,11 @@ class JobManager:
         return runtime_python(self.root.parent, self.checkout, backend)[0]
 
     def _ready(self, backend):
-        return inspect_runtime(self.python(backend), backend)["installed"]
+        inspection = inspect_runtime(self.python(backend), backend)
+        if inspection.get("state") == "probe_timeout":
+            # An unknown readiness result is not evidence of a missing package.
+            raise RuntimeError(inspection["message"])
+        return inspection["installed"]
 
     def runtimes(self):
         return runtime_inventory(self.root.parent, self.checkout)

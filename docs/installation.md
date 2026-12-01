@@ -80,3 +80,9 @@ checks**. Optional runtimes can be absent on a healthy installation. Incomplete
 setup is repaired by rerunning the workflow after the active setup stops. Managed
 setup verifies dependency compatibility and critical imports before becoming
 ready. [Support boundaries and setup receipts](support-policy.md).
+
+A runtime metadata inspection timeout leaves the existing environment intact and
+stops the workflow with a retry message. It does not trigger installation: a slow
+check is not evidence that packages are missing. Retry after the machine is less
+busy. Package version mismatches and incomplete setup still follow their existing
+repair paths.
