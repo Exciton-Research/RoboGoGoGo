@@ -5,6 +5,10 @@ These historical reports are retained as evidence, including reports of apps
 removed in later releases. They are not a list of currently available features.
 Use the main README and current guides for commands and capabilities.
 
+The [native platform audit](native-platform-audit.json) records successful integration
+checks for all 36 shipped presets and 11 workflow templates. Its task outcomes
+and prior attempts are retained separately from execution status.
+
 The current native platform audit uses the running local workbench API. From the
 repository root, with the app already running:
 

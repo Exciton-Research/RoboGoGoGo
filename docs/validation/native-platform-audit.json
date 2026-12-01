@@ -1,0 +1,1448 @@
+{
+  "schema": "robogogogo-native-platform-validation-v1",
+  "created_at": 1796167604.7684317,
+  "status": "passed",
+  "counts": {
+    "environment_presets": 36,
+    "workflow_templates": 11,
+    "passed": 47,
+    "failed": 0
+  },
+  "scope": "Every shipped preset initializes, steps native physics, records and serves camera frames. Environment cases use two steps. Seven model workflows use a 400-step cap, ending earlier on native success. Single episodes establish integration, not benchmark success rates or adaptation quality.",
+  "cases": {
+    "environment/openvla-libero": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796159448.7673619,
+      "job": "2df34363ce3143059fd0a9d05d964eac",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796159599.1537795,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "libero",
+          "task": "libero_spatial/0",
+          "robots": [
+            "Panda"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=2df34363ce3143059fd0a9d05d964eac"
+    },
+    "environment/ur5e-lift": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796159599.1753085,
+      "job": "d3830f452e2844fc82d4751c97b91cb7",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796159679.3246636,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "Lift",
+          "robots": [
+            "UR5e"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=d3830f452e2844fc82d4751c97b91cb7"
+    },
+    "environment/sawyer-stack": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796159679.3250084,
+      "job": "6afc4e379f3f419188b2e657e31f2652",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796159759.4788055,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "Stack",
+          "robots": [
+            "Sawyer"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=6afc4e379f3f419188b2e657e31f2652"
+    },
+    "environment/dual-arm": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796159790.2674196,
+      "job": "912d25b20c6e417ea1411f53decea24e",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview"
+        ]
+      ],
+      "finished_at": 1796159815.5854907,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "TwoArmLift",
+          "robots": [
+            "UR5e",
+            "Sawyer"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=912d25b20c6e417ea1411f53decea24e"
+    },
+    "environment/maniskill-xarm": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796159815.658831,
+      "job": "f83280109f25459e8748261850e23278",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "base_camera"
+        ]
+      ],
+      "finished_at": 1796160072.4687557,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "maniskill",
+          "task": "PickCube-v1",
+          "robots": [
+            "xarm6_robotiq"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=f83280109f25459e8748261850e23278"
+    },
+    "environment/libero-spatial": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796160072.469654,
+      "job": "86e376614d22438f8943dfe8eaf01d19",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796160193.5307727,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "libero",
+          "task": "libero_spatial/0",
+          "robots": [
+            "Panda"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=86e376614d22438f8943dfe8eaf01d19"
+    },
+    "environment/robocasa-kitchen": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796160194.327583,
+      "job": "fad4e1f9b6d446a9b7afc36e205960e1",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "robot0_agentview_left"
+        ]
+      ],
+      "finished_at": 1796160350.076301,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robocasa",
+          "task": "OpenCabinet",
+          "robots": [
+            "PandaOmron"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=fad4e1f9b6d446a9b7afc36e205960e1"
+    },
+    "environment/pendulum": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796160350.1966722,
+      "job": "2769b9f85b274aacaff4374a70919b8b",
+      "job_status": "succeeded",
+      "cameras": [
+        []
+      ],
+      "finished_at": 1796160411.2357721,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "gymnasium",
+          "task": "Pendulum-v1",
+          "robots": [],
+          "seed": 0,
+          "steps": 2,
+          "success": null,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=2769b9f85b274aacaff4374a70919b8b"
+    },
+    "environment/iiwa-door": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796160411.3495402,
+      "job": "9410de8e673746d4955f41aacfbc6172",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796160456.6720073,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "Door",
+          "robots": [
+            "IIWA"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=9410de8e673746d4955f41aacfbc6172"
+    },
+    "environment/kinova-groceries": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796160456.6983266,
+      "job": "3f09a14f79ea4c5695f4db33a43473ab",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796160477.1869676,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "PickPlace",
+          "robots": [
+            "Kinova3"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=3f09a14f79ea4c5695f4db33a43473ab"
+    },
+    "environment/jaco-nut": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796160477.387525,
+      "job": "fa1f967370fb499389f3522766542688",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796160512.5557654,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "NutAssembly",
+          "robots": [
+            "Jaco"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=fa1f967370fb499389f3522766542688"
+    },
+    "environment/sawyer-tool-hang": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796160512.7345178,
+      "job": "e97d36777b1a4145980ac344d7b8f00d",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796160547.920029,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "ToolHang",
+          "robots": [
+            "Sawyer"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=e97d36777b1a4145980ac344d7b8f00d"
+    },
+    "environment/ur5e-wipe": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796160548.0864112,
+      "job": "2a6cd33fab344c13b9a9d1a19309805d",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796160583.255991,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "Wipe",
+          "robots": [
+            "UR5e"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=2a6cd33fab344c13b9a9d1a19309805d"
+    },
+    "environment/baxter-handover": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796160583.2804823,
+      "job": "bdd5309bb8a44064b78082b293a722a2",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview"
+        ]
+      ],
+      "finished_at": 1796160639.13558,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "TwoArmHandover",
+          "robots": [
+            "Baxter"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=bdd5309bb8a44064b78082b293a722a2"
+    },
+    "environment/dual-arm-peg": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796160639.1366007,
+      "job": "8aab5e59ae0c4236b59acd16c3e3f7b7",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview"
+        ]
+      ],
+      "finished_at": 1796160689.2966383,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "TwoArmPegInHole",
+          "robots": [
+            "IIWA",
+            "UR5e"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=8aab5e59ae0c4236b59acd16c3e3f7b7"
+    },
+    "environment/ur5e-milk": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796160689.6315918,
+      "job": "e4b0aa83133d48cc8e4e10772c77d093",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796160710.0772994,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "PickPlaceMilk",
+          "robots": [
+            "UR5e"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=e4b0aa83133d48cc8e4e10772c77d093"
+    },
+    "environment/ur5e-bread": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796160710.097476,
+      "job": "140b19bcaf20434da4e729dcb7014e2b",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796160730.3953307,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "PickPlaceBread",
+          "robots": [
+            "UR5e"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=140b19bcaf20434da4e729dcb7014e2b"
+    },
+    "environment/ur5e-cereal": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796160730.5105765,
+      "job": "1c871df09bd8493485fc15bcb6a3c713",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796160750.624032,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "PickPlaceCereal",
+          "robots": [
+            "UR5e"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=1c871df09bd8493485fc15bcb6a3c713"
+    },
+    "environment/ur5e-can": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796160750.6253657,
+      "job": "42c7ec6855e94000a40731dcb25d27ea",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796160770.750119,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "PickPlaceCan",
+          "robots": [
+            "UR5e"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=42c7ec6855e94000a40731dcb25d27ea"
+    },
+    "environment/so100-cube": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796161785.1868374,
+      "job": "3ba2daf9fabb4dc49c727e8213adff82",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "base_camera"
+        ]
+      ],
+      "finished_at": 1796161785.6426337,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "maniskill",
+          "task": "PickCube-v1",
+          "robots": [
+            "so100"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=3ba2daf9fabb4dc49c727e8213adff82"
+    },
+    "workflow/vla": {
+      "status": "passed",
+      "steps_requested": 400,
+      "started_at": 1796161312.2454174,
+      "job": "43e3342a49014bb08b21721386bc973d",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796162212.1542907,
+      "source": "policy-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "libero",
+          "task": "libero_spatial/0",
+          "robots": [
+            "Panda"
+          ],
+          "seed": 0,
+          "steps": 86,
+          "success": true,
+          "status": "terminated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=43e3342a49014bb08b21721386bc973d"
+    },
+    "workflow/smolvla-libero": {
+      "status": "passed",
+      "steps_requested": 400,
+      "started_at": 1796162212.2135284,
+      "job": "9a32fd7fe4e54973b015978a57fa09b9",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796163580.657482,
+      "source": "policy-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "libero",
+          "task": "libero_spatial/0",
+          "robots": [
+            "Panda"
+          ],
+          "seed": 0,
+          "steps": 78,
+          "success": true,
+          "status": "terminated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=9a32fd7fe4e54973b015978a57fa09b9"
+    },
+    "environment/widowx-cube": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796161785.6440864,
+      "job": "43d27e81ed384f61ab160d0d69611e8c",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "base_camera"
+        ]
+      ],
+      "finished_at": 1796162965.342671,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "maniskill",
+          "task": "PickCube-v1",
+          "robots": [
+            "widowxai"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=43d27e81ed384f61ab160d0d69611e8c"
+    },
+    "environment/fetch-cube": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796163088.8279085,
+      "job": "e4bcd2d9c200429f92427bffe6e24ea6",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "base_camera"
+        ]
+      ],
+      "finished_at": 1796163736.0145597,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "maniskill",
+          "task": "PickCube-v1",
+          "robots": [
+            "fetch"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=e4bcd2d9c200429f92427bffe6e24ea6"
+    },
+    "environment/panda-ycb": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796163736.13284,
+      "job": "e24826c6e9c6457187e1fc05dba60ed2",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "base_camera"
+        ]
+      ],
+      "finished_at": 1796164034.8559163,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "maniskill",
+          "task": "PickSingleYCB-v1",
+          "robots": [
+            "panda"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=e24826c6e9c6457187e1fc05dba60ed2"
+    },
+    "environment/ycb-mustard": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796165364.8411727,
+      "job": "bc8820948b8541abbdf503041ff132d3",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "base_camera"
+        ]
+      ],
+      "finished_at": 1796165366.0825503,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "maniskill",
+          "task": "PickSingleYCB-v1",
+          "robots": [
+            "panda"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=bc8820948b8541abbdf503041ff132d3"
+    },
+    "environment/ycb-banana": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796164546.883663,
+      "job": "d01b8c5c0e0a4a268521df61f41405ba",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "base_camera"
+        ]
+      ],
+      "finished_at": 1796164886.7306871,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "maniskill",
+          "task": "PickSingleYCB-v1",
+          "robots": [
+            "panda"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=d01b8c5c0e0a4a268521df61f41405ba"
+    },
+    "environment/ycb-mug": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796164886.7326097,
+      "job": "d1bca500e8e241adbdb95c0951580b9d",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "base_camera"
+        ]
+      ],
+      "finished_at": 1796165003.5090225,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "maniskill",
+          "task": "PickSingleYCB-v1",
+          "robots": [
+            "panda"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=d1bca500e8e241adbdb95c0951580b9d"
+    },
+    "environment/ycb-drill": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796165003.5119548,
+      "job": "428db18069f8412baac70036b4d3425b",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "base_camera"
+        ]
+      ],
+      "finished_at": 1796165059.2137666,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "maniskill",
+          "task": "PickSingleYCB-v1",
+          "robots": [
+            "panda"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=428db18069f8412baac70036b4d3425b"
+    },
+    "environment/kitchen-drawer": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796165366.3399441,
+      "job": "87f33a4a44034379b0e67c95b5e52a0a",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "robot0_agentview_left"
+        ]
+      ],
+      "finished_at": 1796165431.7831166,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robocasa",
+          "task": "OpenDrawer",
+          "robots": [
+            "PandaOmron"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=87f33a4a44034379b0e67c95b5e52a0a"
+    },
+    "environment/kitchen-microwave": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796165432.036622,
+      "job": "b279643065704f149bb1a77b0f11f38e",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "robot0_agentview_left"
+        ]
+      ],
+      "finished_at": 1796165871.0688365,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robocasa",
+          "task": "OpenMicrowave",
+          "robots": [
+            "PandaOmron"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=b279643065704f149bb1a77b0f11f38e"
+    },
+    "environment/kitchen-stove": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796165871.070628,
+      "job": "08b0cb3170fd45d3b53e778d090ffda2",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "robot0_agentview_left"
+        ]
+      ],
+      "finished_at": 1796165981.8202574,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robocasa",
+          "task": "TurnOnStove",
+          "robots": [
+            "PandaOmron"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=08b0cb3170fd45d3b53e778d090ffda2"
+    },
+    "environment/panda-transfer": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796165982.006499,
+      "job": "a7a37e448db74b669e238d573db32e9d",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796166062.6367369,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "Lift",
+          "robots": [
+            "Panda"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=a7a37e448db74b669e238d573db32e9d"
+    },
+    "environment/panda-tabletop": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796166063.1776621,
+      "job": "83953aa076e0445aa8af58892c325af5",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "overhead",
+          "wrist"
+        ]
+      ],
+      "finished_at": 1796166088.385047,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "gymnasium",
+          "task": "robogogogo.environments.panda:RoboGoGoGoPandaPlace-v0",
+          "robots": [
+            "Panda"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=83953aa076e0445aa8af58892c325af5"
+    },
+    "environment/libero-spatial-1": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796166088.387151,
+      "job": "7801baa9ee4f4275b67f28d0b959d713",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796166220.837532,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "libero",
+          "task": "libero_spatial/1",
+          "robots": [
+            "Panda"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=7801baa9ee4f4275b67f28d0b959d713"
+    },
+    "environment/libero-spatial-2": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796166220.9518387,
+      "job": "6c9a7fcaa8b84d75a54c0127b44a331e",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796166545.958744,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "libero",
+          "task": "libero_spatial/2",
+          "robots": [
+            "Panda"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=6c9a7fcaa8b84d75a54c0127b44a331e"
+    },
+    "environment/ufactory-xarm6-reach": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796166546.3134823,
+      "job": "fe735d97260d4565aeb30634e0c9ecd1",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "scene"
+        ]
+      ],
+      "finished_at": 1796166592.3643725,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "gymnasium",
+          "task": "robogogogo.environments.ufactory:RoboGoGoGoXArm6Reach-v0",
+          "robots": [
+            "xArm6"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=fe735d97260d4565aeb30634e0c9ecd1"
+    },
+    "environment/panda-toolhang-policy": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796166592.6789465,
+      "job": "2e98999c363847ec94b88d83775f2dff",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796166754.0167732,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "ToolHang",
+          "robots": [
+            "Panda"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=2e98999c363847ec94b88d83775f2dff"
+    },
+    "workflow/sample": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796166754.019244,
+      "job": "8d70164139f040b1a9e7eece474ac3eb",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796166759.3232985,
+      "source": "native-matrix.json",
+      "local_link": "http://localhost:8765/workbench/?job=8d70164139f040b1a9e7eece474ac3eb"
+    },
+    "workflow/policy": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796166759.3258288,
+      "job": "b8b4c0fbd8524b8d9712b21ce1ff8099",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796166804.6979659,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "Lift",
+          "robots": [
+            "UR5e"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=b8b4c0fbd8524b8d9712b21ce1ff8099"
+    },
+    "workflow/dataset": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796166804.9413893,
+      "job": "20e524cf58334f83aeadba45a8ea20fc",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796167164.1252646,
+      "source": "native-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "Lift",
+          "robots": [
+            "UR5e"
+          ],
+          "seed": 0,
+          "steps": 2,
+          "success": false,
+          "status": "truncated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=20e524cf58334f83aeadba45a8ea20fc"
+    },
+    "workflow/vla-demo": {
+      "status": "passed",
+      "steps_requested": 2,
+      "started_at": 1796167164.4566162,
+      "job": "2446da72b6fd455fbac89d62c5193b2f",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796167169.9065304,
+      "source": "native-matrix.json",
+      "local_link": "http://localhost:8765/workbench/?job=2446da72b6fd455fbac89d62c5193b2f"
+    },
+    "workflow/pi05-libero": {
+      "status": "passed",
+      "steps_requested": 400,
+      "started_at": 1796165814.1573105,
+      "job": "846afa2d22d949eb9f79001d18c2bf53",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796166442.5836606,
+      "source": "pi05-recovery.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "libero",
+          "task": "libero_spatial/0",
+          "robots": [
+            "Panda"
+          ],
+          "seed": 0,
+          "steps": 75,
+          "success": true,
+          "status": "terminated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=846afa2d22d949eb9f79001d18c2bf53"
+    },
+    "workflow/ufactory-ddpg-reach": {
+      "status": "passed",
+      "steps_requested": 400,
+      "started_at": 1796165375.9638808,
+      "job": "8aa46574f91a42ff81f56b0f88457401",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "scene"
+        ]
+      ],
+      "finished_at": 1796165376.7199197,
+      "source": "policy-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "gymnasium",
+          "task": "robogogogo.environments.ufactory:RoboGoGoGoXArm6Reach-v0",
+          "robots": [
+            "xArm6"
+          ],
+          "seed": 0,
+          "steps": 13,
+          "success": true,
+          "status": "terminated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=8aa46574f91a42ff81f56b0f88457401"
+    },
+    "workflow/diffusion-toolhang": {
+      "status": "passed",
+      "steps_requested": 400,
+      "seeds_requested": [
+        100001
+      ],
+      "started_at": 1796166032.801713,
+      "job": "3e6c5ca266754a248fc399ca2c0533cd",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796167512.4650738,
+      "source": "diffusion-default-profile.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "ToolHang",
+          "robots": [
+            "Panda"
+          ],
+          "seed": 100001,
+          "steps": 339,
+          "success": true,
+          "status": "terminated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=3e6c5ca266754a248fc399ca2c0533cd"
+    },
+    "workflow/smolvla-transfer": {
+      "status": "passed",
+      "steps_requested": 400,
+      "started_at": 1796165376.8979194,
+      "job": "ed5cfeb8aaa340fb99cf21591d0f556e",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796165815.3168712,
+      "source": "policy-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "robosuite",
+          "task": "Lift",
+          "robots": [
+            "Panda"
+          ],
+          "seed": 0,
+          "steps": 391,
+          "success": true,
+          "status": "terminated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=ed5cfeb8aaa340fb99cf21591d0f556e"
+    },
+    "workflow/planned-policy": {
+      "status": "passed",
+      "steps_requested": 400,
+      "started_at": 1796165815.5368395,
+      "job": "b1d2c80b316342a6a04c54cc635b4736",
+      "job_status": "succeeded",
+      "cameras": [
+        [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      ],
+      "finished_at": 1796166971.5932345,
+      "source": "policy-matrix.json",
+      "native_errors": 0,
+      "native_outcomes": [
+        {
+          "backend": "libero",
+          "task": "libero_spatial/0",
+          "robots": [
+            "Panda"
+          ],
+          "seed": 0,
+          "steps": 78,
+          "success": true,
+          "status": "terminated"
+        }
+      ],
+      "local_link": "http://localhost:8765/workbench/?job=b1d2c80b316342a6a04c54cc635b4736"
+    }
+  },
+  "prior_attempts": [
+    {
+      "case": "workflow/vla",
+      "source": "native-matrix.json",
+      "status": "passed",
+      "job": "685a147aa7224dfd982aa90cc596dca9",
+      "error": null,
+      "steps_requested": 2,
+      "actual_job_status": "succeeded",
+      "actual_job_error": null
+    },
+    {
+      "case": "workflow/smolvla-libero",
+      "source": "native-matrix.json",
+      "status": "passed",
+      "job": "ad23db61033c4af498a877c8d39277d1",
+      "error": null,
+      "steps_requested": 2,
+      "actual_job_status": "succeeded",
+      "actual_job_error": null
+    },
+    {
+      "case": "workflow/pi05-libero",
+      "source": "policy-matrix.json",
+      "status": "failed",
+      "job": "3f220b90ebe64543ae14177f54a1d491",
+      "error": "timed out",
+      "steps_requested": 400,
+      "actual_job_status": "failed",
+      "actual_job_error": "simulate: Simulating libero_spatial/0 \u00b7 400 steps \u00d7 1 seeds failed (exit 1). Open the run log for details."
+    },
+    {
+      "case": "workflow/diffusion-toolhang",
+      "source": "policy-matrix.json",
+      "status": "passed",
+      "job": "0cce54214f0146cbbd2cc529396817b5",
+      "error": null,
+      "steps_requested": 400,
+      "actual_job_status": "succeeded",
+      "actual_job_error": null
+    }
+  ],
+  "copied_job_ids": [
+    "08b0cb3170fd45d3b53e778d090ffda2",
+    "20e524cf58334f83aeadba45a8ea20fc",
+    "2446da72b6fd455fbac89d62c5193b2f",
+    "2e98999c363847ec94b88d83775f2dff",
+    "428db18069f8412baac70036b4d3425b",
+    "6c9a7fcaa8b84d75a54c0127b44a331e",
+    "7801baa9ee4f4275b67f28d0b959d713",
+    "83953aa076e0445aa8af58892c325af5",
+    "87f33a4a44034379b0e67c95b5e52a0a",
+    "8d70164139f040b1a9e7eece474ac3eb",
+    "a7a37e448db74b669e238d573db32e9d",
+    "b279643065704f149bb1a77b0f11f38e",
+    "b8b4c0fbd8524b8d9712b21ce1ff8099",
+    "bc8820948b8541abbdf503041ff132d3",
+    "d01b8c5c0e0a4a268521df61f41405ba",
+    "d1bca500e8e241adbdb95c0951580b9d",
+    "e24826c6e9c6457187e1fc05dba60ed2",
+    "fe735d97260d4565aeb30634e0c9ecd1"
+  ],
+  "camera_validation": {
+    "status": "passed",
+    "rgb_presets": 35,
+    "state_only_presets": 1,
+    "camera_views": 53,
+    "raw_report": "runs/platform-audit/all-environment-camera-checks.json",
+    "contact_sheet": "runs/platform-audit/all-environment-cameras.png"
+  }
+}

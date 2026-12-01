@@ -240,6 +240,7 @@ def run_suite(
                 try:
                     if writer is not None and writer.results:
                         archive = output / f"{name}.zip"
+                        _progress("Saving and validating the recorded episode.")
                         writer.save(archive, end_reason=row["status"])
                         # Check the produced artifact using the public offline reader.
                         Episode(archive)
@@ -250,6 +251,7 @@ def run_suite(
                     row["error"] = f"Artifact error: {type(error).__name__}: {error}"
                 finally:
                     row["policy_runtime"] = getattr(controller, "metadata", {})
+                    _progress("Releasing policy and native environment resources.")
                     for resource in (writer, controller, log, env):
                         if resource is not None and hasattr(resource, "close"):
                             try:
