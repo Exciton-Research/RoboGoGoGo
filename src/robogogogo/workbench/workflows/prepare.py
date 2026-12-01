@@ -1,6 +1,7 @@
 """Asset preparation in the native runtime, avoiding imports in the UI process."""
 
 import argparse
+import os
 from pathlib import Path
 
 from ..assets import download_assets
@@ -24,15 +25,16 @@ def main():
     args = parser.parse_args()
     backend, robots = args.backend, args.robots
     if backend == "libero":
-        from ..libero_backend import prepare_libero
+        from ..libero_backend import libero_assets_ready, prepare_libero
 
         libero = prepare_libero()
-        root = Path(libero.get_libero_path("assets"))
-        if not all(
-            (root / name).is_dir()
-            for name in ("scenes", "stable_hope_objects", "articulated_objects")
-        ):
+        root = Path(os.environ["ROBOGOGOGO_LIBERO_ASSETS"])
+        if not libero_assets_ready(root):
             download_assets(backend, [])
+        if not libero_assets_ready(root):
+            raise FileNotFoundError(f"LIBERO asset preparation is incomplete at {root}")
+        libero._assets_path_cache = str(root)
+        print(f"[assets] LIBERO assets ready: {root}", flush=True)
     elif backend == "maniskill":
         from ..maniskill_backend import prepare_maniskill
 

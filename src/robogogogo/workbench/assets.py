@@ -15,7 +15,10 @@ def download_assets(backend, names):
     if backend == "libero":
         from huggingface_hub import HfApi, snapshot_download
 
-        root = Path(os.environ.get("ROBOGOGOGO_LIBERO_ASSETS", "runs/workbench/libero-assets"))
+        from .libero_backend import prepare_libero
+
+        prepare_libero()
+        root = Path(os.environ["ROBOGOGOGO_LIBERO_ASSETS"])
         revision = HfApi().repo_info("lerobot/libero-assets", repo_type="dataset").sha
         snapshot_download(
             "lerobot/libero-assets", repo_type="dataset", revision=revision, local_dir=root

@@ -1,7 +1,9 @@
 """LIBERO suites, official initial states and native OSC actions (isolated runtime)."""
 
 import copy
+import hashlib
 import os
+import tempfile
 from dataclasses import replace
 from importlib import metadata, util
 from pathlib import Path
@@ -10,34 +12,85 @@ import numpy as np
 
 from .contracts import EEF_STATE_NAMES, EnvironmentSpec, Observation, StepResult, eef_state
 
+LIBERO_ASSET_GROUPS = ("scenes", "stable_hope_objects", "articulated_objects")
+
+
+def libero_assets_ready(root):
+    root = Path(root)
+    return all(
+        (root / name).is_dir() and any((root / name).iterdir()) for name in LIBERO_ASSET_GROUPS
+    )
+
 
 def prepare_libero():
-    """Configure upstream before import, avoiding interactive ~/.libero initialization."""
+    """Resolve one asset location and repair relocated app-owned configurations."""
+    import yaml
+
     root = Path(next(iter(util.find_spec("libero").submodule_search_locations))) / "libero"
+    explicit_config = "LIBERO_CONFIG_PATH" in os.environ
     config = Path(os.environ.get("LIBERO_CONFIG_PATH", "runs/workbench/libero-config")).resolve()
-    assets = Path(
-        os.environ.get("ROBOGOGOGO_LIBERO_ASSETS", "runs/workbench/libero-assets")
-    ).resolve()
+    default_assets = Path("runs/workbench/libero-assets").resolve()
     config.mkdir(parents=True, exist_ok=True)
     path = config / "config.yaml"
-    if not path.exists():
-        import yaml
-
-        values = dict(
-            benchmark_root=str(root),
-            bddl_files=str(root / "bddl_files"),
-            init_states=str(root / "init_files"),
-            datasets=str(config / "datasets"),
-            assets=str(assets),
-        )
-        # Exclusive creation also protects a user's existing upstream configuration.
-        with path.open("x") as output:
-            yaml.safe_dump(values, output)
-    if "ROBOGOGOGO_LIBERO_ASSETS" not in os.environ:
-        import yaml
-
-        assets = Path(yaml.safe_load(path.read_text())["assets"]).expanduser().resolve()
+    original = path.read_bytes() if path.exists() else None
+    defaults = dict(
+        benchmark_root=str(root),
+        bddl_files=str(root / "bddl_files"),
+        init_states=str(root / "init_files"),
+        datasets=str(config / "datasets"),
+        assets=str(default_assets),
+        robogogogo_managed=True,
+    )
+    values = yaml.safe_load(original) if original is not None else dict(defaults)
+    if not isinstance(values, dict):
+        raise ValueError(f"Invalid LIBERO configuration: {path}")
+    managed = (
+        original is None
+        or not explicit_config
+        or values.get("robogogogo_managed") is True
+        or os.environ.get("ROBOGOGOGO_MANAGED_LIBERO_CONFIG") == "1"
+    )
+    assets = (
+        Path(os.environ.get("ROBOGOGOGO_LIBERO_ASSETS", values.get("assets", str(default_assets))))
+        .expanduser()
+        .resolve()
+    )
+    if managed:
+        if "ROBOGOGOGO_LIBERO_ASSETS" not in os.environ and (
+            not assets.is_dir()
+            or (not libero_assets_ready(assets) and libero_assets_ready(default_assets))
+        ):
+            assets = default_assets
+        for key in ("benchmark_root", "bddl_files", "init_states", "datasets"):
+            current = values.get(key)
+            if not isinstance(current, str) or not Path(current).expanduser().is_dir():
+                values[key] = defaults[key]
+        values.update(assets=str(assets), robogogogo_managed=True)
+    changed = original is None or yaml.safe_load(original) != values
+    if changed:
+        if original is not None:
+            backup = path.with_name(
+                "config.yaml.before-relocation-" + hashlib.sha256(original).hexdigest()[:12]
+            )
+            try:
+                with backup.open("xb") as stream:
+                    stream.write(original)
+            except FileExistsError:
+                pass
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w", dir=config, prefix=".config-", delete=False
+            ) as stream:
+                temporary = Path(stream.name)
+                yaml.safe_dump(values, stream)
+            temporary.replace(path)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+    # Preparation, explicit downloads and reset must use this exact directory.
     os.environ["LIBERO_CONFIG_PATH"] = str(config)
+    os.environ["ROBOGOGOGO_LIBERO_ASSETS"] = str(assets)
     import libero.libero as libero
 
     if Path(libero.config_file).resolve() != path:
@@ -90,10 +143,12 @@ class LiberoEnvironment:
     def reset(self, seed):
         if type(seed) is not int or seed < 0:
             raise ValueError("Seed must be a nonnegative integer")
-        libero = prepare_libero()
-        assets = Path(libero._assets_path_cache or libero.get_libero_path("assets"))
-        if not assets.is_dir() or not any(assets.iterdir()):
-            raise FileNotFoundError("Missing LIBERO assets; run download-assets libero")
+        prepare_libero()
+        assets = Path(os.environ["ROBOGOGOGO_LIBERO_ASSETS"])
+        if not libero_assets_ready(assets):
+            raise FileNotFoundError(
+                f"Missing or incomplete LIBERO assets at {assets}; automatic asset preparation must finish before simulation"
+            )
         import mujoco
         import robosuite
         from libero.libero import benchmark

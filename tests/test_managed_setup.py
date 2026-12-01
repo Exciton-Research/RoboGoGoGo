@@ -164,3 +164,30 @@ p.write_text(json.dumps({'phase':'model_ready','bytes_on_disk':10000,'approximat
         assert progress["bytes_on_disk"] == progress["approximate_bytes"] == 10000
     finally:
         manager.close()
+
+
+def test_scene_failure_exposes_the_underlying_cause_without_hiding_the_log(tmp_path):
+    manager = JobManager(tmp_path / "jobs")
+    identity = "c" * 32
+    manager.jobs[identity] = {
+        "id": identity,
+        "status": "succeeded",
+        "graph": {"nodes": [{"id": "task", "type": "task"}]},
+        "nodes": {"task": {"status": "running"}},
+    }
+    manager._save(manager.jobs[identity])
+    try:
+        with pytest.raises(RuntimeError, match="Missing LIBERO assets at /expected/assets"):
+            manager._command(
+                identity,
+                "task",
+                [
+                    sys.executable,
+                    "-c",
+                    "raise FileNotFoundError('Missing LIBERO assets at /expected/assets')",
+                ],
+                "Creating Panda",
+            )
+        assert "Traceback" in (manager.root / identity / "run.log").read_text()
+    finally:
+        manager.close()

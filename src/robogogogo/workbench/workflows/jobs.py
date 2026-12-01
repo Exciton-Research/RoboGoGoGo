@@ -233,6 +233,14 @@ class JobManager:
             TORCHINDUCTOR_CACHE_DIR=str(self.root / "torchinductor-cache"),
             TRITON_CACHE_DIR=str(self.root / "triton-cache"),
         )
+        libero_assets = self.root.parent / "assets/libero"
+        legacy_assets = self.checkout / "runs/workbench/libero-assets" if self.checkout else None
+        if not libero_assets.exists() and legacy_assets and legacy_assets.is_dir():
+            libero_assets = legacy_assets
+        if "LIBERO_CONFIG_PATH" not in env:
+            env["LIBERO_CONFIG_PATH"] = str(self.root.parent / "assets/libero-config")
+            env["ROBOGOGOGO_MANAGED_LIBERO_CONFIG"] = "1"
+        env.setdefault("ROBOGOGOGO_LIBERO_ASSETS", str(libero_assets))
         if self.checkout:
             env["PYTHONPATH"] = str(self.checkout / "src") + (
                 os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
@@ -242,8 +250,6 @@ class JobManager:
         if not self.checkout:
             env.update(
                 MS_ASSET_DIR=str(self.root.parent / "assets/maniskill"),
-                LIBERO_CONFIG_PATH=str(self.root.parent / "assets/libero-config"),
-                ROBOGOGOGO_LIBERO_ASSETS=str(self.root.parent / "assets/libero"),
             )
         if sys.platform.startswith("linux"):
             env.setdefault("MUJOCO_GL", "egl")
@@ -325,14 +331,23 @@ class JobManager:
         if code:
             with (directory / "run.log").open("rb") as failure_log:
                 failure_log.seek(max(0, failure_log.seek(0, 2) - 16_000))
-                tail = failure_log.read().decode(errors="replace").lower()
+                tail_text = failure_log.read().decode(errors="replace")
+                tail = tail_text.lower()
             if "disk quota exceeded" in tail or "no space left on device" in tail:
                 raise RuntimeError(
                     "Local storage quota or disk space was exhausted during setup/run. "
                     "Free space in the workbench workspace or choose --workspace on a larger disk, "
                     "then retry. Open the run log for details."
                 )
-            raise RuntimeError(f"{message} failed (exit {code}). Open the run log for details.")
+            causes = re.findall(
+                r"^(?:FileNotFoundError|ModuleNotFoundError|ImportError|ValueError|RuntimeError|OSError): ([^\r\n]+)",
+                tail_text,
+                re.MULTILINE,
+            )
+            detail = (" " + causes[-1][:500] + ".") if causes else ""
+            raise RuntimeError(
+                f"{message} failed (exit {code}).{detail} Open the run log for details."
+            )
 
     def python(self, backend):
         return runtime_python(self.root.parent, self.checkout, backend)[0]

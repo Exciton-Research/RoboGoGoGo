@@ -42,7 +42,14 @@ MUJOCO_GL=egl runs/workbench/.venv-robocasa/bin/python -m robogogogo.workbench d
 LIBERO downloads `lerobot/libero-assets` at a resolved Hub revision. Its
 configuration defaults to `runs/workbench/libero-config`, avoiding upstream's
 interactive home-directory setup. Override `LIBERO_CONFIG_PATH` and
-`ROBOGOGOGO_LIBERO_ASSETS` before import if needed. ManiSkill assets default to
+`ROBOGOGOGO_LIBERO_ASSETS` before import if needed. Preparation, downloading and
+simulation resolve the same asset directory. After relocating a checkout,
+missing paths in app-managed LIBERO configuration are repaired from the current
+runtime and cached assets; the original YAML is preserved in a
+`config.yaml.before-relocation-*` backup. Explicit custom configurations are
+preserved. Workbench workers share workspace configuration and reuse an existing
+checkout asset cache when available. Empty or incomplete required asset groups
+cannot be reported as successfully prepared. ManiSkill assets default to
 `runs/workbench/maniskill-assets` (`MS_ASSET_DIR`); missing robot assets produce
 an explicit download instruction. RoboCasa's official texture, fixture, and
 object packs occupy several GB inside its installed local package. Optional
