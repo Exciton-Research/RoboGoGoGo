@@ -42,7 +42,8 @@ available with each managed setup.
 Running the launcher again reuses the existing RoboGoGoGo app when its workspace
 matches the requested workspace. It prints the URL, opens the browser unless
 `--no-browser` is set, and exits successfully. It does not start a duplicate
-server. If the port belongs to another application or a different workspace,
+server. If a browser helper is unavailable or times out, it quietly prints the
+URL for you to open. If the port belongs to another application or a different workspace,
 the launcher explains the conflict and leaves that service intact.
 
 ## Simulator and model setup

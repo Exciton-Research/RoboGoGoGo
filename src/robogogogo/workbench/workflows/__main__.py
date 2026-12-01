@@ -5,11 +5,11 @@ import errno
 import http.client
 import json
 import socket
+import subprocess
 import sys
 import threading
 import time
 import urllib.request
-import webbrowser
 from pathlib import Path
 
 from ...frontend import static_directory
@@ -52,9 +52,23 @@ def running_workspace(port):
 
 
 def open_browser_url(url):
+    # Browser helpers (including remote editors) are best effort. Keep their
+    # errors out of the launcher's output and bound helpers that wait for a GUI.
     try:
-        opened = webbrowser.open(url)
-    except (OSError, webbrowser.Error):
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import sys,webbrowser; sys.exit(0 if webbrowser.open(sys.argv[1]) else 1)",
+                url,
+            ],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+        )
+        opened = result.returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
         opened = False
     if not opened:
         print("Open the URL above in your browser.", flush=True)

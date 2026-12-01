@@ -2,8 +2,10 @@
 
 import json
 import socket
+import subprocess
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from types import SimpleNamespace
 
 import pytest
 
@@ -53,7 +55,7 @@ def listener(tmp_path):
 def test_launch_reuses_matching_workspace_without_setup(listener, monkeypatch, capsys, no_browser):
     port, workspace, _, requests = listener
     opened = []
-    monkeypatch.setattr(launcher.webbrowser, "open", lambda url: opened.append(url) or True)
+    monkeypatch.setattr(launcher, "open_browser_url", lambda url: opened.append(url))
     monkeypatch.setattr(
         launcher, "static_directory", lambda *a: pytest.fail("Existing app must not extract assets")
     )
@@ -85,7 +87,7 @@ def test_launch_does_not_open_other_services_or_workspaces(
     else:
         config["workspace"] = str(workspace / "another-workspace")
     monkeypatch.setattr(
-        launcher.webbrowser, "open", lambda *a: pytest.fail("Do not open wrong app")
+        launcher, "open_browser_url", lambda *a: pytest.fail("Do not open wrong app")
     )
     monkeypatch.setattr(
         launcher, "static_directory", lambda *a: pytest.fail("Do not change assets")
@@ -116,3 +118,20 @@ def test_free_port_starts_new_workbench(tmp_path, monkeypatch):
     assert launcher.main(["--port", str(port), "--workspace", str(workspace), "--no-browser"]) == 0
     assert workspace.is_dir()
     assert calls == [(app, {"host": "127.0.0.1", "port": port, "access_log": False})]
+
+
+@pytest.mark.parametrize("outcome", [0, 1, "timeout"])
+def test_browser_helper_failure_is_quiet_and_bounded(monkeypatch, capsys, outcome):
+    def browser(command, **kwargs):
+        assert command[-1] == "http://127.0.0.1:8765/workbench/"
+        assert kwargs["stdin"] == kwargs["stdout"] == kwargs["stderr"] == subprocess.DEVNULL
+        assert kwargs["timeout"] == 5
+        if outcome == "timeout":
+            raise subprocess.TimeoutExpired(command, 5)
+        return SimpleNamespace(returncode=outcome)
+
+    monkeypatch.setattr(launcher.subprocess, "run", browser)
+    launcher.open_browser_url("http://127.0.0.1:8765/workbench/")
+    output = capsys.readouterr()
+    assert not output.err
+    assert bool(output.out) == (outcome != 0)
