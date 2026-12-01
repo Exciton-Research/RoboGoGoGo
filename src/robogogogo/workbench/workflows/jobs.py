@@ -352,8 +352,30 @@ class JobManager:
     def python(self, backend):
         return runtime_python(self.root.parent, self.checkout, backend)[0]
 
-    def _ready(self, backend):
-        inspection = inspect_runtime(self.python(backend), backend)
+    def _ready(self, backend, *, identity=None, node=None):
+        if identity is None:
+            inspection = inspect_runtime(self.python(backend), backend)
+        else:
+            # UI inventory uses short probes. Workflow checks run in a cancellable
+            # worker with heartbeats and enough time for a busy filesystem.
+            output = self.root / identity / node / f"runtime-{backend}-inspection.json"
+            self._command(
+                identity,
+                node,
+                [
+                    sys.executable,
+                    "-m",
+                    "robogogogo.workbench.workflows.runtime_check",
+                    "--python",
+                    self.python(backend),
+                    "--runtime",
+                    backend,
+                    "--output",
+                    str(output),
+                ],
+                f"Checking {backend} environment; reusing installed packages",
+            )
+            inspection = json.loads(output.read_text())
         if inspection.get("state") == "probe_timeout":
             # An unknown readiness result is not evidence of a missing package.
             raise RuntimeError(inspection["message"])
@@ -363,7 +385,7 @@ class JobManager:
         return runtime_inventory(self.root.parent, self.checkout)
 
     def _ensure_runtime(self, identity, node, backend):
-        if not self._ready(backend):
+        if not self._ready(backend, identity=identity, node=node):
             self._command(
                 identity,
                 node,
@@ -376,7 +398,7 @@ class JobManager:
                 ],
                 f"Installing {backend} in a managed local environment; first setup may take several minutes",
             )
-            if not self._ready(backend):
+            if not self._ready(backend, identity=identity, node=node):
                 raise RuntimeError(
                     "Runtime setup did not finish successfully. Rerun the workflow to repair it; inspect the setup log for details."
                 )

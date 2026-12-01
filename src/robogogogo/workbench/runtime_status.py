@@ -168,7 +168,7 @@ print(json.dumps(result))
         return dict(ok=False, checked=[], error_type="ProbeFailed", module=None)
 
 
-def inspect_runtime(python, identity, *, deep=False):
+def inspect_runtime(python, identity, *, deep=False, metadata_timeout=8):
     receipt = read_receipt(python)
     if receipt is not None and receipt.get("status") != "ready":
         return dict(
@@ -197,7 +197,10 @@ print(json.dumps([version(PACKAGE), version('robogogogo'),
 """.replace("PACKAGE", repr(package)).replace("TRACKED", repr(tracked))
     try:
         result = subprocess.run(
-            [str(python), "-I", "-c", code], capture_output=True, text=True, timeout=8
+            [str(python), "-I", "-c", code],
+            capture_output=True,
+            text=True,
+            timeout=metadata_timeout,
         )
         if result.returncode:
             raise ValueError("Runtime package unavailable")
@@ -207,7 +210,10 @@ print(json.dumps([version(PACKAGE), version('robogogogo'),
             id=identity,
             installed=False,
             state="probe_timeout",
-            message="Runtime inspection timed out. The existing environment was left intact; retry the workflow when the machine is less busy.",
+            message=(
+                f"Runtime inspection for {identity} exceeded {metadata_timeout:g} seconds. "
+                "The existing environment was left intact. Check the run log for details."
+            ),
         )
     except (OSError, ValueError, TypeError):
         return dict(

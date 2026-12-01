@@ -322,14 +322,28 @@ def test_metadata_timeout_does_not_reinstall_an_existing_runtime(tmp_path, monke
     assert inspect_runtime(python, "ufactory")["state"] == "probe_timeout"
     manager = JobManager(tmp_path / "jobs")
     monkeypatch.setattr(manager, "python", lambda backend: str(python))
-    monkeypatch.setattr(
-        manager,
-        "_command",
-        lambda *a, **kw: pytest.fail("A slow metadata probe must not start setup"),
-    )
+    commands = []
+
+    def worker(identity, node, command, message):
+        assert "robogogogo.workbench.workflows.runtime_check" in command
+        commands.append(command)
+        output = Path(command[command.index("--output") + 1])
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(
+            json.dumps(
+                {
+                    "state": "probe_timeout",
+                    "installed": False,
+                    "message": "Runtime inspection for ufactory exceeded 120 seconds.",
+                }
+            )
+        )
+
+    monkeypatch.setattr(manager, "_command", worker)
     try:
-        with pytest.raises(RuntimeError, match="inspection timed out"):
+        with pytest.raises(RuntimeError, match="inspection.*exceeded 120 seconds"):
             manager._ensure_runtime("unused-job", "task", "ufactory")
+        assert len(commands) == 1
         assert python.exists()
         assert not (python.parent.parent / RECEIPT).exists()
     finally:
@@ -367,5 +381,98 @@ def test_startup_preserves_finished_history_and_only_persists_interrupted_runs(t
         interrupted = json.loads((root / pending / "job.json").read_text())
         assert interrupted["status"] == interrupted["nodes"]["task"]["status"] == "interrupted"
         assert interrupted["name"] == "Preserved user run"
+    finally:
+        manager.close()
+
+
+def test_workflow_probe_uses_longer_budget_and_preserves_dependency_checks(tmp_path, monkeypatch):
+    from robogogogo.workbench.workflows import runtime_check
+
+    python = interpreter(tmp_path)
+    write_receipt(python.parent.parent, ready_receipt())
+    budgets = []
+
+    def metadata_probe(command, **kwargs):
+        budgets.append(kwargs["timeout"])
+        return metadata_response({"panda-gym": "3.1.0"})
+
+    monkeypatch.setattr(runtime_status.subprocess, "run", metadata_probe)
+    assert inspect_runtime(python, "ufactory")["state"] == "changed"
+    output = tmp_path / "inspection.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "runtime_check",
+            "--python",
+            str(python),
+            "--runtime",
+            "ufactory",
+            "--output",
+            str(output),
+        ],
+    )
+    runtime_check.main()
+    assert budgets == [8, 120]
+    assert json.loads(output.read_text())["state"] == "changed"
+    assert read_receipt(python)["packages"] == {"panda-gym": "3.0.7"}
+
+
+def test_verified_workflow_worker_reuses_the_environment_without_installation(
+    tmp_path, monkeypatch
+):
+    python = interpreter(tmp_path)
+    write_receipt(python.parent.parent, ready_receipt())
+    manager = JobManager(tmp_path / "jobs")
+    monkeypatch.setattr(manager, "python", lambda _: str(python))
+    calls = []
+
+    def worker(identity, node, command, message):
+        assert "robogogogo.workbench.workflows.runtime_check" in command
+        calls.append(command)
+        path = Path(command[command.index("--output") + 1])
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"state": "ready", "installed": True}))
+
+    monkeypatch.setattr(manager, "_command", worker)
+    monkeypatch.setattr(manager, "_artifact", lambda *args: None)
+    try:
+        manager._ensure_runtime("verified-job", "task", "ufactory")
+        assert len(calls) == 1
+        assert (manager.root / "verified-job/task/runtime-ufactory.json").is_file()
+    finally:
+        manager.close()
+
+
+def test_runtime_inspection_worker_can_be_cancelled(tmp_path, monkeypatch):
+    import time
+
+    from test_visual_workflows import wait
+
+    from robogogogo.workbench.workflows.graph import templates
+
+    python = tmp_path / "slow-python"
+    # Deliberately slow metadata, with no simulator or installer involved.
+    python.write_text(f"#!{sys.executable}\nimport time\ntime.sleep(60)\n")
+    python.chmod(0o700)
+    manager = JobManager(tmp_path / "jobs")
+    monkeypatch.setattr(manager, "python", lambda _: str(python))
+    monkeypatch.setattr(
+        manager,
+        "_execute",
+        lambda identity, node, inputs, folder: manager._ensure_runtime(
+            identity, node["id"], "ufactory"
+        ),
+    )
+    try:
+        identity = manager.submit(templates()[0]["graph"])["id"]
+        deadline = time.monotonic() + 10
+        while identity not in manager.processes and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert identity in manager.processes
+        manager.cancel(identity)
+        assert wait(manager, identity)["status"] == "cancelled"
+        assert python.is_file()
+        assert not (tmp_path / RECEIPT).exists()
     finally:
         manager.close()

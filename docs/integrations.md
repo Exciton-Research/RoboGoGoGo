@@ -217,3 +217,13 @@ Upstream references: [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO)
 [ManiSkill](https://github.com/haosulab/ManiSkill),
 [RoboCasa](https://github.com/robocasa/robocasa), and
 [AllenAI VLA Evaluation Harness](https://github.com/allenai/vla-evaluation-harness).
+
+Workflow runtime checks
+-----------------------
+
+Workflow readiness checks run in a separate cancellable worker with log
+heartbeats and a 120-second package-metadata budget. The runtime inventory
+keeps its short 8-second budget for UI requests. A slow workflow check does
+not trigger installation: only a completed check reporting missing, outdated
+or changed dependencies can request managed setup. An exhausted metadata
+budget identifies the runtime and leaves its environment intact.
