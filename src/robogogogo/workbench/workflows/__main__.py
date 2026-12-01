@@ -1,6 +1,8 @@
 """Launch the local visual robotics workflow editor."""
 
 import argparse
+import errno
+import http.client
 import json
 import socket
 import sys
@@ -11,6 +13,51 @@ import webbrowser
 from pathlib import Path
 
 from ...frontend import static_directory
+
+
+def local_json(port, path):
+    # Probe the local listener only: do not follow redirects to other services.
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+    try:
+        connection.request("GET", path, headers={"Accept": "application/json"})
+        response = connection.getresponse()
+        if response.status != 200:
+            raise ValueError("Local app did not answer its identity probe")
+        raw = response.read(1_048_577)
+        if len(raw) > 1_048_576:
+            raise ValueError("Local app metadata is too large")
+        value = json.loads(raw)
+        if not isinstance(value, dict):
+            raise ValueError("Invalid local app metadata")
+        return value
+    finally:
+        connection.close()
+
+
+def running_workspace(port):
+    try:
+        identity = local_json(port, "/api/app")
+        if identity.get("product") != "robogogogo" or identity.get("service") != "workbench":
+            return None
+        try:
+            folder = local_json(port, "/api/workbench/formats")["workspace_root"]
+        except (OSError, ValueError, KeyError, http.client.HTTPException):
+            # Older workbenches expose their workspace in the catalog.
+            folder = local_json(port, "/api/workbench/catalog")["workspace"]
+        if not isinstance(folder, str) or not Path(folder).is_absolute():
+            return None
+        return Path(folder).resolve()
+    except (OSError, ValueError, KeyError, http.client.HTTPException):
+        return None
+
+
+def open_browser_url(url):
+    try:
+        opened = webbrowser.open(url)
+    except (OSError, webbrowser.Error):
+        opened = False
+    if not opened:
+        print("Open the URL above in your browser.", flush=True)
 
 
 def main(argv=None):
@@ -74,23 +121,43 @@ def main(argv=None):
 
         print(json.dumps(runtime_inventory(workspace, checkout), indent=2))
         return 0
-    workspace.mkdir(parents=True, exist_ok=True)
     try:
-        import uvicorn
-
-        from .api import create_app
-
-        static = static_directory(workspace)
-        # Check the port before acquiring a workspace lease or starting a browser.
+        url = f"http://127.0.0.1:{args.port}/workbench/"
+        # Reuse a matching app before extracting assets or acquiring its lease.
         with socket.socket() as probe:
             probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             try:
                 probe.bind(("127.0.0.1", args.port))
-            except OSError:
-                parser.error(
-                    f"port {args.port} is already in use; choose --port or open the existing workbench"
-                )
-        url = f"http://127.0.0.1:{args.port}/workbench/"
+            except OSError as error:
+                if error.errno != errno.EADDRINUSE:
+                    raise
+                existing = running_workspace(args.port)
+                if existing == workspace:
+                    print(
+                        f"RoboGoGoGo is already running.\n{url}\nWorkspace: {workspace}",
+                        flush=True,
+                    )
+                    if not args.no_browser:
+                        open_browser_url(url)
+                    return 0
+                if existing is not None:
+                    message = (
+                        f"Another RoboGoGoGo workspace is already running at {url}\n"
+                        f"Workspace: {existing}\nOpen it, or use --port for a different workspace."
+                    )
+                else:
+                    message = (
+                        f"Port {args.port} is in use by another service or an unresponsive app. "
+                        "Use --port to choose another port."
+                    )
+                print(message, file=sys.stderr)
+                return 2
+        import uvicorn
+
+        from .api import create_app
+
+        workspace.mkdir(parents=True, exist_ok=True)
+        static = static_directory(workspace)
         print(
             f"\nRoboGoGoGo visual workbench\n{url}\nRuns and environments: {workspace}\nPress Ctrl+C to stop.\n",
             flush=True,
@@ -101,7 +168,7 @@ def main(argv=None):
                 for _ in range(60):
                     try:
                         urllib.request.urlopen(url, timeout=1).close()
-                        webbrowser.open(url)
+                        open_browser_url(url)
                         return
                     except OSError:
                         time.sleep(0.5)
