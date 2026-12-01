@@ -1,0 +1,18 @@
+{
+  "schema": "robogogogo-asset-preparation-validation-v1",
+  "backend": "robocasa",
+  "native_check_seconds": 56.16916641895659,
+  "cached_check_seconds": 0.695714871166274,
+  "cached_worker_stdout": "[assets] Reusing verified robocasa assets; native runtime import skipped.",
+  "cached_worker_stderr": "",
+  "tests_passed": 27,
+  "native_opt_in_tests_skipped": 6,
+  "invalidations": [
+    "missing extraction receipt",
+    "empty or changed watched directory",
+    "runtime version",
+    "runtime location",
+    "ManiSkill robot/task/asset root"
+  ],
+  "scope": "Preparation reuse for unchanged assets; cold scene initialization still loads the native simulator."
+}

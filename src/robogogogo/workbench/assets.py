@@ -115,5 +115,16 @@ def download_assets(backend, names):
                         json.dumps(dict(url=entry["url"], sha256=digest.hexdigest())) + "\n"
                     )
                 print(f"[assets] {name} ready", file=sys.stderr, flush=True)
-        return dict(backend=backend, assets=names)
+        return dict(
+            backend=backend,
+            assets=names,
+            paths=[str(Path(DOWNLOAD_ASSET_REGISTRY[name]["folder"]).resolve()) for name in names],
+            receipts=[
+                str(
+                    Path(DOWNLOAD_ASSET_REGISTRY[name]["folder"]).parent
+                    / f".robogogogo-{name}-downloaded"
+                )
+                for name in names
+            ],
+        )
     raise ValueError(f"Unknown asset backend: {backend}")

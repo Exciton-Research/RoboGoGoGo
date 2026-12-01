@@ -244,3 +244,13 @@ links. Links need the same workspace; they do not upload drafts or embed local
 checkpoint paths or goal text. The existing workflow export remains portable
 to a different workspace. Missing draft/run references show an explicit error
 instead of silently reopening an unrelated browser draft.
+
+Repeated asset checks
+---------------------
+
+ManiSkill and RoboCasa preparation records successful checks under
+`<workspace>/assets/preparation-receipts/`. A later worker reuses that result
+when the runtime identity/version and watched asset folders and extraction
+receipts match. Changes or missing paths fall back to native preparation. This
+avoids importing the whole simulator solely to recheck an unchanged cache;
+scene creation and simulation still initialize the actual native environment.
