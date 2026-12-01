@@ -9,6 +9,10 @@ The [native platform audit](native-platform-audit.json) records successful integ
 checks for all 36 shipped presets and 11 workflow templates. Its task outcomes
 and prior attempts are retained separately from execution status.
 
+The final app checks also cover [all run links on the reloaded API](reloaded-api.json),
+[seven native model recordings in the browser](native-playback-browser.json) and
+[restorable selection URLs](workbench-location.json).
+
 The current native platform audit uses the running local workbench API. From the
 repository root, with the app already running:
 

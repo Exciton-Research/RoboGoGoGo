@@ -11,9 +11,11 @@
   "frontend_unit_tests": 15,
   "typescript": "passed",
   "production_build": "passed",
-  "browser_evidence": "runs/platform-audit/location-browser.json",
-  "browser_evidence_sha256": "ba496c764f79bdabd8e35c701fded9012a2a659551efd84bb1702f513e9e8382",
+  "browser_evidence": "runs/platform-audit/location-browser-final.json",
+  "browser_evidence_sha256": "f315d0b39864d8a6d4a477b11d9f7a07530b219f5fc3d433575f86a399a79fa5",
   "scope": "Real built UI and local API; model/node selection, Back/Forward, fresh browser, reload, saved run graph; no new training or inference in browser checks.",
   "existing_gui_regression_checks": 25,
-  "existing_gui_page_errors": []
+  "existing_gui_page_errors": [],
+  "ui_bundle_sha256": "6ddeb2433551804feb4b5686d1783fd49d64e0c74c122828998804871ee32478",
+  "final_reloaded_server_verified": true
 }
