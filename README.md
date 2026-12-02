@@ -4,6 +4,10 @@ A visual workbench for **reproducible robot manipulation experiments**.
 Run compatible checkpoints in native simulation, inspect camera/state/action
 recordings, compare fresh outcomes and collect synchronized data.
 
+Part of the project mission: **robot RSI and general robot intelligence across
+tasks, environments and embodiments**. Execution and recording support that research loop; generalization and
+learned improvement remain research objectives. [Mission and priorities](https://github.com/RoboGoGoGo/robogogogo-micro-repo/blob/main/MISSION.md).
+
 RoboGoGoGo owns execution and inspection; [RoboPolicy](https://github.com/RoboGoGoGo/RoboPolicy)
 owns training and inference releases. Start with the
 [Panda Lift reference experiment](docs/reference-experiment.md), then use the
