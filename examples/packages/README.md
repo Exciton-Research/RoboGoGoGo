@@ -4,7 +4,7 @@ These small, licensed packages are complete examples of the shared v1 format.
 They contain configuration only. Zero actions in native Gymnasium Pendulum test
 interfaces; they do not claim a learned policy or successful balancing.
 
-From the robogogogo checkout, install in dependency order:
+From the RoboGoGoGo checkout, install in dependency order:
 
 ```sh
 ./robogogogo package install examples/packages/pendulum-environment
@@ -37,4 +37,4 @@ workflow does not declare it as a dependency. Without `--include-dependencies`,
 an export still contains only the selected package, so install dependencies first.
 
 See [the format and storage reference](../../docs/data-formats.md) for schemas,
-native data/model formats, server workspace paths and robopolicy release export.
+native data/model formats, server workspace paths and RoboPolicy release export.

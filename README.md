@@ -1,4 +1,4 @@
-# robogogogo
+# RoboGoGoGo
 
 A visual workbench for **reproducible robot manipulation experiments**.
 Run compatible checkpoints in native simulation, inspect camera/state/action
@@ -48,7 +48,7 @@ pins. [Package standard, local commands and migration status](docs/package-stand
 separate execution, training and storage while retaining shared artifact identities.
 
 **Bring your own data:** [Formats, storage locations and import routes](docs/data-formats.md)
-defines each component and shows how robopolicy exports a directly installable ZIP.
+defines each component and shows how RoboPolicy exports a directly installable ZIP.
 The same reference is available in **Help → Data formats and storage** and through
 `./robogogogo package formats`. [Runnable format examples](examples/packages/README.md)
 cover all five package kinds.
@@ -315,7 +315,7 @@ make help        # List commands and options
 or `ARGS="--no-browser"` for a server session. Set `PYTHON=/path/to/python3.12`
 to choose an interpreter. The checkout launcher manages its environment locally.
 
-The application and installed command are both **robogogogo**. The earlier
+The application is **RoboGoGoGo**; its installed command is `robogogogo`. The earlier
 standalone Panda demo and Mobile Duo prototype implementation have been removed.
 Panda robot scenes remain available through the general simulator integrations
 and the reusable tabletop environment. Historical engineering tests, documentation,
