@@ -8,12 +8,15 @@ import local from "./catalog.module.css";
 type FormatReference = {
   workspace_root: string;
   workspace: string;
+  components?: Record<string, { name: string; responsibility: string }>;
   formats: {
     id: string;
     name: string;
     files: string;
     storage: string;
     load: string;
+    schema_owner?: string;
+    portability?: string;
   }[];
 };
 
@@ -130,6 +133,13 @@ export default function HelpPage() {
           machine running this server, then install it; copying files into a
           folder alone does not register them.
         </p>
+        <p>
+          RoboGoGoGo executes policies and records robot behavior. RoboPolicy
+          trains and exports policies. The shared SDK defines portable package
+          contracts; each native dataset or checkpoint keeps its own format.
+          Moving content preserves its identity. Running it on another robot or
+          backend requires a compatible observation/action adapter.
+        </p>
         {formats.loading && <p>Loading the format reference…</p>}
         {formats.error && (
           <p role="alert">
@@ -156,6 +166,7 @@ export default function HelpPage() {
                 <thead>
                   <tr>
                     <th scope="col">Part and format</th>
+                    <th scope="col">Contract owner</th>
                     <th scope="col">Where to store it</th>
                     <th scope="col">How to load it</th>
                   </tr>
@@ -167,7 +178,26 @@ export default function HelpPage() {
                         {item.name}
                         <br />
                         <code>{item.files}</code>
+                        {item.portability && (
+                          <p>
+                            {
+                              (
+                                {
+                                  "portable-content": "Portable content",
+                                  "native-artifact":
+                                    "Native framework or recording format",
+                                  "host-bound":
+                                    "Workspace or machine-specific record",
+                                } as Record<string, string>
+                              )[item.portability]
+                            }
+                          </p>
+                        )}
                       </th>
+                      <td>
+                        {formats.data?.components?.[item.schema_owner ?? ""]
+                          ?.name ?? "Format-specific"}
+                      </td>
                       <td>{item.storage}</td>
                       <td>{item.load}</td>
                     </tr>
@@ -177,6 +207,15 @@ export default function HelpPage() {
             </div>
           </>
         )}
+        <p>
+          <a
+            href="https://github.com/RoboGoGoGo/RoboGoGoGo/blob/main/docs/data-standard.md"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Shared data standard and project responsibilities
+          </a>
+        </p>
         <h3>From robopolicy to this workbench</h3>
         <p>
           Export a compatible prepared release as a ZIP, then install the ZIP in

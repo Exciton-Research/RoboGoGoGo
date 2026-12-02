@@ -173,3 +173,8 @@ pairing rejection and storage projection round trips. Tests of S3/R2 fixtures ar
 reported as fixtures; native execution evidence names the actual tested pairing.
 Cloud deployment and general cross-robot adaptation require their own acceptance
 work. No GitHub Actions configuration is required for these checks.
+
+[Recorded v1 conformance](validation/data-standard-v1.json) covers an actual trained
+release exported through RoboPolicy, installed in three fresh RoboGoGoGo workspaces
+and projected through storage fixtures with identical manifest identity. It also
+records package/release regression tests and desktop/mobile Help verification.

@@ -1,0 +1,116 @@
+{
+  "schema": "robogogogo-data-standard-conformance-v1",
+  "status": "passed",
+  "standard_version": "1.0.0",
+  "sdk": "0.6.0",
+  "catalog_sha256": "5814557c6c113b60e91bca3a3f01a54f5435748611e542b05acdabebc012a2eb",
+  "artifact_formats": 15,
+  "schema_owners_resolve": true,
+  "source_release": {
+    "sha256": "b63ea792c8f8242839f354e5a81dacc609220443b167b8e3d022d8fe50bb59bf",
+    "bytes": 1717
+  },
+  "source_release_unchanged": true,
+  "export_without_application_or_training_imports": true,
+  "identical_package_and_manifest_identity": true,
+  "records": [
+    {
+      "transport_fixture": "filesystem",
+      "package": {
+        "id": "example/data-standard-lift",
+        "version": "0.1.0",
+        "sha256": "765a9b81fd432ac869801cd896183bfce6c19c3aa35add04c109d50a21f16c3e"
+      },
+      "manifest": {
+        "sha256": "765a9b81fd432ac869801cd896183bfce6c19c3aa35add04c109d50a21f16c3e",
+        "bytes": 2293
+      },
+      "graph_lock": {
+        "schema": "robogogogo-package-lock-v1",
+        "packages": [
+          {
+            "id": "example/data-standard-lift",
+            "version": "0.1.0",
+            "sha256": "765a9b81fd432ac869801cd896183bfce6c19c3aa35add04c109d50a21f16c3e"
+          }
+        ]
+      }
+    },
+    {
+      "transport_fixture": "s3",
+      "package": {
+        "id": "example/data-standard-lift",
+        "version": "0.1.0",
+        "sha256": "765a9b81fd432ac869801cd896183bfce6c19c3aa35add04c109d50a21f16c3e"
+      },
+      "manifest": {
+        "sha256": "765a9b81fd432ac869801cd896183bfce6c19c3aa35add04c109d50a21f16c3e",
+        "bytes": 2293
+      },
+      "graph_lock": {
+        "schema": "robogogogo-package-lock-v1",
+        "packages": [
+          {
+            "id": "example/data-standard-lift",
+            "version": "0.1.0",
+            "sha256": "765a9b81fd432ac869801cd896183bfce6c19c3aa35add04c109d50a21f16c3e"
+          }
+        ]
+      }
+    },
+    {
+      "transport_fixture": "r2",
+      "package": {
+        "id": "example/data-standard-lift",
+        "version": "0.1.0",
+        "sha256": "765a9b81fd432ac869801cd896183bfce6c19c3aa35add04c109d50a21f16c3e"
+      },
+      "manifest": {
+        "sha256": "765a9b81fd432ac869801cd896183bfce6c19c3aa35add04c109d50a21f16c3e",
+        "bytes": 2293
+      },
+      "graph_lock": {
+        "schema": "robogogogo-package-lock-v1",
+        "packages": [
+          {
+            "id": "example/data-standard-lift",
+            "version": "0.1.0",
+            "sha256": "765a9b81fd432ac869801cd896183bfce6c19c3aa35add04c109d50a21f16c3e"
+          }
+        ]
+      }
+    }
+  ],
+  "scope": "Actual existing RoboPolicy release exported and installed into three new local workspaces. S3/R2 transport and SQLite projections are fixtures; no live provider or new native rollout is claimed.",
+  "consumer_sdk_revision": "b2787c3f2b3af67ca5d4075664a37784d266a088",
+  "checks": {
+    "workbench_sdk_package_bundle_release_tests": 51,
+    "robopolicy_release_export_tests": 15,
+    "cloud_projection_tests": 12,
+    "frontend_unit_tests": 15,
+    "typescript": "passed",
+    "production_build": "passed",
+    "help_browser": {
+      "status": "passed",
+      "checks": [
+        {
+          "width": 1600,
+          "formats": 15,
+          "owners_resolved": true,
+          "page_overflow": false
+        },
+        {
+          "width": 390,
+          "formats": 15,
+          "owners_resolved": true,
+          "page_overflow": false
+        }
+      ],
+      "page_errors": []
+    }
+  },
+  "existing_package_entry_bundle_schemas_unchanged": true,
+  "existing_datasets_checkpoints_and_runs_unchanged": true,
+  "ui_bundle_sha256": "6150895a37d6577b00c02c72d13ec38b20a80bc9b0c80c610a1ad1f3cc9d5ed4",
+  "reproduce": "scripts/check-data-standard.py --release <supported-release> --output <new-directory>"
+}
