@@ -305,9 +305,11 @@ or `ARGS="--no-browser"` for a server session. Set `PYTHON=/path/to/python3.12`
 to choose an interpreter. The checkout launcher manages its environment locally.
 
 The application and installed command are both **robogogogo**. The earlier
-standalone Panda demo and Mobile Duo prototype apps have been removed. Panda
-robot scenes remain available through the general simulator integrations and
-the reusable tabletop environment.
+standalone Panda demo and Mobile Duo prototype implementation have been removed.
+Panda robot scenes remain available through the general simulator integrations
+and the reusable tabletop environment. Historical engineering tests, documentation,
+scripts and assets are retained, with retired tests identified separately from the
+current product suite.
 Existing workbench workspaces, recordings and downloaded model caches are preserved.
 
 ## Guides

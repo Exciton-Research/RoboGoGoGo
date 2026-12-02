@@ -74,3 +74,15 @@ Keep offline checks independent of model downloads and provider credentials. A
 managed runtime's incomplete setup marker must survive interruption; its ready
 receipt is written only after dependency/import checks. Native tests remain opt-in
 and should exercise changed adapters. See [the support policy](support-policy.md).
+
+## Current and retired tests
+
+Run `python -m pytest -q tests` for the current product suite. The retained
+engineering tests and fixtures in `tests/retired_tests.json` exercise implementation
+removed from this revision, so the existing conftest excludes them from automatic
+collection. Their files remain unchanged. Run those historical checks against the
+source revision recorded in that manifest. The manifest does not exclude the
+current workbench, simulator adapters, package contracts or ColorReach tests.
+
+The original dependency and numerical-test setup is retained. No installed runtime,
+dataset, model cache, checkpoint or experiment directory is removed by this cleanup.

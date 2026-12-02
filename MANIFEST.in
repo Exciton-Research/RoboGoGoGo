@@ -10,6 +10,7 @@ recursive-include studio/public *.svg *.jpg *.png
 recursive-include docs *.md *.json *.png
 recursive-include examples *.py *.json *.yaml *.urdf *.zip *.md LICENSE NOTICE
 recursive-include tests *.py
+include tests/retired_tests.json
 recursive-include src/robogogogo/web *
 recursive-include src/robogogogo/assets *.urdf
 recursive-include src/robogogogo/builtin_packages *.json LICENSE

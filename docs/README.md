@@ -20,7 +20,8 @@ Start with the [installation guide](installation.md), then open the
 
 The main application is `robogogogo`. Earlier standalone Panda and Mobile Duo
 apps have been removed. Historical reports under `validation/` describe the
-versions they tested. Numerical physics and hardware libraries remain in the
-repository for reuse; those libraries do not supply separate application pages.
+versions they tested. The retired Mobile Duo engineering, custom physics and prototype hardware
+implementation has also been removed. Its documentation, tests, fixtures, scripts
+and assets remain as historical material; they do not describe current APIs.
 
 - [Trained ToolHang policy](trained-toolhang.md): native assembly example, full-state input and its exact robot/controller contract.

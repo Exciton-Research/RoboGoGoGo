@@ -54,6 +54,13 @@ def check_names(names):
         )
 
 
+def check_retired_implementation(names, *, source=False):
+    retired = json.loads((ROOT / "tests/retired_tests.json").read_text())
+    for path in retired["removed_implementation"]:
+        name = path if source else path.removeprefix("src/")
+        require(name not in names, f"Retired implementation in release: {name}")
+
+
 def check_legal(names, read, prefix):
     for filename in LEGAL:
         name = prefix + filename
@@ -154,6 +161,7 @@ def check_wheel(path):
     with zipfile.ZipFile(path) as archive:
         names = set(archive.namelist())
         check_names(names)
+        check_retired_implementation(names, source=path.suffix != ".whl")
         require(
             not any(
                 n.startswith(("robogogogo/demo/", "robogogogo/studio/"))
@@ -204,6 +212,7 @@ def check_sdist(path):
                 files[name] = member
         names = set(files)
         check_names(names)
+        check_retired_implementation(names, source=path.suffix != ".whl")
 
         def read(name):
             stream = archive.extractfile(files[name])
@@ -237,6 +246,7 @@ def check_sdist(path):
             "studio/src/workbench/WorkflowEditor.tsx",
             "studio/package-lock.json",
             "studio/scripts/generate-notices.mjs",
+            "tests/retired_tests.json",
             "docs/installation.md",
             "docs/visual-workflows.md",
             "studio/public/examples/openvla.jpg",
