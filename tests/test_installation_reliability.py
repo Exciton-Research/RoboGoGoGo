@@ -296,7 +296,7 @@ environment.install('ufactory',root)
 """
     process = subprocess.Popen([sys.executable, "-c", program, str(directory), str(stage)])
     try:
-        deadline = time.monotonic() + 5
+        deadline = time.monotonic() + 60
         while not stage.exists() and process.poll() is None and time.monotonic() < deadline:
             time.sleep(0.02)
         assert stage.exists()

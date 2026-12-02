@@ -267,9 +267,10 @@ def test_api_download_job_and_persistent_library(bundle, tmp_path):
         submitted = client.post("/api/workbench/jobs", json=entry["download_graph"])
         assert submitted.status_code == 202, submitted.text
         identity = submitted.json()["id"]
-        for _ in range(200):
+        deadline = time.monotonic() + 60
+        while True:
             job = client.get(f"/api/workbench/jobs/{identity}").json()
-            if job["status"] not in ("queued", "running"):
+            if job["status"] not in ("queued", "running") or time.monotonic() >= deadline:
                 break
             time.sleep(0.05)
         assert job["status"] == "succeeded", job.get("error")

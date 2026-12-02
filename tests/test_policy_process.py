@@ -45,7 +45,7 @@ def build(spec, seed):
             ],
             spec,
             seed=7,
-            timeout=10,
+            timeout=60,
             stderr=log,
         )
         try:

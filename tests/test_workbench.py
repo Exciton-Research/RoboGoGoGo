@@ -205,7 +205,9 @@ def test_external_model_timeout_terminates_its_process():
 def test_policy_timeout_also_bounds_sending_images_to_an_unresponsive_model():
     code = "import sys,json,time; r=json.loads(sys.stdin.readline()); print(json.dumps({'id':r['id'],'ready':True}),flush=True); time.sleep(10)"
     contract = replace(spec(), camera_shapes={"head": (256, 256, 3)})
-    process = ProcessPolicy([sys.executable, "-u", "-c", code], contract, seed=0, timeout=0.2)
+    process = ProcessPolicy([sys.executable, "-u", "-c", code], contract, seed=0, timeout=30)
+    # Bound the blocked request, independently of interpreter startup latency.
+    process.timeout = 0.2
     image = np.random.default_rng(42).integers(0, 256, (256, 256, 3), dtype=np.uint8)
     current = replace(observation(contract, 0), images={"head": image})
     started = time.monotonic()

@@ -29,6 +29,7 @@ PROBE_MODULES = {
         "mujoco",
         "robosuite",
         "robomimic",
+        "robomimic.utils.file_utils",
         "gymnasium",
         "torch",
         "torchvision",
