@@ -1,0 +1,106 @@
+{
+  "schema": "robogogogo-workflow-v1",
+  "name": "External adapter \u00b7 Pendulum conformance",
+  "nodes": [
+    {
+      "id": "task",
+      "type": "task",
+      "position": {
+        "x": 20,
+        "y": 30
+      },
+      "parameters": {
+        "config": {
+          "backend": "example-pendulum",
+          "task": "Pendulum-v1",
+          "instruction": "Balance the pendulum upright.",
+          "control_hz": 20,
+          "max_steps": 8,
+          "kwargs": {
+            "action_semantics": {
+              "representation": "motor torque",
+              "units": [
+                "N m"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "policy",
+      "type": "policy",
+      "position": {
+        "x": 20,
+        "y": 250
+      },
+      "parameters": {
+        "kind": "zero"
+      }
+    },
+    {
+      "id": "simulate",
+      "type": "rollout",
+      "position": {
+        "x": 350,
+        "y": 130
+      },
+      "parameters": {
+        "seeds": [
+          0
+        ],
+        "steps": 4
+      }
+    },
+    {
+      "id": "inspect",
+      "type": "report",
+      "position": {
+        "x": 680,
+        "y": 130
+      },
+      "parameters": {}
+    },
+    {
+      "id": "goal",
+      "type": "goal",
+      "position": {
+        "x": 20,
+        "y": 490
+      },
+      "parameters": {
+        "text": "Balance the pendulum upright."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "goal-goal-policy",
+      "source": "goal",
+      "target": "policy",
+      "source_port": "goal",
+      "target_port": "goal"
+    },
+    {
+      "id": "task-task-simulate",
+      "source": "task",
+      "target": "simulate",
+      "source_port": "task",
+      "target_port": "task"
+    },
+    {
+      "id": "policy-policy-simulate",
+      "source": "policy",
+      "target": "simulate",
+      "source_port": "policy",
+      "target_port": "policy"
+    },
+    {
+      "id": "simulate-run-inspect",
+      "source": "simulate",
+      "target": "inspect",
+      "source_port": "run",
+      "target_port": "run"
+    }
+  ]
+}

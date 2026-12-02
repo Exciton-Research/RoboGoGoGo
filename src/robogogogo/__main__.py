@@ -5,6 +5,10 @@ def main(argv=None):
     import sys
 
     args = list(sys.argv[1:] if argv is None else argv)
+    if args[:1] == ["integrations"]:
+        from .workbench.adapter_check import main as integration_main
+
+        return integration_main(args[1:])
     if args[:1] == ["package"]:
         from .packages.cli import main as package_main
 

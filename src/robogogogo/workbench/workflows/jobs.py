@@ -350,6 +350,12 @@ class JobManager:
             )
 
     def python(self, backend):
+        if backend not in RUNTIMES:
+            from ..backends import environment_plugins
+
+            if backend not in environment_plugins():
+                raise ValueError(f"Install the environment adapter for backend: {backend}")
+            return sys.executable
         return runtime_python(self.root.parent, self.checkout, backend)[0]
 
     def _ready(self, backend, *, identity=None, node=None):
@@ -385,6 +391,18 @@ class JobManager:
         return runtime_inventory(self.root.parent, self.checkout)
 
     def _ensure_runtime(self, identity, node, backend):
+        if backend not in RUNTIMES:
+            from ..backends import providers
+
+            provider = providers().get(backend)
+            if provider is None or provider["kind"] != "plugin":
+                raise ValueError(f"Install the environment adapter for backend: {backend}")
+            path = self.root / identity / node / "environment-plugin.json"
+            if not path.exists():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps({"backend": backend, **provider}, indent=2))
+                self._artifact(identity, node, path, "Installed environment adapter", "json")
+            return
         if not self._ready(backend, identity=identity, node=node):
             self._command(
                 identity,

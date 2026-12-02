@@ -4,6 +4,10 @@ Python jobs and APIs live in `src/robogogogo/workbench/`. The Next.js frontend
 source lives in `studio/`, with the React Flow editor in `studio/src/workbench/`.
 The directory name is retained for source layout; there is one current app.
 
+See [adapter development](adapter-development.md) to register an independent
+environment integration, run a native conformance check and inspect its workbench
+support level without editing built-in presets.
+
 ## Local environment
 
 ```sh

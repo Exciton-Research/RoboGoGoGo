@@ -1,0 +1,73 @@
+{
+  "schema": "robogogogo-environment-plugin-validation-v1",
+  "date": "2026-12-02",
+  "scope": "Installed third-party adapter discovery, local native workflow execution, environment I/O/recording conformance and built UI. No policy-learning, benchmark-success or cross-robot-transfer result.",
+  "native": {
+    "catalog_distribution": {
+      "name": "robogogogo-example-pendulum-adapter",
+      "version": "0.1.0"
+    },
+    "conformance": "passed",
+    "job": "a3c706e716024a5d8b2ca8a5a22d79b6",
+    "job_status": "succeeded",
+    "recordings": 1,
+    "steps_per_recording": 4,
+    "success": "unknown",
+    "plugin_receipts": 2,
+    "python_version": "3.12.16",
+    "gymnasium_version": "1.4.0",
+    "conformance_contract_sha256": "96b75e3ab83d3d2f25ab20addcdd8f67b839f28c28e1c827e751e83efb75d251",
+    "conformance_archive_sha256": "6c1ebf83b0263994ac01a6f3bebc4a4d52e710ff7d9e1a81221cfdf73af01d33",
+    "camera_count": 0,
+    "control": "zero torque baseline"
+  },
+  "checks": {
+    "python_regressions": 114,
+    "frontend_unit_tests": 15,
+    "typescript": "passed",
+    "frontend_build": "passed",
+    "frontend_format": "passed",
+    "changed_python_lint": "passed",
+    "wheel_and_source_inventory": "passed",
+    "browser": [
+      "integration API error recovery",
+      "real installed distribution/version display",
+      "exact checkpoint identity and validation scope",
+      "search and empty state",
+      "workflow file chooser import, validation, native baseline execution and four-step unknown-success recording"
+    ],
+    "browser_page_errors": []
+  },
+  "repository_lint": {
+    "status": "pre-existing findings in unchanged files",
+    "findings": 47,
+    "codes": [
+      "I001"
+    ],
+    "unchanged_file_count": 43
+  },
+  "artifacts": {
+    "src/robogogogo/workbench/backends.py": "d07cbc0ed77660f149d3d0808e0e7f96345ffd309a40c4100720ac81504e4d5f",
+    "src/robogogogo/workbench/adapter_check.py": "f08b55f626bb516f2e773d3b8e2a1ff30ee3a655de53f78e9556ae8a0416456b",
+    "src/robogogogo/workbench/integrations.py": "ba0f1dd662c37940a964a5e171e5281421d3d8a2a5d1d771fdb20867d50810b7",
+    "src/robogogogo/workbench/workflows/graph.py": "b45c1b48dcc1ff265ba5f8ffaa011ba79f0a554321aac04deca97295a0971c3b",
+    "src/robogogogo/workbench/workflows/jobs.py": "e3355afffb26df2191e37d66e786d6b6a071daf2e725a6d1dc8af4afbb25542c",
+    "examples/integrations/pendulum-plugin/workflow.json": "be0e8ee01d7332dc4f269a883eafa5ab097103946af26c279949be7abce18e69",
+    "src/robogogogo/workbench/workflows/ui.zip": "854c07c99ac48747b14a41a39cc6e8d20468f57d7021ce0b744f0a89cd47a25e"
+  },
+  "limitations": [
+    "Plugin environments use the application interpreter in child processes; independently selected external plugin runtimes remain future work.",
+    "Adapter version metadata does not prove implementation-byte identity.",
+    "Passing conformance does not promote every task or establish task competence.",
+    "The example has no RGB camera or independent success evaluator."
+  ],
+  "local_commands": [
+    ".venv-workbench/bin/python -m pytest --noconftest -q tests/test_integration_adapters.py tests/test_workbench.py tests/test_visual_workflows.py tests/test_package_sdk.py tests/test_workbench_launch.py tests/test_app_navigation.py tests/test_frontend_distribution.py tests/test_managed_setup.py tests/test_installation_reliability.py",
+    "npm test --prefix studio",
+    "npm run typecheck --prefix studio",
+    "npm run build --prefix studio",
+    "npm run format:check --prefix studio",
+    "python scripts/check_release.py /path/to/build-output",
+    "ROBOGOGOGO_GUI_BASE_URL=http://127.0.0.1:<disposable-port> node studio/tests/integrations.browser.mjs"
+  ]
+}

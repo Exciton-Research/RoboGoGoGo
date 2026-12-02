@@ -495,6 +495,15 @@ def create_app(*, workspace, checkout=None, static=None):
         except ValueError as error:
             raise HTTPException(422, str(error)) from error
 
+    @app.get("/api/workbench/integrations")
+    def integrations():
+        from ..integrations import integration_catalog
+
+        try:
+            return integration_catalog()
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+
     @app.get("/api/workbench/runtimes")
     def runtimes(request: Request):
         return manager(request).runtimes()

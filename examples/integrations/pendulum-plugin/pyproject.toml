@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robogogogo-example-pendulum-adapter"
+version = "0.1.0"
+description = "Minimal third-party environment adapter for RoboGoGoGo"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = ["robogogogo>=0.20,<0.21", "gymnasium>=1.1,<2"]
+
+[project.entry-points."robogogogo.environments"]
+example-pendulum = "example_adapter:create_environment"
+
+[tool.setuptools]
+py-modules = ["example_adapter"]

@@ -1,5 +1,6 @@
 """Lazy built-ins and third-party environment entry points."""
 
+import re
 from importlib import import_module, metadata, util
 
 BUILTINS = {
@@ -11,15 +12,45 @@ BUILTINS = {
 }
 
 
+def environment_plugins():
+    from .runtime_status import RUNTIMES
+
+    result = {}
+    for entry in metadata.entry_points(group="robogogogo.environments"):
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", entry.name):
+            raise ValueError(f"Invalid environment plugin name: {entry.name}")
+        if entry.name in BUILTINS or entry.name in RUNTIMES:
+            raise ValueError(
+                f"Environment plugin shadows a built-in or reserved runtime: {entry.name}"
+            )
+        if entry.name in result:
+            raise ValueError(f"Ambiguous environment plugin: {entry.name}")
+        result[entry.name] = entry
+    return result
+
+
 def providers():
     result = {
-        name: dict(installed=util.find_spec(package) is not None, kind="builtin")
-        for name, (package, _, _) in BUILTINS.items()
+        name: dict(
+            installed=util.find_spec(package) is not None,
+            kind="builtin",
+            adapter=f"{module}:{factory}",
+        )
+        for name, (package, module, factory) in BUILTINS.items()
     }
-    for entry in metadata.entry_points(group="robogogogo.environments"):
-        if entry.name in result:
-            raise ValueError(f"Environment plugin shadows a built-in: {entry.name}")
-        result[entry.name] = dict(installed=True, kind="plugin")
+    for name, entry in environment_plugins().items():
+        distribution = getattr(entry, "dist", None)
+        result[name] = dict(
+            installed=True,
+            kind="plugin",
+            adapter=getattr(entry, "value", None),
+            distribution=(
+                {"name": distribution.metadata["Name"], "version": distribution.version}
+                if distribution is not None
+                else None
+            ),
+            requirements=list(distribution.requires or []) if distribution is not None else [],
+        )
     return result
 
 
@@ -29,11 +60,7 @@ def make_environment(config):
         if util.find_spec(package) is None:
             raise ImportError(f"Install the optional {config.backend} backend before using it")
         return getattr(import_module(module), name)(config)
-    entries = [
-        e
-        for e in metadata.entry_points(group="robogogogo.environments")
-        if e.name == config.backend
-    ]
-    if len(entries) != 1:
-        raise ValueError(f"Unknown or ambiguous environment backend: {config.backend}")
-    return entries[0].load()(config)
+    entry = environment_plugins().get(config.backend)
+    if entry is None:
+        raise ValueError(f"Unknown environment backend: {config.backend}; install its adapter")
+    return entry.load()(config)

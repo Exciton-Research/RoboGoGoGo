@@ -75,7 +75,10 @@ def open_browser_url(url):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Other commands: robogogogo integrations --help; robogogogo package --help.",
+    )
     parser.add_argument(
         "command",
         nargs="?",

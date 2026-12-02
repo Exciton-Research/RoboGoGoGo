@@ -9,6 +9,9 @@ recursive-include studio/tests *.mjs
 recursive-include studio/public *.svg *.jpg *.png
 recursive-include docs *.md *.json *.png
 recursive-include examples *.py *.json *.yaml *.urdf *.zip *.md LICENSE NOTICE
+include examples/integrations/pendulum-plugin/pyproject.toml
+prune examples/integrations/pendulum-plugin/build
+prune examples/integrations/pendulum-plugin/*.egg-info
 recursive-include tests *.py
 include tests/retired_tests.json
 recursive-include src/robogogogo/web *

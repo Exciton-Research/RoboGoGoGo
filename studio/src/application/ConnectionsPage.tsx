@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../workbench/client";
 import { useResource } from "./useResource";
 import SystemCheckPanel from "./SystemCheckPanel";
+import IntegrationsPanel from "./IntegrationsPanel";
 import styles from "./application.module.css";
 import form from "./catalog.module.css";
 
@@ -137,6 +138,7 @@ export default function ConnectionsPage() {
         </p>
       </section>
       <SystemCheckPanel />
+      <IntegrationsPanel />
       <h2>Planner connections</h2>
       {error && (
         <div role="alert">

@@ -6,7 +6,7 @@ recordings, compare fresh outcomes and collect synchronized data.
 
 Part of the project mission: **robot RSI and general robot intelligence across
 tasks, environments and embodiments**. Execution and recording support that research loop; generalization and
-learned improvement remain research objectives. [Mission and priorities](https://github.com/RoboGoGoGo/robogogogo-micro-repo/blob/main/MISSION.md).
+learned improvement remain research objectives. [Integration and research priorities](docs/adapter-development.md#next-integration-milestones).
 
 RoboGoGoGo owns execution and inspection; [RoboPolicy](https://github.com/RoboGoGoGo/RoboPolicy)
 owns training and inference releases. Start with the
@@ -61,6 +61,12 @@ cover all five package kinds.
 one verified ZIP containing a workflow and its exact environment/policy/pipeline
 dependencies. Another workspace installs the complete bundle in one step; failed
 validation leaves its library unchanged. CLI: `package export --include-dependencies`.
+
+**Source checkout integrations:** Settings → **Integrations** shows installed environment adapters,
+reviewed policy pairings and their exact validation scope. Third-party environment
+adapters can run through the same workflow and recorder. Use
+`robogogogo integrations list` and `integrations check-environment` to inspect and
+exercise them. [Adapter development and current runtime boundaries](docs/adapter-development.md).
 
 For installation problems, open **Settings → Installation and runtime checks** or
 run `robogogogo doctor --self-test`. The report separates core installation health,

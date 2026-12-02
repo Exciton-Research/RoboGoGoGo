@@ -66,6 +66,8 @@ def main():
             print(log_path.read_text()[-6000:], file=sys.stderr)
             sys.exit(f"Installation failed. Full log: {log_path}")
         marker.write_text(signature)
+    if sys.argv[1:2] == ["integrations"]:
+        os.execve(str(python), [str(python), "-m", "robogogogo", *sys.argv[1:]], env)
     if sys.argv[1:2] == ["package"]:
         os.execve(
             str(python),

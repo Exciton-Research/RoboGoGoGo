@@ -66,8 +66,10 @@ def task_config(parameters):
         if parameters.get("preset") not in values:
             raise ValueError("Choose a simulation task")
         config = TaskConfig.from_dict(values[parameters["preset"]]["config"])
-    if config.backend not in {"robosuite", "gymnasium", "libero", "maniskill", "robocasa"}:
-        raise ValueError("Workflow tasks require a built-in simulator backend")
+    from ..backends import BUILTINS, environment_plugins
+
+    if config.backend not in BUILTINS and config.backend not in environment_plugins():
+        raise ValueError(f"Install the environment adapter for backend: {config.backend}")
     if "asset_ids" in parameters:
         if config.backend != "maniskill" or config.task != "PickSingleYCB-v1":
             raise ValueError("YCB object selection requires a ManiSkill PickSingleYCB scene")
