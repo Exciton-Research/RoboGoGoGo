@@ -9,6 +9,13 @@ from importlib import metadata
 from pathlib import Path
 
 RUNTIMES = {
+    "playground": ("runs/workbench/.venv-playground", "playground"),
+    "pybullet-drones": ("runs/workbench/.venv-pybullet-drones", "gym-pybullet-drones"),
+    "raisim": ("runs/workbench/.venv-raisim", "raisimpy"),
+    "genesis": ("runs/workbench/.venv-genesis", "genesis-world"),
+    "dm-control": ("runs/workbench/.venv-dm-control", "dm-control"),
+    "metaworld": ("runs/workbench/.venv-metaworld", "metaworld"),
+    "gym-robotics": ("runs/workbench/.venv-gym-robotics", "gymnasium-robotics"),
     "robomimic": ("runs/workbench/.venv-robomimic", "robomimic"),
     "diffusion-toolhang": ("runs/workbench/.venv-diffusion-toolhang", "diffusion-policy"),
     "ufactory": ("runs/workbench/.venv-ufactory", "panda-gym"),
@@ -26,6 +33,13 @@ RUNTIMES = {
 }
 RECEIPT = "robogogogo-runtime.json"
 PROBE_MODULES = {
+    "playground": ["mujoco_playground", "torch"],
+    "pybullet-drones": ["gym_pybullet_drones.envs.CtrlAviary", "pybullet"],
+    "raisim": ["raisimpy"],
+    "genesis": ["genesis", "torch"],
+    "dm-control": ["dm_control.suite", "mujoco"],
+    "metaworld": ["metaworld", "mujoco"],
+    "gym-robotics": ["gymnasium_robotics", "mujoco"],
     "robomimic": [
         "mujoco",
         "robosuite",
@@ -69,6 +83,8 @@ PROBE_MODULES = {
 def runtime_python(workspace, checkout, identity):
     if identity not in RUNTIMES:
         raise ValueError("Choose a registered runtime")
+    if identity == "raisim" and os.environ.get("ROBOGOGOGO_RAISIM_PYTHON"):
+        return str(Path(os.environ["ROBOGOGOGO_RAISIM_PYTHON"]).expanduser().resolve()), "external"
     managed = Path(workspace) / "environments" / identity / "bin/python"
     if managed.is_file():
         return str(managed), "workspace"
@@ -135,7 +151,18 @@ print(json.dumps(result))
             capture_output=True,
             text=True,
             timeout=timeout,
-            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+            env={
+                **os.environ,
+                "PYTHONDONTWRITEBYTECODE": "1",
+                **(
+                    {
+                        "PYGLET_HEADLESS": "true",
+                        "PYOPENGL_PLATFORM": os.environ.get("PYOPENGL_PLATFORM", "egl"),
+                    }
+                    if "genesis" in modules and sys.platform.startswith("linux")
+                    else {}
+                ),
+            },
         )
         value = json.loads(result.stdout.strip().splitlines()[-1])
         if result.returncode or not isinstance(value, dict) or type(value.get("ok")) is not bool:
@@ -179,6 +206,21 @@ print(json.dumps(result))
 
 
 def inspect_runtime(python, identity, *, deep=False, metadata_timeout=8):
+    if identity == "raisim":
+        from .raisim_backend import SETUP_MESSAGE, activation_key
+
+        imports = probe_imports(python, ["raisimpy"], timeout=metadata_timeout)
+        ready = imports["ok"] and activation_key().is_file()
+        return dict(
+            id=identity,
+            installed=ready,
+            state="available" if ready else "sdk_required",
+            setup_verified=False,
+            message="User-installed RaiSim2 SDK; task/camera execution still needs native validation."
+            if ready
+            else SETUP_MESSAGE,
+            imports=imports,
+        )
     receipt = read_receipt(python)
     if receipt is not None and receipt.get("status") != "ready":
         return dict(

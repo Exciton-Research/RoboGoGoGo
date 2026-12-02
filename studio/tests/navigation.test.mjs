@@ -20,6 +20,7 @@ test("main navigation keeps asset and run views within the workbench", () => {
     ["/workbench/", "#runs", "runs"],
     ["/workbench/", "#workflows", "workbench"],
     ["/help/", "", "help"],
+    ["/simulators/", "", "simulators"],
   ])
     assert.equal(navigationSection(path, hash), expected);
 });

@@ -1,0 +1,3835 @@
+{
+  "schema": "robogogogo-native-simulator-backends-v1",
+  "date": "2026-12-02",
+  "scope": "Native backend execution and RGB/state/action recording, not learned task competence or benchmark reproduction. RaiSim2 is an optional unverified SDK adapter.",
+  "catalog": {
+    "previous_scenes": 38,
+    "added_configurations": 111,
+    "native_executable_scenes_checked": 110,
+    "sdk_required_scenes": 1,
+    "total_scenes": 149
+  },
+  "conformance": {
+    "by_backend": {
+      "gym-robotics": 11,
+      "dm-control": 42,
+      "metaworld": 50,
+      "genesis": 1,
+      "pybullet-drones": 2,
+      "playground": 4
+    },
+    "protocol": "Two resets at seed 0, native stepping, contract/time checks and aligned episode readback including every recorded RGB frame. Exact checked configurations are retained in local reports.",
+    "cases": [
+      {
+        "preset": "dm-acrobot-swingup",
+        "backend": "dm-control",
+        "task": "acrobot/swingup",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 6,
+        "action_dimensions": 1,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "ac277c553942cf272c02aab7d33b8bde19ee99a9f2059b5e13ba533efc98e68e",
+        "episode_sha256": "b3ec20c914afab333e769b59634f47fba72d02356b5074157083d0e10683fd1a",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-acrobot-swingup/report.json"
+      },
+      {
+        "preset": "dm-acrobot-swingup-sparse",
+        "backend": "dm-control",
+        "task": "acrobot/swingup_sparse",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 6,
+        "action_dimensions": 1,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "37075674d5e0f3210c50ac30f8a5af100fe116b42503cf10a1e86958ce8a27f6",
+        "episode_sha256": "a14e2a5d2a0839198a05358838dabda5b21405970b3250ce98cf2b7f011461f1",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-acrobot-swingup-sparse/report.json"
+      },
+      {
+        "preset": "dm-ball-in-cup-catch",
+        "backend": "dm-control",
+        "task": "ball_in_cup/catch",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 8,
+        "action_dimensions": 2,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "ca861c10439d8f1e4d7648ab398c0d2dbd64a12c282b4a2b582c8a46b7d1cbb6",
+        "episode_sha256": "b0c42abb4ea81d2df6c9c1eadc9bd3b2975074736fce611640a2dd3ab9dee23f",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-ball-in-cup-catch/report.json"
+      },
+      {
+        "preset": "dm-cartpole-balance",
+        "backend": "dm-control",
+        "task": "cartpole/balance",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 5,
+        "action_dimensions": 1,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "106e9e7ebc76b9016c4b1fe2a716710f510f6dcb65eb1d6eba8f0e8cea167b72",
+        "episode_sha256": "e356f4ad5d0d52a08eaadfb65bbc91d178497274612476ff72ec7bb43fb51c9c",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-cartpole-balance/report.json"
+      },
+      {
+        "preset": "dm-cartpole-balance-sparse",
+        "backend": "dm-control",
+        "task": "cartpole/balance_sparse",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 5,
+        "action_dimensions": 1,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "7576ddd319ab74f87c2c18775b2478be89c2a805f843bc128ff6852debba257d",
+        "episode_sha256": "dfa64b48f918d7e6be31a20fb8f6d9d2076117972983f61d3538cd914dce3796",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-cartpole-balance-sparse/report.json"
+      },
+      {
+        "preset": "dm-cartpole-swingup",
+        "backend": "dm-control",
+        "task": "cartpole/swingup",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 5,
+        "action_dimensions": 1,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "0b5593360ae6c487bedf52b970b8dd7e3f5f094106d83ef02d654fe5b5f8cd93",
+        "episode_sha256": "5cd82b7090deb0e2fe3492314e85de2485b4670241b1b11b9faae6742fa0f6b5",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-cartpole-swingup/report.json"
+      },
+      {
+        "preset": "dm-cartpole-swingup-sparse",
+        "backend": "dm-control",
+        "task": "cartpole/swingup_sparse",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 5,
+        "action_dimensions": 1,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "56e999a12cd46c3940aa58a6f7f665a1bb8fe774db6e6ca4eed94793cbb97f62",
+        "episode_sha256": "e378ee08596343153e0bd94d8dfd3550852d1bc1bde95656f9d46e382e32aa36",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-cartpole-swingup-sparse/report.json"
+      },
+      {
+        "preset": "dm-cartpole-three-poles",
+        "backend": "dm-control",
+        "task": "cartpole/three_poles",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 11,
+        "action_dimensions": 1,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "824219d087da4be9d556dbff0c2fb187a51ca59635926f1e6eb779e7f9f4e513",
+        "episode_sha256": "74fda04ffe687b0ae91fb25d5de0a7952e476c701ba2527cfa428f9bbe3993db",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-cartpole-three-poles/report.json"
+      },
+      {
+        "preset": "dm-cartpole-two-poles",
+        "backend": "dm-control",
+        "task": "cartpole/two_poles",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 8,
+        "action_dimensions": 1,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "4f8f7d46b4e0aadec4280535019d6016b63b9367357389714c6e34dbd66445ef",
+        "episode_sha256": "be3f74ae8327603cb9abfa565fb5d3308a8338d3f4115a086eae0a645dd47fd3",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-cartpole-two-poles/report.json"
+      },
+      {
+        "preset": "dm-cheetah-run",
+        "backend": "dm-control",
+        "task": "cheetah/run",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 17,
+        "action_dimensions": 6,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "6ce9af4f8662534f40279657132021ad3e919278fa8528a85cb807d3fce9c6a6",
+        "episode_sha256": "834ef75df5df12e58a4036745c37c28dcadb886b472944259575bf175e8947b0",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-cheetah-run/report.json"
+      },
+      {
+        "preset": "dm-finger-spin",
+        "backend": "dm-control",
+        "task": "finger/spin",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 9,
+        "action_dimensions": 2,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "dc91890209ca527527b5098df8e45527631a40befb991f2298948cf4f735f672",
+        "episode_sha256": "8b94d25a95b9e51800aa9441b87614bee9f036a775a09ed1da16a3b944d4e014",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-finger-spin/report.json"
+      },
+      {
+        "preset": "dm-finger-turn-easy",
+        "backend": "dm-control",
+        "task": "finger/turn_easy",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 12,
+        "action_dimensions": 2,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "c188852235d4cb518407a534581c72ed19b5f85834f1c4f51f679a04c9715df2",
+        "episode_sha256": "828b24bc17de2912e96df90c0cef9e273c3310cfc3aaac0317dd10953166acc6",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-finger-turn-easy/report.json"
+      },
+      {
+        "preset": "dm-finger-turn-hard",
+        "backend": "dm-control",
+        "task": "finger/turn_hard",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 12,
+        "action_dimensions": 2,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "c290df90a84a358f30b183fbb04a91b540fbcbdb0a41c8f8e7c196bc466aac38",
+        "episode_sha256": "41ba23767134575d74b09292974eb067a63d9f5bf8b49b87870f10bd93467d0d",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-finger-turn-hard/report.json"
+      },
+      {
+        "preset": "dm-fish-swim",
+        "backend": "dm-control",
+        "task": "fish/swim",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 24,
+        "action_dimensions": 5,
+        "control_hz": 25,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "4668bbfb2fe21651a1b7de9fdc83e4edc3e3f1fe9fdbb12556dcaab40af4a441",
+        "episode_sha256": "f0d683564e28b7a154816c9112ab5de9a97ded907fff488db704a3c0893f02d5",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-fish-swim/report.json"
+      },
+      {
+        "preset": "dm-fish-upright",
+        "backend": "dm-control",
+        "task": "fish/upright",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 21,
+        "action_dimensions": 5,
+        "control_hz": 25,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "a070aa0e124ee950592b56d8f805827657df08396f97713bc5eea6ea0341c402",
+        "episode_sha256": "e903dc19cf32acc7eeef8fddbe1a3fff484aecd9ed6779dd118c94d0d6f3ec2d",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-fish-upright/report.json"
+      },
+      {
+        "preset": "dm-hopper-hop",
+        "backend": "dm-control",
+        "task": "hopper/hop",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 15,
+        "action_dimensions": 4,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "a1a7ee2650219bf4b20b9c2645a78a100102c0440adbe70bc37ab039391ae469",
+        "episode_sha256": "2fb65d19b0a34661ddbab7190159a63de33eb37471abc44cf352968e6b34ea7c",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-hopper-hop/report.json"
+      },
+      {
+        "preset": "dm-hopper-stand",
+        "backend": "dm-control",
+        "task": "hopper/stand",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 15,
+        "action_dimensions": 4,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "9f6a2174e0dc1c5ef26bc78338d39a4b42f5b8514d13c4070aeff2dad0dfaa15",
+        "episode_sha256": "9d43bd6433b9a658b9bfec465a55afc344a51e7a896284115947e6380be7779a",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-hopper-stand/report.json"
+      },
+      {
+        "preset": "dm-humanoid-CMU-run",
+        "backend": "dm-control",
+        "task": "humanoid_CMU/run",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 137,
+        "action_dimensions": 56,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "cbab859f9ceedfd7ab91ce075ee61d3809e8a6dc333a7bca05729c503bfdf475",
+        "episode_sha256": "609dbd3409da63f250304c6729db32dfcfd811a6572416154cd8d0f5814e9cd9",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-humanoid-CMU-run/report.json"
+      },
+      {
+        "preset": "dm-humanoid-CMU-stand",
+        "backend": "dm-control",
+        "task": "humanoid_CMU/stand",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 137,
+        "action_dimensions": 56,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "ce0d8fcb09125ad0650887e9b3b78658ecf805ee43dc05750bd5e36fd96eab6d",
+        "episode_sha256": "659a3c5902bdd2193ad36b90bef4b01ff7e3d992dcc5c9637922eb661de09306",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-humanoid-CMU-stand/report.json"
+      },
+      {
+        "preset": "dm-humanoid-CMU-walk",
+        "backend": "dm-control",
+        "task": "humanoid_CMU/walk",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 137,
+        "action_dimensions": 56,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "4467a0d8c4c9aa4f454765574ed1892035aa404cd37acbe735b3bde6e1f31858",
+        "episode_sha256": "6beac648fda004ee4e151919ad16bac452a0db06ce057aaa804a99a461ebf7b3",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-humanoid-CMU-walk/report.json"
+      },
+      {
+        "preset": "dm-humanoid-run",
+        "backend": "dm-control",
+        "task": "humanoid/run",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 67,
+        "action_dimensions": 21,
+        "control_hz": 40,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "a35f1da76b354d8515aefd803855af26ee42e7f6394714fcc8e60375fde08d62",
+        "episode_sha256": "fc025317397ee6acd3d5366e118c4c6cc585468188a9b404ae3e0adb5b86210f",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-humanoid-run/report.json"
+      },
+      {
+        "preset": "dm-humanoid-run-pure-state",
+        "backend": "dm-control",
+        "task": "humanoid/run_pure_state",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 55,
+        "action_dimensions": 21,
+        "control_hz": 40,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "daf0a4104f48b560cfdb569a0509d62fc17332cd345d0a60fa571da93e769bcf",
+        "episode_sha256": "616ea5a9574ef3b61717f1482a01768a10fd595b0c2a29a9590a9b08b8b6a2fb",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-humanoid-run-pure-state/report.json"
+      },
+      {
+        "preset": "dm-humanoid-stand",
+        "backend": "dm-control",
+        "task": "humanoid/stand",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 67,
+        "action_dimensions": 21,
+        "control_hz": 40,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "11c5f7d694785c81202481732a4697fa7e268ac5769d2d8ec8ad878d2347fbd4",
+        "episode_sha256": "682f5e809ee00975fa06f856f9d0a80a7aa7a8b548d076ed8f9ab0554b3b34de",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-humanoid-stand/report.json"
+      },
+      {
+        "preset": "dm-humanoid-walk",
+        "backend": "dm-control",
+        "task": "humanoid/walk",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 67,
+        "action_dimensions": 21,
+        "control_hz": 40,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "ed3f0419266f3170f2cc9f182e0dd0681f2325c8923487a0f0b9cb31562f1922",
+        "episode_sha256": "ee55e826877a018adad18438895a6aed2256d527ae1918f3993cccd55bf1fe8a",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-humanoid-walk/report.json"
+      },
+      {
+        "preset": "dm-manipulator-bring-ball",
+        "backend": "dm-control",
+        "task": "manipulator/bring_ball",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 44,
+        "action_dimensions": 5,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "85a02823a7ec3c0738ff73a412b833cbd78962e0fff532cd9d2d3073af60c85b",
+        "episode_sha256": "95a9cc430394bf6f4eb2e8780dab9d39f9faea40560124148a1a28b22e2bbb50",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-manipulator-bring-ball/report.json"
+      },
+      {
+        "preset": "dm-manipulator-bring-peg",
+        "backend": "dm-control",
+        "task": "manipulator/bring_peg",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 44,
+        "action_dimensions": 5,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "0147fd3dd3b30542467b734a53468c96790770613bb71cfe6ef5dd1df583924c",
+        "episode_sha256": "37d055485c057bb75a1201fc6d8a67c1298170c34a0634336aa687f87e2acf51",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-manipulator-bring-peg/report.json"
+      },
+      {
+        "preset": "dm-manipulator-insert-ball",
+        "backend": "dm-control",
+        "task": "manipulator/insert_ball",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 44,
+        "action_dimensions": 5,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "e8745822ff7144c000f4ec4ff938ed709d3a120b06138f41e28904f66256ac3a",
+        "episode_sha256": "4d27dd6b7606605b1d56fe9a54f297254734d7f1c0b9a4a6bfe37725bd6a075d",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-manipulator-insert-ball/report.json"
+      },
+      {
+        "preset": "dm-manipulator-insert-peg",
+        "backend": "dm-control",
+        "task": "manipulator/insert_peg",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 44,
+        "action_dimensions": 5,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "698c11d1243b8737a8610ea0f5225e75cae11c3077d5d12b268e65c0bdfbf7ce",
+        "episode_sha256": "4d59858b1c6288d811103c61a1d50ffda63f7c7d7b6b2de496deb58b7f4ec23a",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-manipulator-insert-peg/report.json"
+      },
+      {
+        "preset": "dm-pendulum-swingup",
+        "backend": "dm-control",
+        "task": "pendulum/swingup",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 3,
+        "action_dimensions": 1,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "dc0b3f87372dc72a0161f1ee9803202d1a7ba349c35276881414c5dce91c95af",
+        "episode_sha256": "2e4ebb5c8972dbceb560001f768a1126beadd4425d229744774943af28f01225",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-pendulum-swingup/report.json"
+      },
+      {
+        "preset": "dm-point-mass-easy",
+        "backend": "dm-control",
+        "task": "point_mass/easy",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 4,
+        "action_dimensions": 2,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "1b4815c3c76bcf40c8ca9efc4beb3ae0a7f92d7879b7a5c4fbcaaeaf80934d7b",
+        "episode_sha256": "64c8096dac82f6f798b4abf830c8e9ba94318545e925b79b459b1048aeb19c10",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-point-mass-easy/report.json"
+      },
+      {
+        "preset": "dm-point-mass-hard",
+        "backend": "dm-control",
+        "task": "point_mass/hard",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 4,
+        "action_dimensions": 2,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "54e49ab4d50a13b8ec60d2b969853e14c7d187cb9aa2f2a6d1c8dc061ea4c717",
+        "episode_sha256": "7544c9c3d7937621b4680e0a0beaa1e6c2eeeeb8eb53b11c640b968c7659ff4a",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-point-mass-hard/report.json"
+      },
+      {
+        "preset": "dm-quadruped-escape",
+        "backend": "dm-control",
+        "task": "quadruped/escape",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 101,
+        "action_dimensions": 12,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "7dfb483d51e84f81a2521523ac16490531cc9fd61874719bc12a26eb0a20a13c",
+        "episode_sha256": "dbd37c9812e65b9e02448b38e276ce39d49e365d5a70e7b713b634b485c51a3c",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-quadruped-escape/report.json"
+      },
+      {
+        "preset": "dm-quadruped-fetch",
+        "backend": "dm-control",
+        "task": "quadruped/fetch",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 90,
+        "action_dimensions": 12,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "e4d11aca3b1ea07a6ed30a63e42d345f1437418193ff1e7abfadc3cd9cb16eaa",
+        "episode_sha256": "db31c64bcdf662fe684988fb6c1338c1953fba3f2657ec83f6f8090ae118769a",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-quadruped-fetch/report.json"
+      },
+      {
+        "preset": "dm-quadruped-run",
+        "backend": "dm-control",
+        "task": "quadruped/run",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 78,
+        "action_dimensions": 12,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "ce357bb6cda226e273d1cc2932e773ae488fa33e21d0da3c22f7ae94d6f71e82",
+        "episode_sha256": "9038cc860c4962b8d4bcee8a1bc10fccee7ea20d1d2aa08a17ed03e5c90e6ef0",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-quadruped-run/report.json"
+      },
+      {
+        "preset": "dm-quadruped-walk",
+        "backend": "dm-control",
+        "task": "quadruped/walk",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 78,
+        "action_dimensions": 12,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "24750a70ce7811e7de5c1854cd45bd6e8ee6038cd8b785e0452a39b052a492e7",
+        "episode_sha256": "8ce0e227aaa81bcc7a71bcec180a4518434481a675e500bce75a09df55ebea55",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-quadruped-walk/report.json"
+      },
+      {
+        "preset": "dm-reacher-easy",
+        "backend": "dm-control",
+        "task": "reacher/easy",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 6,
+        "action_dimensions": 2,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "061e734bed95c89a5d72c034ad9894da63a5b361018004659081224888700f2f",
+        "episode_sha256": "40034afbd8e08a7e430441d6ae43b54eb68ad82116fdaf643e1b0cf09cf58b2b",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-reacher-easy/report.json"
+      },
+      {
+        "preset": "dm-reacher-hard",
+        "backend": "dm-control",
+        "task": "reacher/hard",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 6,
+        "action_dimensions": 2,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "43445760b4246e455eb577f6a74a1df5d4f8dceb1da1bce394b39c1c0f804033",
+        "episode_sha256": "fa88a2a53c9b65458f63014dfdc479b35895eec5dc46709f5dfb12f7b78fa375",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-reacher-hard/report.json"
+      },
+      {
+        "preset": "dm-stacker-stack-2",
+        "backend": "dm-control",
+        "task": "stacker/stack_2",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 49,
+        "action_dimensions": 5,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "09aa76aa383d8e07ecf3a7889ced8f526492c87695807e91bd3c86c2003b501b",
+        "episode_sha256": "18a63595c8c69ec075ac2b81b0b87e02aeb7b7a0fc2edfe63479159f0672e7b1",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-stacker-stack-2/report.json"
+      },
+      {
+        "preset": "dm-stacker-stack-4",
+        "backend": "dm-control",
+        "task": "stacker/stack_4",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 63,
+        "action_dimensions": 5,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "e0c138056837ebf38f34ee7d867ea43d9fbdb170527bbdf09365dca303835637",
+        "episode_sha256": "41cbd399ed18d24fe74b11a1aa22a35c010f37537618732ef1b49c6bfba3a25e",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-stacker-stack-4/report.json"
+      },
+      {
+        "preset": "dm-walker-run",
+        "backend": "dm-control",
+        "task": "walker/run",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 24,
+        "action_dimensions": 6,
+        "control_hz": 40,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "1c401f16d24f2e7e7169d3c7aa285f1791ec8921287bd39d613b7d0ba193616d",
+        "episode_sha256": "2d25e04f9416f095ef31afa3ddbdec4b51c0e8ab4b0af3d04a8abf1c29c7bc11",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-walker-run/report.json"
+      },
+      {
+        "preset": "dm-walker-stand",
+        "backend": "dm-control",
+        "task": "walker/stand",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 24,
+        "action_dimensions": 6,
+        "control_hz": 40,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "517af7dc880a6b4e9a8a3e902fd02e3cf81086fe827c75869ac1f06d8c98a047",
+        "episode_sha256": "3dee0760d247c84fb1a10a1a8891f5099220bcebc28c134a54438ff51c49aa5e",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-walker-stand/report.json"
+      },
+      {
+        "preset": "dm-walker-walk",
+        "backend": "dm-control",
+        "task": "walker/walk",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 24,
+        "action_dimensions": 6,
+        "control_hz": 40,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "dm-control": "1.0.53",
+          "mujoco": "4.1.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "594c87aed38297eb0b3527683ce9047ca6c93c4e3129fc9d4f41a6dde95faec8",
+        "episode_sha256": "d364f14bbe31d556d43990cf328c42ccdf0b94b919bb2c13dacd0784c1d4ff07",
+        "local_report": "runs/validation/native-simulator-library-v1/dm-walker-walk/report.json"
+      },
+      {
+        "preset": "genesis-panda",
+        "backend": "genesis",
+        "task": "PandaJointControl-v1",
+        "status": "passed",
+        "steps": 4,
+        "state_dimensions": 21,
+        "action_dimensions": 9,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "genesis-world": "1.5.0",
+          "torch": "2.8.0+cpu"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "d128ce544ff94aca27593112693ec8048930c38a338f2f5f442c20ab92a5a1f2",
+        "episode_sha256": "c020c17aa56b260b0bff82be9958e7dbea4f5f070235524ac7804e4e402ee054",
+        "local_report": "runs/validation/native-simulator-expansion/genesis-panda/report.json"
+      },
+      {
+        "preset": "robotics-adroithanddoor",
+        "backend": "gym-robotics",
+        "task": "AdroitHandDoor-v1",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 28,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "gymnasium-robotics": "1.4.2",
+          "mujoco": "3.3.7"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "ed0fe7a1263fb53eed36f575ca359b451c529a509c0a60a07160b2e786a5bb3e",
+        "episode_sha256": "0c7fce624361ee93746e46ea3a4072aee889958206713427101cfee54ba0721d",
+        "local_report": "runs/validation/native-simulator-library-v1/robotics-adroithanddoor/report.json"
+      },
+      {
+        "preset": "robotics-adroithandhammer",
+        "backend": "gym-robotics",
+        "task": "AdroitHandHammer-v1",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 46,
+        "action_dimensions": 26,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "gymnasium-robotics": "1.4.2",
+          "mujoco": "3.3.7"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "ff6faebf6bd4123b959909b190ad6e82b1da30c8f780c611a9fdc91bd86c41c8",
+        "episode_sha256": "c9254b6ae29960112df9d7e6b17ddee64d2925ad1069b52aecbf2783922ccc0c",
+        "local_report": "runs/validation/native-simulator-library-v1/robotics-adroithandhammer/report.json"
+      },
+      {
+        "preset": "robotics-adroithandpen",
+        "backend": "gym-robotics",
+        "task": "AdroitHandPen-v1",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 45,
+        "action_dimensions": 24,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "gymnasium-robotics": "1.4.2",
+          "mujoco": "3.3.7"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "95b4bf2cf950e9ccf47b5fa54c3c4b6e96856539c025e8a2b6172f72b2009b40",
+        "episode_sha256": "72fe55c4e8f7faba2849ec73a0cedabbb2fcbd5ba1364fb93089c34f8ae6985f",
+        "local_report": "runs/validation/native-simulator-library-v1/robotics-adroithandpen/report.json"
+      },
+      {
+        "preset": "robotics-adroithandrelocate",
+        "backend": "gym-robotics",
+        "task": "AdroitHandRelocate-v1",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 30,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "gymnasium-robotics": "1.4.2",
+          "mujoco": "3.3.7"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "ac35e69c11445a3de50b87ca2af193df7ddacc4ba7d75515ecc6a215adc62c73",
+        "episode_sha256": "3f88140e3c6a1c1f6794ea4684ddcb56cb3f78757a8a1d2d85184e293140ac3b",
+        "local_report": "runs/validation/native-simulator-library-v1/robotics-adroithandrelocate/report.json"
+      },
+      {
+        "preset": "robotics-fetchpickandplace",
+        "backend": "gym-robotics",
+        "task": "FetchPickAndPlace-v4",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 31,
+        "action_dimensions": 4,
+        "control_hz": 25,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "gymnasium-robotics": "1.4.2",
+          "mujoco": "3.3.7"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "88f2f98a6b7d1e7dac3034c1418a76c7671c425eeb04aa0a466ad17a9c3333d3",
+        "episode_sha256": "cf5c9a0af238ebc902ad46fe3a6c98c4dee7a7eeddf66b5f85e04e06c4013f70",
+        "local_report": "runs/validation/native-simulator-library-v1/robotics-fetchpickandplace/report.json"
+      },
+      {
+        "preset": "robotics-fetchpush",
+        "backend": "gym-robotics",
+        "task": "FetchPush-v4",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 31,
+        "action_dimensions": 4,
+        "control_hz": 25,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "gymnasium-robotics": "1.4.2",
+          "mujoco": "3.3.7"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "f1b47d7253932e22ffe3c73c0bf6bf6f3b175b68fe409909d54079171328dcca",
+        "episode_sha256": "ffe756b0202e596e84a57989584be2eaf4b50b2c191b33e3b9f8ff37b0e5d39a",
+        "local_report": "runs/validation/native-simulator-library-v1/robotics-fetchpush/report.json"
+      },
+      {
+        "preset": "robotics-fetchreach",
+        "backend": "gym-robotics",
+        "task": "FetchReach-v4",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 16,
+        "action_dimensions": 4,
+        "control_hz": 25,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "gymnasium-robotics": "1.4.2",
+          "mujoco": "3.3.7"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "c7ab1cf6afb55f05674dd62c7b491a4fcb04b4c14b92a117c60e1975f82e1dec",
+        "episode_sha256": "b57a95e5539ac0975c65f41a5760a2d5f115f6674a7ac3a5724f79bbb6668394",
+        "local_report": "runs/validation/native-simulator-library-v1/robotics-fetchreach/report.json"
+      },
+      {
+        "preset": "robotics-fetchslide",
+        "backend": "gym-robotics",
+        "task": "FetchSlide-v4",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 31,
+        "action_dimensions": 4,
+        "control_hz": 25,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "gymnasium-robotics": "1.4.2",
+          "mujoco": "3.3.7"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "918af43ef541e84f6bb046050a6bcb923bb8b6141ff6a22a8a3be84434e7d985",
+        "episode_sha256": "6734b3cacf3b59f1474329bba6c9c4565dc9c0d184cce1ae8c72822991f681df",
+        "local_report": "runs/validation/native-simulator-library-v1/robotics-fetchslide/report.json"
+      },
+      {
+        "preset": "robotics-handmanipulateblock",
+        "backend": "gym-robotics",
+        "task": "HandManipulateBlock-v1",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 75,
+        "action_dimensions": 20,
+        "control_hz": 25,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "gymnasium-robotics": "1.4.2",
+          "mujoco": "3.3.7"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "d46789c31ab2f05dc51f047a6c207a8c6a651a55b821f5fd673166e409856804",
+        "episode_sha256": "d5c122e8537cbf827ff7ee03bb3a4aecd6e185732fb892993448fdf20c59e18d",
+        "local_report": "runs/validation/native-simulator-library-v1/robotics-handmanipulateblock/report.json"
+      },
+      {
+        "preset": "robotics-handmanipulateblockrotatez",
+        "backend": "gym-robotics",
+        "task": "HandManipulateBlockRotateZ-v1",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 75,
+        "action_dimensions": 20,
+        "control_hz": 25,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "gymnasium-robotics": "1.4.2",
+          "mujoco": "3.3.7"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "6864f9756f37e5ab2493f17413d078080b4f2f101f2d3c31291ce1b22675a143",
+        "episode_sha256": "36d70fca0343bcb25a0d3b327b1d2e35b732fb6675919c3c9cd8aed442f520c2",
+        "local_report": "runs/validation/native-simulator-library-v1/robotics-handmanipulateblockrotatez/report.json"
+      },
+      {
+        "preset": "robotics-handreach",
+        "backend": "gym-robotics",
+        "task": "HandReach-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 93,
+        "action_dimensions": 20,
+        "control_hz": 25,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "gymnasium-robotics": "1.4.2",
+          "mujoco": "3.3.7"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "df7ce9ec142374c408adc7c04ad93bda996f5e52a087bf1eebf4b9ffd6117da4",
+        "episode_sha256": "33515a5b54683ca1150bfb0c81efd6926bf6ad1c12b135acb64581712ed39093",
+        "local_report": "runs/validation/native-simulator-library-v1/robotics-handreach/report.json"
+      },
+      {
+        "preset": "metaworld-assembly",
+        "backend": "metaworld",
+        "task": "assembly-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "432c3e376c3c600dc5e2811ff9476112eb477cb4737d1a8399d38d0d628f73c2",
+        "episode_sha256": "12221fa9780639566c99c0c22718098d3bae2b7e8c2c09a4754c20ad8128df0e",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-assembly/report.json"
+      },
+      {
+        "preset": "metaworld-basketball",
+        "backend": "metaworld",
+        "task": "basketball-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "58835fcd83ad871ad2a2eab2d5d6a742695a34dab1ebc484a8f160d796c4e15f",
+        "episode_sha256": "5f460e41fc4550040f5df7e909e127f7d3d9d6bc8d5cacd78e6a09c7e73ebf1e",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-basketball/report.json"
+      },
+      {
+        "preset": "metaworld-bin-picking",
+        "backend": "metaworld",
+        "task": "bin-picking-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "115ac8f5184e4fbf8535f1bfb81e45b766d94273c42c651d55436889dc33f7df",
+        "episode_sha256": "2321855fbca6395d29f02242cfd92100d1577e84d025dda5318747d2f42f01da",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-bin-picking/report.json"
+      },
+      {
+        "preset": "metaworld-box-close",
+        "backend": "metaworld",
+        "task": "box-close-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "fbae17101991d449bc34d4279528a8b9f67fe892bc824ad70a266e04a5b620ff",
+        "episode_sha256": "e782c991cacfd4eb933883d47902542911f3c01d2be0022055e09452a8943fcd",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-box-close/report.json"
+      },
+      {
+        "preset": "metaworld-button-press",
+        "backend": "metaworld",
+        "task": "button-press-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "5a16d42008b409a41bebfc3f9a023d28dc3bd54c1b283eafe18e8c2dc4bd56be",
+        "episode_sha256": "658039f4c7f026ffb13f95abaf1b3dd46d970172a7f07bb73ae603b3cc496f0f",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-button-press/report.json"
+      },
+      {
+        "preset": "metaworld-button-press-topdown",
+        "backend": "metaworld",
+        "task": "button-press-topdown-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "22dcbc67792146574308e955397112d7383aea36fc550873b250261b6e214836",
+        "episode_sha256": "6e28e7c47fb8e00f76444deb29dff87537114f6902c98c60f7ed07aeaa0aa7f8",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-button-press-topdown/report.json"
+      },
+      {
+        "preset": "metaworld-button-press-topdown-wall",
+        "backend": "metaworld",
+        "task": "button-press-topdown-wall-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "66aef520e89b0f1478a909751c0029c22ac9a2b8450ec7fce7e09c34bcbf49e8",
+        "episode_sha256": "232a744e947ca6c3a190a4a0d4a84c4b1a0c9a1b621f42cac9af4aa90c10e1c4",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-button-press-topdown-wall/report.json"
+      },
+      {
+        "preset": "metaworld-button-press-wall",
+        "backend": "metaworld",
+        "task": "button-press-wall-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "a54948f3bc61396e50534a1a2a137ac66e2150b92f8255fe50d9560480715d5b",
+        "episode_sha256": "e82c882bb595eabd3383a394fc7adb222272831e08331681d98f0af3d17423bd",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-button-press-wall/report.json"
+      },
+      {
+        "preset": "metaworld-coffee-button",
+        "backend": "metaworld",
+        "task": "coffee-button-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "08b103cf205359aedcb83a0bbc595501508bbe2ff481135fc967456439588cf6",
+        "episode_sha256": "6657a819de2e3e53ae4820cdfd85bb93af7096ebbe14b79b04b1eb98177ae465",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-coffee-button/report.json"
+      },
+      {
+        "preset": "metaworld-coffee-pull",
+        "backend": "metaworld",
+        "task": "coffee-pull-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "4ec5c26059c1d2dd66b409f556bf6ad4077ee278daef95caa8869365b3a4deaf",
+        "episode_sha256": "be4826be6c93ca31f632876ad7e18cd745d87dfef80643f2a1eca9fea86331d3",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-coffee-pull/report.json"
+      },
+      {
+        "preset": "metaworld-coffee-push",
+        "backend": "metaworld",
+        "task": "coffee-push-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "bbe3c660521b7537ed85502d6b34b9e4cba8ac54abb0f2b68e52989500a2747f",
+        "episode_sha256": "9b6edca418bf79ddb49faf72112f5da3994d1ebe8e74201ff6c25c36575be6ea",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-coffee-push/report.json"
+      },
+      {
+        "preset": "metaworld-dial-turn",
+        "backend": "metaworld",
+        "task": "dial-turn-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "3c23f8cfe4dca31193b6c1435a6fe0794077b7f98eb7e2c81a210703ac3d61f2",
+        "episode_sha256": "20669f153fab99318c25b95646e9066dcbdc42fe2013aa29df1a9c30c518dfca",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-dial-turn/report.json"
+      },
+      {
+        "preset": "metaworld-disassemble",
+        "backend": "metaworld",
+        "task": "disassemble-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "a40e6c08e87b5aed3e5ec8e283b626dd1238c427400149ba5b56669e590d6c1d",
+        "episode_sha256": "83180837553caf4cef3f5f9d5043919a08d3cc831d89e44a9120b8ec80741e7b",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-disassemble/report.json"
+      },
+      {
+        "preset": "metaworld-door-close",
+        "backend": "metaworld",
+        "task": "door-close-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "3038636b248135d206ae8096a4a626c614db484080a1b07a3546f98ad41be453",
+        "episode_sha256": "f4539066c9a242998416b39bbce239af324274f7adaf7a3df63fb207cdedbebb",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-door-close/report.json"
+      },
+      {
+        "preset": "metaworld-door-lock",
+        "backend": "metaworld",
+        "task": "door-lock-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "600f03515e223bc87c33c0626037ccd2d14ac8774dbb95c3d7490a6f88411d57",
+        "episode_sha256": "b846558a180ea43bd995c399b109a94277955c080f809d5b985c5e45b8846e98",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-door-lock/report.json"
+      },
+      {
+        "preset": "metaworld-door-open",
+        "backend": "metaworld",
+        "task": "door-open-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "8a7600c3915179b3dc9803e94badb8177867d26364f7332d76605052991d1440",
+        "episode_sha256": "7bdf4293bb2cbb83a28a0fedec123e9cd931cb52a2b2e1e2d69c48b4f737da9f",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-door-open/report.json"
+      },
+      {
+        "preset": "metaworld-door-unlock",
+        "backend": "metaworld",
+        "task": "door-unlock-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "198505fb3982e4e6aee431e60f8e52a3ff4b74cf32b5aec51ab4feec1342d7f9",
+        "episode_sha256": "bf04e5c96fe9ac52b87b987e3ad8d5d1cab1e0b62c5f186720ab5a24d4908091",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-door-unlock/report.json"
+      },
+      {
+        "preset": "metaworld-drawer-close",
+        "backend": "metaworld",
+        "task": "drawer-close-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "1ead5d95e33dd30bcd494a100e809b31e19a944a24600058d022b1663d82985b",
+        "episode_sha256": "24ca97567630c11936fc8b819d23e8e0518f45a02caae70b068eaa49cfe4d8a8",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-drawer-close/report.json"
+      },
+      {
+        "preset": "metaworld-drawer-open",
+        "backend": "metaworld",
+        "task": "drawer-open-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "c717e5836eb38f925286dbeadfe7514bc3594c457c1ad122b22032133eaf41bb",
+        "episode_sha256": "b64e896d19f2092e14f3d1b235e818e6453c2066440757d1872be701b88263aa",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-drawer-open/report.json"
+      },
+      {
+        "preset": "metaworld-faucet-close",
+        "backend": "metaworld",
+        "task": "faucet-close-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "f461bf4b8a54d7ecd82412ad692b09fc0a40bba9164fff609963ffacac7317f7",
+        "episode_sha256": "2b7adfa10f92d2689fcbb174c9dbe823af9c28541c0627d5eb62290cc366ee97",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-faucet-close/report.json"
+      },
+      {
+        "preset": "metaworld-faucet-open",
+        "backend": "metaworld",
+        "task": "faucet-open-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "ae25bfabe037b14babebc95e5a44d7004c119b3a06650013ebd8434ca3940bca",
+        "episode_sha256": "f9928479927f65c9e4b09e0cf1c97f8dedc30e7ad247cac6a427295a5502e1a7",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-faucet-open/report.json"
+      },
+      {
+        "preset": "metaworld-hammer",
+        "backend": "metaworld",
+        "task": "hammer-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "88cd0e74c22cf16601ce96a20e12a9d8952bed47d0d4ba3a74a934de4d255c3d",
+        "episode_sha256": "0432aec2181e0c0446e7356b21974ac66eba986bbc6dff16f5abdb602d617f1d",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-hammer/report.json"
+      },
+      {
+        "preset": "metaworld-hand-insert",
+        "backend": "metaworld",
+        "task": "hand-insert-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "21e31a88cbec0b371fc091b8db780b5fba39f5846c1f9f0a088d8c94c9e18af9",
+        "episode_sha256": "1cc5bc4608d84dd3cf856e96d857d236fd91a7f801d16f8f3db558e2bc194c15",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-hand-insert/report.json"
+      },
+      {
+        "preset": "metaworld-handle-press",
+        "backend": "metaworld",
+        "task": "handle-press-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "0dff1ca579be2a3028c237fc7c2816dd562bff7b5747b5ad05632cb3e7248369",
+        "episode_sha256": "3edca303a2726301274c6a70e7f76411a4281da483e3639b479fbe66dd41fc61",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-handle-press/report.json"
+      },
+      {
+        "preset": "metaworld-handle-press-side",
+        "backend": "metaworld",
+        "task": "handle-press-side-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "c67b9831fa89acb718a290b6eac79a58c9a4fcc2c47f590e67727a71d46b0443",
+        "episode_sha256": "47b4ef9187916cbab66222aa5d49332985dd4d1084b9417f560a45551dbca68d",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-handle-press-side/report.json"
+      },
+      {
+        "preset": "metaworld-handle-pull",
+        "backend": "metaworld",
+        "task": "handle-pull-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "278f667618d1bba4c4f9d25a60d3af4d1042047aaa0818790a75b16a810426d0",
+        "episode_sha256": "cb8b95fa61ae6d1e4063c51696d1fb59704fc66cdd16025512e071301036d408",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-handle-pull/report.json"
+      },
+      {
+        "preset": "metaworld-handle-pull-side",
+        "backend": "metaworld",
+        "task": "handle-pull-side-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "386d427f066ad4806b35b07deb3aade962b0b734fb390ce74f7c4f9c2b841897",
+        "episode_sha256": "a753417eb6978bbfa676911e27bf78ab7a3682a104111f40d24132f14fa8345e",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-handle-pull-side/report.json"
+      },
+      {
+        "preset": "metaworld-lever-pull",
+        "backend": "metaworld",
+        "task": "lever-pull-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "393664d057f048bbd09aefcf4c4682954c7c5096c9a56500007119e09005334a",
+        "episode_sha256": "f125eedeb9b3657c968627ab4b188900bf5bbeb2af0a003fff1b63fdc8f002df",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-lever-pull/report.json"
+      },
+      {
+        "preset": "metaworld-peg-insert-side",
+        "backend": "metaworld",
+        "task": "peg-insert-side-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "6894161cb41d27dee233e588c6aeaf0ea39082f8098e4593ea0338f685929a33",
+        "episode_sha256": "f33587d966eae97d647655f6214f1af073f8aff05c5865b594d524ccfeb1ec3b",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-peg-insert-side/report.json"
+      },
+      {
+        "preset": "metaworld-peg-unplug-side",
+        "backend": "metaworld",
+        "task": "peg-unplug-side-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "b22f1cba66787de9f74b712e9fd2ef86f8576637209e161ce4cff3508fb2bf1a",
+        "episode_sha256": "08864beecf5b051640c60a55f5b6fc814c547758c3a4bd0e8c5da4d5533e186a",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-peg-unplug-side/report.json"
+      },
+      {
+        "preset": "metaworld-pick-out-of-hole",
+        "backend": "metaworld",
+        "task": "pick-out-of-hole-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "a4e2d706eb9530aec9aa1bb9f4059db190a57d6489a5474dcb160315ce72c02a",
+        "episode_sha256": "8fe4430f1a327a029de68a1cf1e7f2417298edaae0bede924ab81d23d0baa2d2",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-pick-out-of-hole/report.json"
+      },
+      {
+        "preset": "metaworld-pick-place",
+        "backend": "metaworld",
+        "task": "pick-place-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "fcc638eadbbc5f4cdd62ac77e2cff5a0f0ccd994eec29dbd37a03985939436c2",
+        "episode_sha256": "ffc9e8235d15565fda6d56194084e29029dfcc88aaab2be4e7377c26f109dcf9",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-pick-place/report.json"
+      },
+      {
+        "preset": "metaworld-pick-place-wall",
+        "backend": "metaworld",
+        "task": "pick-place-wall-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "dfd8aebb550062d48d8f4396b3a36066442825c96d78b33d9999ca3ad1a3a49c",
+        "episode_sha256": "62c8ec26b6891cdd61c876b88fa160c127ab167effdfaa99d99efef8b14d9974",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-pick-place-wall/report.json"
+      },
+      {
+        "preset": "metaworld-plate-slide",
+        "backend": "metaworld",
+        "task": "plate-slide-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "7d83a81b87b3febb941ed7a0a63d33c918234ef80dbafa2507387a6460c97d8c",
+        "episode_sha256": "dc332a9f098a06f772f9d52d60838cacffb9b4a5abbec4cdccd64c5311394c49",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-plate-slide/report.json"
+      },
+      {
+        "preset": "metaworld-plate-slide-back",
+        "backend": "metaworld",
+        "task": "plate-slide-back-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "0a52d417aee73158554d8218d8c0033282e08571adabb9613be4b83fa6201b2a",
+        "episode_sha256": "0d8eceab9f260a4c64b7597b8430eb4f0015fa4ed0e5b6338103dda06c016dbc",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-plate-slide-back/report.json"
+      },
+      {
+        "preset": "metaworld-plate-slide-back-side",
+        "backend": "metaworld",
+        "task": "plate-slide-back-side-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "93a86b0b8aa491d7b437ee9c5814b558ea4025ea95f43850ab69d71d051f2e0c",
+        "episode_sha256": "2fc6c73bc8d002e99089d6eabb8ea55ce2f62ab052fde14675aa93c811202baf",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-plate-slide-back-side/report.json"
+      },
+      {
+        "preset": "metaworld-plate-slide-side",
+        "backend": "metaworld",
+        "task": "plate-slide-side-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "31b3bd5d33b029b0e32dcb7d2c0418930c36f03ecee1336c7e64ba5ea1f9d603",
+        "episode_sha256": "0cf1a74cebee98957348e941b22dc98e7d5a7670fb8c083bc6c58932f17dc0f3",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-plate-slide-side/report.json"
+      },
+      {
+        "preset": "metaworld-push",
+        "backend": "metaworld",
+        "task": "push-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "85668d4e0396d8128149dac6a6b4a14307199854bda5f69487422c8d1c3665fe",
+        "episode_sha256": "d726b4ddadac2a45924f91f964f04e854e9257a69c9fe918f9076a7a6ceb060f",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-push/report.json"
+      },
+      {
+        "preset": "metaworld-push-back",
+        "backend": "metaworld",
+        "task": "push-back-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "0817fa70d79df8c37d14f9207b8451a0efdad404a361869f7777871e316cc88e",
+        "episode_sha256": "913605517f5fb2b444e4d648254efbedf921491c6cafc4fcc65c71318bf1c3e9",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-push-back/report.json"
+      },
+      {
+        "preset": "metaworld-push-wall",
+        "backend": "metaworld",
+        "task": "push-wall-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "60b2a4b7b0637e27f0eb5792ba3280dff531f4b38d2a3686184da6bc444187a1",
+        "episode_sha256": "dc69f1d24954b38830741ee7500768117adf3bd7d47f7ec6327d2b05001fec63",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-push-wall/report.json"
+      },
+      {
+        "preset": "metaworld-reach",
+        "backend": "metaworld",
+        "task": "reach-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "80feca268a26a749852c932a49f2e10857d5f86c688912011a4e40af654e8e09",
+        "episode_sha256": "3a45b869a316e3fa1b1ecd016a59cd5ffff7b026309a73b851f2cefa7501e24a",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-reach/report.json"
+      },
+      {
+        "preset": "metaworld-reach-wall",
+        "backend": "metaworld",
+        "task": "reach-wall-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "761fa6d1de6161e6b897471b74202d25ca5a65dade3055c2a66a6a528ef27244",
+        "episode_sha256": "4632b1991239870d0d3122031e49fb86b3d01a184ae22f94e566a94ac42df91d",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-reach-wall/report.json"
+      },
+      {
+        "preset": "metaworld-shelf-place",
+        "backend": "metaworld",
+        "task": "shelf-place-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "466c48714ebd0709ffccfdcbf8551cc80922b05a5365f99ecdfab0a544bd3185",
+        "episode_sha256": "f1b21f756428c21f3536870d080d5a91261e40f3b9a6d5fdfd6f695f35f6cc5e",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-shelf-place/report.json"
+      },
+      {
+        "preset": "metaworld-soccer",
+        "backend": "metaworld",
+        "task": "soccer-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "fbdd5266770c7f3e9d096582cf4f7c990868602bc155d0e4f92100b7b2ee3b73",
+        "episode_sha256": "25e86114b80cf51fd7542d2ebc94fa25daaf0db725a072bf9fe2de130eee2a0b",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-soccer/report.json"
+      },
+      {
+        "preset": "metaworld-stick-pull",
+        "backend": "metaworld",
+        "task": "stick-pull-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "12bb0b4072a708625040ef50f7851a429267726bee66d6af07e45dc4997c52c9",
+        "episode_sha256": "64af9c7f75fb67742f12b43903ca68dca8c44181ae3582552ea4d1e6e1a83f8c",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-stick-pull/report.json"
+      },
+      {
+        "preset": "metaworld-stick-push",
+        "backend": "metaworld",
+        "task": "stick-push-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "1439f3b98b08a33b75314166e229867a1dc5acad8dc9e0598fd463d73fbd523f",
+        "episode_sha256": "2ab67e9a5879440d22d6a5a42f9c7a2b8ce1f7656b7b31db6248abbd217e0bbd",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-stick-push/report.json"
+      },
+      {
+        "preset": "metaworld-sweep",
+        "backend": "metaworld",
+        "task": "sweep-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "f2f99815f21fa6419edb51ffc6ec75624c7b6c79d864fe5239cb6895c47cc91e",
+        "episode_sha256": "4a58c9adb286fc68f2ec56c3305df30da7fee8aabeda01da409c4699bb7c5255",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-sweep/report.json"
+      },
+      {
+        "preset": "metaworld-sweep-into",
+        "backend": "metaworld",
+        "task": "sweep-into-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "12645e05f0e320c94c0c6528e26b387574738763a1f55939396c839edabf2fcf",
+        "episode_sha256": "a9202aebcba32c85617bbd2ac880d605616310a38afdf6610cd3eff5abefdee1",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-sweep-into/report.json"
+      },
+      {
+        "preset": "metaworld-window-close",
+        "backend": "metaworld",
+        "task": "window-close-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "5844d4477c3c2f96d35d7cb420fe72126cac931132084b95c692bcb02302b2de",
+        "episode_sha256": "ee6b8184bce3d36f90ebb0b763afa0e20c22a4d6e9a01a22c8f4f4b5cf021b3f",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-window-close/report.json"
+      },
+      {
+        "preset": "metaworld-window-open",
+        "backend": "metaworld",
+        "task": "window-open-v3",
+        "status": "passed",
+        "steps": 3,
+        "state_dimensions": 39,
+        "action_dimensions": 4,
+        "control_hz": 80,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "metaworld": "3.1.2",
+          "mujoco": "3.3.0"
+        },
+        "success_known": true,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "249328cd92881de17e5fc30095b5ce1121d22f7fd3fdbb69ff1ef80d2c6bf479",
+        "episode_sha256": "103ab89563ab7e1fe57c38139daf3950d544a97bc22e625f7f4351831544820c",
+        "local_report": "runs/validation/native-simulator-library-v1/metaworld-window-open/report.json"
+      },
+      {
+        "preset": "playground-cartpole",
+        "backend": "playground",
+        "task": "CartpoleBalance",
+        "status": "passed",
+        "steps": 4,
+        "state_dimensions": 5,
+        "action_dimensions": 1,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "playground": "1.1.0",
+          "reaf-sim": "1.1.0",
+          "mujoco": "4.0.0",
+          "mujoco-warp": "4.0.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "ce6744e6c26194cc3b5fd69d5d9cedf918f442c862814b7bf94317165322c0ca",
+        "episode_sha256": "3b5f1bf94fdb11fc25d2fb096ce775d54e6d9392ee13bd2eccfa970d328ab29c",
+        "local_report": "runs/validation/native-simulator-expansion/playground-cartpole-r2/report.json"
+      },
+      {
+        "preset": "playground-cartpole-swingup",
+        "backend": "playground",
+        "task": "CartpoleSwingUp",
+        "status": "passed",
+        "steps": 4,
+        "state_dimensions": 5,
+        "action_dimensions": 1,
+        "control_hz": 100,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "playground": "1.1.0",
+          "reaf-sim": "1.1.0",
+          "mujoco": "4.0.0",
+          "mujoco-warp": "4.0.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "26d3bc2f83936c0d8c64f7bab41dd71e2f31a76bbba38617295209f89b40133b",
+        "episode_sha256": "bde748fb8238350b202c671ee5481c7f7fa89b4b4126b114883d927efb5bcf9b",
+        "local_report": "runs/validation/native-simulator-expansion/playground-cartpole-swingup/report.json"
+      },
+      {
+        "preset": "playground-so101",
+        "backend": "playground",
+        "task": "SO101PickCube",
+        "status": "passed",
+        "steps": 4,
+        "state_dimensions": 24,
+        "action_dimensions": 6,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "playground": "1.1.0",
+          "reaf-sim": "1.1.0",
+          "mujoco": "4.0.0",
+          "mujoco-warp": "4.0.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "1d1ea8c5613b0f34704c961069cfb76aec491416829a78e13d7a3f98289a318c",
+        "episode_sha256": "ce1cb1b133de6049fde797c26604d4de9936c7aabd4d391367201d69b039788d",
+        "local_report": "runs/validation/native-simulator-expansion/playground-so101/report.json"
+      },
+      {
+        "preset": "playground-trossen",
+        "backend": "playground",
+        "task": "TrossenPickCube",
+        "status": "passed",
+        "steps": 4,
+        "state_dimensions": 29,
+        "action_dimensions": 7,
+        "control_hz": 50,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "playground": "1.1.0",
+          "reaf-sim": "1.1.0",
+          "mujoco": "4.0.0",
+          "mujoco-warp": "4.0.0"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "e589e6cd07c2d2921caed8037eb037f06dd3c1f9029d339ccddeff518631bb2d",
+        "episode_sha256": "8065cfa2d1dee140bb12e5b03f7f1ce12f4dda361e95bc3405ea87c0598d396f",
+        "local_report": "runs/validation/native-simulator-expansion/playground-trossen/report.json"
+      },
+      {
+        "preset": "drone-cf2p",
+        "backend": "pybullet-drones",
+        "task": "CtrlAviary",
+        "status": "passed",
+        "steps": 4,
+        "state_dimensions": 20,
+        "action_dimensions": 4,
+        "control_hz": 48,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "gym-pybullet-drones": "2.2.0",
+          "pybullet": "3.2.7"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "41cf485b3b0f665eb41643079741299b41d05d2cb0ace33f4e6d6eddf14244a2",
+        "episode_sha256": "fe2bd2566b353e1a44ad8c94570ac0e085d454d8bdf635ee0038dcc62ea43eff",
+        "local_report": "runs/validation/native-simulator-expansion/drone-cf2p/report.json"
+      },
+      {
+        "preset": "drone-cf2x",
+        "backend": "pybullet-drones",
+        "task": "CtrlAviary",
+        "status": "passed",
+        "steps": 4,
+        "state_dimensions": 20,
+        "action_dimensions": 4,
+        "control_hz": 48,
+        "camera_shapes": {
+          "scene": [
+            320,
+            480,
+            3
+          ]
+        },
+        "runtime_versions": {
+          "gym-pybullet-drones": "2.2.0",
+          "pybullet": "3.2.7"
+        },
+        "success_known": false,
+        "repeated_seed_state_equal": true,
+        "checks": [
+          "contract_round_trip",
+          "repeat_reset",
+          "step_and_time_alignment",
+          "episode_round_trip"
+        ],
+        "contract_sha256": "f3ea339ff8aa805aa4b643bbd4b66788482dd446a401fa6aa8618678b05ee78f",
+        "episode_sha256": "560287fa6876b2ef30b449e7284d136a17aa9160b8c0073a89a8174845265b71",
+        "local_report": "runs/validation/native-simulator-expansion/drone-cf2x/report.json"
+      }
+    ]
+  },
+  "native_workflows": [
+    {
+      "preset": "dm-quadruped-walk",
+      "job": "5f6eb4171f904b49863d5aed69d7618c",
+      "status": "succeeded",
+      "error": null,
+      "steps": 8,
+      "success": null,
+      "archive_sha256": "b8f8cb5926485c039aad68b008e11961118ad60d85c7fb321cfce387c837fc06",
+      "backend": "dm-control",
+      "action_semantics": {
+        "representation": "dm_control_native_actuators",
+        "units": "native actuator controls",
+        "frame": "native model actuator order",
+        "actuator_names": [
+          "yaw_front_left",
+          "lift_front_left",
+          "extend_front_left",
+          "yaw_front_right",
+          "lift_front_right",
+          "extend_front_right",
+          "yaw_back_right",
+          "lift_back_right",
+          "extend_back_right",
+          "yaw_back_left",
+          "lift_back_left",
+          "extend_back_left"
+        ]
+      }
+    },
+    {
+      "preset": "metaworld-reach",
+      "job": "4d206905f3684a88ad171db685ea958f",
+      "status": "succeeded",
+      "error": null,
+      "steps": 8,
+      "success": false,
+      "archive_sha256": "c8ce6672552ddbfd594ea5506d3fc125eeeac85169bc92bf7bcc7e0ede15248b",
+      "backend": "metaworld",
+      "action_semantics": {
+        "representation": "metaworld_native_xyz_gripper",
+        "frame": "world",
+        "units": "normalized",
+        "displacement_scale_m": 0.01,
+        "gripper": "Native opposing finger controls"
+      }
+    },
+    {
+      "preset": "robotics-handreach",
+      "job": "e379e1af5ddc4ffe94624a47504a0b1d",
+      "status": "succeeded",
+      "error": null,
+      "steps": 8,
+      "success": false,
+      "archive_sha256": "4fdc71404aee16965b31e26c2de49fbd75a3ca1119de60c87fb473bf3dc69e07",
+      "backend": "gym-robotics",
+      "action_semantics": {
+        "representation": "normalized_joint_position_targets",
+        "units": "normalized",
+        "frame": "native actuator order",
+        "mapping": "Native actuator control-range midpoint plus normalized action times half-range"
+      }
+    },
+    {
+      "preset": "genesis-panda",
+      "job": "7fe8daf3e30c403bb5a845bc063e6d45",
+      "status": "succeeded",
+      "error": null,
+      "steps": 8,
+      "success": null,
+      "archive_sha256": "fa0615f22a64225f0cec2592fafda543de0ee845b79bae1be2c2cffaee37f4c0",
+      "backend": "genesis",
+      "action_semantics": {
+        "representation": "joint_position_targets",
+        "units": "native joint coordinates (arm radians; fingers metres)",
+        "frame": "native Panda DOF order",
+        "reference_state": [
+          [
+            "joint.position.0"
+          ],
+          [
+            "joint.position.1"
+          ],
+          [
+            "joint.position.2"
+          ],
+          [
+            "joint.position.3"
+          ],
+          [
+            "joint.position.4"
+          ],
+          [
+            "joint.position.5"
+          ],
+          [
+            "joint.position.6"
+          ],
+          [
+            "joint.position.7"
+          ],
+          [
+            "joint.position.8"
+          ]
+        ],
+        "controller": "Genesis native PD position control",
+        "kp": [
+          4500,
+          4500,
+          3500,
+          3500,
+          2000,
+          2000,
+          2000,
+          100,
+          100
+        ],
+        "kv": [
+          450,
+          450,
+          350,
+          350,
+          200,
+          200,
+          200,
+          10,
+          10
+        ]
+      }
+    },
+    {
+      "preset": "drone-cf2x",
+      "job": "9f0c038f5ac34163ab88f2167b65f32d",
+      "status": "succeeded",
+      "error": null,
+      "steps": 8,
+      "success": null,
+      "archive_sha256": "0fe158c775e49f5b000342372c8a041a2895073d200e70889abe5467806c92da",
+      "backend": "pybullet-drones",
+      "action_semantics": {
+        "representation": "rotor_speed_targets",
+        "units": "RPM",
+        "frame": "native drone motor order",
+        "physics_hz": 240,
+        "physics_substeps": 5
+      }
+    },
+    {
+      "preset": "playground-so101",
+      "job": "4874caae9027448095e38d54c0d8b05c",
+      "status": "succeeded",
+      "error": null,
+      "steps": 8,
+      "success": null,
+      "archive_sha256": "3d31703469073053c95b0e8b48cc20be4f01168be7a4a1d6b392edde7a9cec59",
+      "backend": "playground",
+      "action_semantics": {
+        "representation": "playground_native_task_actions",
+        "units": "native task action coordinates",
+        "frame": "native action-spec dictionary order",
+        "action_keys": [
+          "actions"
+        ],
+        "action_envelope": [
+          -1.0,
+          1.0
+        ],
+        "native_action_bounds": "Native Array is unbounded; this adapter explicitly limits accepted actions without clipping",
+        "controller": "Pinned task's native command processors and actuator scaling"
+      }
+    },
+    {
+      "preset": "raisim-anymal",
+      "job": "3decc7820d2347b485fa3fdf11e624c1",
+      "status": "failed",
+      "error": "task: RaiSim2 requires its licensed SDK, activation.raisim and built raisimpy bindings. Set ROBOGOGOGO_RAISIM_PYTHON to that Python, RAISIM_LOCAL_INSTALL_ROOT to the SDK root, and RAISIM_ACTIVATION_KEY if the key is outside ~/.raisim. See the Simulators page and docs/simulator-backends.md. Existing runtimes and recordings were left intact.",
+      "expected_setup_requirement": true
+    }
+  ],
+  "browser": {
+    "checked": [
+      {
+        "name": "Genesis World",
+        "preset": "genesis-panda"
+      },
+      {
+        "name": "DeepMind Control Suite",
+        "preset": "dm-quadruped-walk"
+      },
+      {
+        "name": "MetaWorld",
+        "preset": "metaworld-door-open"
+      },
+      {
+        "name": "Gymnasium-Robotics",
+        "preset": "robotics-handreach"
+      },
+      {
+        "name": "MuJoCo Playground",
+        "preset": "playground-so101"
+      },
+      {
+        "name": "PyBullet Drones",
+        "preset": "drone-cf2x"
+      }
+    ],
+    "job": "d63a802c70e940b3a20cc3bcb8a21e7c",
+    "steps": 400,
+    "success": null,
+    "frames": [
+      {
+        "index": 0,
+        "sha256": "2c01bf6b6280ef671010b610c79c48bad6da6a1b3de46179cb09cbd7c56982e2"
+      },
+      {
+        "index": 200,
+        "sha256": "70ea197045cea3a3e23ab01087925bd496f8b08e90b29ffad1fff318f88ae1fb"
+      },
+      {
+        "index": 400,
+        "sha256": "2d8ad19aa93f5c0a1c87e6e70ef9c276ead50def3d82e1b0be0b2efb811ea823"
+      }
+    ],
+    "browser_errors": [],
+    "checks": [
+      "simulator_api_error_and_retry",
+      "licensed_sdk_label",
+      "six_native_backend_scene_links",
+      "real_camera_previews",
+      "native_400_step_drone_workflow",
+      "first_middle_last_recording_frames",
+      "playback_advances"
+    ]
+  },
+  "checks": {
+    "python_regressions": 236,
+    "frontend_tests": 16,
+    "typescript": "passed",
+    "frontend_format": "passed",
+    "frontend_build": "passed",
+    "python_lint_src_scripts_new_tests": "passed",
+    "reproduction_command": "scripts/check-simulator-backends.py exercised on drone-cf2x"
+  },
+  "raisim": {
+    "status": "SDK required; native execution unverified",
+    "activation_configured": false,
+    "workflow_behavior": "Clear setup failure before physics/rendering or unsupported automatic package installation",
+    "no_placeholder_rgb": true,
+    "license": "https://github.com/raisimTech/raisim2Lib/blob/main/LICENSE.md"
+  },
+  "source_pins": {
+    "drone_revision": "781e4340fd1a83d643ae8f874b9ec0172d0a99d3",
+    "open_source_runtime_pins": "pyproject.toml optional dependency groups; exact resolved runtime versions retained per scene"
+  },
+  "corrected_native_setup_failures": [
+    "Genesis metadata omitted its PyTorch >=2.8 import requirement; pinned 2.8.0.",
+    "Genesis headless imports require Pyglet/EGL configuration on this host.",
+    "MetaWorld native dt is 0.0125 s (80 Hz), not the initially assumed 100 Hz.",
+    "Playground/REAF field accessors require the tested MuJoCo/MuJoCo Warp 4.0.0 pins; 4.1.0 failed native reset."
+  ],
+  "artifacts": {
+    "src/robogogogo/workbench/genesis_backend.py": "7aeb87623b668fc1812d1ee4176eb826cf54ae25391aed51c9ac84cc98cbd6ea",
+    "src/robogogogo/workbench/dm_control_backend.py": "ada90890db8ddde253eb85cca0f08f4cf877e2d7acf3ee58118ddf40d95a5ce5",
+    "src/robogogogo/workbench/metaworld_backend.py": "2847927f3fbdea720aa847b08cef2a43c8f13975f8c93fd995ceadbfa3d3eecf",
+    "src/robogogogo/workbench/robotics_backend.py": "3e5c32b937ea470ee0c502072906fed7f01afbb6919901d27adeed5f9c83afcd",
+    "src/robogogogo/workbench/drones_backend.py": "fb361b58a5f02409b2d9c15870b4178896b7b099e820bf19b9ac1114a254e028",
+    "src/robogogogo/workbench/playground_backend.py": "f212b413f14cb4a958a5c20c2b3b8c839ce7d81f085117c64cfee08815521bb8",
+    "src/robogogogo/workbench/raisim_backend.py": "d802f1822f8350ac5abf2812d904461baa5c6b2f040d8765995c2b083c3006a9",
+    "src/robogogogo/workbench/native_support.py": "0237989b873e512709b591658646fb13ab327c926b72805bff6c9d26cb07a13d",
+    "src/robogogogo/workbench/simulator_catalog.py": "174738146decc70d761dfc1322f5f9f62e5f5d18cf6cee6ba1f5079b89ef2274",
+    "src/robogogogo/workbench/workflows/ui.zip": "1656d482b6a1c41d3654e7a1938f4f8b6c82c4edfebd553c2d37481d01de0fcc",
+    "scripts/check-simulator-backends.py": "314e32f5ed038eae61f7cd9810ce1e669ea312583577271676f631a9c22b7f48"
+  },
+  "local_commands": [
+    ".venv-workbench/bin/python -m pytest --noconftest -q tests/test_simulator_backends.py tests/test_environment_templates.py tests/test_workbench_launch.py tests/test_visual_workflows.py tests/test_package_store.py tests/test_managed_setup.py tests/test_installation_reliability.py",
+    "npm test --prefix studio",
+    "npm run typecheck --prefix studio",
+    "npm run format:check --prefix studio",
+    "npm run build --prefix studio",
+    "python scripts/check-simulator-backends.py --output /path/to/new-output",
+    "ROBOGOGOGO_GUI_BASE_URL=http://127.0.0.1:<port> ROBOGOGOGO_TEST_OUTPUT=/path/to/browser.json node studio/tests/simulators.browser.mjs"
+  ]
+}

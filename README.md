@@ -1,8 +1,14 @@
 # RoboGoGoGo
 
-A visual workbench for **reproducible robot manipulation experiments**.
+A visual workbench for **reproducible robot policy and simulation experiments**.
 Run compatible checkpoints in native simulation, inspect camera/state/action
 recordings, compare fresh outcomes and collect synchronized data.
+
+**Choose a simulator:** open **Simulators** for Genesis World, DeepMind Control
+Suite, MetaWorld, Gymnasium-Robotics, PyBullet Drones and MuJoCo Playground,
+alongside the existing backends. Select a native scene and open its workflow
+directly. An optional RaiSim2 adapter connects your licensed SDK.
+[Native backends, setup and validation](docs/simulator-backends.md).
 
 Part of the project mission: **robot RSI and general robot intelligence across
 tasks, environments and embodiments**. Execution and recording support that research loop; generalization and
@@ -111,8 +117,9 @@ and reaches its task goal; replay needs no simulator or GPU. The robot scene
 stays visible on the right, with settings on the left and the workflow graph
 in the center.
 
-Open **Robots & assets** to browse **13 robot variants, 38 scenes and 27 asset
-groups**. Each scene and the robot panel has **Choose compatible template**:
+Open **Simulators** or **Robots & assets** to browse **149 configured scenes**
+and **27 asset groups**. RaiSim2 requires your licensed SDK; the other new backends
+prepare isolated runtimes on first use. Each scene and the robot panel has **Choose compatible template**:
 select a recommended learned policy where supported, or a motion/data starter
 that keeps the chosen environment. The library includes industrial arms, Baxter,
 Fetch, SO100, WidowX, assembly fixtures, grocery objects and kitchens. YCB task settings let you select any of **74 graspable
@@ -171,6 +178,7 @@ installation details, data locations, and current scope.
 | Navigation | What you do |
 |---|---|
 | **Workbench** | Edit settings on the left, connect the graph in the center, and watch the robot on the right |
+| **Simulators** | Select a native backend, inspect setup requirements and open a matching scene |
 | **Robots & assets** | Browse native scenes and objects without leaving your workflow |
 | **Models** | Choose a learned policy recipe and its compatible environment workflow |
 | **Runs** | Reopen jobs, logs, recordings and compare fresh attempts |
@@ -354,6 +362,7 @@ Existing workbench workspaces, recordings and downloaded model caches are preser
 - [Local VLA models and robot conversion](docs/vla-playground.md)
 - [Policy integration and datasets](docs/platform.md)
 - [Simulator integrations and native requirements](docs/integrations.md)
+- [Native simulator backends and RaiSim2 SDK setup](docs/simulator-backends.md)
 
 ## Development
 

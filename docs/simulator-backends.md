@@ -1,0 +1,139 @@
+# Native simulator backends
+
+Open **Simulators** in the main navigation. Select a backend and a native scene,
+then **Open … scene**. The link selects its matching task and controls in the
+workbench without importing JSON. **Reset & preview** loads native physics and
+cameras; **Run motion check** executes bounded controls and records an episode.
+Use **Play recording**, seek frames, inspect state/actions or open the report.
+
+The expansion adds six executable native backends and an optional RaiSim2 SDK
+adapter. Their **111 scene configurations** join the previous 38. **110 new
+scenes passed native reset/step/camera/recording conformance** on this Linux
+workstation. RaiSim2 remains unverified here because its licensed SDK and
+activation are not installed. This is simulator integration; motion checks do
+not supply learned task policies.
+
+| Backend | New scene configurations | Native contract |
+|---|---:|---|
+| DeepMind Control Suite | 42 | Task-specific actuators, observation dictionary, control timestep, native reward; success remains unknown |
+| MetaWorld 3.1.2 | 50 | V3 Sawyer tasks, seeded MT1 training-task sampling, XYZ/gripper commands at 80 Hz, native `info.success` |
+| Gymnasium-Robotics 1.4.2 | 11 | Four Fetch tasks, three Shadow Hand tasks and four Adroit tasks; native actuator controls and success feedback |
+| Genesis World 1.5.0 | 1 | Panda joint PD targets, native rigid-body contact and offscreen RGB; CPU by default |
+| gym-pybullet-drones | 2 | CF2X/CF2P single-drone dynamics, four motor RPM targets, 240 Hz physics / 48 Hz control, Tiny renderer |
+| MuJoCo Playground 1.1.0 | 4 | SO101/Trossen cube tasks and two cartpole controls through native REAF/MuJoCo CPU physics |
+| RaiSim2 | 1, SDK required | ANYmal joint-torque bridge and Rayrai camera capture; native execution unverified here |
+
+Existing robosuite, LIBERO, ManiSkill, RoboCasa and Gymnasium adapters retain their
+own task, model and runtime contracts. A simulator being listed does not mean
+that its dependencies, assets or policies are already installed on this machine.
+The page distinguishes saved managed-setup receipts from first-run setup and
+RaiSim's external SDK requirement. It does not launch engines while browsing.
+
+## Runtime and data boundaries
+
+Each new open-source backend has its own managed Python 3.12 environment. Setup
+uses the checkout's dependency extra and retains a receipt only after dependency
+and import checks pass. New runtime names are `genesis`, `dm-control`,
+`metaworld`, `gym-robotics`, `pybullet-drones` and `playground`.
+
+The application, simulator and model processes remain separate. Native runtime
+versions, units, coordinate frames, control timing, selected scene and available
+success feedback travel with each recorded environment contract. Images are
+**480 × 320 RGB**, aligned with state, actions, rewards and terminal flags through
+the existing episode format. Models and RoboPolicy datasets still require
+matching robot and observation/action contracts. Equal vector sizes do not make
+controllers interchangeable.
+
+Defaults retain a 400-step workbench budget. A native task can terminate or time
+out sooner. An edited Goal node is recorded as experiment metadata; these native
+state/control starters do not interpret language. Task success is recorded only
+where an independent native flag is supplied. Control Suite and Playground
+reward values are not converted into success labels.
+
+All 50 MetaWorld scenes use the pinned package's **MT1 training-task distribution**.
+They do not implement the complete MT10/ML10 held-out benchmark evaluation.
+Native goal/object state can be privileged; it is declared in recordings.
+
+Playground uses **REAF's `cpp` implementation with one world** and automatic reset
+disabled. Only native policy observations are exposed; critic observations are
+excluded. Its action specs can be unbounded, so this adapter explicitly accepts
+an `action_limit` (default ±1) without silently clipping actions. Match that
+envelope and the native task's action scaling before connecting a checkpoint.
+The tested pins include MuJoCo and MuJoCo Warp **4.0.0**; 4.1.0 changed a field
+accessor expected by the pinned REAF release.
+
+Genesis runs native Panda position control and physics, not an image or kinematic
+substitute. Its first kernel build can take several minutes; the observed cold
+conformance run took about ten minutes including two scene constructions. Native
+compiled caches are reused. Linux offscreen imports/rendering use headless
+Pyglet/EGL; no desktop window is embedded in the browser. Genesis requires
+PyTorch **2.8.0** despite its package metadata omitting that lower bound.
+
+## Configure RaiSim2
+
+RaiSim2's engine is proprietary and requires a valid activation key. Its public
+bindings/examples have component-specific licenses. This project supplies an
+adapter and does not distribute the engine, a key or licensed assets.
+[Upstream license](https://github.com/raisimTech/raisim2Lib/blob/main/LICENSE.md)
+and [RaiSimPy setup](https://github.com/raisimTech/raisim2Lib/blob/main/raisimPy/README.rst).
+
+Use the SDK's documented CMake build with **RaiSimPy and Rayrai enabled**, targeting
+a Python environment containing RoboGoGoGo. Install the bindings into that Python's
+site-packages so isolated import checks can resolve them. Then launch with your
+local paths:
+
+```sh
+export ROBOGOGOGO_RAISIM_PYTHON=/path/to/sdk-python/bin/python
+export RAISIM_LOCAL_INSTALL_ROOT=/path/to/raisim2Lib
+export RAISIM_ACTIVATION_KEY=/path/to/activation.raisim
+./robogogogo --no-browser
+```
+
+The default key location is `~/.raisim/activation.raisim`; the third setting is
+optional when using it. The adapter uses the SDK's
+`rsc/anymal/urdf/anymal.urdf`. Its controls are twelve joint torques in Nm, with
+zero generalized forces on the floating base and ten physics substeps per control
+step. It supplies no standing/locomotion policy. RGB requires the actual Rayrai
+renderer; physics-only SDK builds cannot supply camera frames.
+
+Without the SDK/key, workflows stop with an explicit setup message and do not
+attempt a nonexistent PyPI installation. Native rendering and dynamics remain
+unverified until exercised with a valid local SDK. No placeholder frames or
+simulated success are substituted. The Simulators page labels this requirement.
+
+## Verification and sources
+
+The [validation record](validation/native-simulator-backends-v1.json) retains
+per-scene native checks, runtime versions, camera/archive identities, fresh
+workbench jobs, browser checks and the RaiSim setup limitation. Conformance
+resets twice at the same seed, steps native controls, validates every recorded
+RGB frame and reopens the aligned episode. This establishes integration I/O,
+not trained task competence or published benchmark reproduction.
+
+Use the installed runtime's interpreter for native conformance:
+
+```sh
+/path/to/runtime/bin/python -m robogogogo integrations check-environment \
+  --config /path/to/task-config.json --output /path/to/new-output --steps 4
+```
+
+Keep output directories new to preserve earlier evidence. The task configuration
+is available in an exported workflow's task node. For whole-workbench execution,
+use the Simulators page or the existing evaluation/workflow APIs. Core checks
+remain local; no GitHub Actions are needed.
+
+Official implementations:
+[Control Suite](https://github.com/google-deepmind/dm_control),
+[MetaWorld](https://github.com/Farama-Foundation/Metaworld),
+[Gymnasium-Robotics](https://github.com/Farama-Foundation/Gymnasium-Robotics),
+[Genesis World](https://github.com/Genesis-Embodied-AI/genesis-world),
+[PyBullet Drones](https://github.com/utiasDSL/gym-pybullet-drones),
+[MuJoCo Playground](https://github.com/google-deepmind/mujoco_playground),
+and [RaiSim2](https://github.com/raisimTech/raisim2Lib).
+Code, assets and learned weights retain their upstream terms. Our data schema
+and package metadata do not relicense them.
+
+These backends broaden the environments in which RoboGoGoGo can collect and
+inspect experience for the RSI/general-intelligence program. They do not establish
+cross-robot policy transfer, a new RoboPolicy training algorithm or recursive
+self-improvement.

@@ -366,6 +366,7 @@ function Editor() {
     const packageId = url.searchParams.get("package");
     const policyId = url.searchParams.get("policy");
     const templateId = url.searchParams.get("template");
+    const presetId = url.searchParams.get("preset");
     void (async () => {
       const value = await api<Catalog>("/catalog");
       let next: Graph | null = null;
@@ -393,6 +394,17 @@ function Editor() {
             `/policies/${encodeURIComponent(policyId)}`,
           )
         ).graph;
+      } else if (presetId) {
+        const recommendations = await api<{
+          options: { recommended: boolean; graph: Graph }[];
+        }>("/recommendations", { parameters: { preset: presetId } });
+        next =
+          recommendations.options.find((option) => option.recommended)?.graph ??
+          null;
+        if (!next)
+          throw new Error(
+            "No compatible workflow is available for this simulator scene.",
+          );
       } else if (templateId) {
         const template = value.templates.find((item) => item.id === templateId);
         if (!template)

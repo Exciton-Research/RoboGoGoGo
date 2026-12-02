@@ -1,0 +1,25 @@
+{
+  "schema": "robogogogo-package-v1",
+  "id": "robogogogo/native-simulator-environments",
+  "version": "0.1.0",
+  "kind": "environment",
+  "name": "Native simulator backends",
+  "description": "Native simulator configurations for Genesis, Control Suite, MetaWorld, Gymnasium-Robotics, PyBullet Drones, MuJoCo Playground and an optional licensed RaiSim2 SDK.",
+  "license": "Apache-2.0",
+  "platform": {
+    "min": "0.20.0",
+    "max_exclusive": "1.0.0"
+  },
+  "entry": "entry.json",
+  "dependencies": [],
+  "files": {
+    "entry.json": {
+      "bytes": 99098,
+      "sha256": "7b87eef358d91aeb65b9177ff98b4b81efcbfdd2bf26139a291398c16faa97db"
+    },
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    }
+  }
+}

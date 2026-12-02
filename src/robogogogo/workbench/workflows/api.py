@@ -18,6 +18,18 @@ from .models import RECIPES
 
 
 def create_app(*, workspace, checkout=None, static=None):
+    def bundled_generation():
+        from robogogogo_sdk.packages import sha256
+
+        from ...packages.builtins import entries
+
+        return tuple(
+            (manifest["id"], sha256(Path(str(folder)) / "package.json"))
+            for folder, manifest in entries()
+        )
+
+    loaded_generation = bundled_generation()
+
     @asynccontextmanager
     async def lifespan(app):
         app.state.jobs = JobManager(workspace, checkout=checkout)
@@ -180,6 +192,12 @@ def create_app(*, workspace, checkout=None, static=None):
         except ValueError as error:
             raise HTTPException(422, str(error)) from error
 
+    @app.get("/api/workbench/simulators")
+    def simulators():
+        from ..simulator_catalog import simulator_catalog
+
+        return simulator_catalog(Path(workspace).resolve().parent, checkout)
+
     @app.get("/api/workbench/catalog")
     async def catalog():
         import json
@@ -192,6 +210,11 @@ def create_app(*, workspace, checkout=None, static=None):
 
         # A checkout can change under a running process. Never combine newly
         # read workflow files with the model registry imported before the update.
+        if bundled_generation() != loaded_generation:
+            raise HTTPException(
+                503,
+                "Workbench content changed while this server was running. Stop the server with Ctrl+C, restart RoboGoGoGo, then reload. Your workspace and recordings are preserved.",
+            )
         if model_recipes() != RECIPES:
             raise HTTPException(
                 503,

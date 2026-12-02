@@ -406,6 +406,10 @@ class JobManager:
                 self._artifact(identity, node, path, "Installed environment adapter", "json")
             return
         if not self._ready(backend, identity=identity, node=node):
+            if backend == "raisim":
+                from ..raisim_backend import SETUP_MESSAGE
+
+                raise RuntimeError(SETUP_MESSAGE)
             self._command(
                 identity,
                 node,

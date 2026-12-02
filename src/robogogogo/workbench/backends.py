@@ -4,6 +4,25 @@ import re
 from importlib import import_module, metadata, util
 
 BUILTINS = {
+    "playground": (
+        "mujoco_playground",
+        "robogogogo.workbench.playground_backend",
+        "PlaygroundEnvironment",
+    ),
+    "pybullet-drones": (
+        "gym_pybullet_drones",
+        "robogogogo.workbench.drones_backend",
+        "DronesEnvironment",
+    ),
+    "raisim": ("raisimpy", "robogogogo.workbench.raisim_backend", "RaiSimEnvironment"),
+    "genesis": ("genesis", "robogogogo.workbench.genesis_backend", "GenesisEnvironment"),
+    "dm-control": ("dm_control", "robogogogo.workbench.dm_control_backend", "DMControlEnvironment"),
+    "metaworld": ("metaworld", "robogogogo.workbench.metaworld_backend", "MetaWorldEnvironment"),
+    "gym-robotics": (
+        "gymnasium_robotics",
+        "robogogogo.workbench.robotics_backend",
+        "RoboticsEnvironment",
+    ),
     "robosuite": ("robosuite", "robogogogo.workbench.robosuite_backend", "RobosuiteEnvironment"),
     "libero": ("libero", "robogogogo.workbench.libero_backend", "LiberoEnvironment"),
     "maniskill": ("mani_skill", "robogogogo.workbench.maniskill_backend", "ManiSkillEnvironment"),
@@ -58,6 +77,10 @@ def make_environment(config):
     if config.backend in BUILTINS:
         package, module, name = BUILTINS[config.backend]
         if util.find_spec(package) is None:
+            if config.backend == "raisim":
+                from .raisim_backend import SETUP_MESSAGE
+
+                raise ImportError(SETUP_MESSAGE)
             raise ImportError(f"Install the optional {config.backend} backend before using it")
         return getattr(import_module(module), name)(config)
     entry = environment_plugins().get(config.backend)

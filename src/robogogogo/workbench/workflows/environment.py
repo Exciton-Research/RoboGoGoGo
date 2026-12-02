@@ -12,6 +12,12 @@ from pathlib import Path
 from ..runtime_status import PROBE_MODULES, probe_imports, read_receipt, write_receipt
 
 EXTRAS = {
+    "playground": "playground",
+    "pybullet-drones": "pybullet-drones",
+    "genesis": "genesis",
+    "dm-control": "dm-control",
+    "metaworld": "metaworld",
+    "gym-robotics": "gym-robotics",
     "robomimic": "robomimic",
     "diffusion-toolhang": "diffusion-toolhang",
     "ufactory": "ufactory",
@@ -178,12 +184,21 @@ def _install(backend, directory):
         "robocasa",
         "ufactory",
         "sb3-panda",
+        "genesis",
+        "playground",
+        "pybullet-drones",
         "diffusion-toolhang",
         "robomimic",
     ):
         cuda = backend == "maniskill" and sys.platform.startswith("linux")
         index = "https://download.pytorch.org/whl/" + ("cu126" if cuda else "cpu")
-        command = ["torch==2.7.1"]
+        command = [
+            {
+                "genesis": "torch==2.8.0",
+                "playground": "torch==2.8.0",
+                "pybullet-drones": "torch==2.13.0",
+            }.get(backend, "torch==2.7.1")
+        ]
         if backend in ("robocasa", "robomimic"):
             command += ["torchvision==0.22.1"]
         pip_install(*command, "--index-url", index)

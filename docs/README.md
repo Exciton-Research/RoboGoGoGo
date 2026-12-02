@@ -7,6 +7,7 @@ Start with the [installation guide](installation.md), then open the
 - [App navigation](app-navigation.md): workbench, robots/assets, runs, examples and help.
 - [Shared data standard](data-standard.md): project ownership, artifact boundaries, compatibility and deployment-independent identities.
 - [Data formats and storage](data-formats.md): component schemas, where files belong, how discovery works and direct RoboPolicy package import.
+- [Native simulator backends](simulator-backends.md): simulator selection, isolated setup, native task catalogs and optional RaiSim2 SDK.
 - [Robot and asset library](simulation-library.md): native scenes, objects and robot choices.
 - [Custom environments](custom-environments.md): Panda as one reusable environment, configuration import, native contracts and headless graph execution.
 - [Policy and data loop](policy-data-loop.md): checkpoint import, the working xArm6 pairing, replay evidence, curation, LeRobot export and retesting.

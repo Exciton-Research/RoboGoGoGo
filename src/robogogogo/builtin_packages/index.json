@@ -21,5 +21,6 @@
   "sb3-panda-push",
   "model-sb3-panda-pick-place",
   "sb3-panda-pick-place",
-  "panda-gym-environments"
+  "panda-gym-environments",
+  "native-simulator-environments"
 ]

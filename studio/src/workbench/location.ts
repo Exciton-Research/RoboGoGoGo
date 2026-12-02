@@ -19,6 +19,7 @@ export function workbenchUrl(
     "model",
     "dataset",
     "template",
+    "preset",
     "policy",
     "package",
     "packageSettings",
