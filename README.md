@@ -22,10 +22,15 @@ its pinned Panda environment. It uses full simulator state and does not interpre
 language. The Sawyer ToolHang scene still requires your own task policy.
 [Run the trained assembly example](docs/trained-toolhang.md).
 
-[robopolicy](https://github.com/RoboGoGoGo/RoboPolicy) provides a local
-collect/train/evaluate loop and exports a workflow into this workbench. Its first
-reference model learns two color-reaching instructions from RGB and robot state
-in a small physical arm environment. [Learning integration](docs/robopolicy.md).
+[RoboPolicy](https://github.com/RoboGoGoGo/RoboPolicy) trains native checkpoints
+and exports inference releases for this workbench. Panda Lift is the primary
+complete reference. The optional ColorReach example learns two known instructions
+from RGB and robot state in a small simulated arm environment.
+[Learning integration](docs/robopolicy.md).
+
+A Goal override does not redefine a native task's success checker.
+[Context, rule following and evaluation scope](docs/context-rule-evaluation.md)
+explains current support and the proposed context-learning research path.
 
 Public robomimic datasets and native checkpoints trained outside this workbench
 can also be connected through an isolated runtime that preserves their original

@@ -39,6 +39,10 @@ environment `goal` in evaluation JSON can override policy language without chang
 the native simulator task. Such trials retain the original native checker and
 are labelled as having no independent custom-goal evaluator.
 
+For context-based or counterfactual task rules, see
+[the rule-evaluation guide](context-rule-evaluation.md). New semantics require
+a matching task evaluator; an instruction override alone does not supply one.
+
 ## Results mean different things
 
 The report keeps these separate:
