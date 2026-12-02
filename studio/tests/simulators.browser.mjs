@@ -50,7 +50,7 @@ try {
   );
   await page
     .getByText(
-      `${inventory.simulators.length} simulators · ${sceneCount} native scenes`,
+      `${inventory.simulators.length} backends · ${sceneCount} configured scenes`,
       { exact: true },
     )
     .waitFor();

@@ -1,0 +1,368 @@
+{
+  "schema": "robogogogo-focus-audit-v1",
+  "date": "2026-12-02",
+  "status": "passed",
+  "scope": "Execution and data-boundary audit with focused UX/metadata polish; not trained task competence or cross-robot generalization.",
+  "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
+  "base_revision": "0fe38b599b8e5be6a6cdf58f4bce36f3b772ff24",
+  "checks": {
+    "python_regression": {
+      "passed": 359,
+      "current_product_modules": 21,
+      "retired_tests_excluded": true,
+      "warning": "Pre-existing Starlette httpx test-client deprecation"
+    },
+    "frontend_unit": {
+      "passed": 16
+    },
+    "typecheck": "passed sequentially after build",
+    "frontend_format": "passed",
+    "source_lint": "passed",
+    "frontend_build": "passed",
+    "new_wheel_and_sdist_inventory": "passed"
+  },
+  "first_run_and_search_browser": {
+    "status": "passed",
+    "checks": [
+      "New browser starts with a valid motion workflow, without a GPU model",
+      "Task search selects the matching preview, dropdown and restorable workflow",
+      "Returning without a query restores the existing draft instead of the starter",
+      "Exact task, empty-result and cleared searches retain correct scene counts",
+      "Simulator selection has no horizontal page overflow at 1600px",
+      "Simulator selection has no horizontal page overflow at 1000px",
+      "Simulator selection has no horizontal page overflow at 390px",
+      "Explicit VLA links still select their saved GPU workflow",
+      "Browsing and restoring workflows starts no simulation or installation jobs"
+    ],
+    "page_errors": []
+  },
+  "simulator_and_playback_browser": {
+    "checked": [
+      {
+        "name": "Genesis World",
+        "preset": "genesis-panda"
+      },
+      {
+        "name": "DeepMind Control Suite",
+        "preset": "dm-quadruped-walk"
+      },
+      {
+        "name": "MetaWorld",
+        "preset": "metaworld-door-open"
+      },
+      {
+        "name": "Gymnasium-Robotics",
+        "preset": "robotics-handreach"
+      },
+      {
+        "name": "MuJoCo Playground",
+        "preset": "playground-so101"
+      },
+      {
+        "name": "PyBullet Drones",
+        "preset": "drone-cf2x"
+      }
+    ],
+    "job": "36c56ba3b2f742b1a72761ce380bb348",
+    "steps": 400,
+    "success": null,
+    "frames": [
+      {
+        "index": 0,
+        "sha256": "2c01bf6b6280ef671010b610c79c48bad6da6a1b3de46179cb09cbd7c56982e2"
+      },
+      {
+        "index": 200,
+        "sha256": "70ea197045cea3a3e23ab01087925bd496f8b08e90b29ffad1fff318f88ae1fb"
+      },
+      {
+        "index": 400,
+        "sha256": "2d8ad19aa93f5c0a1c87e6e70ef9c276ead50def3d82e1b0be0b2efb811ea823"
+      }
+    ],
+    "browser_errors": [],
+    "checks": [
+      "simulator_api_error_and_retry",
+      "licensed_sdk_label",
+      "six_native_backend_scene_links",
+      "real_camera_previews",
+      "native_400_step_drone_workflow",
+      "first_middle_last_recording_frames",
+      "playback_advances"
+    ]
+  },
+  "default_motion_workflow": {
+    "status": "passed",
+    "steps_requested": 400,
+    "seeds_requested": [
+      0
+    ],
+    "started_at": 1796244732.903572,
+    "submission_id": "8ae4b2c445734c31ad7bc7f2b96982f6",
+    "job": "8ae4b2c445734c31ad7bc7f2b96982f6",
+    "job_status": "succeeded",
+    "recordings": [
+      {
+        "path": "simulate/run/task-000-seed-0.zip",
+        "label": "task-000-seed-0.zip",
+        "steps": 400,
+        "hz": 20,
+        "seed": 0,
+        "task": "Lift",
+        "success": false,
+        "instruction": "Lift the cube off the table."
+      }
+    ],
+    "cameras": [
+      [
+        "agentview",
+        "robot0_eye_in_hand"
+      ]
+    ],
+    "camera_statistics": [
+      {
+        "agentview": {
+          "standard_deviation": 68.66113484027018,
+          "vertical_neighbor_difference": 3.0778174212598426
+        },
+        "robot0_eye_in_hand": {
+          "standard_deviation": 84.94625551102821,
+          "vertical_neighbor_difference": 5.011380413385827
+        }
+      }
+    ],
+    "finished_at": 1796244828.6518223
+  },
+  "native_robotics_conformance": [
+    {
+      "preset": "robotics-adroithanddoor",
+      "status": "passed",
+      "steps": 4,
+      "backend_version": "1.4.2",
+      "runtime_versions": {
+        "gymnasium-robotics": "1.4.2",
+        "gymnasium": "1.4.0",
+        "mujoco": "3.3.7"
+      },
+      "observation_scope": "Native flat observation including simulator task/object state; no separate goal features",
+      "contract_sha256": "1fed4108714228d1637f08fc8222eea65cae9051dde388271ee24903e250c5e2",
+      "report_sha256": "f7cd3d4e8c80dea62756ffecfabe72a61d74c25ff09ff4fe99ee2b6889887a33"
+    },
+    {
+      "preset": "robotics-adroithandhammer",
+      "status": "passed",
+      "steps": 4,
+      "backend_version": "1.4.2",
+      "runtime_versions": {
+        "gymnasium-robotics": "1.4.2",
+        "gymnasium": "1.4.0",
+        "mujoco": "3.3.7"
+      },
+      "observation_scope": "Native flat observation including simulator task/object state; no separate goal features",
+      "contract_sha256": "1099f77c4f4265b3e59d144f0c98a26027f429da3d663d21d4b0dfec244099c0",
+      "report_sha256": "06870942abc9c0210945143256191f298aab1bf4863f861283228d839087c3d1"
+    },
+    {
+      "preset": "robotics-adroithandpen",
+      "status": "passed",
+      "steps": 4,
+      "backend_version": "1.4.2",
+      "runtime_versions": {
+        "gymnasium-robotics": "1.4.2",
+        "gymnasium": "1.4.0",
+        "mujoco": "3.3.7"
+      },
+      "observation_scope": "Native flat observation including simulator task/object state; no separate goal features",
+      "contract_sha256": "9edecc3b1c45a3094c1d33d1be14f3c8c126a05f89eb8a4d83db3122c5a39738",
+      "report_sha256": "cdbce0c027e716c735780be084b5b204088bedf2c8abb62ac40fcb1fc317b0dd"
+    },
+    {
+      "preset": "robotics-adroithandrelocate",
+      "status": "passed",
+      "steps": 4,
+      "backend_version": "1.4.2",
+      "runtime_versions": {
+        "gymnasium-robotics": "1.4.2",
+        "gymnasium": "1.4.0",
+        "mujoco": "3.3.7"
+      },
+      "observation_scope": "Native flat observation including simulator task/object state; no separate goal features",
+      "contract_sha256": "af3070b32ae6c684f02d936f3a67ed136aac0e78cab95afbc8ab2b6e1a2b9b72",
+      "report_sha256": "957a6545ab7d5f53302be59c0e239a43342abb0de8a435f28b3f5564ee99ba70"
+    },
+    {
+      "preset": "robotics-antmaze",
+      "status": "passed",
+      "steps": 4,
+      "backend_version": "1.4.2",
+      "runtime_versions": {
+        "gymnasium-robotics": "1.4.2",
+        "gymnasium": "1.4.0",
+        "mujoco": "3.3.7"
+      },
+      "observation_scope": "Native observation, achieved_goal and desired_goal including simulator object state",
+      "contract_sha256": "8a4c0ffeada3838e6ac576aa284fcee49240c1cda0c0f3de92bb87ae1bddf132",
+      "report_sha256": "22ba3967232158a3fbef94a492708e156ca70bb82d9abd0c7e73396fade58996"
+    },
+    {
+      "preset": "robotics-fetchpickandplace",
+      "status": "passed",
+      "steps": 4,
+      "backend_version": "1.4.2",
+      "runtime_versions": {
+        "gymnasium-robotics": "1.4.2",
+        "gymnasium": "1.4.0",
+        "mujoco": "3.3.7"
+      },
+      "observation_scope": "Native observation, achieved_goal and desired_goal including simulator object state",
+      "contract_sha256": "3b3dd89b5144cece31921d040134b05f8aaed737fbea0657358074e0973c81a9",
+      "report_sha256": "f238f062655654491209e58840f09935a4bdd61e3cee8f5d6cbfc4c620724cd9"
+    },
+    {
+      "preset": "robotics-fetchpush",
+      "status": "passed",
+      "steps": 4,
+      "backend_version": "1.4.2",
+      "runtime_versions": {
+        "gymnasium-robotics": "1.4.2",
+        "gymnasium": "1.4.0",
+        "mujoco": "3.3.7"
+      },
+      "observation_scope": "Native observation, achieved_goal and desired_goal including simulator object state",
+      "contract_sha256": "d38b04c8f3de7b8223636d2b8eba17758c676eceaf33cb1a09efaee66f0fb945",
+      "report_sha256": "db865040c65b3f61a7f4f4df278bea1c7f754fdc8db15540fc12fc60b79fb050"
+    },
+    {
+      "preset": "robotics-fetchreach",
+      "status": "passed",
+      "steps": 4,
+      "backend_version": "1.4.2",
+      "runtime_versions": {
+        "gymnasium-robotics": "1.4.2",
+        "gymnasium": "1.4.0",
+        "mujoco": "3.3.7"
+      },
+      "observation_scope": "Native observation, achieved_goal and desired_goal including simulator object state",
+      "contract_sha256": "40b8ab4e222ee99ef07706993659bc65fc10bffaa45f0115cbb81c3d258f5554",
+      "report_sha256": "e150da890e2877ccdc7de585f3dc7f17e24c8b94993d7aa1af7a479e03d09cd5"
+    },
+    {
+      "preset": "robotics-fetchslide",
+      "status": "passed",
+      "steps": 4,
+      "backend_version": "1.4.2",
+      "runtime_versions": {
+        "gymnasium-robotics": "1.4.2",
+        "gymnasium": "1.4.0",
+        "mujoco": "3.3.7"
+      },
+      "observation_scope": "Native observation, achieved_goal and desired_goal including simulator object state",
+      "contract_sha256": "2443f004956eda786c9112ab6c2322e7f4f6d9b0ef51be224bfcab4681fdf8b5",
+      "report_sha256": "631b548963bf1fcb04857b9fa49f22ecc4970c29c111d5af3f5165a9cb78c87f"
+    },
+    {
+      "preset": "robotics-handmanipulateblock",
+      "status": "passed",
+      "steps": 4,
+      "backend_version": "1.4.2",
+      "runtime_versions": {
+        "gymnasium-robotics": "1.4.2",
+        "gymnasium": "1.4.0",
+        "mujoco": "3.3.7"
+      },
+      "observation_scope": "Native observation, achieved_goal and desired_goal including simulator object state",
+      "contract_sha256": "872d58f3d26830574fc2455065da29ba31a71af8ae873c0b2f43c17fb8488541",
+      "report_sha256": "f8dd8a3eed203c4fa33646757a00b00b439db045963d17fac863ffad760d5768"
+    },
+    {
+      "preset": "robotics-handmanipulateblockrotatez",
+      "status": "passed",
+      "steps": 4,
+      "backend_version": "1.4.2",
+      "runtime_versions": {
+        "gymnasium-robotics": "1.4.2",
+        "gymnasium": "1.4.0",
+        "mujoco": "3.3.7"
+      },
+      "observation_scope": "Native observation, achieved_goal and desired_goal including simulator object state",
+      "contract_sha256": "c4aae24c39f4d4aa76fab4eda3c92a9e067888750b9fd118a5e35ac402121b16",
+      "report_sha256": "eba6ee6d8f219fdf40b7269fab311d52a285083cc1f41e579f1f6841ceb63c3d"
+    },
+    {
+      "preset": "robotics-handreach",
+      "status": "passed",
+      "steps": 4,
+      "backend_version": "1.4.2",
+      "runtime_versions": {
+        "gymnasium-robotics": "1.4.2",
+        "gymnasium": "1.4.0",
+        "mujoco": "3.3.7"
+      },
+      "observation_scope": "Native observation, achieved_goal and desired_goal including simulator object state",
+      "contract_sha256": "6094580d96eb9a9d5c543f1d72b61ad0a926943cd090edb1d43859b8874bf1f5",
+      "report_sha256": "b7d220a16ae6389223c132659ef265145dc9380a9864e783a92f233c1c6d5f9b"
+    },
+    {
+      "preset": "robotics-pointmaze",
+      "status": "passed",
+      "steps": 4,
+      "backend_version": "1.4.2",
+      "runtime_versions": {
+        "gymnasium-robotics": "1.4.2",
+        "gymnasium": "1.4.0",
+        "mujoco": "3.3.7"
+      },
+      "observation_scope": "Native observation, achieved_goal and desired_goal including simulator object state",
+      "contract_sha256": "7704d11bd6009aaaec372a639447b9c8966ae2b5e510890ff8bc9e3b756f2150",
+      "report_sha256": "7c297b7f12b4f4720384ee4a7c311d89dba83b97768ae6537d38bfc7f96b63b1"
+    }
+  ],
+  "metaworld_camera_inspection": {
+    "native_camera": "corner2",
+    "native_world_up_vector": [
+      0.37620774,
+      -0.30954914,
+      -0.87329666
+    ],
+    "direct_mujoco_renderer_pixels_identical": true,
+    "orientation_change_applied": false,
+    "scope": "Native camera is authored with inverted world-up; the adapter preserves its render rather than flipping policy inputs."
+  },
+  "live_workbench": {
+    "port": 8765,
+    "history_entries_preserved": 100,
+    "active_jobs_before_reload": 0,
+    "catalog_presets": 151,
+    "fresh_browser_default": "motion",
+    "exact_task_search": "passed",
+    "browser_errors": []
+  },
+  "preservation": {
+    "package_ids_and_versions_changed": false,
+    "wire_schemas_changed": false,
+    "features_removed": false,
+    "runs_tracked_in_git": false,
+    "user_data_deleted": false
+  },
+  "reproduction": {
+    "browser_first_run": "studio/tests/focus.browser.mjs",
+    "browser_simulator_playback": "studio/tests/simulators.browser.mjs",
+    "native_contracts": "scripts/check-simulator-backends.py --backend gym-robotics --output <new-directory>",
+    "default_workflow": "scripts/audit-workbench.py --case workflow/policy --skip-models --steps 400 --output <new-report>",
+    "packaging": "python -m build --outdir <new-directory>; python scripts/check_release.py <new-directory>"
+  },
+  "limitations": [
+    "Policy availability remains separate from scene configuration.",
+    "Native evidence is limited to the tested Linux host.",
+    "RaiSim2 SDK execution remains unverified.",
+    "Independent-user onboarding and a separately versioned release remain outstanding."
+  ],
+  "source_files": {
+    "src/robogogogo/workbench/robotics_backend.py": "f1cfff9eb25362af3f62b6903b96cc394ce7dd12976cb44f37e16697916797ab",
+    "studio/src/application/SimulatorsPage.tsx": "83b712f67a7b65ba27b8ce4ff4b373231733e60370de2cde9017bddb3e2ba2a2",
+    "studio/src/workbench/WorkflowEditor.tsx": "08eb9d61c54ac93ddda95ca6164cdff71bd90a18da9ce3fc9143448ad70cc4c8",
+    "src/robogogogo/workbench/workflows/ui.zip": "fb0bde8101f24534cc2b0c9638d2c8c5fe0e2d43d3fd314ab2ed60d8e333f885",
+    "studio/tests/focus.browser.mjs": "733b0037d403d6d52ccbbb6899734c40ed1834decd30d9772189f03f07369bcd",
+    "studio/tests/simulators.browser.mjs": "d86c90b89b366121bcea90660a8220eacf147c147dcac60bcc8b898f69d385dc"
+  }
+}

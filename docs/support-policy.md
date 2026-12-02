@@ -1,6 +1,6 @@
 # Reliability and support boundaries
 
-robogogogo's core promise is to run a declared policy/environment pairing, retain
+RoboGoGoGo's core promise is to run a declared policy/environment pairing, retain
 its evidence, and make the experiment inspectable and repeatable. A scene in the
 library is not evidence that an arbitrary model can control that robot.
 
@@ -9,6 +9,7 @@ library is not evidence that an arbitrary model can control that robot.
 | Capability | Current evidence | Boundary |
 |---|---|---|
 | Install and open the bundled workbench | Clean Python wheel, source archive and browser checks on Linux x86-64 | Node.js is needed only for frontend development |
+| Native simulator expansion | Six executable backends; 112 scenes checked for reset, step, cameras and episode round-trip on Linux; [scope and evidence](simulator-backends.md) | Integration conformance does not supply task-solving policies; the optional RaiSim2 SDK remains unverified |
 | Recorded workflow inspection | Offline self-test validates bundled archives, workflow jobs and report generation | It does not run fresh physics or model inference |
 | CPU physical simulation and policy | Pinned UFACTORY xArm6 Reach, numeric-goal DDPG, PyBullet | One reach task; not language following or general robot competence |
 | CPU Panda manipulation policies | Released RL Zoo TQC actors, Panda-Gym 3.0.7 / PyBullet 3.2.7; [contract and qualification](trained-panda.md) | Numeric-goal pushing and pick-and-place with simulator state; v1 checkpoint ported to v3, no language/image input |

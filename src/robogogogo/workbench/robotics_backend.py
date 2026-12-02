@@ -94,11 +94,23 @@ class RoboticsEnvironment(GymEnvironment):
             "task_metadata": {
                 "native_task": config.task,
                 "uses_instruction": False,
-                "observation_scope": "Native observation, achieved_goal and desired_goal including simulator object state",
+                "observation_scope": (
+                    "Native observation, achieved_goal and desired_goal including simulator object state"
+                    if isinstance(self.env.observation_space, gym.spaces.Dict)
+                    else "Native flat observation including simulator task/object state; no separate goal features"
+                ),
                 "success_evaluator": f"Native info.{success_key}",
             },
             "runtime_versions": {
                 "gymnasium-robotics": version("gymnasium-robotics"),
+                "gymnasium": gym.__version__,
                 "mujoco": version("mujoco"),
             },
         }
+
+    def reset(self, seed):
+        observation = super().reset(seed)
+        self.spec = replace(
+            self.spec, backend_version=self.spec.runtime_versions["gymnasium-robotics"]
+        )
+        return observation

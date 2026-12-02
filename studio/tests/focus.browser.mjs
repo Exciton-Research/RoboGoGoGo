@@ -1,0 +1,160 @@
+// Built UI and real workspace APIs. Does not install runtimes or start physics.
+import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
+import { chromium } from "playwright";
+
+const base = process.env.ROBOGOGOGO_GUI_BASE_URL;
+const output = process.env.ROBOGOGOGO_TEST_OUTPUT;
+assert(
+  base && output,
+  "Set a disposable workbench URL and evidence output path",
+);
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
+});
+const errors = [];
+const checks = [];
+const page = await browser.newPage({ viewport: { width: 1600, height: 1100 } });
+page.setDefaultTimeout(60000);
+page.on("pageerror", (error) => errors.push(error.message));
+try {
+  const control = page.getByLabel("Selected robot control", { exact: true });
+  const motion = control.getByText("Motion check · scripted movement", {
+    exact: true,
+  });
+  await page.goto(base + "/workbench/");
+  await motion.waitFor();
+  await page.getByRole("button", { name: "Validate", exact: true }).click();
+  await page
+    .getByText("Connections and settings are valid. Ready to run.", {
+      exact: true,
+    })
+    .waitFor();
+  assert.equal(
+    await page
+      .getByRole("button", { name: "Run motion check", exact: true })
+      .count(),
+    1,
+  );
+  checks.push(
+    "New browser starts with a valid motion workflow, without a GPU model",
+  );
+
+  await page.goto(base + "/simulators/");
+  const search = page.getByRole("searchbox", {
+    name: "Search simulators and scenes",
+  });
+  await page
+    .getByText("12 backends · 151 configured scenes", { exact: true })
+    .waitFor();
+  await search.fill("metaworld door open");
+  await page
+    .getByText("1 backend · 1 matching scene", { exact: true })
+    .waitFor();
+  const meta = page.getByRole("article", { name: "MetaWorld", exact: true });
+  const select = meta.getByRole("combobox");
+  assert.equal(await select.inputValue(), "metaworld-door-open");
+  assert.equal(await select.locator("option").count(), 1);
+  await meta.getByRole("img").evaluate((image) => image.decode());
+  assert(
+    (await meta.getByRole("img").getAttribute("src")).includes(
+      "metaworld-door-open",
+    ),
+  );
+  await meta
+    .getByRole("link", { name: "Open MetaWorld scene", exact: true })
+    .click();
+  await motion.waitFor();
+  await page.waitForFunction(
+    () => new URL(location.href).searchParams.get("task") === "door-open-v3",
+  );
+  await page.waitForFunction(() =>
+    new URL(location.href).searchParams.has("draft"),
+  );
+  const saved = page.url();
+  await page.goto(base + "/workbench/");
+  await motion.waitFor();
+  await page.waitForFunction(
+    () => new URL(location.href).searchParams.get("task") === "door-open-v3",
+  );
+  assert.equal(
+    new URL(page.url()).searchParams.get("draft"),
+    new URL(saved).searchParams.get("draft"),
+  );
+  checks.push(
+    "Task search selects the matching preview, dropdown and restorable workflow",
+  );
+  checks.push(
+    "Returning without a query restores the existing draft instead of the starter",
+  );
+
+  await page.goto(base + "/simulators/");
+  await search.fill("antmaze");
+  await page
+    .getByText("1 backend · 1 matching scene", { exact: true })
+    .waitFor();
+  assert.equal(await page.getByRole("article").count(), 1);
+  assert.equal(
+    await page.getByRole("combobox").inputValue(),
+    "robotics-antmaze",
+  );
+  await search.fill("no-such-native-task");
+  await page
+    .getByText("No simulators match your search.", { exact: true })
+    .waitFor();
+  await search.fill("");
+  await page
+    .getByText("12 backends · 151 configured scenes", { exact: true })
+    .waitFor();
+  checks.push(
+    "Exact task, empty-result and cleared searches retain correct scene counts",
+  );
+
+  for (const width of [1600, 1000, 390]) {
+    await page.setViewportSize({ width, height: 1100 });
+    const dimensions = await page.evaluate(() => ({
+      width: innerWidth,
+      scroll: document.documentElement.scrollWidth,
+    }));
+    assert(
+      dimensions.scroll <= dimensions.width + 1,
+      JSON.stringify(dimensions),
+    );
+    checks.push(
+      `Simulator selection has no horizontal page overflow at ${width}px`,
+    );
+  }
+  await page.setViewportSize({ width: 1600, height: 1100 });
+  await page.goto(base + "/workbench/?template=vla");
+  await control
+    .getByText("OpenVLA · language-conditioned policy", { exact: true })
+    .waitFor();
+  checks.push("Explicit VLA links still select their saved GPU workflow");
+  const jobs = await (
+    await page.request.get(base + "/api/workbench/jobs")
+  ).json();
+  assert.equal(jobs.length, 0);
+  checks.push(
+    "Browsing and restoring workflows starts no simulation or installation jobs",
+  );
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({ status: "passed", checks }, null, 2));
+} finally {
+  await mkdir(dirname(output), { recursive: true });
+  await writeFile(
+    output,
+    JSON.stringify(
+      {
+        status: checks.length === 9 && !errors.length ? "passed" : "incomplete",
+        checks,
+        page_errors: errors,
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+  await browser.close();
+}

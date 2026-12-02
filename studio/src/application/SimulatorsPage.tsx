@@ -23,7 +23,9 @@ type Simulator = {
 
 function SimulatorCard({ simulator }: { simulator: Simulator }) {
   const [selected, setSelected] = useState(simulator.scenes[0]?.id ?? "");
-  const scene = simulator.scenes.find((scene) => scene.id === selected);
+  const scene =
+    simulator.scenes.find((scene) => scene.id === selected) ??
+    simulator.scenes[0];
   return (
     <article className={styles.card} aria-label={simulator.name}>
       {scene?.preview_available && (
@@ -46,11 +48,11 @@ function SimulatorCard({ simulator }: { simulator: Simulator }) {
         <p>{simulator.description}</p>
         <p>{simulator.requirements}</p>
         <label>
-          Native scene · {simulator.scenes.length} available
+          Native scene · {simulator.scenes.length} shown
           <select
             aria-label={`${simulator.name} scene`}
             className={simStyles.field}
-            value={selected}
+            value={scene?.id ?? ""}
             onChange={(event) => setSelected(event.target.value)}
           >
             {simulator.scenes.map((scene) => (
@@ -93,8 +95,28 @@ export default function SimulatorsPage() {
     simulators: Simulator[];
   }>("/simulators");
   const [search, setSearch] = useState("");
-  const simulators = (data?.simulators ?? []).filter((simulator) =>
-    JSON.stringify(simulator).toLowerCase().includes(search.toLowerCase()),
+  const terms = search.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const simulators = (data?.simulators ?? [])
+    .map((simulator) => ({
+      ...simulator,
+      scenes: simulator.scenes.filter((scene) => {
+        const text = [
+          simulator.id,
+          simulator.name,
+          scene.id,
+          scene.name,
+          scene.task,
+          ...scene.robots,
+        ]
+          .join(" ")
+          .toLowerCase();
+        return terms.every((term) => text.includes(term));
+      }),
+    }))
+    .filter((simulator) => simulator.scenes.length > 0);
+  const sceneCount = simulators.reduce(
+    (count, simulator) => count + simulator.scenes.length,
+    0,
   );
   return (
     <main className={styles.page}>
@@ -128,13 +150,16 @@ export default function SimulatorsPage() {
         </div>
       )}
       {data && (
+        <p role="status" aria-live="polite">
+          {simulators.length} {simulators.length === 1 ? "backend" : "backends"}{" "}
+          · {sceneCount} {terms.length ? "matching" : "configured"}{" "}
+          {sceneCount === 1 ? "scene" : "scenes"}
+        </p>
+      )}
+      {data && !terms.length && (
         <p>
-          {simulators.length} simulators ·{" "}
-          {data.simulators.reduce(
-            (count, simulator) => count + simulator.scenes.length,
-            0,
-          )}{" "}
-          native scenes
+          Counts include the optional RaiSim2 SDK configuration. Runtime setup
+          and task-policy availability are checked separately.
         </p>
       )}
       <div className={`${styles.grid} ${styles.twoColumns}`}>

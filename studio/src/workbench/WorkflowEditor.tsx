@@ -438,7 +438,7 @@ function Editor() {
       }
       if (!live) return;
       next ??= (
-        value.templates.find((t) => t.id === "vla") ?? value.templates[0]
+        value.templates.find((t) => t.id === "policy") ?? value.templates[0]
       ).graph;
       setCatalog(value);
       loadGraph(next, value, url.searchParams.get("node"));
