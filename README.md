@@ -117,7 +117,7 @@ and reaches its task goal; replay needs no simulator or GPU. The robot scene
 stays visible on the right, with settings on the left and the workflow graph
 in the center.
 
-Open **Simulators** or **Robots & assets** to browse **149 configured scenes**
+Open **Simulators** or **Robots & assets** to browse **151 configured scenes**
 and **27 asset groups**. RaiSim2 requires your licensed SDK; the other new backends
 prepare isolated runtimes on first use. Each scene and the robot panel has **Choose compatible template**:
 select a recommended learned policy where supported, or a motion/data starter

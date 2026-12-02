@@ -29,7 +29,7 @@ SIMULATORS = {
     ),
     "gym-robotics": (
         "Gymnasium-Robotics",
-        "Fetch manipulation, Shadow Hand dexterity and Adroit Hand tasks.",
+        "Fetch manipulation, Shadow/Adroit dexterity, Ant and Point robot maze navigation.",
         "https://github.com/Farama-Foundation/Gymnasium-Robotics",
         "Native controls and success feedback; no language interpretation.",
     ),
@@ -86,7 +86,9 @@ def simulator_catalog(workspace, checkout=None):
     scenes = presets()
     previews = files("robogogogo.workbench.workflows").joinpath("previews")
     result = []
-    for identity, (name, description, source, requirements) in SIMULATORS.items():
+    for identity, (name, description, source, requirements) in sorted(
+        SIMULATORS.items(), key=lambda item: item[0] == "raisim"
+    ):
         selected = [p for p in scenes if p["config"]["backend"] == identity]
         python, origin = runtime_python(workspace, checkout, identity)
         receipt = read_receipt(python)

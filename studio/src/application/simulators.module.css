@@ -13,3 +13,14 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+.preview {
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--stroke-strong);
+}
+.preview img {
+  display: block;
+  width: 100%;
+  height: 230px;
+  object-fit: contain;
+}

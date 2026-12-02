@@ -27,10 +27,12 @@ function SimulatorCard({ simulator }: { simulator: Simulator }) {
   return (
     <article className={styles.card} aria-label={simulator.name}>
       {scene?.preview_available && (
-        <img
-          src={`/api/workbench/previews/${scene.id}`}
-          alt={`${scene.name} native camera`}
-        />
+        <div className={simStyles.preview}>
+          <img
+            src={`/api/workbench/previews/${scene.id}`}
+            alt={`${scene.name} native camera`}
+          />
+        </div>
       )}
       <div className={styles.cardContent}>
         <span className={styles.tag}>

@@ -41,8 +41,18 @@ try {
     .getByRole("article", { name: "RaiSim2", exact: true })
     .getByText("User-installed licensed SDK", { exact: true })
     .waitFor();
+  const inventory = await (
+    await page.request.get(base + "/api/workbench/simulators")
+  ).json();
+  const sceneCount = inventory.simulators.reduce(
+    (count, simulator) => count + simulator.scenes.length,
+    0,
+  );
   await page
-    .getByText("12 simulators · 149 native scenes", { exact: true })
+    .getByText(
+      `${inventory.simulators.length} simulators · ${sceneCount} native scenes`,
+      { exact: true },
+    )
     .waitFor();
   await page.getByRole("link", { name: "Simulators", exact: true }).waitFor();
   for (const [name, preset] of [

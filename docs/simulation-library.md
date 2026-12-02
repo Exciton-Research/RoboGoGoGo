@@ -1,7 +1,7 @@
 # Robots and simulation assets
 
 Open **Robots & assets** in the left sidebar. The library has
-**149 configured scenes across 12 backend adapters and 27 asset groups**. The
+**151 configured scenes across 12 backend adapters and 27 asset groups**. The
 **Simulators** page groups them by native engine/task framework and opens matching
 workflows directly. RaiSim2 requires a licensed SDK.
 [Native backend setup and verification](simulator-backends.md). Browse Scenes, Robots

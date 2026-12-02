@@ -1,4 +1,4 @@
-"""Farama Robotics Fetch, Shadow Hand and Adroit tasks through their native Gym API."""
+"""Farama Robotics manipulation, dexterity and maze-navigation tasks through their native Gym API."""
 
 from dataclasses import replace
 from importlib import import_module
@@ -8,6 +8,8 @@ from .gym_backend import GymEnvironment
 
 FETCH_TASKS = ("FetchReach-v4", "FetchPush-v4", "FetchPickAndPlace-v4", "FetchSlide-v4")
 ROBOTICS_TASKS = {
+    "AntMaze_UMaze-v5": ("Ant", 20),
+    "PointMaze_UMaze-v3": ("PointRobot", 100),
     **{task: ("Fetch", 25) for task in FETCH_TASKS},
     **{
         task: ("ShadowHand", 25)
@@ -45,7 +47,9 @@ class RoboticsEnvironment(GymEnvironment):
                 "gripper": "Native Fetch actuator command; fixed on non-grasp tasks",
             },
         }
-        success_key = "success" if profile[0] == "AdroitHand" else "is_success"
+        success_key = (
+            "success" if profile[0] in ("AdroitHand", "Ant", "PointRobot") else "is_success"
+        )
         kwargs["success_key"] = success_key
         if profile[0] != "Fetch":
             kwargs["action_semantics"] = {
@@ -53,6 +57,16 @@ class RoboticsEnvironment(GymEnvironment):
                 "units": "normalized",
                 "frame": "native actuator order",
                 "mapping": "Native actuator control-range midpoint plus normalized action times half-range",
+            }
+        if profile[0] in ("Ant", "PointRobot"):
+            kwargs["continuing_task"] = False
+            kwargs["action_semantics"] = {
+                "representation": "native_ant_motor_controls"
+                if profile[0] == "Ant"
+                else "native_planar_motor_controls",
+                "units": "native normalized actuator controls",
+                "frame": "native motor order",
+                "controller": "Native Ant/Point robot dynamics; the maze retains its sampled numeric XY goal",
             }
         if config.cameras:
             kwargs["render_camera"] = "scene"

@@ -54,7 +54,7 @@ def test_native_scenes_have_runtime_bindings_without_claiming_learned_policies()
     assert counts == {
         "dm-control": 42,
         "metaworld": 50,
-        "gym-robotics": 11,
+        "gym-robotics": 13,
         "genesis": 1,
         "pybullet-drones": 2,
         "playground": 4,

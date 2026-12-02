@@ -1,0 +1,141 @@
+{
+  "schema": "robogogogo-native-maze-validation-v1",
+  "date": "2026-12-02",
+  "scope": "Native maze geometry, robot controls, numeric XY goals, independent success feedback and camera/episode conformance. No learned navigation result.",
+  "cases": [
+    {
+      "preset": "robotics-antmaze",
+      "status": "passed",
+      "task": "AntMaze_UMaze-v5",
+      "steps": 4,
+      "camera_shapes": {
+        "scene": [
+          320,
+          480,
+          3
+        ]
+      },
+      "control_hz": 20,
+      "state_dimensions": 109,
+      "action_dimensions": 8,
+      "action_semantics": {
+        "representation": "native_ant_motor_controls",
+        "units": "native normalized actuator controls",
+        "frame": "native motor order",
+        "controller": "Native Ant/Point robot dynamics; the maze retains its sampled numeric XY goal"
+      },
+      "success_known": true,
+      "contract_sha256": "059f66cbf8501b55b937f5cc1240c01dc63d78326aa9d226577c01543159a5d1",
+      "episode_sha256": "c25d7b4b20693f16cf8fffc9732361ef489b3b313d399b62cec7368dc3c372ae",
+      "runtime_versions": {
+        "gymnasium-robotics": "1.4.2",
+        "mujoco": "3.3.7"
+      },
+      "checks": [
+        "contract_round_trip",
+        "repeat_reset",
+        "step_and_time_alignment",
+        "episode_round_trip"
+      ]
+    },
+    {
+      "preset": "robotics-pointmaze",
+      "status": "passed",
+      "task": "PointMaze_UMaze-v3",
+      "steps": 4,
+      "camera_shapes": {
+        "scene": [
+          320,
+          480,
+          3
+        ]
+      },
+      "control_hz": 100,
+      "state_dimensions": 8,
+      "action_dimensions": 2,
+      "action_semantics": {
+        "representation": "native_planar_motor_controls",
+        "units": "native normalized actuator controls",
+        "frame": "native motor order",
+        "controller": "Native Ant/Point robot dynamics; the maze retains its sampled numeric XY goal"
+      },
+      "success_known": true,
+      "contract_sha256": "0bbbf37c0cdb8d8e3385bc2d949064b560a67f9d5b00c6ddca3fa4a036a74e11",
+      "episode_sha256": "13cf3783c5bfcd88d61a966b4c5be6bc086d16d035c50c0c30d98aa021674fc4",
+      "runtime_versions": {
+        "gymnasium-robotics": "1.4.2",
+        "mujoco": "3.3.7"
+      },
+      "checks": [
+        "contract_round_trip",
+        "repeat_reset",
+        "step_and_time_alignment",
+        "episode_round_trip"
+      ]
+    }
+  ],
+  "native_workflows": [
+    {
+      "preset": "robotics-antmaze",
+      "job": "b97ccc3e45f9483b9b5e8a5c02fa4857",
+      "status": "succeeded",
+      "error": null,
+      "steps": 8,
+      "success": false,
+      "archive_sha256": "e7a1cc6ea1251eeb3e7cb25032ab4bd0d8db19e342399979c372d050712a7462",
+      "backend": "gym-robotics",
+      "action_semantics": {
+        "representation": "native_ant_motor_controls",
+        "units": "native normalized actuator controls",
+        "frame": "native motor order",
+        "controller": "Native Ant/Point robot dynamics; the maze retains its sampled numeric XY goal"
+      }
+    },
+    {
+      "preset": "robotics-pointmaze",
+      "job": "9cc9c4831ce548a3a692602f7f1c8b23",
+      "status": "succeeded",
+      "error": null,
+      "steps": 8,
+      "success": false,
+      "archive_sha256": "f4e1850e51a20b1663a95921ff6137feef7c1130f868d614a02a5d38de9b4a72",
+      "backend": "gym-robotics",
+      "action_semantics": {
+        "representation": "native_planar_motor_controls",
+        "units": "native normalized actuator controls",
+        "frame": "native motor order",
+        "controller": "Native Ant/Point robot dynamics; the maze retains its sampled numeric XY goal"
+      }
+    }
+  ],
+  "live_browser": {
+    "port": 8765,
+    "catalog_http_status": 200,
+    "simulators": 12,
+    "scenes": 151,
+    "links_validated": [
+      "robotics-antmaze",
+      "robotics-pointmaze"
+    ],
+    "page_errors": [],
+    "responsive_navigation": {
+      "viewport_width": 1000,
+      "document_width": 1000,
+      "menu_link_accessible": true
+    },
+    "native_previews": "Selected native camera thumbnails decoded and displayed without cropping"
+  },
+  "checks": {
+    "python_regressions": 202,
+    "typescript": "passed",
+    "source_lint": "passed",
+    "frontend_format": "passed",
+    "frontend_build": "passed",
+    "release_inventory": "passed"
+  },
+  "sources": {
+    "src/robogogogo/workbench/robotics_backend.py": "b39e1c3e15a849b4da2ada1aa06629949cb7a321208bc9dd997afb418381e01f",
+    "src/robogogogo/builtin_packages/maze-navigation-environments/package.json": "5d068ccb7d45836cb8775870dbac6359463a09fd3710c0d2dd22ff0ecf531783",
+    "src/robogogogo/workbench/workflows/ui.zip": "8ab8561d34e31df03708714cc2b3063b045354c6de45fcc400032af1b58117dd"
+  }
+}

@@ -1,13 +1,17 @@
 # Native simulator backends
 
+Use the current source checkout; the v0.20.0 release tag predates this expansion.
+
 Open **Simulators** in the main navigation. Select a backend and a native scene,
 then **Open … scene**. The link selects its matching task and controls in the
 workbench without importing JSON. **Reset & preview** loads native physics and
 cameras; **Run motion check** executes bounded controls and records an episode.
 Use **Play recording**, seek frames, inspect state/actions or open the report.
 
+![Native simulator selection with actual Genesis and Control Suite camera previews](images/native-simulators.png)
+
 The expansion adds six executable native backends and an optional RaiSim2 SDK
-adapter. Their **111 scene configurations** join the previous 38. **110 new
+adapter. Their **113 scene configurations** join the previous 38. **112 new
 scenes passed native reset/step/camera/recording conformance** on this Linux
 workstation. RaiSim2 remains unverified here because its licensed SDK and
 activation are not installed. This is simulator integration; motion checks do
@@ -17,7 +21,7 @@ not supply learned task policies.
 |---|---:|---|
 | DeepMind Control Suite | 42 | Task-specific actuators, observation dictionary, control timestep, native reward; success remains unknown |
 | MetaWorld 3.1.2 | 50 | V3 Sawyer tasks, seeded MT1 training-task sampling, XYZ/gripper commands at 80 Hz, native `info.success` |
-| Gymnasium-Robotics 1.4.2 | 11 | Four Fetch tasks, three Shadow Hand tasks and four Adroit tasks; native actuator controls and success feedback |
+| Gymnasium-Robotics 1.4.2 | 13 | Four Fetch tasks, three Shadow Hand tasks, four Adroit tasks and Ant/Point U-Maze navigation; native controls and success feedback |
 | Genesis World 1.5.0 | 1 | Panda joint PD targets, native rigid-body contact and offscreen RGB; CPU by default |
 | gym-pybullet-drones | 2 | CF2X/CF2P single-drone dynamics, four motor RPM targets, 240 Hz physics / 48 Hz control, Tiny renderer |
 | MuJoCo Playground 1.1.0 | 4 | SO101/Trossen cube tasks and two cartpole controls through native REAF/MuJoCo CPU physics |
@@ -103,7 +107,8 @@ simulated success are substituted. The Simulators page labels this requirement.
 
 ## Verification and sources
 
-The [validation record](validation/native-simulator-backends-v1.json) retains
+The [backend validation record](validation/native-simulator-backends-v1.json) and
+[maze-navigation checks](validation/native-maze-environments-v1.json) retain
 per-scene native checks, runtime versions, camera/archive identities, fresh
 workbench jobs, browser checks and the RaiSim setup limitation. Conformance
 resets twice at the same seed, steps native controls, validates every recorded
@@ -116,6 +121,10 @@ Use the installed runtime's interpreter for native conformance:
 /path/to/runtime/bin/python -m robogogogo integrations check-environment \
   --config /path/to/task-config.json --output /path/to/new-output --steps 4
 ```
+
+To check whole native catalogs with their existing runtimes, use
+`scripts/check-simulator-backends.py --output /path/to/new-output`. Repeat
+`--backend` or `--preset` to select a subset; this command installs no packages.
 
 Keep output directories new to preserve earlier evidence. The task configuration
 is available in an exported workflow's task node. For whole-workbench execution,

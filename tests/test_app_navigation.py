@@ -27,7 +27,7 @@ def test_main_pages_and_removed_standalone_routes(tmp_path):
         create_app(workspace=tmp_path / "jobs", static=static_directory(tmp_path))
     ) as client:
         assert client.get("/", follow_redirects=False).headers["location"] == "/workbench/"
-        for route in ("/workbench/", "/examples/", "/help/"):
+        for route in ("/workbench/", "/simulators/", "/examples/", "/help/"):
             assert client.get(route).status_code == 200
         for route in (
             "/examples/panda/",
