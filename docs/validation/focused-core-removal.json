@@ -1,0 +1,145 @@
+{
+  "status": "passed_with_limitations",
+  "date": "2026-12-02",
+  "implementation_revision": "bcbd07889a1e0f689d375f0d855e8f146960a7fe",
+  "previous_revision": "5a5dca336cb24af9f3d6c317f37e7f6faa220224",
+  "scope": "Removal of retired prototype implementation only. Supporting files retained, GoalBC/ColorReach and RoboPolicy source unchanged. Native evidence is one existing trained Lift policy, not a general performance or RSI claim. Camera image corruption was found during manual inspection; native visual validation is incomplete.",
+  "inventory": {
+    "removed_source_modules": 98,
+    "all_deletions_match_retired_manifest": true,
+    "supporting_files_retained": 244,
+    "supporting_files_byte_identical": 240,
+    "supporting_files_edited": [
+      "docs/README.md",
+      "docs/development.md",
+      "scripts/check_release.py",
+      "tests/conftest.py"
+    ],
+    "retired_test_modules_excluded_from_current_collection": 41,
+    "retired_fixtures_retained": 9,
+    "dependencies_unchanged": true,
+    "color_reach_source_unchanged": true,
+    "robopolicy_revision": "b65a17ba2da430e9a799d0639a7dffcf3217e024",
+    "robopolicy_worktree_clean": true
+  },
+  "tests": {
+    "robogogogo": {
+      "passed": 358,
+      "skipped": 18,
+      "subtests_passed": 4,
+      "failed": 0
+    },
+    "robopolicy_against_current_workbench": {
+      "passed": 66,
+      "skipped": 2,
+      "failed": 0
+    },
+    "limits": "Optional native suites remain opt-in. Historical tests for removed implementation are retained but excluded explicitly by tests/retired_tests.json.",
+    "lint": "passed",
+    "changed_python_format": "passed"
+  },
+  "packaging": {
+    "wheel_and_sdist_inventory_checks": "passed",
+    "retired_implementation_absent_from_both_archives": true,
+    "retired_test_manifest_in_sdist": true,
+    "isolated_wheel_smoke": {
+      "status": "passed",
+      "presets": 36,
+      "templates": 11,
+      "bundled_sample_job": "succeeded",
+      "scope": "Bundled sample validates plumbing; native policy evidence is separate."
+    },
+    "archives": [
+      {
+        "name": "robogogogo-0.20.0-py3-none-any.whl",
+        "sha256": "1ef7aeacbefbe32e71e773021853ac1fba568be49e2ddb527578bea2d9eafbd3"
+      },
+      {
+        "name": "robogogogo-0.20.0.tar.gz",
+        "sha256": "3b5ec201e37b78d549738d98b292796960b45510608656b6c8dddf5af2b6f00b"
+      }
+    ]
+  },
+  "native_policy": {
+    "status": "passed",
+    "job": "f413dfb5531d480bbdbdc104ec0bd31c",
+    "model": "Lift \u00b7 trained candidate 00",
+    "recordings": [
+      {
+        "path": "simulate/run/task-000-seed-510000.zip",
+        "label": "task-000-seed-510000.zip",
+        "steps": 46,
+        "hz": 20,
+        "seed": 510000,
+        "task": "robogogogo.environments.robomimic:RoboGoGoGoRobomimic-v0",
+        "success": true,
+        "instruction": "Complete the native Lift task."
+      }
+    ],
+    "scope": "Existing trained native Lift checkpoint executed after removal of the retired implementation; no retraining."
+  },
+  "browser_playback": {
+    "status": "passed",
+    "jobs": [
+      {
+        "id": "f413dfb5531d480bbdbdc104ec0bd31c",
+        "max": 46,
+        "frames": [
+          {
+            "index": 0,
+            "camera": null,
+            "sha256": "6216a24fe82483b65ef6fbc0c952339fb8a15a09fa0867b38ba78f0d7d7c8a9e"
+          },
+          {
+            "index": 23,
+            "camera": null,
+            "sha256": "3417c4d7f88231d83e0e87966ef0fbe1caf11df9379e5593bb79bddd37429ae0"
+          },
+          {
+            "index": 46,
+            "camera": null,
+            "sha256": "1de3cd5b11f2578ec91f91757347ada862ffcd6a2e6fa8eaabbac4cce0ee0f4c"
+          }
+        ],
+        "playback": {
+          "missingImages": 0,
+          "emptyPositions": 0,
+          "steps": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "link": "http://127.0.0.1:8765/workbench/?draft=5e3dbc81bed50da0fe69c18266afa6d2ec0cd815fb5358838b3b51a096ee0ac9&job=f413dfb5531d480bbdbdc104ec0bd31c&node=task&backend=gymnasium&task=robogogogo.environments.robomimic%3ARoboGoGoGoRobomimic-v0&robot=Panda&model=process"
+      }
+    ],
+    "page_errors": []
+  },
+  "remaining_issue": {
+    "area": "Native Lift camera rendering",
+    "status": "unresolved",
+    "observation": "Archive frame 0 shows the robot and cube correctly. Archive frame 8 contains noisy pixels; the frame API and browser faithfully display that corruption. Task success and advancing camera bytes alone do not establish visually correct rendering.",
+    "job": "f413dfb5531d480bbdbdc104ec0bd31c",
+    "archive_frame_8_sha256": "02bdab789c0fe903f2352983a4d8e62c91c103f7c735e61b167fcf1096974963",
+    "workbench_adapter_source_changed": false,
+    "scope": "Discovered while validating the approved source cleanup. No simulator adapter or rendering changes are included in the cleanup."
+  },
+  "reproduce": {
+    "current_product_suite": "PYTHONPATH=src:packages/robogogogo-sdk/src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 JAX_PLATFORMS=cpu .venv-workbench/bin/python -m pytest -q tests",
+    "robopolicy_suite": "From RoboPolicy: PYTHONPATH=../robogogogo/src:../robogogogo/packages/robogogogo-sdk/src:src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m pytest -q tests",
+    "build": ".venv-workbench/bin/python -m build --outdir <new-dist-directory> && .venv-workbench/bin/python scripts/check_release.py <new-dist-directory>",
+    "native_run": "Models > Trained locally > Lift trained candidate 00 > Run simulation, using the saved native Lift environment and seed 510000.",
+    "browser": "studio/tests/native-playback.browser.mjs against the completed native job. This validation used a temporary copy with an explicit rendered-counter wait before the existing equality assertion, FONTCONFIG_PATH=/tmp/fonts, LD_LIBRARY_PATH=/tmp, and serverless Chromium software-renderer flags. Pixel-byte changes, playback, missing-image, empty-counter and page-error assertions passed, but those checks do not detect the recorded image corruption described above."
+  },
+  "unmodified_browser_harness": {
+    "status": "failed",
+    "error": "Waiting for the selected frame timed out at studio/tests/native-playback.browser.mjs:39.",
+    "scope": "The temporary harness with the explicit counter wait and software-renderer setup passed. This does not establish that the unmodified browser command is reliable on this host."
+  }
+}
