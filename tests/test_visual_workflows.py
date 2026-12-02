@@ -209,3 +209,27 @@ def test_job_submission_idempotency_preserves_one_run_and_rejects_other_graphs(t
             == 422
         )
         assert wait(client.app.state.jobs, identity)["status"] == "succeeded"
+
+
+def test_source_update_requires_restart_before_installing_new_workflows(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from robogogogo.packages import builtins
+    from robogogogo.workbench.workflows import api
+
+    original = builtins.model_recipes
+    changed = copy.deepcopy(original())
+    changed[0]["revision"] = "updated-on-disk-after-server-start"
+    with TestClient(api.create_app(workspace=tmp_path / "jobs")) as client:
+        monkeypatch.setattr(builtins, "model_recipes", lambda: changed)
+        response = client.get("/api/workbench/catalog")
+        assert response.status_code == 503
+        assert "restart RoboGoGoGo" in response.json()["detail"]
+        assert not (tmp_path / "packages").exists()
+        # A clean start reads the same recipes as the rest of the process.
+        monkeypatch.setattr(builtins, "model_recipes", original)
+        response = client.get("/api/workbench/catalog")
+        assert response.status_code == 200
+        assert {"sb3-panda-push", "sb3-panda-pick-place"} <= {
+            model["id"] for model in response.json()["models"]
+        }

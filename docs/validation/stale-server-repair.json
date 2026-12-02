@@ -1,0 +1,39 @@
+{
+  "schema": "robogogogo-stale-server-repair-v1",
+  "date": "2026-12-02",
+  "failure": {
+    "endpoint": "/api/workbench/catalog",
+    "http_status": 500,
+    "cause": "A running server retained the pre-expansion model registry while bundled workflow files on disk had new SB3 Panda model IDs. Installing those workflows failed recipe validation.",
+    "exception": "ValueError: Choose a supported model recipe; arbitrary model IDs require a compatible adapter"
+  },
+  "repair": {
+    "active_jobs_before_restart": 0,
+    "action": "Graceful restart of the existing workbench on port 8765 with the same checkout and workspace. No packages, environments, runs or recordings removed.",
+    "catalog_http_status": 200,
+    "models": 7,
+    "scenes": 38
+  },
+  "regressions": {
+    "passed": 57,
+    "skipped_native_tests": 4,
+    "checks": [
+      "Changed on-disk recipes return HTTP 503 with actionable restart detail before package installation.",
+      "A launcher cannot advertise a matching server with HTTP 500/503 catalog as ready.",
+      "Healthy server reuse, legacy identity fallback, package installation and policy workflows remain covered."
+    ],
+    "command": ".venv-workbench/bin/python -m pytest --noconftest -q tests/test_workbench_launch.py tests/test_visual_workflows.py tests/test_package_store.py tests/test_sb3_panda.py"
+  },
+  "live_browser": {
+    "port": 8765,
+    "checked": [
+      "default",
+      "sb3-panda-push",
+      "sb3-panda-pick-place"
+    ],
+    "models": 7,
+    "scenes": 38,
+    "browser_errors": [],
+    "catalog_errors": []
+  }
+}

@@ -15,7 +15,12 @@ from robogogogo.workbench.workflows import __main__ as launcher
 @pytest.fixture
 def listener(tmp_path):
     workspace = tmp_path / "workspace"
-    config = {"product": "robogogogo", "workspace": str(workspace), "formats": True}
+    config = {
+        "product": "robogogogo",
+        "workspace": str(workspace),
+        "formats": True,
+        "catalog_status": 200,
+    }
     requests = []
 
     class Handler(BaseHTTPRequestHandler):
@@ -30,6 +35,9 @@ def listener(tmp_path):
             )
             if self.path == "/api/workbench/formats" and not config["formats"]:
                 self.send_error(404)
+                return
+            if self.path == "/api/workbench/catalog" and config["catalog_status"] != 200:
+                self.send_error(config["catalog_status"])
                 return
             raw = json.dumps(value).encode()
             self.send_response(200)
@@ -64,7 +72,7 @@ def test_launch_reuses_matching_workspace_without_setup(listener, monkeypatch, c
         arguments.append("--no-browser")
     assert launcher.main(arguments) == 0
     assert not workspace.exists()  # No new directories, environment or workspace lock.
-    assert requests == ["/api/app", "/api/workbench/formats"]
+    assert requests == ["/api/app", "/api/workbench/formats", "/api/workbench/catalog"]
     assert opened == ([] if no_browser else [f"http://127.0.0.1:{port}/workbench/"])
     assert "already running" in capsys.readouterr().out
 
@@ -135,3 +143,24 @@ def test_browser_helper_failure_is_quiet_and_bounded(monkeypatch, capsys, outcom
     output = capsys.readouterr()
     assert not output.err
     assert bool(output.out) == (outcome != 0)
+
+
+@pytest.mark.parametrize("status", [500, 503])
+def test_matching_but_broken_workbench_is_not_reported_as_ready(
+    listener, monkeypatch, capsys, status
+):
+    port, workspace, config, requests = listener
+    config["catalog_status"] = status
+    monkeypatch.setattr(
+        launcher, "open_browser_url", lambda *a: pytest.fail("Do not open a broken app")
+    )
+    monkeypatch.setattr(
+        launcher, "static_directory", lambda *a: pytest.fail("Do not touch the workspace")
+    )
+    assert launcher.main(["--port", str(port), "--workspace", str(workspace)]) == 2
+    assert not workspace.exists()
+    output = capsys.readouterr()
+    assert "already running" not in output.out
+    assert "cannot load its catalog" in output.err
+    assert "Ctrl+C" in output.err
+    assert requests[-1] == "/api/workbench/catalog"

@@ -54,6 +54,19 @@ reported by the local driver. It excludes environment variables, credentials,
 executable paths, source URLs and workflow logs. Nothing is uploaded. Logs remain
 available separately in the local job history.
 
+## After updating a running checkout
+
+Restart the server after changing application code or bundled model recipes.
+A running Python process keeps its imported model registry in memory; new files
+on disk do not update that registry. Wait for active jobs to finish, press
+**Ctrl+C** in the server terminal, then run the same launch command again.
+Workflows, installed packages, recordings and environments remain in the workspace.
+
+A stale model registry produces an explicit restart message before new bundled
+workflows are installed. The launcher also checks the existing catalog before
+opening a reused server; an unhealthy catalog is reported instead of claiming
+that the workbench is ready.
+
 ## Setup failure and repair
 
 Managed setup records `robogogogo-runtime.json` inside each private environment.

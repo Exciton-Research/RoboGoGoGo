@@ -150,6 +150,17 @@ def main(argv=None):
                     raise
                 existing = running_workspace(args.port)
                 if existing == workspace:
+                    try:
+                        local_json(args.port, "/api/workbench/catalog")
+                    except (OSError, ValueError, http.client.HTTPException):
+                        print(
+                            "The running RoboGoGoGo cannot load its catalog. "
+                            "If the checkout was updated, stop that server with Ctrl+C "
+                            "and run this command again. Otherwise inspect its server log. "
+                            "Your workspace and recordings are preserved.",
+                            file=sys.stderr,
+                        )
+                        return 2
                     print(
                         f"RoboGoGoGo is already running.\n{url}\nWorkspace: {workspace}",
                         flush=True,

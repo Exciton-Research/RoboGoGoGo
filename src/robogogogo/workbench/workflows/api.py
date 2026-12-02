@@ -185,10 +185,20 @@ def create_app(*, workspace, checkout=None, static=None):
         import json
         from importlib.resources import files
 
+        from ...packages.builtins import model_recipes
         from ...packages.compiler import catalog as package_catalog
         from ..contracts import TaskConfig
         from .models import compatible_policy_recipes
 
+        # A checkout can change under a running process. Never combine newly
+        # read workflow files with the model registry imported before the update.
+        if model_recipes() != RECIPES:
+            raise HTTPException(
+                503,
+                "Model recipes changed while this workbench was running. "
+                "Stop the server with Ctrl+C, restart RoboGoGoGo, then reload this page. "
+                "Your workspace and recordings are preserved.",
+            )
         package_presets, package_templates = package_catalog(package_store())
 
         return dict(
