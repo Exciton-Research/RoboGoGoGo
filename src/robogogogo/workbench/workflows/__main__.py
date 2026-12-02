@@ -91,7 +91,7 @@ def main(argv=None):
         action="store_true",
         help="Doctor: run the offline recorded-workflow self-test",
     )
-    from ..runtime_status import RUNTIMES
+    from ..runtime_status import RUNTIME_PROFILES, RUNTIMES
 
     parser.add_argument(
         "--runtime", choices=RUNTIMES, help="Doctor: test imports in one optional runtime"
@@ -151,13 +151,22 @@ def main(argv=None):
                 existing = running_workspace(args.port)
                 if existing == workspace:
                     try:
-                        local_json(args.port, "/api/workbench/catalog")
+                        catalog = local_json(args.port, "/api/workbench/catalog")
                     except (OSError, ValueError, http.client.HTTPException):
                         print(
                             "The running RoboGoGoGo cannot load its catalog. "
                             "If the checkout was updated, stop that server with Ctrl+C "
                             "and run this command again. Otherwise inspect its server log. "
                             "Your workspace and recordings are preserved.",
+                            file=sys.stderr,
+                        )
+                        return 2
+                    if catalog.get("runtime_profiles") != RUNTIME_PROFILES:
+                        print(
+                            "The running RoboGoGoGo uses another runtime configuration. "
+                            "Wait for active jobs to finish, stop that server with Ctrl+C "
+                            "and run this command again. Previous runtime directories "
+                            "and recordings are preserved.",
                             file=sys.stderr,
                         )
                         return 2

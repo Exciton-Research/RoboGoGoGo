@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from robogogogo.workbench.runtime_status import RUNTIME_PROFILES
 from robogogogo.workbench.workflows import __main__ as launcher
 
 
@@ -20,6 +21,7 @@ def listener(tmp_path):
         "workspace": str(workspace),
         "formats": True,
         "catalog_status": 200,
+        "runtime_profiles": RUNTIME_PROFILES,
     }
     requests = []
 
@@ -31,7 +33,10 @@ def listener(tmp_path):
                 if self.path == "/api/app"
                 else {"workspace_root": config["workspace"]}
                 if self.path == "/api/workbench/formats"
-                else {"workspace": config["workspace"]}
+                else {
+                    "workspace": config["workspace"],
+                    "runtime_profiles": config["runtime_profiles"],
+                }
             )
             if self.path == "/api/workbench/formats" and not config["formats"]:
                 self.send_error(404)
@@ -164,3 +169,18 @@ def test_matching_but_broken_workbench_is_not_reported_as_ready(
     assert "cannot load its catalog" in output.err
     assert "Ctrl+C" in output.err
     assert requests[-1] == "/api/workbench/catalog"
+
+
+@pytest.mark.parametrize("profiles", [None, {}, {"sb3-panda": {"revision": "previous"}}])
+def test_launcher_rejects_a_stale_runtime_profile_without_touching_the_workspace(
+    listener, monkeypatch, capsys, profiles
+):
+    port, workspace, config, _ = listener
+    config["runtime_profiles"] = profiles
+    monkeypatch.setattr(launcher, "open_browser_url", lambda *a: pytest.fail("Stale runtime"))
+    monkeypatch.setattr(launcher, "static_directory", lambda *a: pytest.fail("No writes"))
+    assert launcher.main(["--port", str(port), "--workspace", str(workspace)]) == 2
+    assert not workspace.exists()
+    output = capsys.readouterr()
+    assert "another runtime configuration" in output.err
+    assert "already running" not in output.out

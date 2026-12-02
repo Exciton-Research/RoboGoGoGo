@@ -74,6 +74,9 @@ The [dependency review](docs/dependency-audit.md) identifies open advisories in
 older optional ML framework pins. Their replacements need policy/runtime
 requalification before a broader release. Current frontend and application
 advisory checks are separate from these optional environments.
+The learned Panda policies now use a separately qualified **PyTorch 2.13 CPU**
+runtime, with the same per-seed outcomes and retained previous environments.
+[Runtime qualification](docs/trained-panda.md#qualified-runtime-update).
 
 | Starting point | Policy inputs and scope | Guide |
 |---|---|---|

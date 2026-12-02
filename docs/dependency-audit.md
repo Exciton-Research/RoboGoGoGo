@@ -30,6 +30,24 @@ unique CVE counts; aliases and findings can overlap between versions. The
 and reported fix versions. A version listed as fixing one advisory is not a
 recommendation that it fixes all findings or remains compatible with a policy.
 
+## Qualified follow-up: Panda policies
+
+The SB3 Panda runtime now pins **Torch 2.13.0** and uses a separate `torch213`
+runtime directory. Both learned policies retained their checkpoint identities
+and matched the original 40 native trials, including individual outcomes and
+step counts. [Qualification and preserved setup](trained-panda.md#qualified-runtime-update).
+
+The new runtime's installed-package audit queried 69 packages with no known
+advisories. It skipped the two local project distributions and the official
+`torch==2.13.0+cpu` wheel, which is not indexed by that service. A separate query
+of the normalized **Torch 2.13.0** release reported no known advisories. The
+[update inventory](validation/sb3-torch213-v1.json) retains both audit scopes.
+These checks do not establish that every optional runtime is clear.
+
+Other integrations still use the older Torch/Diffusers/Transformers pins shown
+in the initial inventory. Their findings remain open and need independent
+policy/runtime qualification. Existing environments were preserved.
+
 ## Required follow-up
 
 1. Triage the advisory paths used by each affected runtime, including model/file
@@ -43,7 +61,7 @@ recommendation that it fixes all findings or remains compatible with a policy.
    the supported default. Preserve current experiments, model files and existing
    environments; migrate explicitly.
 
-This audit changed no dependency pins or runtime installation. The current
+The initial advisory review changed no dependency pins or runtime installation. The current
 application's advisory result is distinct from the optional model environments.
 Runtime separation alone does not eliminate an advisory, and passing simulation
 checks does not establish security.

@@ -52,12 +52,37 @@ validated before inference. An equal action-vector size on another robot is not
 a compatible control contract.
 
 The pinned runtime uses Panda-Gym **3.0.7**, PyBullet **3.2.7**, Gymnasium **1.2.3**,
-Stable-Baselines3 and SB3 Contrib **2.7.0**, and PyTorch **2.7.1** CPU. The publisher
+Stable-Baselines3 and SB3 Contrib **2.7.0**, and PyTorch **2.13.0** CPU. The publisher
 trained the checkpoints on **Panda*-v1**; this workbench executes **Panda*-v3**.
 This is an explicitly tested port, not a reproduction of the publisher's original
 benchmark environment or score.
 
+## Qualified runtime update
+
+Current source selects a separate **PyTorch 2.13** runtime. Checkouts use
+`runs/workbench/.venv-sb3-panda-torch213`; managed installations use
+`<workspace>/environments/sb3-panda-torch213`. The previous `.venv-sb3-panda` and
+`environments/sb3-panda` directories are preserved for older experiments. Fresh
+workflow runs use the qualified replacement; replay retains each recording's
+original runtime metadata.
+
+Both checkpoints were rerun across seeds 0–19. Source/converted weight hashes,
+configuration bindings, numeric targets, individual native outcomes and step
+counts match the retained qualification: **17/20** Push and **18/20** Pick-and-place.
+The [runtime update evidence](validation/sb3-torch213-v1.json) separates dependency
+checks, native policy tests, fresh trials and browser execution. This is runtime
+compatibility evidence, not an improved policy or an upstream benchmark reproduction.
+
+After updating a running checkout, wait for active jobs to finish and restart its
+server. The launcher rejects a process with an older runtime configuration, and
+setup refuses to overwrite a preserved environment with a different profile.
+The replacement prepares automatically on its next workflow run. It does not
+retrain, relabel or replace the checkpoints.
+
 ## Recorded qualification
+
+The original Torch 2.7.1 qualification is retained below. The Torch 2.13 update
+reproduced these per-seed results on the same Linux workstation.
 
 On this Linux CPU workstation, **20 seeds (0–19) per policy** produced:
 
@@ -79,6 +104,12 @@ To repeat the qualification from a checkout, choose a **new** output directory:
 .venv-workbench/bin/python scripts/check-panda-policies.py \
   --output runs/validation/panda-qualification-new
 ```
+
+To gate a runtime change against a retained report, add
+`--compare-to /path/to/previous/validation.json`. A changed checkpoint/binding,
+missing or duplicated seeds, changed numeric targets, outcomes or step counts
+fails qualification after preserving its report. An explicitly selected seed
+subset can be compared with the corresponding reference trials.
 
 The default is seeds 0–19 for both policies. Repeat `--seed` to select a smaller
 set, or use `--recipe sb3-panda-push`. Normal managed setup and downloads apply;

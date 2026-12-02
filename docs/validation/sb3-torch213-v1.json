@@ -1,0 +1,1053 @@
+{
+  "schema": "robogogogo-runtime-qualification-v1",
+  "date": "2026-12-02",
+  "status": "passed",
+  "base_revision": "f9fab36fcc9c878b0d6109445e1451de886daf41",
+  "scope": "Qualified SB3 Panda CPU runtime replacement only; same published checkpoints and native tasks, no training, transfer, benchmark reproduction or blanket security clearance.",
+  "runtime": {
+    "identity": "sb3-panda",
+    "profile": "torch213",
+    "python": "3.11.18",
+    "torch": "2.13.0+cpu",
+    "managed_directory": "<workspace>/environments/sb3-panda-torch213",
+    "checkout_directory": "runs/workbench/.venv-sb3-panda-torch213",
+    "episode_contracts_record_torch": "2.13.0+cpu"
+  },
+  "functional_checks": {
+    "current_product_regression": {
+      "passed": 393,
+      "native_skipped": 4
+    },
+    "native_policy_tests": {
+      "passed": 14,
+      "covers_core_native_skips": true
+    },
+    "source_lint": "passed",
+    "browser": {
+      "jobs": [
+        {
+          "recipe": "sb3-panda-push",
+          "job": "8665d4c27c0740cf8b3eb2e396acbda0",
+          "seed": 0,
+          "success": true,
+          "steps": 9,
+          "frames": [
+            {
+              "index": 0,
+              "sha256": "93b219cf0c7374b69028f57c2529585e15023d876ab43d220dd0ee639b4922db"
+            },
+            {
+              "index": 4,
+              "sha256": "7c2f1f9580be1eb94ec93c586ca3831d2e0975d2fff6b25c45c22680a33eeff3"
+            },
+            {
+              "index": 9,
+              "sha256": "667d38259d4f731683f1c9ecbaf0885d576eabe90de0571e66f55b80211c1f44"
+            }
+          ]
+        },
+        {
+          "recipe": "sb3-panda-pick-place",
+          "job": "1a81c9388cda4ab9b4fc42827961c21d",
+          "seed": 3,
+          "success": true,
+          "steps": 9,
+          "frames": [
+            {
+              "index": 0,
+              "sha256": "e5c38cf0463e12a830397abb0390c51b5c1e9e72f58ab9f78ff09cce2daded40"
+            },
+            {
+              "index": 4,
+              "sha256": "beb35dc38cf1ea444746891512fd8ace796021bc04a63c441fdd2996320acf13"
+            },
+            {
+              "index": 9,
+              "sha256": "9d1b06be00fc26f86939890941733cffc6bf99ad6464c42eef8fbd6327812d0b"
+            }
+          ]
+        }
+      ],
+      "browser_errors": [],
+      "checks": [
+        "models_to_matching_workflow",
+        "numeric_goal_control_scope",
+        "cpu_native_execution",
+        "seed_3_elevated_pick_place",
+        "first_middle_last_480x320_rgb",
+        "playback_advances"
+      ]
+    },
+    "reference_cli": {
+      "status": "passed",
+      "checks": {
+        "recipe_matches": true,
+        "checkpoint_and_binding_match": true,
+        "unique_matched_seeds": true,
+        "numeric_goals_match": true,
+        "native_outcomes_match": true,
+        "step_counts_match": true
+      }
+    }
+  },
+  "reference": {
+    "record": "sb3-panda-v1.json",
+    "local_retained_qualification": "runs/validation/sb3-panda-v1-multiseed/validation.json",
+    "sha256": "65cb48c5f27ffd03e9b01f19b352a7d3959583dad49f13b28ed2f0405ee8a1a6",
+    "comparison": {
+      "sb3-panda-push": {
+        "status": "passed",
+        "checks": {
+          "recipe_matches": true,
+          "checkpoint_and_binding_match": true,
+          "unique_matched_seeds": true,
+          "numeric_goals_match": true,
+          "native_outcomes_match": true,
+          "step_counts_match": true
+        }
+      },
+      "sb3-panda-pick-place": {
+        "status": "passed",
+        "checks": {
+          "recipe_matches": true,
+          "checkpoint_and_binding_match": true,
+          "unique_matched_seeds": true,
+          "numeric_goals_match": true,
+          "native_outcomes_match": true,
+          "step_counts_match": true
+        }
+      }
+    }
+  },
+  "fresh_qualification": {
+    "groups": [
+      {
+        "recipe": "sb3-panda-push",
+        "job": "444379d55ae64a70b9a052e586bdc22f",
+        "status": "succeeded",
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "successes": 17,
+        "trials": 20,
+        "rows": [
+          {
+            "seed": 0,
+            "success": true,
+            "steps": 9,
+            "target": [
+              0.04108850657939911,
+              -0.06906398385763168,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019971495494246483,
+            "archive": "simulate/run/task-000-seed-0.zip",
+            "archive_sha256": "f4561391555ccea59d5c182f05083437a5b44598829683811baeebb0349b06bc",
+            "first_middle_last_rgb_sha256": [
+              "d8ac84f759c9e2320bea8ec0b94fd9d04858729a3889abede0fa0c65b91ef08d",
+              "0c344eb67126e9d18c331498f8a8ff2c4489d43248745bef59f08fd281e39c7d",
+              "3c607ec873419b963080d41d8d48a928c4619417a2ee15fb54353f79407a71f2"
+            ]
+          },
+          {
+            "seed": 1,
+            "success": true,
+            "steps": 9,
+            "target": [
+              0.003546487307175994,
+              0.1351391077041626,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.01991267316043377,
+            "archive": "simulate/run/task-000-seed-1.zip",
+            "archive_sha256": "a22ed63ba0f5cbdd3f5281b0256fbe847885919d591b1cd317f1c70ebd4be09f",
+            "first_middle_last_rgb_sha256": [
+              "adec2ec55b964c47d2c1cbdd98277502e1b5daf72459740093ece43d10f53a93",
+              "376d95ba771a128f7eefe8b32a4b6e630d6212e0a4fe7c951e100352fa77a7af",
+              "6fd68f51b203b8510b81a79785fba6f53d62d8531bb5a2efe4a05975b134313a"
+            ]
+          },
+          {
+            "seed": 2,
+            "success": true,
+            "steps": 6,
+            "target": [
+              -0.07151635736227036,
+              -0.0604526586830616,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019829610362648964,
+            "archive": "simulate/run/task-000-seed-2.zip",
+            "archive_sha256": "77e8f38e0a9ceb235ea02a8757afa01b86bdb4327fa6281690ecea574935d20c",
+            "first_middle_last_rgb_sha256": [
+              "dcded2608e2ed654508474f8019874cc9168f17661dc9426f0e5710738313cbc",
+              "b80780ca0d9404918b8185fe6160e75315a073e36387d5addef7cd60bbc60fa3",
+              "40d8e48a958b6574083d87f4b655f570107c39259f594d34f76b3f356f6a84d7"
+            ]
+          },
+          {
+            "seed": 3,
+            "success": true,
+            "steps": 8,
+            "target": [
+              -0.12430524826049805,
+              -0.07895684987306595,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.01996283046901226,
+            "archive": "simulate/run/task-000-seed-3.zip",
+            "archive_sha256": "bccb60decc1e09450153e4e00811aa0fcc9c75fa83e6c28f785a9b9cd2fcf681",
+            "first_middle_last_rgb_sha256": [
+              "216bf50b6a660b479f17dc8192876ce13772348b0ca3653e394fbcc34554dadf",
+              "237de6a7cf947735eb93ff84224a712ebe7de741b11cf72e1924b1e6c1d31f3e",
+              "8f6e76553ae0ddfa215d4a8713b34323376b85cc168cb7e13a887ef9ed0d332d"
+            ]
+          },
+          {
+            "seed": 4,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.13291683793067932,
+              0.0033982659224420786,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019638368859887123,
+            "archive": "simulate/run/task-000-seed-4.zip",
+            "archive_sha256": "0c827550ff56efa5bbac70f13430e42780c72b3895e8dd3642c73bfdaf8c36c7",
+            "first_middle_last_rgb_sha256": [
+              "0550e7676eb8716af854132419d610e1104f29d7a0b170e1f5e4cbf3c7e5766a",
+              "cf07aeaa229e0ea18eeacd4dbeaddf8957c089672f44e6f144f6a2aafaf98c25",
+              "ceff1b5ab3883117ee3a09a6f81510eec58a47bdabdfacb8ac873f7b0343afd9"
+            ]
+          },
+          {
+            "seed": 5,
+            "success": false,
+            "steps": 50,
+            "target": [
+              0.09150087833404541,
+              0.09238223731517792,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019989822059869766,
+            "archive": "simulate/run/task-000-seed-5.zip",
+            "archive_sha256": "fd0da37e9e17e8ab3086c1c197277c6cceb3f2eeca54671220f7fe7599b7aa56",
+            "first_middle_last_rgb_sha256": [
+              "8276ff1bf937cc0b0a3f5425febb5c7ab9990e40afb7dadd423ff6dfb9dba2fa",
+              "5393b2251fd3285e1614f85cc4f83c61741983cd90bfef1c2e7ae59e57a2d8ef",
+              "8353d22e829957d339d889d48752ef4b47b98a2380e6dd64f3b6f6545150454f"
+            ]
+          },
+          {
+            "seed": 6,
+            "success": false,
+            "steps": 50,
+            "target": [
+              0.011449305340647697,
+              -0.04701874032616615,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019989674910902977,
+            "archive": "simulate/run/task-000-seed-6.zip",
+            "archive_sha256": "d3e87791fa4661ed12909081f138ecfffb89a2a9477b5317d127859f676c57b3",
+            "first_middle_last_rgb_sha256": [
+              "8a424a09d8c755b6c44f0008665c2c8e19a5dba5fa94c3b1c2205dc6a8e7379d",
+              "3ce4f9882896712ad3cbb436cbe44a7d0d2f096540a4eb18b5ba251370fda478",
+              "914b98620a1774a533f4ea47ba1970b0f7877dc1dc79bfa27c18dc882ab31f1c"
+            ]
+          },
+          {
+            "seed": 7,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.037528641521930695,
+              0.11916413903236389,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.02682289481163025,
+            "archive": "simulate/run/task-000-seed-7.zip",
+            "archive_sha256": "5ca151652c0a69f6fbd042b1618049b7844b864a84419ac4dcf8bb8e32103eac",
+            "first_middle_last_rgb_sha256": [
+              "e20420fa4c9aa386fcd48700bcc7ad6e1237d0340a48d8ef6d928d0b235b3968",
+              "e763f95ad328be06bbacd6ef9166d45a5dfb18900d66a278a1694a6ba2ca2fc8",
+              "f1ba8c0f0ef33402518064039484eb1ec7921b650310545833cf49875e9c5bef"
+            ]
+          },
+          {
+            "seed": 8,
+            "success": true,
+            "steps": 8,
+            "target": [
+              -0.05190831795334816,
+              0.1461830586194992,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.01971292868256569,
+            "archive": "simulate/run/task-000-seed-8.zip",
+            "archive_sha256": "366d3ce61af4513a96bf94b2b716b67209aaf5fcf1e9f9d20e959de63813146d",
+            "first_middle_last_rgb_sha256": [
+              "0017fa3e925e4dd35b085b8c2636455fd7d7aebb982307d1f2619afb3df37eb2",
+              "2952ccadfb447f3e00fd68687c1fd40f06514fd91a426d1e896e411aff2cd92e",
+              "6f276f7a62f98372da0f93221c6561710aec3df8c98f387ba7cbd8fb8898e9ca"
+            ]
+          },
+          {
+            "seed": 9,
+            "success": true,
+            "steps": 6,
+            "target": [
+              0.11107476055622101,
+              -0.06395483762025833,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019846545532345772,
+            "archive": "simulate/run/task-000-seed-9.zip",
+            "archive_sha256": "4403ce0d91ad32879b9164d14ca881ab265c5892e47a862911fd2b3686034ca1",
+            "first_middle_last_rgb_sha256": [
+              "f00f9f9fbebfc232df63ed781e438455063ab27738944811ce9131433cf0d873",
+              "2298c639c89b381a180d6d53008851e538c8c9168853d34e04f7a08d4fac3530",
+              "ad8eb39357d0450c6a665ae3741410c611110401bf0bb6b91d3872f886d92951"
+            ]
+          },
+          {
+            "seed": 10,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.13680051267147064,
+              -0.08769545704126358,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.01998336799442768,
+            "archive": "simulate/run/task-000-seed-10.zip",
+            "archive_sha256": "e5a7d45ac57a31ebb4da8e151915d3294337997a3f10fc0371a0c46e2d32cd17",
+            "first_middle_last_rgb_sha256": [
+              "bd31f9789cd9e70c54287644a2728c2a13442423fae2f5f767eccb8545d4fe8b",
+              "152736a498634b61b6ba1431b124a57827dca6015c461658c32df107c36e6aa5",
+              "51c5e929d99f8494aa7dae01927401bb9204ba1b5c9650f26462ecbf88f5bbe2"
+            ]
+          },
+          {
+            "seed": 11,
+            "success": true,
+            "steps": 7,
+            "target": [
+              -0.11142893880605698,
+              -0.0002166412741644308,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.01886781118810177,
+            "archive": "simulate/run/task-000-seed-11.zip",
+            "archive_sha256": "2bf539482ccca4f14b16b0741bb61a965054d7fc6b25645c9f982700dc217dfd",
+            "first_middle_last_rgb_sha256": [
+              "ff9d6e283070e9a217fff2131b2bf9a018f8fe0862262ca9473695b9cd692812",
+              "103b259b05cda4a2f114e390a0d3dbc1542e87d31b8e39fc5b95bf66652a4802",
+              "179895ce0cb96144d18f965ac5aa327b4adf8370ee48ca2236a81bad5371b811"
+            ]
+          },
+          {
+            "seed": 12,
+            "success": true,
+            "steps": 8,
+            "target": [
+              -0.07475266605615616,
+              0.13402588665485382,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.01951671950519085,
+            "archive": "simulate/run/task-000-seed-12.zip",
+            "archive_sha256": "ac994c9844a1c35642c648f25f778cfe1503c9304a64427e12f7588c84a9ad60",
+            "first_middle_last_rgb_sha256": [
+              "f49c6490a1aa0a7ce594ed01fc59f0b791f947f3a9364cbb02fb976be3d95bea",
+              "207c064d1411cd432c0cc2b555fed1c3001686aed649dcfb7206126c52c87c59",
+              "69b33aa7385c4769a6871ef7dd3ddeaf1a5dfc064fd1ece51e2ecb53dc78fda6"
+            ]
+          },
+          {
+            "seed": 13,
+            "success": false,
+            "steps": 50,
+            "target": [
+              0.10943927615880966,
+              0.10659075528383255,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019989676773548126,
+            "archive": "simulate/run/task-000-seed-13.zip",
+            "archive_sha256": "85bb9667ee54a9bf1fba7b84f04f9efdea3e5e76a3f58b022fd68b79eb1679bb",
+            "first_middle_last_rgb_sha256": [
+              "ab3b340456493a5db40dbd57f8a770d447cb73e45a14627f807734f2e5f713e5",
+              "30dcc16144ed4c466960d15aa58e26e16c55c9d8f471b1248655c3bab6b0f16d",
+              "9c3e5081a986980d72be4b9a264a7d503f0e157fe1c8ca78722fe87c1432622b"
+            ]
+          },
+          {
+            "seed": 14,
+            "success": true,
+            "steps": 6,
+            "target": [
+              0.0992949977517128,
+              -0.04171599820256233,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.021034296602010727,
+            "archive": "simulate/run/task-000-seed-14.zip",
+            "archive_sha256": "868bcb511959fe29a5e8c7177a0b47af9829445094bd2b68a9a7bbae3cd11ac2",
+            "first_middle_last_rgb_sha256": [
+              "d596203c30e1769e09abd434b158f706c6f0374d27e04609c5da78ea201a8249",
+              "8936b59265d3491244b979cf91628352955e56abb0d3fd06d2b0dd146be5f7b0",
+              "d3e3fa0a9afd9dcfc3715d2781f1dacb3ee616dd118b403e651a51f72da6530f"
+            ]
+          },
+          {
+            "seed": 15,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.05782300978899002,
+              0.09474513679742813,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019307060167193413,
+            "archive": "simulate/run/task-000-seed-15.zip",
+            "archive_sha256": "025ca0564e12754062ec19651accedb9f220dbb3bd473264599fa2e8f327722f",
+            "first_middle_last_rgb_sha256": [
+              "a66dba30cff1b97aaf827f4561ceb007acebd6033287752308057e3b95211f59",
+              "56f33b3d08bb7fbca7e3e5f1d9a7468022f3a46373015249f0c16a7f960e56e6",
+              "326e3795820d0399a72b476d7669a674ba781e227dce8c565a848f8b170b8624"
+            ]
+          },
+          {
+            "seed": 16,
+            "success": true,
+            "steps": 5,
+            "target": [
+              0.020075051113963127,
+              -0.02077675610780716,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019471485167741776,
+            "archive": "simulate/run/task-000-seed-16.zip",
+            "archive_sha256": "e7ac074ddf65174aca8886cc4ec6e9ec2125831a798f63d1e55806cbfc36ac23",
+            "first_middle_last_rgb_sha256": [
+              "4296858d311f7b05e920133e796354a1267b5cb20f3dd8322793d8d3d27a6cef",
+              "c145e58a758e2972a3d791477243b62b11076e2b9c46a89a93571bd2b4054344",
+              "14923aaddf758c22a00b93361528924a9b5eb46b11e176b66b3e9a63bb7ccfb1"
+            ]
+          },
+          {
+            "seed": 17,
+            "success": true,
+            "steps": 5,
+            "target": [
+              0.10352243483066559,
+              -0.1017080694437027,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.018955621868371964,
+            "archive": "simulate/run/task-000-seed-17.zip",
+            "archive_sha256": "139c9c407a2f79385824d0ec04e9e160924c7ea5a8b62ff1f4a7f7c5d81626fd",
+            "first_middle_last_rgb_sha256": [
+              "b8a17775cebdd9cb9a140538c043ca8d789c413972002ea8ca3411093e042ebc",
+              "0fb590eee2e611aef077e15b35e4503b8d5e0d2f55854316c416819924767010",
+              "ce16fc40c9bd0d106cb28ae5211efdda3d715f920c16809283b8856d972e4692"
+            ]
+          },
+          {
+            "seed": 18,
+            "success": true,
+            "steps": 7,
+            "target": [
+              -0.030208269134163857,
+              0.06522440165281296,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019948847591876984,
+            "archive": "simulate/run/task-000-seed-18.zip",
+            "archive_sha256": "aed306d83f5fa527f61b568b52dcfd70652ff4c5f22d7a7dc7c0bf6b34f0cd91",
+            "first_middle_last_rgb_sha256": [
+              "8e8a9e8af6dcb9484cd6402110478a3cb18b1a62bd6f562c8b4c0deab31cab33",
+              "00796b36d7bb5ce6d6855259869104ae59dab95d2580d13d58956ec2f6fe90b1",
+              "08c715d792bb3c4d745d30fcf97894d1f6df17a8df436ef772b5f8a26400efdb"
+            ]
+          },
+          {
+            "seed": 19,
+            "success": true,
+            "steps": 9,
+            "target": [
+              -0.023886362090706825,
+              0.12776079773902893,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.01919456757605076,
+            "archive": "simulate/run/task-000-seed-19.zip",
+            "archive_sha256": "fdcae5cf50f5b36c73f8e161791d3305b445c60ee348a59f6f0869b559609526",
+            "first_middle_last_rgb_sha256": [
+              "8bbc822a78d30a9c4e81ed51c12a730a58a0620b44c7ad02499acbd3a99fec6f",
+              "7d4f7f334661c2bbff859d5ef0486e90a1edb195b70ee5781f8ddb5ce20a3ec3",
+              "d1d3c9138f8f7b6e16f2be714fffe59e10fd084e7da332f77c34516ae04c50b9"
+            ]
+          }
+        ],
+        "model_identity": {
+          "config_sha256": "66eef36ab4b158137e5cae690d6448a07b4d98eb814ab32b62547da9743a0175",
+          "weight_files": [
+            {
+              "name": "actor.safetensors",
+              "bytes": 2167616
+            }
+          ],
+          "source": "checksum-pinned RL Zoo actor; native Panda-Gym v3 port",
+          "source_checkpoint_sha256": "66003eb97bd9ec553d0e8fab5ca4c6f785fc3e4cbd7ad72ec1f754bdfb9b818d",
+          "converted_actor_sha256": "031815a57dc3df12c83ce6339f9de92bd14242495de4092bff15c3759899b49b",
+          "training_environment": "PandaPush-v1",
+          "execution_environment": "PandaPush-v3"
+        }
+      },
+      {
+        "recipe": "sb3-panda-pick-place",
+        "job": "e90f3c5b3a2e408487701dbf02231a61",
+        "status": "succeeded",
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "successes": 18,
+        "trials": 20,
+        "rows": [
+          {
+            "seed": 0,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.04108850657939911,
+              -0.06906398385763168,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.028356434777379036,
+            "archive": "simulate/run/task-000-seed-0.zip",
+            "archive_sha256": "e6aee9b5a35981178ad0e374060786bbf4947a35ebf84ad4ec0689f0d51b8fee",
+            "first_middle_last_rgb_sha256": [
+              "cbc7db007bb9ccd5732aff2841ccdd116bfad82756623fae95c6d1a44a0afab5",
+              "31eb7c358a50607cd15263078ec9d3dedf88a0052c2a03d2bc23c1a1f9bc94b9",
+              "c2b467f6e18e2f238789722ace6c069342224922b8956fc79bd0c41eebfcb3b8"
+            ]
+          },
+          {
+            "seed": 1,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.003546487307175994,
+              0.1351391077041626,
+              0.04883192107081413
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.052005182951688766,
+            "archive": "simulate/run/task-000-seed-1.zip",
+            "archive_sha256": "86505f4b67c6e1b1e0fd242aa4ee2fe336ac90890efe42ef641988e891a2d4ce",
+            "first_middle_last_rgb_sha256": [
+              "893e563cca1d79c3be1adaf4f9495271db4135c37acd22061779a48aac69b7fa",
+              "836b673ddee79854166cf9aeb150a79012e1d78eeaef3693a96b360d831e17af",
+              "37a3ce83c124a9807b24c67dad053ca200d34a6331d6ce382a3f77ad62a47654"
+            ]
+          },
+          {
+            "seed": 2,
+            "success": true,
+            "steps": 7,
+            "target": [
+              -0.07151635736227036,
+              -0.0604526586830616,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.020564617589116096,
+            "archive": "simulate/run/task-000-seed-2.zip",
+            "archive_sha256": "0c635789fb4b65942a3c48a4f38bd46aeea8c96c52b317241dc71928107e4807",
+            "first_middle_last_rgb_sha256": [
+              "1ba04b9f813f8640d9efbf58b76c8f982774ddbe26b9e2ea70a7420d8f4827e9",
+              "ca4bd169790651a7d95a6926bf6d460162ee2f8f5f7b780b404a574d00b1dca2",
+              "ac1714c2404b3b1a272c7db22b03ad5ee8be8c4c111849f83a2d704d272d96ef"
+            ]
+          },
+          {
+            "seed": 3,
+            "success": true,
+            "steps": 9,
+            "target": [
+              -0.12430524826049805,
+              -0.07895684987306595,
+              0.18025489151477814
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.1643555760383606,
+            "archive": "simulate/run/task-000-seed-3.zip",
+            "archive_sha256": "4a06ed49727e88dc2f2f8b21d48cf898669f38560bb51719b74ad7023231e76c",
+            "first_middle_last_rgb_sha256": [
+              "138c10093342e5ad2a6a113172c46f87818c3d81fa6cd6095137f79292519707",
+              "7d38f703940e763d56e87cdf59c7961e6549331626edafe5d9ed9ff6f05b3ed0",
+              "d8b96c16b2eab70ad8bb7569dd36baa89327a588ee2ebf4ac1a2a68c4af99ca2"
+            ]
+          },
+          {
+            "seed": 4,
+            "success": true,
+            "steps": 22,
+            "target": [
+              0.13291683793067932,
+              0.0033982659224420786,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019922776147723198,
+            "archive": "simulate/run/task-000-seed-4.zip",
+            "archive_sha256": "355d7a27b5323d541433f9d4aaf3e4249808c66c95dd3881caa2ea4ec5c690b6",
+            "first_middle_last_rgb_sha256": [
+              "4e8f06f70bdd08b1e4efd501cd9ada26f2c6cad395b43f7a48dc609ac020d0d7",
+              "90b4d795177198ef8834eba1f289d8947b57db76cecfb3e78898a3ab1544bb79",
+              "22cb6ae004254b876c5aa915ae46a62259a8bd523960ee26cac40ccd31117bf6"
+            ]
+          },
+          {
+            "seed": 5,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.09150087833404541,
+              0.09238223731517792,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019039636477828026,
+            "archive": "simulate/run/task-000-seed-5.zip",
+            "archive_sha256": "d6ee647301166561decb9facf2d823d0b1149738b1835d04f74579ca4ebde1f4",
+            "first_middle_last_rgb_sha256": [
+              "30043c9bf16adf321f4e0af7c9187b847cb86548440364a60bad8bcb4828550f",
+              "6a3e5bb2f89c87206de85de8c504b8782e75a8d59d3df24546b74842844714b2",
+              "2d1acf6858b232bb16bb344b2b3a3ec4188f06eb9bdf687d1fe4086baadbb946"
+            ]
+          },
+          {
+            "seed": 6,
+            "success": true,
+            "steps": 24,
+            "target": [
+              0.011449305340647697,
+              -0.04701874032616615,
+              0.0938134491443634
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.10419108718633652,
+            "archive": "simulate/run/task-000-seed-6.zip",
+            "archive_sha256": "da6dcca3733d2a62bba7d579d4fd28b8ae8efcfab9b27899a0685ab431aa8d46",
+            "first_middle_last_rgb_sha256": [
+              "c9d725e6407102e2e7d103632a6e1c73282c0ad9d589fb2db616c0f974a106c3",
+              "2664030737b27d66ad6abebbea64c87fea76f152a6ed036e6ca92a7945879556",
+              "f62494eba1bef1a23fb2a48b28993d7d583133a03d4918192b370dfef77b2f46"
+            ]
+          },
+          {
+            "seed": 7,
+            "success": true,
+            "steps": 5,
+            "target": [
+              0.037528641521930695,
+              0.11916413903236389,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019191265106201172,
+            "archive": "simulate/run/task-000-seed-7.zip",
+            "archive_sha256": "340b5c1205c78ce977696258333197035bbfea3e2ea5d962dbb3da6c41fe7a52",
+            "first_middle_last_rgb_sha256": [
+              "4d6333844ef7118f43e2e9b5fd1d1f60da7ce66c149b50b4ee55ba8dfd531710",
+              "9151baa8db463cca8014b1936ea423715df7f91a49e4ef5aee90a39903102694",
+              "902fc8117bb75136fdba0370826cc3b6008a40239706bab7de8642544f2269f7"
+            ]
+          },
+          {
+            "seed": 8,
+            "success": true,
+            "steps": 9,
+            "target": [
+              -0.05190831795334816,
+              0.1461830586194992,
+              0.0837421640753746
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.09750206768512726,
+            "archive": "simulate/run/task-000-seed-8.zip",
+            "archive_sha256": "a81fa0c1c0c194a20afcd89e7ef3c0aab0f4b35dc9caf6657d01f279f8783eab",
+            "first_middle_last_rgb_sha256": [
+              "628a8b61f9f3140da85d3d7fb26601a684b4fa9a961bfb817e12f1ae160cdc36",
+              "7a9dc6b0f0600da55f2dc058cb5a899e0efafa6389478cc4fe2b856b2961bb9d",
+              "0f0063def8330867929276516f872f16b9e5d82ab500a78120defc36abb34fe8"
+            ]
+          },
+          {
+            "seed": 9,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.11107476055622101,
+              -0.06395483762025833,
+              0.1406296342611313
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.12783196568489075,
+            "archive": "simulate/run/task-000-seed-9.zip",
+            "archive_sha256": "d982cf2ac27406bba5c0d81e3d87e2da4fb7ae097dafd15f352ce7907c8b0e9b",
+            "first_middle_last_rgb_sha256": [
+              "f3827095a4aa613609c73e5a5ee95579f6b2e246a963248ac5fbc258e4a14cd8",
+              "336b78991e22737cfb05e348f6b6f73934a1bbc03b4cee88e54234df841f6779",
+              "788350cbfefa663644f91120aee9ad074c743e22b4bfc07658d54216f0dfc24a"
+            ]
+          },
+          {
+            "seed": 10,
+            "success": true,
+            "steps": 6,
+            "target": [
+              0.13680051267147064,
+              -0.08769545704126358,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.0186753049492836,
+            "archive": "simulate/run/task-000-seed-10.zip",
+            "archive_sha256": "5550fc97f1f23b3a4eb778d460a3d11d26af4bfb218c6f686a7d8a203d44456f",
+            "first_middle_last_rgb_sha256": [
+              "0cdf95cc2c685bbe91af023bd6acbd26b7b5785ef5b035efd0dc33ec018ea1cf",
+              "ff132e7ea0dda8bdcd28594eae314d79811421ac4604e7ac75f26c5fb647ecdf",
+              "382398eaad81fb00f4464c6030fe9a1471411e99e8a0f9bdc38d67a44c6ff6a0"
+            ]
+          },
+          {
+            "seed": 11,
+            "success": true,
+            "steps": 6,
+            "target": [
+              -0.11142893880605698,
+              -0.0002166412741644308,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.025253521278500557,
+            "archive": "simulate/run/task-000-seed-11.zip",
+            "archive_sha256": "9efa03255a5d8495f86a1f6585dd28d55b1ef81b7285801583f9de5380764de8",
+            "first_middle_last_rgb_sha256": [
+              "d5e3024d7a338ba127b18cdac0bbfe8e101b45b5a0041d87f8fae9ac26619e28",
+              "1e1ed900d4a84a6fb4920c3c7db89d7d76e72e9905b5128e1d3f5e0ca883b5c5",
+              "4c3b45918d1bf2ff25c704b434fc404c2ff27173909ef8a8e736d4fe177df0a0"
+            ]
+          },
+          {
+            "seed": 12,
+            "success": false,
+            "steps": 50,
+            "target": [
+              -0.07475266605615616,
+              0.13402588665485382,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": -0.3800102174282074,
+            "archive": "simulate/run/task-000-seed-12.zip",
+            "archive_sha256": "c593114e031e84d898ec4e809d8ad803f45dd4e4d6a9716843378acd7eae430b",
+            "first_middle_last_rgb_sha256": [
+              "7d8927f57ea373856b1a40cf450bd6f827481e3da0fc31449445049efa63fed6",
+              "0df1e38bafdb5e440dbc8a53fedfa97ca22294f7964f391e793977cb5348d49c",
+              "7d7efef1a05a1d8c41abe3c56f85b6257447e9947fae3f569f02ca1d30b415cf"
+            ]
+          },
+          {
+            "seed": 13,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.10943927615880966,
+              0.10659075528383255,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019938793033361435,
+            "archive": "simulate/run/task-000-seed-13.zip",
+            "archive_sha256": "331312c0bca978e796d1051f03d25870b4f036467d457f0496b0830922b3e098",
+            "first_middle_last_rgb_sha256": [
+              "1ef06298394dd61bd1ed35ab09ddb8a167e645711943736e2c18a1225afc1660",
+              "82b6879dca90cf2f885048f4ba31be768d5d965694755d3a4ff4ca2e4172897f",
+              "384b15d9e11d84662116784f97840f53e3b7c654c04ab6ff3b08f44a6b12a91f"
+            ]
+          },
+          {
+            "seed": 14,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.0992949977517128,
+              -0.04171599820256233,
+              0.1605478674173355
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.13287311792373657,
+            "archive": "simulate/run/task-000-seed-14.zip",
+            "archive_sha256": "4c86fa28c3c3a215f4ccddb04f4fd5acbc5b5334540960f699b4447aa48f86a9",
+            "first_middle_last_rgb_sha256": [
+              "c2ff16979ecbf3ba852585dfa2999749ca7b89819922e5d97275afbb8ca811f9",
+              "ae61a0eac85c0254ec1332fe32bccec0d5ff34ceed90dc0eb1646be61564f93f",
+              "2187f80adff654b04f6bf983ce419b91f6b61e0231d9372e1377593403a15715"
+            ]
+          },
+          {
+            "seed": 15,
+            "success": true,
+            "steps": 7,
+            "target": [
+              0.05782300978899002,
+              0.09474513679742813,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019984811544418335,
+            "archive": "simulate/run/task-000-seed-15.zip",
+            "archive_sha256": "7680fb9699774107f3a3211a2e2c827396873e6d48f474ffc464f03e768757f6",
+            "first_middle_last_rgb_sha256": [
+              "ee74362035308d3c9884cf833e03a41d2f1e6eb47fa29491697d975e22b85259",
+              "f1a7cb46c54aedb98028ad6c7e1415f67842fc4a2dbc35b89b3ff316d938d3b1",
+              "1f2ad2cb4147ae3d39590b83112baccfcfe255fb9863d209dc35ab3314933b2f"
+            ]
+          },
+          {
+            "seed": 16,
+            "success": false,
+            "steps": 50,
+            "target": [
+              0.020075051113963127,
+              -0.02077675610780716,
+              0.038814764469861984
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": -0.38001033663749695,
+            "archive": "simulate/run/task-000-seed-16.zip",
+            "archive_sha256": "e302e8cce077d688a83136c12c64588c653288f232b7f4bda48394c244beab5d",
+            "first_middle_last_rgb_sha256": [
+              "3ad03581b8b776693f675cc72416b8401821b9b588aebafb75a30819c0f33296",
+              "dc74c7debc3727d29b703cc3d4a2150913e320e2efd5971f3f89e2d160cc66b5",
+              "b1cd2844545e3f0e4f7541721a92c9c05ceb241d8da0dd9f7b7769e59df89f69"
+            ]
+          },
+          {
+            "seed": 17,
+            "success": true,
+            "steps": 9,
+            "target": [
+              0.10352243483066559,
+              -0.1017080694437027,
+              0.1315489113330841
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.1391299068927765,
+            "archive": "simulate/run/task-000-seed-17.zip",
+            "archive_sha256": "68c9bfd95fd30c1cf63c28e09bcbc4c66c3b4092380b8dbc14feea24b3531558",
+            "first_middle_last_rgb_sha256": [
+              "608ca7fc1dacfdd2307a5a8f229cc44a3b28cfd688cd1a83c37f9458adc17276",
+              "ab7aed451e1a4ce011b48a4d26909a818427c351dd9f22e01ac1b737e1ab7b8a",
+              "4faa363f8a7128b80e1f84b3c930645aebe5acb303264939a9fdfdfd87543b5c"
+            ]
+          },
+          {
+            "seed": 18,
+            "success": true,
+            "steps": 9,
+            "target": [
+              -0.030208269134163857,
+              0.06522440165281296,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.03694937750697136,
+            "archive": "simulate/run/task-000-seed-18.zip",
+            "archive_sha256": "1f7fcfb069d3028fcc4697c65629f3d84013db657292fc50d47a3045ba88e284",
+            "first_middle_last_rgb_sha256": [
+              "2ea0b4b8e17853f4e1844f2ca149697449132b0abfb31a6c615590bdfe071eb8",
+              "ec0cf169ef3793d781a4162dd552ce7ad78052544f31fb57ad44376beb8f2486",
+              "3a38f6d423a17e97e2f06e6baea05baa88ae73bda764da0ed8a2d60dc35a8896"
+            ]
+          },
+          {
+            "seed": 19,
+            "success": true,
+            "steps": 5,
+            "target": [
+              -0.023886362090706825,
+              0.12776079773902893,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019862039014697075,
+            "archive": "simulate/run/task-000-seed-19.zip",
+            "archive_sha256": "d21ef568570de715cd4d1d4ad9ff2f009a95ea1429767b19a855e0a5156562d9",
+            "first_middle_last_rgb_sha256": [
+              "120261a23f267f7aad6580505573e903ac7e04110a6b55ea6498225479b9e10d",
+              "738a49b09ab93e58de977581b1a45506304512b585879b5e79e06440bb438a66",
+              "11c353a57e804c02478b1c435ba47d235b9ecf0458d288364031a058d7908cb4"
+            ]
+          }
+        ],
+        "model_identity": {
+          "config_sha256": "79198d70d9d5ab0535bc03cabb6fb9f9efaba3e772a3361d088b57bf61932746",
+          "weight_files": [
+            {
+              "name": "actor.safetensors",
+              "bytes": 2173768
+            }
+          ],
+          "source": "checksum-pinned RL Zoo actor; native Panda-Gym v3 port",
+          "source_checkpoint_sha256": "d51ebe1503d44ac39b7c5dd916d1d9b257e561d4bfcabae119a2c011bda8f99a",
+          "converted_actor_sha256": "7426ebee44f168a143606c234a18a26217349a83e24adf56d6add778e5aa85e9",
+          "training_environment": "PandaPickAndPlace-v1",
+          "execution_environment": "PandaPickAndPlace-v3"
+        }
+      }
+    ]
+  },
+  "advisory_checks": {
+    "installed_package_entries": 72,
+    "queried_entries": 69,
+    "known_findings": 0,
+    "skipped": [
+      {
+        "name": "robogogogo",
+        "reason": "Dependency not found on PyPI and could not be audited: robogogogo (0.20.0)"
+      },
+      {
+        "name": "robogogogo-sdk",
+        "reason": "Dependency not found on PyPI and could not be audited: robogogogo-sdk (0.6.0)"
+      },
+      {
+        "name": "torch",
+        "reason": "Dependency not found on PyPI and could not be audited: torch (2.13.0+cpu)"
+      }
+    ],
+    "normalized_torch_release": {
+      "dependencies": [
+        {
+          "name": "torch",
+          "version": "2.13.0",
+          "vulns": []
+        }
+      ],
+      "fixes": []
+    },
+    "scope": "Advisory inventory; CPU-local Torch wheel and local project distributions are skipped by the installed-package service. Base Torch 2.13.0 checked separately. Other runtime pins retain open findings."
+  },
+  "preservation": {
+    "legacy_package_metadata_and_receipt_files": 68,
+    "legacy_hashes_unchanged": true,
+    "checkpoint_and_actor_hashes_unchanged": true,
+    "live_history_entries_preserved": 100,
+    "data_or_runtimes_deleted": false,
+    "portable_schema_changed": false,
+    "bundled_package_identities_changed": false
+  },
+  "stale_server": {
+    "status": "passed",
+    "exit_code": 2,
+    "message": "The running RoboGoGoGo uses another runtime configuration. Wait for active jobs to finish, stop that server with Ctrl+C and run this command again. Previous runtime directories and recordings are preserved.",
+    "scope": "Old live server rejected without changing its runtime/workspace"
+  },
+  "reproduction": {
+    "qualification": "PYTHONPATH=src .venv-workbench/bin/python scripts/check-panda-policies.py --output <new-output> --compare-to <retained-validation.json>",
+    "native_tests": "ROBOGOGOGO_TEST_SB3_PANDA=1 PYTHONPATH=src runs/workbench/.venv-sb3-panda-torch213/bin/python -m pytest --noconftest -q tests/test_sb3_panda.py",
+    "browser": "studio/tests/panda-policies.browser.mjs with a disposable server URL and output record",
+    "advisory": "pip-audit --path <candidate-site-packages> --format json; normalized Torch version checked with --no-deps --disable-pip -r <pin-file>"
+  },
+  "sources": {
+    "pytorch_cpu_release": "https://pytorch.org/get-started/previous-versions/",
+    "sb3_requirements": "https://stable-baselines3.readthedocs.io/en/v2.7.0/guide/install.html"
+  },
+  "raw_report_sha256": {
+    "candidate-dependency-audit.json": "a40a2596f9a5bb18b602a823aaa9ff420770f6908c42b9e78c4efd4106b7f916",
+    "torch-release-audit.json": "7a3b6666822c207dbd6f6b75040ffb629cd0debe42e28be42e3963cb41d3693d",
+    "reference-comparison.json": "e159d98cc0eeb71adfa10b4b5ef171cec8210a39f98b0ccb46a396188c6e90cb",
+    "browser-check.json": "8c8683291811b40ca46f3ec1fbb27ae7555ecf0354301fc0d8f5677dfc6c4677",
+    "legacy-runtime-inventory.json": "94d2397726ae850d02c87a5dd30d290155ec49aa93979301d4120c99ba0299af"
+  },
+  "source_sha256": {
+    "pyproject.toml": "54de90366632fe8373f5fda8ef943ba8a671e4b7b65222ac3cf3b1016a8615a4",
+    "src/robogogogo/workbench/runtime_status.py": "6bcfe65a49a3d5050d10ffc8a1e1de669bcef071b00d0acedd7ee70d0e9f4837",
+    "src/robogogogo/workbench/workflows/environment.py": "79284defa1c6e8fda4621e7317accfe8085429cb94bee56e25a60cd69f757a43",
+    "src/robogogogo/workbench/workflows/jobs.py": "114987a7def32f51c5b3c8b8c2d315395579e2afc84e0c98f78ccf41868b5368",
+    "src/robogogogo/workbench/workflows/api.py": "5fa876b9c38107bb3e70ceddced727fb77cc64b7705651b2b8fc9a7785bc4d61",
+    "src/robogogogo/workbench/workflows/__main__.py": "a3b7e1b3ec1e90060331aa73ec2c2ae32f3e5bc7ccbf658adf95fa06944dd1d7",
+    "scripts/check-panda-policies.py": "83a76d22916a858836f322f1b1196bfa39e1f2c36636341be1ea8d4146ef3d65"
+  },
+  "live_runtime": {
+    "installed": true,
+    "source": "checkout",
+    "setup_verified": true,
+    "torch": "2.13.0+cpu"
+  }
+}

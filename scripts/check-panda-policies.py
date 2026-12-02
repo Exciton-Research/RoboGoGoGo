@@ -52,6 +52,42 @@ def inspect_recordings(directory, seeds):
     return sorted(rows, key=lambda row: row["seed"])
 
 
+def compare_qualification(candidate, reference):
+    """Gate a runtime change against the same checkpoint, goals, seeds and outcomes."""
+    identities = ("config_sha256", "source_checkpoint_sha256", "converted_actor_sha256")
+    current = {row["seed"]: row for row in candidate["rows"]}
+    previous = {row["seed"]: row for row in reference["rows"]}
+    seeds_match = bool(current) and (
+        len(current) == len(candidate["rows"])
+        and len(previous) == len(reference["rows"])
+        and set(current) == set(candidate["seeds"])
+        and set(previous) == set(reference["seeds"])
+        and current.keys() <= previous.keys()
+    )
+    checks = {
+        "recipe_matches": candidate["recipe"] == reference["recipe"],
+        "checkpoint_and_binding_match": all(
+            candidate["model_identity"].get(key)
+            and candidate["model_identity"][key] == reference["model_identity"].get(key)
+            for key in identities
+        ),
+        "unique_matched_seeds": seeds_match,
+        "numeric_goals_match": seeds_match
+        and all(
+            np.allclose(row["target"], previous[seed]["target"], rtol=0, atol=1e-8)
+            for seed, row in current.items()
+        ),
+        "native_outcomes_match": seeds_match
+        and all(
+            type(row["success"]) is bool and row["success"] == previous[seed]["success"]
+            for seed, row in current.items()
+        ),
+        "step_counts_match": seeds_match
+        and all(row["steps"] == previous[seed]["steps"] for seed, row in current.items()),
+    }
+    return {"status": "passed" if all(checks.values()) else "failed", "checks": checks}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="New output workspace")
@@ -59,11 +95,21 @@ def main():
     parser.add_argument(
         "--recipe", action="append", choices=("sb3-panda-push", "sb3-panda-pick-place")
     )
+    parser.add_argument(
+        "--compare-to", type=Path, help="Gate results against a retained qualification JSON"
+    )
     parser.add_argument("--timeout", type=float, default=900, help="Seconds per workflow")
     args = parser.parse_args()
     seeds = list(range(20)) if args.seed is None else args.seed
     if not seeds or len(set(seeds)) != len(seeds) or min(seeds) < 0 or args.timeout <= 0:
         parser.error("Choose unique nonnegative seeds and a positive timeout")
+    references = {}
+    if args.compare_to:
+        references = {
+            group["recipe"]: group for group in json.loads(args.compare_to.read_text())["groups"]
+        }
+        if not set(args.recipe or ("sb3-panda-push", "sb3-panda-pick-place")) <= references.keys():
+            parser.error("The reference report must contain each requested policy")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     checkout = Path(__file__).resolve().parents[1]
@@ -98,7 +144,18 @@ def main():
                     ],
                 }
             )
+            if references:
+                groups[-1]["reference_comparison"] = compare_qualification(
+                    groups[-1], references[identity]
+                )
+                groups[-1]["reference_report_sha256"] = hashlib.sha256(
+                    args.compare_to.read_bytes()
+                ).hexdigest()
             (output / "validation.json").write_text(json.dumps({"groups": groups}, indent=2) + "\n")
+            if references and groups[-1]["reference_comparison"]["status"] != "passed":
+                raise RuntimeError(
+                    f"Qualification differs from the reference: {identity}; retained validation.json contains the failing checks"
+                )
             print(
                 f"Native successes: {groups[-1]['successes']}/{len(rows)}; all attempts retained",
                 flush=True,

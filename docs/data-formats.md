@@ -242,3 +242,10 @@ For a machine-readable reference, run `./robogogogo package formats` or
 supplies the Help table. Personal settings stay in `W/settings/connections.json`,
 managed dependencies in `W/environments/`, and caches stay local; none belong in
 portable inventories.
+
+Qualified dependency updates can select a new runtime profile directory, such as
+`W/environments/sb3-panda-torch213/`, while retaining the previous directory.
+These are machine-local execution settings, separate from portable package
+identity. A fresh rerun uses the current qualified profile; existing recordings
+keep the actual versions captured in their environment contract and job receipt.
+[Profile selection and preserved setups](trained-panda.md#qualified-runtime-update).

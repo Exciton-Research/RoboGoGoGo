@@ -28,7 +28,9 @@ are exercised. A larger robot catalog does not change that support level.
 The [December dependency review](dependency-audit.md) found open advisories in
 older optional Diffusers, Transformers and Torch pins. Current frontend and
 application-package advisory checks do not cover those separate runtimes.
-Patched replacements require native policy/runtime qualification; this workbench
+SB3 Panda now has a separately qualified Torch 2.13 replacement with matched
+40-trial outcomes; [runtime update](trained-panda.md#qualified-runtime-update).
+Other patched replacements require native policy/runtime qualification; this workbench
 has not received a security clearance for broader deployment.
 
 ## Check an installation
@@ -70,6 +72,12 @@ A running Python process keeps its imported model registry in memory; new files
 on disk do not update that registry. Wait for active jobs to finish, press
 **Ctrl+C** in the server terminal, then run the same launch command again.
 Workflows, installed packages, recordings and environments remain in the workspace.
+
+Qualified runtime profiles are also checked before an existing server is reused.
+A profile change prepares a new runtime directory; the installer refuses to
+mutate a preserved, superseded setup. Old recordings retain their original runtime
+versions. A saved workflow rerun uses the current qualified default, so retain its
+original interpreter and version receipt when reproducing an older runtime exactly.
 
 A stale model registry produces an explicit restart message before new bundled
 workflows are installed. The launcher also checks the existing catalog before

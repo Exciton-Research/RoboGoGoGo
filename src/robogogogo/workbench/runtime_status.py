@@ -31,6 +31,10 @@ RUNTIMES = {
     "vla-lerobot": ("runs/workbench/.venv-vla-lerobot", "lerobot"),
     "vla-lerobot-cpu": ("runs/workbench/.venv-vla-lerobot-cpu", "lerobot"),
 }
+# Qualified replacements use new directories; previous runtimes remain available.
+RUNTIME_PROFILES = {
+    "sb3-panda": {"revision": "torch213", "requirements": {"torch": "2.13.0"}},
+}
 RECEIPT = "robogogogo-runtime.json"
 PROBE_MODULES = {
     "playground": ["mujoco_playground", "torch"],
@@ -80,16 +84,28 @@ PROBE_MODULES = {
 }
 
 
+def runtime_directory(workspace, identity):
+    if identity not in RUNTIMES:
+        raise ValueError("Choose a registered runtime")
+    revision = RUNTIME_PROFILES.get(identity, {}).get("revision")
+    name = f"{identity}-{revision}" if revision else identity
+    return Path(workspace) / "environments" / name
+
+
 def runtime_python(workspace, checkout, identity):
     if identity not in RUNTIMES:
         raise ValueError("Choose a registered runtime")
     if identity == "raisim" and os.environ.get("ROBOGOGOGO_RAISIM_PYTHON"):
         return str(Path(os.environ["ROBOGOGOGO_RAISIM_PYTHON"]).expanduser().resolve()), "external"
-    managed = Path(workspace) / "environments" / identity / "bin/python"
+    managed = runtime_directory(workspace, identity) / "bin/python"
     if managed.is_file():
         return str(managed), "workspace"
     if checkout:
-        candidate = Path(checkout) / RUNTIMES[identity][0] / "bin/python"
+        directory = Path(checkout) / RUNTIMES[identity][0]
+        revision = RUNTIME_PROFILES.get(identity, {}).get("revision")
+        if revision:
+            directory = directory.with_name(f"{directory.name}-{revision}")
+        candidate = directory / "bin/python"
         if candidate.is_file():
             return str(candidate), "checkout"
     return sys.executable, "application"
@@ -234,7 +250,8 @@ def inspect_runtime(python, identity, *, deep=False, metadata_timeout=8):
     # Inspect the distributions Python actually resolves. Scanning every METADATA
     # file is slow on busy disks and can pick an inactive duplicate distribution
     # from a reused dependency environment instead of the active version.
-    tracked = list(receipt["packages"]) if receipt else []
+    required = RUNTIME_PROFILES.get(identity, {}).get("requirements", {})
+    tracked = sorted(set(receipt["packages"] if receipt else ()) | set(required))
     code = """import json
 from importlib.metadata import version, PackageNotFoundError
 
@@ -273,6 +290,17 @@ print(json.dumps([version(PACKAGE), version('robogogogo'),
             installed=False,
             state="not_installed",
             message="Prepared automatically when a workflow needs this runtime.",
+        )
+    if any(
+        (packages.get(name) or "").split("+", 1)[0] != expected
+        for name, expected in required.items()
+    ):
+        return dict(
+            id=identity,
+            installed=False,
+            state="update_needed",
+            package_version=package_version,
+            message="This runtime does not match its qualified dependency profile. Rerun the workflow to prepare the replacement runtime; previous runtime directories are retained.",
         )
     if app_version != metadata.version("robogogogo") or (
         receipt and receipt.get("app_version") != app_version

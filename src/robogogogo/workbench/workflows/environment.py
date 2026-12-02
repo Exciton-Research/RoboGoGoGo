@@ -9,7 +9,13 @@ import time
 from importlib import metadata
 from pathlib import Path
 
-from ..runtime_status import PROBE_MODULES, probe_imports, read_receipt, write_receipt
+from ..runtime_status import (
+    PROBE_MODULES,
+    RUNTIME_PROFILES,
+    probe_imports,
+    read_receipt,
+    write_receipt,
+)
 
 EXTRAS = {
     "playground": "playground",
@@ -192,8 +198,11 @@ def _install(backend, directory):
     ):
         cuda = backend == "maniskill" and sys.platform.startswith("linux")
         index = "https://download.pytorch.org/whl/" + ("cu126" if cuda else "cpu")
+        profile_torch = RUNTIME_PROFILES.get(backend, {}).get("requirements", {}).get("torch")
         command = [
-            {
+            f"torch=={profile_torch}"
+            if profile_torch
+            else {
                 "genesis": "torch==2.8.0",
                 "playground": "torch==2.8.0",
                 "pybullet-drones": "torch==2.13.0",
@@ -282,6 +291,22 @@ def install(backend, directory):
     directory = Path(directory).resolve()
     if backend not in EXTRAS:
         raise ValueError("Unknown environment")
+    profile = RUNTIME_PROFILES.get(backend)
+    previous = read_receipt(directory / "bin/python") if profile else None
+    superseded = (
+        previous
+        and previous.get("status") == "ready"
+        and any(
+            str(previous["packages"].get(name, "")).split("+", 1)[0] != expected
+            for name, expected in profile["requirements"].items()
+        )
+    )
+    if profile and (directory.name in (backend, f".venv-{backend}") or superseded):
+        raise RuntimeError(
+            "This runtime has a qualified replacement. Restart RoboGoGoGo to prepare "
+            "its new runtime directory; the previous environment was left intact. "
+            "For explicit setup, choose a new directory."
+        )
     directory.parent.mkdir(parents=True, exist_ok=True)
     with (directory.parent / f".{directory.name}.setup.lock").open("a") as lock:
         try:

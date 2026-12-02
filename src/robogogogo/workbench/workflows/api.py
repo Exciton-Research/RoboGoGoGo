@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ...app_info import register_app_info
+from ..runtime_status import RUNTIME_PROFILES
 from .evaluations import EvaluationManager, plan_evaluation
 from .graph import NODES, SCHEMA, presets, templates, validate_graph
 from .jobs import JobManager
@@ -22,8 +23,9 @@ def create_app(*, workspace, checkout=None, static=None):
         from robogogogo_sdk.packages import sha256
 
         from ...packages.builtins import entries
+        from .. import runtime_status
 
-        return tuple(
+        return (("runtime_profiles", sha256(Path(runtime_status.__file__))),) + tuple(
             (manifest["id"], sha256(Path(str(folder)) / "package.json"))
             for folder, manifest in entries()
         )
@@ -238,6 +240,7 @@ def create_app(*, workspace, checkout=None, static=None):
             templates=[*templates(), *package_templates],
             workspace=str(Path(workspace).resolve().parent),
             models=RECIPES,
+            runtime_profiles=RUNTIME_PROFILES,
             assets=json.loads(files(__package__).joinpath("scene-assets.json").read_text()),
             ycb_objects=json.loads(files(__package__).joinpath("ycb-objects.json").read_text()),
         )

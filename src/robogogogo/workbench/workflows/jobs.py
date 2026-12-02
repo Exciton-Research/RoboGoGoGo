@@ -17,7 +17,13 @@ from pathlib import Path
 from ..episodes import Episode
 from ..report import create_report
 from ..runtime_status import RUNTIMES as RUNTIMES
-from ..runtime_status import inspect_runtime, read_receipt, runtime_inventory, runtime_python
+from ..runtime_status import (
+    inspect_runtime,
+    read_receipt,
+    runtime_directory,
+    runtime_inventory,
+    runtime_python,
+)
 from .graph import task_config, validate_graph
 
 ACTIVE = {"queued", "running"}
@@ -418,7 +424,7 @@ class JobManager:
                     "-m",
                     "robogogogo.workbench.workflows.environment",
                     backend,
-                    str(self.root.parent / "environments" / backend),
+                    str(runtime_directory(self.root.parent, backend)),
                 ],
                 f"Installing {backend} in a managed local environment; first setup may take several minutes",
             )
