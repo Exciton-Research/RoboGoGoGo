@@ -8,7 +8,9 @@ intelligence program without claiming that execution infrastructure establishes
 learning or generalization.
 
 The current workbench is suitable for controlled research with declared pairings.
-It is not yet a turnkey policy library for every listed scene. Native conformance,
+Optional ML dependencies also have open advisory findings that require runtime
+requalification before a broader release. It is not yet a turnkey policy library
+for every listed scene. Native conformance,
 trained task competence and independent user usability remain separate tests.
 
 ## Findings and changes
@@ -26,6 +28,15 @@ No environment package identity, episode encoding or SDK schema changed. Existin
 recordings retain their original metadata; the corrected contracts apply to new
 Robotics recordings. Policies, package definitions, runtimes, downloads, datasets
 and experiment directories were preserved. No feature was removed.
+
+## Dependency review
+
+A follow-up advisory inventory found no known advisories in the current frontend
+lockfile or the 28 queried PyPI packages in the application environment. The two
+local application/SDK distributions were skipped by that service. Of 38 declared
+exact-version framework pins, four have reported advisories: Diffusers 0.11.1,
+Transformers 4.40.1 and Torch 2.7.1/2.8.0. These optional runtime findings remain
+open. [Dependency evidence and required requalification](dependency-audit.md).
 
 ## What remains clear
 

@@ -23,6 +23,14 @@ Python and model-process interfaces accept other policies. Those integrations
 remain experimental until their environment contract, dependencies and behavior
 are exercised. A larger robot catalog does not change that support level.
 
+## Dependency advisories
+
+The [December dependency review](dependency-audit.md) found open advisories in
+older optional Diffusers, Transformers and Torch pins. Current frontend and
+application-package advisory checks do not cover those separate runtimes.
+Patched replacements require native policy/runtime qualification; this workbench
+has not received a security clearance for broader deployment.
+
 ## Check an installation
 
 Open **Settings → Installation and runtime checks**, or run:

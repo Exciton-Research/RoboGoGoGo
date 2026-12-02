@@ -70,6 +70,11 @@ executable integrations passed native reset/step/camera/recording checks across
 execution remains unverified here. macOS/WSL installation paths have not received
 the same native validation.
 
+The [dependency review](docs/dependency-audit.md) identifies open advisories in
+older optional ML framework pins. Their replacements need policy/runtime
+requalification before a broader release. Current frontend and application
+advisory checks are separate from these optional environments.
+
 | Starting point | Policy inputs and scope | Guide |
 |---|---|---|
 | Panda Lift reference | Exact RoboPolicy training/export/execution pairing | [Reference experiment](docs/reference-experiment.md) |

@@ -1,7 +1,7 @@
 {
   "schema": "robogogogo-focus-audit-v1",
   "date": "2026-12-02",
-  "status": "passed",
+  "status": "functional_checks_passed_dependency_followup_required",
   "scope": "Execution and data-boundary audit with focused UX/metadata polish; not trained task competence or cross-robot generalization.",
   "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
   "base_revision": "0fe38b599b8e5be6a6cdf58f4bce36f3b772ff24",
@@ -364,5 +364,16 @@
     "src/robogogogo/workbench/workflows/ui.zip": "fb0bde8101f24534cc2b0c9638d2c8c5fe0e2d43d3fd314ab2ed60d8e333f885",
     "studio/tests/focus.browser.mjs": "733b0037d403d6d52ccbbb6899734c40ed1834decd30d9772189f03f07369bcd",
     "studio/tests/simulators.browser.mjs": "d86c90b89b366121bcea90660a8220eacf147c147dcac60bcc8b898f69d385dc"
+  },
+  "dependency_review": {
+    "record": "dependency-audit-v1.json",
+    "frontend_known_advisories": 0,
+    "application_python_known_advisories": 0,
+    "application_packages_not_audited_by_pypi": [
+      "robogogogo",
+      "robogogogo-sdk"
+    ],
+    "optional_exact_version_pins_with_advisories": 4,
+    "broader_release_followup_required": true
   }
 }
