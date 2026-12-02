@@ -13,7 +13,10 @@ from robogogogo.workbench.contracts import TaskConfig
 from robogogogo.workbench.workflows.jobs import task_runtime
 
 
-def test_native_environment_uses_declared_state_control_and_success(tmp_path, monkeypatch):
+@pytest.mark.parametrize("hard_reset", [True, False])
+def test_native_environment_uses_declared_state_control_and_success(
+    tmp_path, monkeypatch, hard_reset
+):
     definition = {
         "schema": "robopolicy-robomimic-environment-v1",
         "runtime_versions": {},
@@ -35,7 +38,11 @@ def test_native_environment_uses_declared_state_control_and_success(tmp_path, mo
             self.steps = 0
             self.current = False
             self.binds = 0
+            self.disposed = False
             self.env = types.SimpleNamespace(
+                hard_reset=hard_reset,
+                deterministic_reset=False,
+                _destroy_sim=self.destroy_sim,
                 sim=types.SimpleNamespace(
                     _render_context_offscreen=types.SimpleNamespace(
                         gl_ctx=types.SimpleNamespace(make_current=self.make_current)
@@ -49,7 +56,14 @@ def test_native_environment_uses_declared_state_control_and_success(tmp_path, mo
             self.current = True
             self.binds += 1
 
+        def destroy_sim(self):
+            assert self.current, "Dispose of graphics resources in their owning context"
+            self.disposed = True
+
         def reset(self):
+            assert self.disposed == hard_reset, (
+                "Constructor simulator must be disposed before hard reset"
+            )
             self.current = False
             return {"object": np.array([0.1, 0.2]), "robot0.q": np.array([0.3, 0.4])}
 
@@ -78,7 +92,7 @@ def test_native_environment_uses_declared_state_control_and_success(tmp_path, mo
         assert env.workbench_spec["task_metadata"]["state_keys"] == ["object", "robot0.q"]
         _, _, terminated, truncated, info = env.step(np.zeros(2))
         assert terminated and not truncated and info["success"]
-        assert env.native.binds == 2
+        assert env.native.binds == (3 if hard_reset else 2)
         assert np.all(observation["rgb"] == 0)
         assert np.all(env.render() == 1)
     finally:

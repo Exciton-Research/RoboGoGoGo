@@ -118,6 +118,14 @@ class RobomimicEnv(gym.Env):
         ):
             self.close()
             raise ValueError("Native action bounds differ from this adapter's normalized contract")
+        # robosuite constructs a simulator before its first hard reset. Dispose
+        # of that simulator while its own context is current, before creating
+        # the reset simulator. A delayed MjrContext finalizer can otherwise free
+        # framebuffer IDs in the new context and corrupt later camera frames.
+        native = self.native.env
+        if native.hard_reset and not native.deterministic_reset:
+            native.sim._render_context_offscreen.gl_ctx.make_current()
+            native._destroy_sim()
         raw = self.native.reset()
         self.steps, self.ended = 0, False
         return self.observe(raw), self.info()
@@ -164,6 +172,10 @@ class RobomimicEnv(gym.Env):
 
     def close(self):
         if self.native is not None:
+            sim = self.native.env.sim
+            context = getattr(sim, "_render_context_offscreen", None)
+            if context is not None:
+                context.gl_ctx.make_current()
             self.native.env.close()
             self.native = None
 
