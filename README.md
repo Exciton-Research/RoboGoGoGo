@@ -1,9 +1,15 @@
 # robogogogo
 
-A visual robotics workbench for **testing policies in physical simulation** and
-**collecting synchronized robot data**. See the robot in its native environment, load a VLA locally from Hugging Face,
-and connect model, conversion, simulation, playback and dataset nodes. Tasks, robot embodiments, simulator
-backends, policy runtimes, and dataset formats have separate interfaces.
+A visual workbench for **reproducible robot manipulation experiments**.
+Run compatible checkpoints in native simulation, inspect camera/state/action
+recordings, compare fresh outcomes and collect synchronized data.
+
+RoboGoGoGo owns execution and inspection; [RoboPolicy](https://github.com/RoboGoGoGo/RoboPolicy)
+owns training and inference releases. Start with the
+[Panda Lift reference experiment](docs/reference-experiment.md), then use the
+supported adapters to connect other declared policy/environment pairings.
+Tasks, embodiments, simulators, policy runtimes and data formats have separate
+interfaces.
 
 Use **Models → Import and check your policy** for public Hugging Face or local
 checkpoints. **Datasets** curates recorded episodes, exports aligned LeRobot data

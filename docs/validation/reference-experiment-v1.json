@@ -1,0 +1,276 @@
+{
+  "status": "passed",
+  "date": "2026-12-02",
+  "milestone": "Portable and inspectable Panda Lift reference experiment",
+  "scope": "Existing trained checkpoints executed and evaluated again. No new training, clean-machine installation, published-score reproduction, cross-robot transfer or RSI improvement is claimed.",
+  "renderer": {
+    "fix_revision": "4ed69ba",
+    "original_adapter_regression": "failed with GL_INVALID_FRAMEBUFFER_OPERATION (1286) after garbage collection",
+    "fixed_adapter_regression": "passed: two repeated resets, 24 steps, and framebuffer/image stability across garbage collection",
+    "cause": "Delayed cleanup of the constructor simulator could delete graphics resources after the reset simulator became current.",
+    "fix": "Dispose of the constructor simulator in its owning context before hard reset; close resources in their owning context.",
+    "historical_record": "focused-core-removal.json",
+    "historical_camera_issue": "resolved for the exercised pinned native Panda Lift path; old recordings remain unchanged"
+  },
+  "tests": {
+    "robogogogo": {
+      "passed": 359,
+      "skipped": 19,
+      "subtests_passed": 4
+    },
+    "robopolicy": {
+      "passed": 75,
+      "skipped": 2
+    },
+    "native_rendering_regression": {
+      "passed": 1
+    },
+    "optional_native_suites": "remain opt-in"
+  },
+  "portable_release": {
+    "source_manifest": {
+      "sha256": "b63ea792c8f8242839f354e5a81dacc609220443b167b8e3d022d8fe50bb59bf",
+      "bytes": 1717
+    },
+    "source_checkpoint_sha256": "78a06e926ef49f0c687e19d6db9ba3ed182781e2ca001de1537783835010261b",
+    "installed_packages": [
+      {
+        "id": "example/reference-lift",
+        "version": "0.1.0",
+        "sha256": "86c0007d003055498f66487c18e24b5e2b6b68b6c6e4526f1a0482edf690cb87"
+      },
+      {
+        "id": "example/reference-lift",
+        "version": "0.1.0",
+        "sha256": "86c0007d003055498f66487c18e24b5e2b6b68b6c6e4526f1a0482edf690cb87"
+      }
+    ],
+    "source_release_unchanged": true,
+    "export_without_training_or_simulator_imports": true,
+    "compiled_paths_resolve_in_receiving_workspace": true,
+    "original_protocol": {
+      "seeds": [
+        200000,
+        200001,
+        200002,
+        200003,
+        200004,
+        200005,
+        200006,
+        200007,
+        200008,
+        200009,
+        200010,
+        200011,
+        200012,
+        200013,
+        200014,
+        200015,
+        200016,
+        200017,
+        200018,
+        200019
+      ],
+      "step_cap": 400,
+      "runtime_versions": {
+        "robomimic": "0.5.0",
+        "robosuite": "1.5.1",
+        "mujoco": "3.3.7"
+      },
+      "evaluation_unit": "One native task rollout per reset seed, for one checkpoint"
+    },
+    "fresh_protocol": {
+      "seeds": [
+        200000,
+        200002
+      ],
+      "step_cap": 73
+    },
+    "fresh_outcomes": [
+      {
+        "seed": 200000,
+        "steps": 45,
+        "success": true
+      },
+      {
+        "seed": 200002,
+        "steps": 50,
+        "success": true
+      }
+    ],
+    "native_robopolicy_outcomes_match": true,
+    "runtime": "Existing pinned managed runtime; setuptools added without reinstalling or replacing the environment"
+  },
+  "gui_run": {
+    "id": "2160dce0b6cc42efa00937528c96a7aa",
+    "status": "succeeded",
+    "recordings": [
+      {
+        "path": "simulate/run/task-000-seed-510000.zip",
+        "label": "task-000-seed-510000.zip",
+        "steps": 46,
+        "hz": 20,
+        "seed": 510000,
+        "task": "robogogogo.environments.robomimic:RoboGoGoGoRobomimic-v0",
+        "success": true,
+        "instruction": "Complete the native Lift task."
+      }
+    ],
+    "source_checkpoint_sha256": "39e73671efcc7da10a1ae6db438fcf5e28270d395fde9fdd6a747febe2be9d5b",
+    "scope": "Separate existing locally trained smoke candidate; its 46-step result is not the 30,000-update reference checkpoint score."
+  },
+  "camera_inspection": {
+    "frames_checked": 144,
+    "checks": [
+      {
+        "run": "portable",
+        "recordings": [
+          {
+            "seed": 200000,
+            "steps": 45,
+            "success": true,
+            "frames_checked": 46,
+            "maximum_spatial_variation": 2.5316738153594773,
+            "samples": [
+              {
+                "frame": 0,
+                "spatial_variation": 1.1226460375816993,
+                "sha256": "4e39c3ca7b3152861f5270fa0ee4ff0d934fb8f20f83455c115298840fe08a0b",
+                "image": "camera-samples/seed-200000-frame-0.png"
+              },
+              {
+                "frame": 22,
+                "spatial_variation": 2.1831648284313725,
+                "sha256": "71594034e8bb4788b81d9491a5ce1ac7c5399da0e4be694992a03cedd1716046",
+                "image": "camera-samples/seed-200000-frame-22.png"
+              },
+              {
+                "frame": 45,
+                "spatial_variation": 2.373422181372549,
+                "sha256": "ced4ff6108915d363cdb33aa9d1023cea2bf9a5cd1cc84db621d344df40887a8",
+                "image": "camera-samples/seed-200000-frame-45.png"
+              }
+            ]
+          },
+          {
+            "seed": 200002,
+            "steps": 50,
+            "success": true,
+            "frames_checked": 51,
+            "maximum_spatial_variation": 2.82359579248366,
+            "samples": [
+              {
+                "frame": 0,
+                "spatial_variation": 1.091079452614379,
+                "sha256": "876685c65fc40c28b110c270787172d6d6c65a05b0b4c122bdceeeb4960def27",
+                "image": "camera-samples/seed-200002-frame-0.png"
+              },
+              {
+                "frame": 25,
+                "spatial_variation": 2.5182751225490194,
+                "sha256": "444a31568ae6753a40743ac3b05d451f4d7146ed9d7dbab83abcb373adb1c8cb",
+                "image": "camera-samples/seed-200002-frame-25.png"
+              },
+              {
+                "frame": 50,
+                "spatial_variation": 2.4326337826797384,
+                "sha256": "5c5bb966e9f4e90288b4189fc21f26858d160a6e05eaa8934a31a5c8945ced06",
+                "image": "camera-samples/seed-200002-frame-50.png"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "run": "gui",
+        "recordings": [
+          {
+            "seed": 510000,
+            "steps": 46,
+            "success": true,
+            "frames_checked": 47,
+            "maximum_spatial_variation": 2.549392361111111,
+            "samples": [
+              {
+                "frame": 0,
+                "spatial_variation": 1.146798406862745,
+                "sha256": "f8a86e22d49a89d15814636a652aa97d358d58c28818363c504c5829a2cc9f84",
+                "image": "camera-samples/seed-510000-frame-0.png"
+              },
+              {
+                "frame": 23,
+                "spatial_variation": 2.25093443627451,
+                "sha256": "55ac82804ec8383083a5c0f3ac6078218d68043980f1aa5c5ba3832f7ad851eb",
+                "image": "camera-samples/seed-510000-frame-23.png"
+              },
+              {
+                "frame": 46,
+                "spatial_variation": 2.3162530637254903,
+                "sha256": "316a7d5f631dea19bca97a17f92ceced85d1a66705027871c11d0dd4d88bcc66",
+                "image": "camera-samples/seed-510000-frame-46.png"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "controlled_scene_spatial_variation_limit": 30,
+    "scope": "Noise detection is specific to the declared Panda Lift scene camera. It is not a universal image validator. Selected saved first/middle/final camera samples and the live browser screenshot were visually inspected."
+  },
+  "browser_playback": {
+    "status": "passed",
+    "jobs": [
+      {
+        "id": "2160dce0b6cc42efa00937528c96a7aa",
+        "max": 46,
+        "frames": [
+          {
+            "index": 0,
+            "camera": null,
+            "spatialVariation": 1.1537275326797385,
+            "sha256": "6216a24fe82483b65ef6fbc0c952339fb8a15a09fa0867b38ba78f0d7d7c8a9e"
+          },
+          {
+            "index": 23,
+            "camera": null,
+            "spatialVariation": 2.4262254901960785,
+            "sha256": "8ce86877ae4879077514af079087c38c1578444e34f5323039579337ef582834"
+          },
+          {
+            "index": 46,
+            "camera": null,
+            "spatialVariation": 2.4614481209150325,
+            "sha256": "5de06446855e3b0e856256428e793bf710c5edd6bcecbbcadf2bb012eace39be"
+          }
+        ],
+        "playback": {
+          "missingImages": 0,
+          "emptyPositions": 0,
+          "steps": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "link": "http://127.0.0.1:8765/workbench/?draft=66d5fa32f408da908430a61c1dffd6f2b47b73d223d33ba3aad8de955846af7c&job=2160dce0b6cc42efa00937528c96a7aa&node=task&backend=gymnasium&task=robogogogo.environments.robomimic%3ARoboGoGoGoRobomimic-v0&robot=Panda&model=process"
+      }
+    ],
+    "page_errors": []
+  },
+  "runtime_dependency": {
+    "robomimic_extra": "setuptools>=77,<81",
+    "policy_loader_probe": "robomimic.utils.file_utils",
+    "reason": "Scene/root-package imports did not catch the missing Python 3.12 distutils provider required by the pinned policy stack."
+  },
+  "reproduce": {
+    "portable_smoke": "modules/robogogogo/.venv-workbench/bin/python scripts/check-reference-experiment.py --release <verified-lift-release> --native-python <existing-pinned-runtime>/bin/python --output <new-directory> --seed 200000 --seed 200002 --steps 73",
+    "native_renderer": "ROBOGOGOGO_NATIVE_ROBOMIMIC_DEFINITION=<environment.json> PYTHONPATH=src MUJOCO_GL=egl <pinned-runtime>/bin/python -m pytest --noconftest -q tests/test_robomimic_camera_native.py",
+    "browser": "From studio: ROBOGOGOGO_TEST_JOB_IDS=<new-completed-native-job> ROBOGOGOGO_TEST_MAX_SPATIAL_VARIATION=30 node tests/native-playback.browser.mjs. Serverless Chromium additionally needs its font/library configuration and software-renderer arguments via PLAYWRIGHT_CHROMIUM_ARGS."
+  }
+}
