@@ -5,6 +5,7 @@ Start with the [installation guide](installation.md), then open the
 
 - [Reliability and support](support-policy.md): verified scope, diagnostics, offline self-test and setup repair.
 - [App navigation](app-navigation.md): workbench, robots/assets, runs, examples and help.
+- [Shared data standard](data-standard.md): project ownership, artifact boundaries, compatibility and deployment-independent identities.
 - [Data formats and storage](data-formats.md): component schemas, where files belong, how discovery works and direct robopolicy package import.
 - [Robot and asset library](simulation-library.md): native scenes, objects and robot choices.
 - [Custom environments](custom-environments.md): Panda as one reusable environment, configuration import, native contracts and headless graph execution.

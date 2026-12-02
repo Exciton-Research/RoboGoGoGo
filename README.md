@@ -33,6 +33,9 @@ policy, pipeline, workflow and settings content. The default examples use that s
 format. A small independent SDK defines manifests, file verification and dependency
 pins. [Package standard, local commands and migration status](docs/package-standard.md).
 
+**Shared standard:** [Project responsibilities and compatibility](docs/data-standard.md)
+separate execution, training and storage while retaining shared artifact identities.
+
 **Bring your own data:** [Formats, storage locations and import routes](docs/data-formats.md)
 defines each component and shows how robopolicy exports a directly installable ZIP.
 The same reference is available in **Help → Data formats and storage** and through

@@ -98,3 +98,9 @@ Persistence adapters can store these references in private DB records and resolv
 them through their chosen storage layer. Keep ownership IDs, locations, access
 URLs, cache state and dispatch/lease data outside the shared reference. Preserve
 the original manifest bytes; JSON reserialization is not identity-preserving.
+
+Version 0.6 adds schema owners, producers/consumers, portability classes and
+compatibility gates to `data_formats()`. The [shared data standard](../../docs/data-standard.md)
+defines their meaning. Wire formats and existing content hashes remain unchanged;
+training runs, resume checkpoints and workbench evaluation suites are cataloged
+separately from inference releases and portable packages.

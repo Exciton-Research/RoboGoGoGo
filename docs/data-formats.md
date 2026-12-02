@@ -1,5 +1,9 @@
 # Data formats and where to put them
 
+The [shared data standard](data-standard.md) defines component ownership,
+compatibility gates and reuse across local, remote and hosted environments.
+This guide maps those contracts to concrete files and import routes.
+
 Use **portable packages** to share an executable environment, policy, pipeline,
 workflow or settings profile. Use **model releases** to share inference weights,
 their native binding and evidence. Training datasets and recordings retain their

@@ -7,84 +7,281 @@
       "name": "Environment package",
       "files": "entry.json \u2192 presets[].config",
       "storage": "Author anywhere; managed copies live under W/packages/objects/ or W/packages/bundles/.",
-      "load": "Packages \u2192 install directory or ZIP; presets appear in Robots & assets."
+      "load": "Packages \u2192 install directory or ZIP; presets appear in Robots & assets.",
+      "schema_owner": "robogogogo-sdk",
+      "producers": [
+        "robogogogo",
+        "robopolicy"
+      ],
+      "consumers": [
+        "robogogogo"
+      ],
+      "portability": "portable-content"
     },
     {
       "id": "policy",
       "name": "Policy package",
       "files": "entry.json \u2192 policy or recipe",
       "storage": "Author anywhere; managed copies live under W/packages/objects/ or W/packages/bundles/.",
-      "load": "Install in Packages; reference a policy descriptor from a workflow dependency. Recipe metadata uses its declared model adapter."
+      "load": "Install in Packages; reference a policy descriptor from a workflow dependency. Recipe metadata uses its declared model adapter.",
+      "schema_owner": "robogogogo-sdk",
+      "producers": [
+        "robopolicy",
+        "robogogogo"
+      ],
+      "consumers": [
+        "robogogogo"
+      ],
+      "portability": "portable-content"
     },
     {
       "id": "pipeline",
       "name": "Pipeline package",
       "files": "entry.json \u2192 graph, inputs, outputs",
       "storage": "Author anywhere; managed copies live under W/packages/objects/ or W/packages/bundles/.",
-      "load": "Install dependencies first, then compose a pipeline node in a workflow package."
+      "load": "Install dependencies first, then compose a pipeline node in a workflow package.",
+      "schema_owner": "robogogogo-sdk",
+      "producers": [
+        "robogogogo"
+      ],
+      "consumers": [
+        "robogogogo"
+      ],
+      "portability": "portable-content"
     },
     {
       "id": "workflow",
       "name": "Workflow package",
       "files": "entry.json \u2192 schema, name, nodes, edges",
       "storage": "Author anywhere; managed copies live under W/packages/objects/ or W/packages/bundles/.",
-      "load": "Packages \u2192 install \u2192 Open package workflow."
+      "load": "Packages \u2192 install \u2192 Open package workflow.",
+      "schema_owner": "robogogogo-sdk",
+      "producers": [
+        "robogogogo",
+        "robopolicy",
+        "roboagent"
+      ],
+      "consumers": [
+        "robogogogo"
+      ],
+      "portability": "portable-content"
     },
     {
       "id": "settings",
       "name": "Settings package",
       "files": "entry.json \u2192 steps, seeds, camera_size, device",
       "storage": "Author anywhere; managed copies live under W/packages/objects/ or W/packages/bundles/.",
-      "load": "Choose the installed profile in Packages before opening a workflow."
+      "load": "Choose the installed profile in Packages before opening a workflow.",
+      "schema_owner": "robogogogo-sdk",
+      "producers": [
+        "robogogogo"
+      ],
+      "consumers": [
+        "robogogogo"
+      ],
+      "portability": "portable-content"
     },
     {
       "id": "package-bundle",
       "name": "Self-contained dependency bundle",
       "files": "ZIP: bundle.json and packages/<manifest-sha>/ inventories",
       "storage": "Author anywhere; one verified snapshot is stored under W/packages/bundles/<bundle-sha>/.",
-      "load": "Packages \u2192 Verify and install package. All exact transitive dependencies install together; conflicts leave the library unchanged."
+      "load": "Packages \u2192 Verify and install package. All exact transitive dependencies install together; conflicts leave the library unchanged.",
+      "schema_owner": "robogogogo-sdk",
+      "producers": [
+        "robogogogo"
+      ],
+      "consumers": [
+        "robogogogo"
+      ],
+      "portability": "portable-content"
     },
     {
       "id": "model-release",
       "name": "Model release",
       "files": "release.json, workbench.json, weights, provenance, results/",
       "storage": "Keep exports in runs/releases/<model>/<version>/; managed downloads in W/models/releases/<cache-key>/",
-      "load": "Models \u2192 Hugging Face model releases \u2192 inspect local server path or Hub ID. robopolicy release package --archive creates an installable ZIP."
+      "load": "Models \u2192 Hugging Face model releases \u2192 inspect local server path or Hub ID. robopolicy release package --archive creates an installable ZIP.",
+      "schema_owner": "robopolicy",
+      "producers": [
+        "robopolicy"
+      ],
+      "consumers": [
+        "robopolicy",
+        "robogogogo"
+      ],
+      "portability": "portable-content"
     },
     {
       "id": "workflow-json",
       "name": "Local workflow JSON",
       "files": "robogogogo-workflow-v1",
-      "storage": "Save anywhere you choose; editor drafts also use browser storage.",
-      "load": "Workbench \u2192 Import workflow JSON. Regenerate process workflows after moving interpreter or model paths."
+      "storage": "Save anywhere; linked graph snapshots live at W/drafts/<snapshot-id>.json, with browser autosave as a fallback.",
+      "load": "Workbench \u2192 Import workflow JSON. Regenerate process workflows after moving interpreter or model paths.",
+      "schema_owner": "robogogogo",
+      "producers": [
+        "robogogogo",
+        "robopolicy",
+        "roboagent"
+      ],
+      "consumers": [
+        "robogogogo"
+      ],
+      "portability": "host-bound"
     },
     {
       "id": "episode",
       "name": "Simulation recording",
       "files": "ZIP: episode.json, trajectory.npz, rgb/",
       "storage": "Generated under W/jobs/<job-id>/<node-id>/run/",
-      "load": "Runs \u2192 recording/replay; Datasets \u2192 select episodes. Arbitrary ZIP files are not package archives."
+      "load": "Runs \u2192 recording/replay; Datasets \u2192 select episodes. Arbitrary ZIP files are not package archives.",
+      "schema_owner": "robogogogo",
+      "producers": [
+        "robogogogo"
+      ],
+      "consumers": [
+        "robogogogo",
+        "robopolicy"
+      ],
+      "portability": "native-artifact"
     },
     {
       "id": "training-data",
       "name": "Training dataset",
       "files": "Native LeRobot or robomimic HDF5 plus dataset-source.json",
       "storage": "robopolicy download: runs/datasets/<dataset>/data/ with source manifest beside data/.",
-      "load": "Train with robopolicy using the dataset directory. Dataset downloads are not executable workflow packages."
+      "load": "Train with robopolicy using the dataset directory. Dataset downloads are not executable workflow packages.",
+      "schema_owner": "native-framework",
+      "producers": [
+        "robogogogo",
+        "robopolicy"
+      ],
+      "consumers": [
+        "robopolicy"
+      ],
+      "portability": "native-artifact"
     },
     {
       "id": "dataset-contract",
       "name": "Observation/action contract",
       "files": "robogogogo.json \u2192 dataset_contract",
       "storage": "Keep beside the exported LeRobot dataset; managed exports under the dataset node output.",
-      "load": "Models \u2192 Import and check your policy \u2192 ACT training dataset contract. Preserve robot, cameras, controls and normalization."
+      "load": "Models \u2192 Import and check your policy \u2192 ACT training dataset contract. Preserve robot, cameras, controls and normalization.",
+      "schema_owner": "robogogogo",
+      "producers": [
+        "robogogogo"
+      ],
+      "consumers": [
+        "robopolicy",
+        "robogogogo"
+      ],
+      "portability": "portable-content"
     },
     {
       "id": "evaluation",
-      "name": "Evaluation evidence",
-      "files": "robopolicy-results-v1; workbench suite robogogogo-evaluation-v1",
-      "storage": "Release evidence in results/evaluation.json; workbench suites under W/evaluations/.",
-      "load": "Inspect release evidence in Models; workbench suites use their own declared protocol. Importing a score does not execute its model."
+      "name": "Release evaluation evidence",
+      "files": "robopolicy-results-v1",
+      "storage": "Release evidence in results/evaluation.json, bound to the checkpoint and declared protocol.",
+      "load": "Inspect release evidence in Models. Importing a score does not execute its model.",
+      "schema_owner": "robopolicy",
+      "producers": [
+        "robopolicy"
+      ],
+      "consumers": [
+        "robopolicy",
+        "robogogogo"
+      ],
+      "portability": "portable-content"
+    },
+    {
+      "id": "evaluation-suite",
+      "name": "Workbench evaluation suite",
+      "files": "robogogogo-evaluation-v1",
+      "storage": "Managed under W/evaluations/<id>/; contains workspace-specific policy/run references.",
+      "load": "Evaluations in the executing workspace. Share portable releases and protocol evidence between workspaces.",
+      "schema_owner": "robogogogo",
+      "producers": [
+        "robogogogo"
+      ],
+      "consumers": [
+        "robogogogo",
+        "roboagent"
+      ],
+      "portability": "host-bound"
+    },
+    {
+      "id": "training-run",
+      "name": "Training run and provenance",
+      "files": "request.json, robopolicy-upstream-run-v1 run.json, native outputs",
+      "storage": "Suggested runs/training/<name>/; preserve source dataset/recipe revisions and explicit output paths.",
+      "load": "RoboPolicy native training/evaluation tools. Export a verified inference release for the workbench.",
+      "schema_owner": "robopolicy",
+      "producers": [
+        "robopolicy"
+      ],
+      "consumers": [
+        "robopolicy",
+        "roboagent"
+      ],
+      "portability": "host-bound"
+    },
+    {
+      "id": "training-checkpoint",
+      "name": "Resumable training checkpoint",
+      "files": "Native weights, optimizer/scheduler/RNG state and configuration",
+      "storage": "Inside the native training run; keep with its dataset and runtime contract.",
+      "load": "Resume with the matching framework/recipe. Inference releases select weights/processors and omit resume state.",
+      "schema_owner": "native-framework",
+      "producers": [
+        "robopolicy"
+      ],
+      "consumers": [
+        "robopolicy"
+      ],
+      "portability": "native-artifact"
     }
+  ],
+  "standard": {
+    "version": "1.0.0",
+    "reference": "https://github.com/RoboGoGoGo/RoboGoGoGo/blob/main/docs/data-standard.md",
+    "scope": "Shared artifact identities, ownership and compatibility boundaries; existing v1 payload formats remain unchanged."
+  },
+  "components": {
+    "robogogogo-sdk": {
+      "name": "Shared SDK",
+      "responsibility": "Own portable package schemas, identities, inventories, dependency verification and this catalog; import no application, simulator or trainer."
+    },
+    "robogogogo": {
+      "name": "RoboGoGoGo",
+      "responsibility": "Own environment adapters, native execution, aligned recordings, dataset export, playback and simulation evaluation."
+    },
+    "robopolicy": {
+      "name": "RoboPolicy",
+      "responsibility": "Own training recipes, data provenance, training runs, inference releases and checkpoint-bound training/evaluation evidence."
+    },
+    "native-framework": {
+      "name": "Native framework",
+      "responsibility": "Own LeRobot/robomimic dataset and checkpoint encodings; retain their native readers and explicit compatibility bindings."
+    },
+    "robogogogo-cloud": {
+      "name": "Cloud service",
+      "responsibility": "Own authorization, database records, blob locations, cache and queue lifecycle; preserve shared payload bytes and references."
+    },
+    "roboagent": {
+      "name": "RoboAgent",
+      "responsibility": "Coordinate candidate generation, training and evaluation through component interfaces; retain evidence and lineage."
+    }
+  },
+  "portability": {
+    "portable-content": "Can move with its complete inventory/dependencies and unchanged identities; execution still requires a compatible installed adapter.",
+    "native-artifact": "Preserve native files and semantic metadata; portability depends on its framework/version and robot observation/action contract.",
+    "host-bound": "Contains execution paths or workspace lifecycle references; regenerate/materialize it at the destination from portable inputs."
+  },
+  "compatibility_gates": [
+    "schema-and-version",
+    "inventory-and-dependency-hashes",
+    "runtime-and-adapter",
+    "robot-observation-action-semantics",
+    "evaluation-protocol-and-checkpoint-identity"
   ]
 }
