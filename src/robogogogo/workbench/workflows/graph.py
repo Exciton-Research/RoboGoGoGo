@@ -149,7 +149,10 @@ def validate_graph(value):
             if item.get("local_path"):
                 validate_local_checkpoint(item)
             params.setdefault("device", item.get("default_device", "cuda"))
-            if item["runtime"] in ("ufactory", "diffusion-toolhang") and params["device"] != "cpu":
+            if (
+                item["runtime"] in ("ufactory", "diffusion-toolhang", "sb3-panda")
+                and params["device"] != "cpu"
+            ):
                 raise ValueError("This reviewed policy runtime runs on CPU")
             if params.get("device", "cuda") not in ("cuda", "cpu"):
                 raise ValueError("Select CPU or CUDA for model inference")
@@ -162,6 +165,7 @@ def validate_graph(value):
                 "lerobot-libero",
                 "ufactory-reach",
                 "diffusion-toolhang-state",
+                "sb3-panda-tqc",
             ):
                 raise ValueError("Choose a supported robot conversion profile")
             if "instruction" in params and (

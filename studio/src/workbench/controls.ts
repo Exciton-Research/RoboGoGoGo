@@ -93,6 +93,13 @@ export function openVlaWorkflow(
   return graph;
 }
 
+export function modelControlKind(runtime?: string) {
+  return runtime &&
+    ["openvla", "ufactory", "diffusion-toolhang", "sb3-panda"].includes(runtime)
+    ? runtime
+    : "recipe";
+}
+
 export function controlSummary(kind?: string) {
   switch (kind) {
     case "motion":
@@ -128,6 +135,13 @@ export function controlSummary(kind?: string) {
         title: "DDPG · numeric-goal state policy",
         detail:
           "Controls xArm6 from EEF state and the sampled numeric target. Does not interpret language or images.",
+        baseline: false,
+      };
+    case "sb3-panda":
+      return {
+        title: "RL Zoo TQC · numeric-goal Panda policy",
+        detail:
+          "Uses the trained actor with Panda state, object state and a sampled numeric target. RGB is recorded for inspection; goal text does not change the policy. Native episodes end within 50 steps.",
         baseline: false,
       };
     case "diffusion-toolhang":

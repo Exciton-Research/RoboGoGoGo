@@ -216,7 +216,10 @@ export default function ImportPolicyPanel({ catalog }: { catalog: Catalog }) {
             onChange={(e) => setProfile(e.target.value)}
           >
             {catalog.models
-              .filter((m) => m.architecture !== "ufactory-ddpg")
+              .filter(
+                (m) =>
+                  !["ufactory-ddpg", "sb3-panda-tqc"].includes(m.architecture),
+              )
               .map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name}

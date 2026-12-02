@@ -16,6 +16,12 @@ built external adapter wheel, native child-process execution, recording and the
 bundled browser UI. Use the current source checkout for this milestone; the
 existing v0.20.0 release tag predates the integration commands.
 
+The next implemented expansion connects released Stable-Baselines3 / SB3 Contrib
+TQC actors to Panda-Gym pushing and pick-and-place, with CPU execution and 40
+fresh native recordings. [Run guide, contracts and validation](trained-panda.md).
+This is a policy/environment integration; a TQC training backend in RoboPolicy
+remains future work.
+
 ## Inspect existing integrations
 
 Open **Settings → Integrations**, or run:

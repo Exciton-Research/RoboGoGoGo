@@ -1,0 +1,28 @@
+{
+  "recipe": {
+    "id": "sb3-panda-pick-place",
+    "name": "RL Zoo TQC \u00b7 Panda Pick and place",
+    "family": "RL Zoo TQC",
+    "architecture": "sb3-panda-tqc",
+    "role": "policy",
+    "repository": "sb3/tqc-PandaPickAndPlace-v1",
+    "revision": "b1c430a05d0e9c229028f0bcd2f7a8abd0986315",
+    "adapter": "sb3-panda-tqc",
+    "runtime": "sb3-panda",
+    "suite": "panda-gym",
+    "task": "PickAndPlace",
+    "preset": "panda-pick-place-policy",
+    "default_device": "cpu",
+    "language_conditioned": false,
+    "environment_label": "Panda \u00b7 Pick and place \u00b7 Panda-Gym 3.0.7 \u00b7 numeric goal (v1 checkpoint port)",
+    "approximate_download_gb": 0.0111,
+    "recommended_vram_gb": 0,
+    "license": null,
+    "status": "native-smoke-verified",
+    "validation": "Fresh-simulator CPU qualification: 18/20 native successes on seeds 0\u201319, all 20 attempts recorded. Source v1 actor ported to Panda-Gym v3; privileged state and numeric goals, 50-step native horizon; no language or image input.",
+    "description": "Published RL Zoo TQC actor ported from PandaPickAndPlace-v1 to native Panda-Gym 3.0.7. Uses simulator state and numeric targets; no language or image input.",
+    "url": "https://huggingface.co/sb3/tqc-PandaPickAndPlace-v1",
+    "published_step_budget": 50,
+    "example_seed": 3
+  }
+}

@@ -26,6 +26,8 @@ HEARTBEAT_SECONDS = 10
 
 
 def task_runtime(config):
+    if config.task.startswith("robogogogo.environments.sb3_panda:"):
+        return "sb3-panda"
     if config.task.startswith("robogogogo.environments.robomimic:"):
         return "robomimic"
     if config.kwargs.get("policy_profile") == "diffusion-toolhang":
@@ -628,7 +630,8 @@ class JobManager:
             return {
                 "policy": dict(
                     kind=model["recipe"]["runtime"]
-                    if model["recipe"]["runtime"] in ("openvla", "ufactory", "diffusion-toolhang")
+                    if model["recipe"]["runtime"]
+                    in ("openvla", "ufactory", "diffusion-toolhang", "sb3-panda")
                     else "recipe",
                     recipe=model["recipe"].get("base_recipe", model["recipe"]["id"]),
                     experimental_transfer=bool(params.get("experimental_transfer")),
@@ -760,6 +763,15 @@ class JobManager:
                     self.python("diffusion-toolhang"),
                     "-m",
                     "robogogogo.workbench.diffusion_toolhang",
+                    "--checkpoint",
+                    policy["checkpoint"],
+                ]
+            elif policy["kind"] == "sb3-panda":
+                command += [
+                    "--policy-command",
+                    self.python("sb3-panda"),
+                    "-m",
+                    "robogogogo.workbench.sb3_panda",
                     "--checkpoint",
                     policy["checkpoint"],
                 ]

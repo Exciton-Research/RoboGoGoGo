@@ -77,6 +77,15 @@ def main():
             source_url=CHECKPOINT_URL,
             code_revision=CODE_REVISION,
         )
+    if item.get("architecture") == "sb3-panda-tqc":
+        config = json.loads((folder / "config.json").read_text())
+        identity.update(
+            source="checksum-pinned RL Zoo actor; native Panda-Gym v3 port",
+            source_checkpoint_sha256=config["source_sha256"],
+            converted_actor_sha256=config["actor_sha256"],
+            training_environment=config["training_environment"],
+            execution_environment=config["execution_environment"],
+        )
     if item.get("architecture") == "pi05":
         from ..paligemma import TOKENIZER_SHA256, TOKENIZER_URL
 

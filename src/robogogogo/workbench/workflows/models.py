@@ -17,7 +17,7 @@ def model_config(config, item, *, experimental_transfer=False):
     """Make recipe preprocessing explicit without changing the requested task/goal."""
     from dataclasses import replace
 
-    if item["adapter"] in ("ufactory-reach", "diffusion-toolhang-state"):
+    if item["adapter"] in ("ufactory-reach", "diffusion-toolhang-state", "sb3-panda-tqc"):
         return config
     kwargs = dict(config.kwargs)
     if item["adapter"] == "lerobot-libero":
@@ -43,9 +43,10 @@ def recipe(parameters):
         )
     item = dict(values[identity])
     item["base_recipe"] = identity
-    if identity in ("ufactory-ddpg-reach", "diffusion-toolhang") and (
-        parameters.get("repository") or parameters.get("local_path")
-    ):
+    if (
+        identity in ("ufactory-ddpg-reach", "diffusion-toolhang")
+        or item["adapter"] == "sb3-panda-tqc"
+    ) and (parameters.get("repository") or parameters.get("local_path")):
         raise ValueError(
             "This reviewed profile accepts only its pinned, checksum-verified checkpoint"
         )
@@ -93,6 +94,11 @@ def recipe(parameters):
 
 
 def validate_pair(item, config):
+    if item["adapter"] == "sb3-panda-tqc":
+        from ..sb3_panda import validate_config
+
+        validate_config(config, item["task"])
+        return
     if item["adapter"] == "diffusion-toolhang-state":
         from ..diffusion_toolhang import validate_config
 
@@ -199,6 +205,15 @@ def validate_local_checkpoint(item):
 def download(item, directory):
     """Safe tensor weights only. User checkpoint repositories never supply runtime code."""
     from huggingface_hub import hf_hub_download, snapshot_download
+
+    if item.get("architecture") == "sb3-panda-tqc":
+        from ..sb3_panda import convert_checkpoint
+
+        task = item["task"]
+        checkpoint = hf_hub_download(
+            item["repository"], f"tqc-Panda{task}-v1/policy.pth", revision=item["revision"]
+        )
+        return convert_checkpoint(checkpoint, directory, task)
 
     if item.get("architecture") == "diffusion-toolhang-transformer":
         from ..diffusion_toolhang import download_checkpoint

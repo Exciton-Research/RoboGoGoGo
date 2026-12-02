@@ -1,0 +1,25 @@
+{
+  "schema": "robogogogo-package-v1",
+  "id": "robogogogo/panda-gym-environments",
+  "version": "0.1.0",
+  "kind": "environment",
+  "name": "Panda-Gym learned policy environments",
+  "description": "Native pushing and pick-and-place with explicit numeric goals and time-feature contracts.",
+  "license": "Apache-2.0",
+  "platform": {
+    "min": "0.20.0",
+    "max_exclusive": "1.0.0"
+  },
+  "entry": "entry.json",
+  "dependencies": [],
+  "files": {
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "entry.json": {
+      "bytes": 2462,
+      "sha256": "3c3f10129ec22450da7e2e67bbf6665c9e18fe5c1defc863fe3a694adbaf6f41"
+    }
+  }
+}

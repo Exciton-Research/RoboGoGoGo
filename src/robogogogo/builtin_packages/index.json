@@ -16,5 +16,10 @@
   "model-pi05-libero",
   "model-ufactory-ddpg-reach",
   "model-diffusion-toolhang",
-  "default-settings"
+  "default-settings",
+  "model-sb3-panda-push",
+  "sb3-panda-push",
+  "model-sb3-panda-pick-place",
+  "sb3-panda-pick-place",
+  "panda-gym-environments"
 ]

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bot, Camera, RotateCcw, Cpu, Box } from "lucide-react";
 import { api } from "./client";
 import { taskGoal } from "./goals";
-import { controlSummary } from "./controls";
+import { controlSummary, modelControlKind } from "./controls";
 import type { Catalog, Graph, Job, SceneUpdate, Recording } from "./types";
 import styles from "./scene.module.css";
 
@@ -81,18 +81,11 @@ export default function RobotScene({
   const policy = connected?.type === "policy" ? connected : undefined;
   const control = controlSummary(
     connected?.type === "adapter"
-      ? catalog.models.find((item) => item.id === modelNode?.parameters.recipe)
-          ?.runtime === "ufactory"
-        ? "ufactory"
-        : catalog.models.find(
-              (item) => item.id === modelNode?.parameters.recipe,
-            )?.runtime === "diffusion-toolhang"
-          ? "diffusion-toolhang"
-          : catalog.models.find(
-                (item) => item.id === modelNode?.parameters.recipe,
-              )?.runtime === "vla-lerobot"
-            ? "recipe"
-            : "openvla"
+      ? modelControlKind(
+          catalog.models.find(
+            (item) => item.id === modelNode?.parameters.recipe,
+          )?.runtime,
+        )
       : (policy?.parameters.kind as string | undefined),
   );
   const canUseOpenVla =

@@ -22,6 +22,24 @@ const examples = [
     action: "Open ToolHang policy",
   },
   {
+    id: "sb3-panda-pick-place",
+    title: "Run a learned pick-and-place policy",
+    tag: "Live CPU policy · numeric goal",
+    image: "panda-pick-place",
+    description:
+      "Use a released RL Zoo TQC actor with its Panda-Gym robot, numeric target and time-feature contract. Camera frames are recorded for inspection; the policy uses simulator state and does not interpret goal text.",
+    action: "Open Panda pick-and-place",
+  },
+  {
+    id: "sb3-panda-push",
+    title: "Run a learned pushing policy",
+    tag: "Live CPU policy · numeric goal",
+    image: "panda-push",
+    description:
+      "Run the pretrained RL Zoo pushing actor with its declared Panda controller. First setup prepares an isolated CPU runtime and an 11 MB policy source; no GPU is required.",
+    action: "Open Panda pushing",
+  },
+  {
     id: "policy",
     title: "Check a robot's movement",
     tag: "Live simulation · scripted control",
@@ -68,7 +86,11 @@ export default function ExamplesPage() {
             <article className={styles.card} key={example.id}>
               <img
                 src={`/examples/${example.image}.jpg`}
-                alt={`${example.image === "toolhang" ? "Panda in the trained ToolHang environment" : example.image === "openvla" ? "Panda in LIBERO Spatial" : example.image === "dual-arm" ? "Two arms in a native lifting scene" : "xArm6 in a native cube scene"}`}
+                alt={
+                  example.image.startsWith("panda-")
+                    ? example.title
+                    : `${example.image === "toolhang" ? "Panda in the trained ToolHang environment" : example.image === "openvla" ? "Panda in LIBERO Spatial" : example.image === "dual-arm" ? "Two arms in a native lifting scene" : "xArm6 in a native cube scene"}`
+                }
               />
               <div className={styles.cardContent}>
                 <span className={styles.tag}>{example.tag}</span>

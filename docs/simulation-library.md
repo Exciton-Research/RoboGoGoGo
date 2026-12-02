@@ -1,7 +1,7 @@
 # Robots and simulation assets
 
 Open **Robots & assets** in the left sidebar. The library has
-**13 robot variants, 36 starter scenes and 27 asset groups**. Browse Scenes, Robots
+**13 robot variants, 38 starter scenes and 27 asset groups**. Browse Scenes, Robots
 or Assets, search by name, and filter by simulator, robot or asset. Thumbnails
 are native camera observations captured at reset, rather than generated artwork.
 Each scene card and the current robot panel provide **Choose compatible template**.
@@ -51,6 +51,11 @@ The panel identifies the selected control and provides **Choose policy**.
 **Zero actions** sends native zero commands; its effect depends on the controller. Existing saved zero-action
 workflows retain their selection; **Try motion check** switches them with one
 click. A compatible learned policy is needed to attempt a language goal.
+
+**Panda Push** and **Panda Pick and place** include released CPU TQC policies
+with native Panda-Gym numeric goals and full simulator state. Their matching
+workflows are available through **Choose compatible template** and **Models**.
+RGB is recorded for inspection. [Contract and qualification](trained-panda.md).
 
 For LIBERO Spatial, **Use pretrained OpenVLA** builds the model/adapter workflow,
 keeps your goal and task, and selects the required 256-pixel cameras. Selecting

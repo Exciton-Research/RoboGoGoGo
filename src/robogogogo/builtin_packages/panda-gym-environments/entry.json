@@ -1,0 +1,80 @@
+{
+  "presets": [
+    {
+      "id": "panda-push-policy",
+      "name": "Panda \u00b7 Push trained policy",
+      "category": "Working policy pairs",
+      "assets": [
+        "blocks",
+        "reach-target"
+      ],
+      "requirements": "CPU \u00b7 Panda-Gym/PyBullet \u00b7 11 MB policy tensor download",
+      "description": "Published RL Zoo TQC actor ported from PandaPush-v1 to native Panda-Gym 3.0.7. Uses simulator state and numeric targets; no language or image input.",
+      "config": {
+        "backend": "gymnasium",
+        "task": "robogogogo.environments.sb3_panda:RoboGoGoGoPandaPush-v0",
+        "instruction": "Push the cube to the sampled numeric target.",
+        "robots": [
+          "Panda"
+        ],
+        "control_hz": 25,
+        "max_steps": 400,
+        "cameras": [],
+        "camera_size": [
+          320,
+          480
+        ],
+        "kwargs": {
+          "state_keys": [
+            "achieved_goal",
+            "desired_goal",
+            "observation"
+          ],
+          "render_camera": "scene",
+          "render_mode": "rgb_array",
+          "render_width": 480,
+          "render_height": 320,
+          "success_key": "is_success"
+        }
+      }
+    },
+    {
+      "id": "panda-pick-place-policy",
+      "name": "Panda \u00b7 Pick and place trained policy",
+      "category": "Working policy pairs",
+      "assets": [
+        "blocks",
+        "reach-target"
+      ],
+      "requirements": "CPU \u00b7 Panda-Gym/PyBullet \u00b7 11 MB policy tensor download",
+      "description": "Published RL Zoo TQC actor ported from PandaPickAndPlace-v1 to native Panda-Gym 3.0.7. Uses simulator state and numeric targets; no language or image input.",
+      "config": {
+        "backend": "gymnasium",
+        "task": "robogogogo.environments.sb3_panda:RoboGoGoGoPandaPickAndPlace-v0",
+        "instruction": "Move the cube to the sampled numeric target, lifting it when required.",
+        "robots": [
+          "Panda"
+        ],
+        "control_hz": 25,
+        "max_steps": 400,
+        "cameras": [],
+        "camera_size": [
+          320,
+          480
+        ],
+        "kwargs": {
+          "state_keys": [
+            "achieved_goal",
+            "desired_goal",
+            "observation"
+          ],
+          "render_camera": "scene",
+          "render_mode": "rgb_array",
+          "render_width": 480,
+          "render_height": 320,
+          "success_key": "is_success"
+        }
+      }
+    }
+  ]
+}

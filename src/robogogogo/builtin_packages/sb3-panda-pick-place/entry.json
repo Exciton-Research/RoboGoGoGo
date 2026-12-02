@@ -1,0 +1,168 @@
+{
+  "schema": "robogogogo-workflow-v1",
+  "name": "Run RL Zoo TQC \u00b7 Panda Pick and place locally",
+  "nodes": [
+    {
+      "id": "task",
+      "type": "task",
+      "position": {
+        "x": 20,
+        "y": 30
+      },
+      "parameters": {
+        "config": {
+          "backend": "gymnasium",
+          "task": "robogogogo.environments.sb3_panda:RoboGoGoGoPandaPickAndPlace-v0",
+          "instruction": "Move the cube to the sampled numeric target, lifting it when required.",
+          "robots": [
+            "Panda"
+          ],
+          "control_hz": 25,
+          "max_steps": 400,
+          "cameras": [],
+          "camera_size": [
+            320,
+            480
+          ],
+          "kwargs": {
+            "state_keys": [
+              "achieved_goal",
+              "desired_goal",
+              "observation"
+            ],
+            "render_camera": "scene",
+            "render_mode": "rgb_array",
+            "render_width": 480,
+            "render_height": 320,
+            "success_key": "is_success"
+          }
+        }
+      },
+      "preview_seed": 3
+    },
+    {
+      "id": "model",
+      "type": "model",
+      "position": {
+        "x": 20,
+        "y": 280
+      },
+      "parameters": {
+        "recipe": "sb3-panda-pick-place",
+        "device": "cpu"
+      }
+    },
+    {
+      "id": "adapter",
+      "type": "adapter",
+      "position": {
+        "x": 350,
+        "y": 220
+      },
+      "parameters": {
+        "profile": "auto"
+      }
+    },
+    {
+      "id": "simulate",
+      "type": "rollout",
+      "position": {
+        "x": 680,
+        "y": 100
+      },
+      "parameters": {
+        "steps": 400,
+        "seeds": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "viewer",
+      "type": "viewer",
+      "position": {
+        "x": 350,
+        "y": 10
+      },
+      "parameters": {}
+    },
+    {
+      "id": "inspect",
+      "type": "report",
+      "position": {
+        "x": 1010,
+        "y": 100
+      },
+      "parameters": {}
+    },
+    {
+      "id": "goal",
+      "type": "goal",
+      "position": {
+        "x": 20,
+        "y": 520
+      },
+      "parameters": {
+        "text": "Move the cube to the sampled numeric target, lifting it when required."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "goal-goal-adapter",
+      "source": "goal",
+      "target": "adapter",
+      "source_port": "goal",
+      "target_port": "goal"
+    },
+    {
+      "id": "task-task-adapter",
+      "source": "task",
+      "target": "adapter",
+      "source_port": "task",
+      "target_port": "task"
+    },
+    {
+      "id": "task-task-simulate",
+      "source": "task",
+      "target": "simulate",
+      "source_port": "task",
+      "target_port": "task"
+    },
+    {
+      "id": "task-scene-viewer",
+      "source": "task",
+      "target": "viewer",
+      "source_port": "scene",
+      "target_port": "scene"
+    },
+    {
+      "id": "model-model-adapter",
+      "source": "model",
+      "target": "adapter",
+      "source_port": "model",
+      "target_port": "model"
+    },
+    {
+      "id": "adapter-policy-simulate",
+      "source": "adapter",
+      "target": "simulate",
+      "source_port": "policy",
+      "target_port": "policy"
+    },
+    {
+      "id": "simulate-run-inspect",
+      "source": "simulate",
+      "target": "inspect",
+      "source_port": "run",
+      "target_port": "run"
+    }
+  ],
+  "catalog": {
+    "id": "sb3-panda-pick-place",
+    "category": "models",
+    "description": "Published RL Zoo TQC actor ported from PandaPickAndPlace-v1 to native Panda-Gym 3.0.7. Uses simulator state and numeric targets; no language or image input.",
+    "requirements": "CPU; isolated SB3/Panda-Gym runtime; 11 MB actor source",
+    "behavior": "Trained Panda pick and place with a sampled numeric target. Native horizon is 50 steps. RGB is for inspection; no language following."
+  }
+}

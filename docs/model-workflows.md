@@ -16,6 +16,7 @@ RoboPolicy models and uses their saved environment automatically.
 | OpenVLA | `openvla/openvla-7b-finetuned-libero-spatial` | LIBERO Spatial, native Panda OSC, 256px agent camera |
 | SmolVLA | `lerobot/smolvla_libero` | LIBERO Panda OSC, two 256px cameras, 8D EEF state, saved LeRobot processors |
 | DDPG (state policy) | `UFACTORY-Developer/ddpg-XArm6Reach-v3` | Native xArm6 Reach; numeric target + EEF state, 3 world-frame position deltas, 25 Hz, CPU |
+| RL Zoo TQC (state policies) | `sb3/tqc-PandaPush-v1`, `sb3/tqc-PandaPickAndPlace-v1` | Pinned Panda-Gym v3 port; robot/object state + numeric target + time, 25 Hz, CPU; [run guide and evidence](trained-panda.md) |
 | π0.5 | `lerobot/pi05-libero` | LIBERO Panda OSC, two 256px cameras, 8D EEF state, saved LeRobot processors |
 
 These are specific published checkpoints. The model library reports the scope

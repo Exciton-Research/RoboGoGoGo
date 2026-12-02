@@ -101,7 +101,7 @@ def check_web(names, read, prefix):
     ):
         require(prefix + retired not in names, f"Retired standalone page in release: {retired}")
     check_legal(names, read, prefix)
-    for thumbnail in ("openvla", "dual-arm", "xarm"):
+    for thumbnail in ("openvla", "dual-arm", "xarm", "panda-push", "panda-pick-place"):
         name = prefix + f"examples/{thumbnail}.jpg"
         require(name in names, f"Missing example thumbnail: {name}")
         require(read(name).startswith(b"\xff\xd8"), f"Invalid example thumbnail: {name}")

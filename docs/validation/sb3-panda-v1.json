@@ -1,0 +1,1120 @@
+{
+  "schema": "robogogogo-sb3-panda-validation-v1",
+  "date": "2026-12-02",
+  "scope": "Released RL Zoo TQC v1 checkpoint actors ported to native Panda-Gym v3: deterministic CPU execution, native task outcomes, aligned recordings and built browser playback. Small software qualification; no new training, benchmark reproduction, visual/language control, cross-robot transfer or RSI result.",
+  "runtime": {
+    "platform": "Linux x86_64",
+    "python_version": "3.11.18",
+    "packages": {
+      "panda-gym": "3.0.7",
+      "pybullet": "3.2.7",
+      "gymnasium": "1.2.3",
+      "torch": "2.7.1+cpu",
+      "stable-baselines3": "2.7.0",
+      "sb3-contrib": "2.7.0",
+      "numpy": "1.26.4",
+      "safetensors": "0.5.3"
+    },
+    "managed_setup": {
+      "dependency_check": "passed",
+      "imports": {
+        "ok": true,
+        "checked": [
+          "gymnasium",
+          "pybullet",
+          "panda_gym",
+          "torch",
+          "sb3_contrib.tqc.policies",
+          "safetensors"
+        ]
+      },
+      "status": "ready"
+    }
+  },
+  "protocol": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "simulator_lifecycle": "fresh native simulator per episode",
+    "policy_lifecycle": "fresh deterministic CPU model process per episode",
+    "policy_inputs": "numeric goals, simulator EEF/gripper state, object pose/velocity and time feature",
+    "image_input": false,
+    "language_input": false,
+    "requested_step_cap": 400,
+    "native_episode_limit": 50,
+    "control_hz": 25,
+    "success": "native is_success: object-to-target distance below 0.05 m",
+    "camera": {
+      "name": "scene",
+      "height": 320,
+      "width": 480,
+      "channels": 3,
+      "dtype": "uint8",
+      "renderer": "PyBullet Tiny",
+      "first_middle_last_checked": 40,
+      "first_final_pixels_differ": 40
+    }
+  },
+  "native": {
+    "workflow_jobs": 2,
+    "recordings": 40,
+    "successes": 35,
+    "native_failures": 5,
+    "execution_errors": 0,
+    "groups": [
+      {
+        "recipe": "sb3-panda-push",
+        "job": "7e5ee786a6834e2daac4a0f3af43e5fd",
+        "status": "succeeded",
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "successes": 17,
+        "trials": 20,
+        "rows": [
+          {
+            "seed": 0,
+            "success": true,
+            "steps": 9,
+            "target": [
+              0.04108850657939911,
+              -0.06906398385763168,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019971495494246483,
+            "archive": "simulate/run/task-000-seed-0.zip",
+            "archive_sha256": "d7f111fbc8d3ac2a2e55ad9758830e99ef299d06381383d9427ae2416d957412",
+            "first_middle_last_rgb_sha256": [
+              "d8ac84f759c9e2320bea8ec0b94fd9d04858729a3889abede0fa0c65b91ef08d",
+              "0c344eb67126e9d18c331498f8a8ff2c4489d43248745bef59f08fd281e39c7d",
+              "3c607ec873419b963080d41d8d48a928c4619417a2ee15fb54353f79407a71f2"
+            ]
+          },
+          {
+            "seed": 1,
+            "success": true,
+            "steps": 9,
+            "target": [
+              0.003546487307175994,
+              0.1351391077041626,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.01991267316043377,
+            "archive": "simulate/run/task-000-seed-1.zip",
+            "archive_sha256": "dad1651820695fef689e7d64bfe5ec4abf61fcbb0110183af1bfc57d15906a96",
+            "first_middle_last_rgb_sha256": [
+              "adec2ec55b964c47d2c1cbdd98277502e1b5daf72459740093ece43d10f53a93",
+              "376d95ba771a128f7eefe8b32a4b6e630d6212e0a4fe7c951e100352fa77a7af",
+              "6fd68f51b203b8510b81a79785fba6f53d62d8531bb5a2efe4a05975b134313a"
+            ]
+          },
+          {
+            "seed": 2,
+            "success": true,
+            "steps": 6,
+            "target": [
+              -0.07151635736227036,
+              -0.0604526586830616,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019829610362648964,
+            "archive": "simulate/run/task-000-seed-2.zip",
+            "archive_sha256": "bceb485d758fb9da0e4450a883594e7729861f73aae39af2c2879638f9128cf8",
+            "first_middle_last_rgb_sha256": [
+              "dcded2608e2ed654508474f8019874cc9168f17661dc9426f0e5710738313cbc",
+              "b80780ca0d9404918b8185fe6160e75315a073e36387d5addef7cd60bbc60fa3",
+              "40d8e48a958b6574083d87f4b655f570107c39259f594d34f76b3f356f6a84d7"
+            ]
+          },
+          {
+            "seed": 3,
+            "success": true,
+            "steps": 8,
+            "target": [
+              -0.12430524826049805,
+              -0.07895684987306595,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.01996283046901226,
+            "archive": "simulate/run/task-000-seed-3.zip",
+            "archive_sha256": "09148e2f95aacb59052e5ca33556cdf87135bc7761c5a2d77ed5ee785f1615bc",
+            "first_middle_last_rgb_sha256": [
+              "216bf50b6a660b479f17dc8192876ce13772348b0ca3653e394fbcc34554dadf",
+              "237de6a7cf947735eb93ff84224a712ebe7de741b11cf72e1924b1e6c1d31f3e",
+              "8f6e76553ae0ddfa215d4a8713b34323376b85cc168cb7e13a887ef9ed0d332d"
+            ]
+          },
+          {
+            "seed": 4,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.13291683793067932,
+              0.0033982659224420786,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019638368859887123,
+            "archive": "simulate/run/task-000-seed-4.zip",
+            "archive_sha256": "82a2161400caa64b021dda0125938c16169c3319c61d477d868a453b87ecd788",
+            "first_middle_last_rgb_sha256": [
+              "0550e7676eb8716af854132419d610e1104f29d7a0b170e1f5e4cbf3c7e5766a",
+              "cf07aeaa229e0ea18eeacd4dbeaddf8957c089672f44e6f144f6a2aafaf98c25",
+              "ceff1b5ab3883117ee3a09a6f81510eec58a47bdabdfacb8ac873f7b0343afd9"
+            ]
+          },
+          {
+            "seed": 5,
+            "success": false,
+            "steps": 50,
+            "target": [
+              0.09150087833404541,
+              0.09238223731517792,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019989822059869766,
+            "archive": "simulate/run/task-000-seed-5.zip",
+            "archive_sha256": "6e1807b5168ec19f5b7ba743e909fe0ba61cf037c4c7f50ef85f1c6979f54c85",
+            "first_middle_last_rgb_sha256": [
+              "8276ff1bf937cc0b0a3f5425febb5c7ab9990e40afb7dadd423ff6dfb9dba2fa",
+              "5393b2251fd3285e1614f85cc4f83c61741983cd90bfef1c2e7ae59e57a2d8ef",
+              "8353d22e829957d339d889d48752ef4b47b98a2380e6dd64f3b6f6545150454f"
+            ]
+          },
+          {
+            "seed": 6,
+            "success": false,
+            "steps": 50,
+            "target": [
+              0.011449305340647697,
+              -0.04701874032616615,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019989674910902977,
+            "archive": "simulate/run/task-000-seed-6.zip",
+            "archive_sha256": "bae1319c3ceb8d9c6fc7586b895774012ac145ab1b7c7891191c56ac84a2cf2f",
+            "first_middle_last_rgb_sha256": [
+              "8a424a09d8c755b6c44f0008665c2c8e19a5dba5fa94c3b1c2205dc6a8e7379d",
+              "3ce4f9882896712ad3cbb436cbe44a7d0d2f096540a4eb18b5ba251370fda478",
+              "914b98620a1774a533f4ea47ba1970b0f7877dc1dc79bfa27c18dc882ab31f1c"
+            ]
+          },
+          {
+            "seed": 7,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.037528641521930695,
+              0.11916413903236389,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.02682289481163025,
+            "archive": "simulate/run/task-000-seed-7.zip",
+            "archive_sha256": "fa16eb414b9d56a8c846792de230a9b9fcb70c5130d41c8aff16baebf462e522",
+            "first_middle_last_rgb_sha256": [
+              "e20420fa4c9aa386fcd48700bcc7ad6e1237d0340a48d8ef6d928d0b235b3968",
+              "e763f95ad328be06bbacd6ef9166d45a5dfb18900d66a278a1694a6ba2ca2fc8",
+              "f1ba8c0f0ef33402518064039484eb1ec7921b650310545833cf49875e9c5bef"
+            ]
+          },
+          {
+            "seed": 8,
+            "success": true,
+            "steps": 8,
+            "target": [
+              -0.05190831795334816,
+              0.1461830586194992,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.01971292868256569,
+            "archive": "simulate/run/task-000-seed-8.zip",
+            "archive_sha256": "7895923f2893b4d9be2a53fc0edcdae5d3ae85ad91b4191d73ce5c70cd790957",
+            "first_middle_last_rgb_sha256": [
+              "0017fa3e925e4dd35b085b8c2636455fd7d7aebb982307d1f2619afb3df37eb2",
+              "2952ccadfb447f3e00fd68687c1fd40f06514fd91a426d1e896e411aff2cd92e",
+              "6f276f7a62f98372da0f93221c6561710aec3df8c98f387ba7cbd8fb8898e9ca"
+            ]
+          },
+          {
+            "seed": 9,
+            "success": true,
+            "steps": 6,
+            "target": [
+              0.11107476055622101,
+              -0.06395483762025833,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019846545532345772,
+            "archive": "simulate/run/task-000-seed-9.zip",
+            "archive_sha256": "7937bba8a4e94d02a2c6173ced6ce7c5b4743a1cb7db30c0c0b9233f41cd7882",
+            "first_middle_last_rgb_sha256": [
+              "f00f9f9fbebfc232df63ed781e438455063ab27738944811ce9131433cf0d873",
+              "2298c639c89b381a180d6d53008851e538c8c9168853d34e04f7a08d4fac3530",
+              "ad8eb39357d0450c6a665ae3741410c611110401bf0bb6b91d3872f886d92951"
+            ]
+          },
+          {
+            "seed": 10,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.13680051267147064,
+              -0.08769545704126358,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.01998336799442768,
+            "archive": "simulate/run/task-000-seed-10.zip",
+            "archive_sha256": "f57c89ce666c7310381337221530bebc6ce9da2704be2bf0003ca095a632b122",
+            "first_middle_last_rgb_sha256": [
+              "bd31f9789cd9e70c54287644a2728c2a13442423fae2f5f767eccb8545d4fe8b",
+              "152736a498634b61b6ba1431b124a57827dca6015c461658c32df107c36e6aa5",
+              "51c5e929d99f8494aa7dae01927401bb9204ba1b5c9650f26462ecbf88f5bbe2"
+            ]
+          },
+          {
+            "seed": 11,
+            "success": true,
+            "steps": 7,
+            "target": [
+              -0.11142893880605698,
+              -0.0002166412741644308,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.01886781118810177,
+            "archive": "simulate/run/task-000-seed-11.zip",
+            "archive_sha256": "a71aee9081aa1ccc00bb81d46487a5772abcd51706641488d59299d622ee142a",
+            "first_middle_last_rgb_sha256": [
+              "ff9d6e283070e9a217fff2131b2bf9a018f8fe0862262ca9473695b9cd692812",
+              "103b259b05cda4a2f114e390a0d3dbc1542e87d31b8e39fc5b95bf66652a4802",
+              "179895ce0cb96144d18f965ac5aa327b4adf8370ee48ca2236a81bad5371b811"
+            ]
+          },
+          {
+            "seed": 12,
+            "success": true,
+            "steps": 8,
+            "target": [
+              -0.07475266605615616,
+              0.13402588665485382,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.01951671950519085,
+            "archive": "simulate/run/task-000-seed-12.zip",
+            "archive_sha256": "490407a341d57d6bcb3035993ef6256a400e7c59c4136d5449a510f9322bfe89",
+            "first_middle_last_rgb_sha256": [
+              "f49c6490a1aa0a7ce594ed01fc59f0b791f947f3a9364cbb02fb976be3d95bea",
+              "207c064d1411cd432c0cc2b555fed1c3001686aed649dcfb7206126c52c87c59",
+              "69b33aa7385c4769a6871ef7dd3ddeaf1a5dfc064fd1ece51e2ecb53dc78fda6"
+            ]
+          },
+          {
+            "seed": 13,
+            "success": false,
+            "steps": 50,
+            "target": [
+              0.10943927615880966,
+              0.10659075528383255,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019989676773548126,
+            "archive": "simulate/run/task-000-seed-13.zip",
+            "archive_sha256": "8f3f9954909637901043040036b8b803120fb74d90c12687a6ae49031956d04b",
+            "first_middle_last_rgb_sha256": [
+              "ab3b340456493a5db40dbd57f8a770d447cb73e45a14627f807734f2e5f713e5",
+              "30dcc16144ed4c466960d15aa58e26e16c55c9d8f471b1248655c3bab6b0f16d",
+              "9c3e5081a986980d72be4b9a264a7d503f0e157fe1c8ca78722fe87c1432622b"
+            ]
+          },
+          {
+            "seed": 14,
+            "success": true,
+            "steps": 6,
+            "target": [
+              0.0992949977517128,
+              -0.04171599820256233,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.021034296602010727,
+            "archive": "simulate/run/task-000-seed-14.zip",
+            "archive_sha256": "5543711c8abf3a33639dfd34af49a4eaa7ac02016e8ef32bace0c37947da9ea2",
+            "first_middle_last_rgb_sha256": [
+              "d596203c30e1769e09abd434b158f706c6f0374d27e04609c5da78ea201a8249",
+              "8936b59265d3491244b979cf91628352955e56abb0d3fd06d2b0dd146be5f7b0",
+              "d3e3fa0a9afd9dcfc3715d2781f1dacb3ee616dd118b403e651a51f72da6530f"
+            ]
+          },
+          {
+            "seed": 15,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.05782300978899002,
+              0.09474513679742813,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019307060167193413,
+            "archive": "simulate/run/task-000-seed-15.zip",
+            "archive_sha256": "b2d052aa3470cae5489b4ee829ca82e17a33474f33b06fdf7c8f323c7edf3ff7",
+            "first_middle_last_rgb_sha256": [
+              "a66dba30cff1b97aaf827f4561ceb007acebd6033287752308057e3b95211f59",
+              "56f33b3d08bb7fbca7e3e5f1d9a7468022f3a46373015249f0c16a7f960e56e6",
+              "326e3795820d0399a72b476d7669a674ba781e227dce8c565a848f8b170b8624"
+            ]
+          },
+          {
+            "seed": 16,
+            "success": true,
+            "steps": 5,
+            "target": [
+              0.020075051113963127,
+              -0.02077675610780716,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019471485167741776,
+            "archive": "simulate/run/task-000-seed-16.zip",
+            "archive_sha256": "16dc9c732cda068589f784b310b68e637d98c3dff08e1a797c987384fc83d37a",
+            "first_middle_last_rgb_sha256": [
+              "4296858d311f7b05e920133e796354a1267b5cb20f3dd8322793d8d3d27a6cef",
+              "c145e58a758e2972a3d791477243b62b11076e2b9c46a89a93571bd2b4054344",
+              "14923aaddf758c22a00b93361528924a9b5eb46b11e176b66b3e9a63bb7ccfb1"
+            ]
+          },
+          {
+            "seed": 17,
+            "success": true,
+            "steps": 5,
+            "target": [
+              0.10352243483066559,
+              -0.1017080694437027,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.018955621868371964,
+            "archive": "simulate/run/task-000-seed-17.zip",
+            "archive_sha256": "14c6a6fa6fab6c73950b52a689e33f5faf9e8d4f5d85d70c05a9e352b44e4d89",
+            "first_middle_last_rgb_sha256": [
+              "b8a17775cebdd9cb9a140538c043ca8d789c413972002ea8ca3411093e042ebc",
+              "0fb590eee2e611aef077e15b35e4503b8d5e0d2f55854316c416819924767010",
+              "ce16fc40c9bd0d106cb28ae5211efdda3d715f920c16809283b8856d972e4692"
+            ]
+          },
+          {
+            "seed": 18,
+            "success": true,
+            "steps": 7,
+            "target": [
+              -0.030208269134163857,
+              0.06522440165281296,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019948847591876984,
+            "archive": "simulate/run/task-000-seed-18.zip",
+            "archive_sha256": "7acb2a35f23b985b635e8048dd06398d66032f10a19e63c682b5bced71d6fd00",
+            "first_middle_last_rgb_sha256": [
+              "8e8a9e8af6dcb9484cd6402110478a3cb18b1a62bd6f562c8b4c0deab31cab33",
+              "00796b36d7bb5ce6d6855259869104ae59dab95d2580d13d58956ec2f6fe90b1",
+              "08c715d792bb3c4d745d30fcf97894d1f6df17a8df436ef772b5f8a26400efdb"
+            ]
+          },
+          {
+            "seed": 19,
+            "success": true,
+            "steps": 9,
+            "target": [
+              -0.023886362090706825,
+              0.12776079773902893,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.01919456757605076,
+            "archive": "simulate/run/task-000-seed-19.zip",
+            "archive_sha256": "8848e5843cc0c6d90c804d80e5f4c22cb44eea5023f27125dc7204941402bc8a",
+            "first_middle_last_rgb_sha256": [
+              "8bbc822a78d30a9c4e81ed51c12a730a58a0620b44c7ad02499acbd3a99fec6f",
+              "7d4f7f334661c2bbff859d5ef0486e90a1edb195b70ee5781f8ddb5ce20a3ec3",
+              "d1d3c9138f8f7b6e16f2be714fffe59e10fd084e7da332f77c34516ae04c50b9"
+            ]
+          }
+        ],
+        "model_identity": {
+          "config_sha256": "66eef36ab4b158137e5cae690d6448a07b4d98eb814ab32b62547da9743a0175",
+          "weight_files": [
+            {
+              "name": "actor.safetensors",
+              "bytes": 2167616
+            }
+          ],
+          "source": "checksum-pinned RL Zoo actor; native Panda-Gym v3 port",
+          "source_checkpoint_sha256": "66003eb97bd9ec553d0e8fab5ca4c6f785fc3e4cbd7ad72ec1f754bdfb9b818d",
+          "converted_actor_sha256": "031815a57dc3df12c83ce6339f9de92bd14242495de4092bff15c3759899b49b",
+          "training_environment": "PandaPush-v1",
+          "execution_environment": "PandaPush-v3"
+        },
+        "failed_seeds": [
+          5,
+          6,
+          13
+        ],
+        "elevated_targets": {
+          "threshold_z_m": 0.05,
+          "trials": 0,
+          "successes": 0
+        },
+        "checkpoint": {
+          "repository": "sb3/tqc-PandaPush-v1",
+          "revision": "f8752b455835270765c0f7b7d8a9d07d854b416e",
+          "source_tensor_sha256": "66003eb97bd9ec553d0e8fab5ca4c6f785fc3e4cbd7ad72ec1f754bdfb9b818d"
+        }
+      },
+      {
+        "recipe": "sb3-panda-pick-place",
+        "job": "075d97d866024f5ebc1537be8815c1f7",
+        "status": "succeeded",
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "successes": 18,
+        "trials": 20,
+        "rows": [
+          {
+            "seed": 0,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.04108850657939911,
+              -0.06906398385763168,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.028356434777379036,
+            "archive": "simulate/run/task-000-seed-0.zip",
+            "archive_sha256": "4469865f4182da1838ce34610c4fb19021ea8b2dbc539fb2658043309095771c",
+            "first_middle_last_rgb_sha256": [
+              "cbc7db007bb9ccd5732aff2841ccdd116bfad82756623fae95c6d1a44a0afab5",
+              "31eb7c358a50607cd15263078ec9d3dedf88a0052c2a03d2bc23c1a1f9bc94b9",
+              "c2b467f6e18e2f238789722ace6c069342224922b8956fc79bd0c41eebfcb3b8"
+            ]
+          },
+          {
+            "seed": 1,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.003546487307175994,
+              0.1351391077041626,
+              0.04883192107081413
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.052005182951688766,
+            "archive": "simulate/run/task-000-seed-1.zip",
+            "archive_sha256": "f50989e9ef955e0e8aa46d11817b3704749af0d832b4f5a24246e7ce24deb49a",
+            "first_middle_last_rgb_sha256": [
+              "893e563cca1d79c3be1adaf4f9495271db4135c37acd22061779a48aac69b7fa",
+              "836b673ddee79854166cf9aeb150a79012e1d78eeaef3693a96b360d831e17af",
+              "37a3ce83c124a9807b24c67dad053ca200d34a6331d6ce382a3f77ad62a47654"
+            ]
+          },
+          {
+            "seed": 2,
+            "success": true,
+            "steps": 7,
+            "target": [
+              -0.07151635736227036,
+              -0.0604526586830616,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.020564617589116096,
+            "archive": "simulate/run/task-000-seed-2.zip",
+            "archive_sha256": "697168122377550d36c961fc4bc7c3c1dc9664f0ed15664a890727d96ac540a2",
+            "first_middle_last_rgb_sha256": [
+              "1ba04b9f813f8640d9efbf58b76c8f982774ddbe26b9e2ea70a7420d8f4827e9",
+              "ca4bd169790651a7d95a6926bf6d460162ee2f8f5f7b780b404a574d00b1dca2",
+              "ac1714c2404b3b1a272c7db22b03ad5ee8be8c4c111849f83a2d704d272d96ef"
+            ]
+          },
+          {
+            "seed": 3,
+            "success": true,
+            "steps": 9,
+            "target": [
+              -0.12430524826049805,
+              -0.07895684987306595,
+              0.18025489151477814
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.1643555760383606,
+            "archive": "simulate/run/task-000-seed-3.zip",
+            "archive_sha256": "86b8a2ff132c2dee083b173e68da5ec386de14b1e76760aa237a802ec7deed6c",
+            "first_middle_last_rgb_sha256": [
+              "138c10093342e5ad2a6a113172c46f87818c3d81fa6cd6095137f79292519707",
+              "7d38f703940e763d56e87cdf59c7961e6549331626edafe5d9ed9ff6f05b3ed0",
+              "d8b96c16b2eab70ad8bb7569dd36baa89327a588ee2ebf4ac1a2a68c4af99ca2"
+            ]
+          },
+          {
+            "seed": 4,
+            "success": true,
+            "steps": 22,
+            "target": [
+              0.13291683793067932,
+              0.0033982659224420786,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019922776147723198,
+            "archive": "simulate/run/task-000-seed-4.zip",
+            "archive_sha256": "4c75d95cab135017075dd16fc99dfd6f2487b548828ada197ba9ef03bff76bd0",
+            "first_middle_last_rgb_sha256": [
+              "4e8f06f70bdd08b1e4efd501cd9ada26f2c6cad395b43f7a48dc609ac020d0d7",
+              "90b4d795177198ef8834eba1f289d8947b57db76cecfb3e78898a3ab1544bb79",
+              "22cb6ae004254b876c5aa915ae46a62259a8bd523960ee26cac40ccd31117bf6"
+            ]
+          },
+          {
+            "seed": 5,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.09150087833404541,
+              0.09238223731517792,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019039636477828026,
+            "archive": "simulate/run/task-000-seed-5.zip",
+            "archive_sha256": "ece69c396022b62e0e5109401954dc4a1e7d4fd0c901e019f91bd184e8271ae1",
+            "first_middle_last_rgb_sha256": [
+              "30043c9bf16adf321f4e0af7c9187b847cb86548440364a60bad8bcb4828550f",
+              "6a3e5bb2f89c87206de85de8c504b8782e75a8d59d3df24546b74842844714b2",
+              "2d1acf6858b232bb16bb344b2b3a3ec4188f06eb9bdf687d1fe4086baadbb946"
+            ]
+          },
+          {
+            "seed": 6,
+            "success": true,
+            "steps": 24,
+            "target": [
+              0.011449305340647697,
+              -0.04701874032616615,
+              0.0938134491443634
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.10419108718633652,
+            "archive": "simulate/run/task-000-seed-6.zip",
+            "archive_sha256": "fe21f2b89f01179286bcb559a045ab80b6bae42c3810d475ee6d7ef25008349c",
+            "first_middle_last_rgb_sha256": [
+              "c9d725e6407102e2e7d103632a6e1c73282c0ad9d589fb2db616c0f974a106c3",
+              "2664030737b27d66ad6abebbea64c87fea76f152a6ed036e6ca92a7945879556",
+              "f62494eba1bef1a23fb2a48b28993d7d583133a03d4918192b370dfef77b2f46"
+            ]
+          },
+          {
+            "seed": 7,
+            "success": true,
+            "steps": 5,
+            "target": [
+              0.037528641521930695,
+              0.11916413903236389,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019191265106201172,
+            "archive": "simulate/run/task-000-seed-7.zip",
+            "archive_sha256": "626f23f5b042527bfc309282f8f44286ba842c85a8652187eda83b9072468d23",
+            "first_middle_last_rgb_sha256": [
+              "4d6333844ef7118f43e2e9b5fd1d1f60da7ce66c149b50b4ee55ba8dfd531710",
+              "9151baa8db463cca8014b1936ea423715df7f91a49e4ef5aee90a39903102694",
+              "902fc8117bb75136fdba0370826cc3b6008a40239706bab7de8642544f2269f7"
+            ]
+          },
+          {
+            "seed": 8,
+            "success": true,
+            "steps": 9,
+            "target": [
+              -0.05190831795334816,
+              0.1461830586194992,
+              0.0837421640753746
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.09750206768512726,
+            "archive": "simulate/run/task-000-seed-8.zip",
+            "archive_sha256": "af0294d8b0020c17f382fb9b16ea01f4579004a2c8d112131e1c98abbd726941",
+            "first_middle_last_rgb_sha256": [
+              "628a8b61f9f3140da85d3d7fb26601a684b4fa9a961bfb817e12f1ae160cdc36",
+              "7a9dc6b0f0600da55f2dc058cb5a899e0efafa6389478cc4fe2b856b2961bb9d",
+              "0f0063def8330867929276516f872f16b9e5d82ab500a78120defc36abb34fe8"
+            ]
+          },
+          {
+            "seed": 9,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.11107476055622101,
+              -0.06395483762025833,
+              0.1406296342611313
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.12783196568489075,
+            "archive": "simulate/run/task-000-seed-9.zip",
+            "archive_sha256": "76998095fdfb384728f04294ac32e4bb4129c75e84e62a2c01f21ab43a2333c6",
+            "first_middle_last_rgb_sha256": [
+              "f3827095a4aa613609c73e5a5ee95579f6b2e246a963248ac5fbc258e4a14cd8",
+              "336b78991e22737cfb05e348f6b6f73934a1bbc03b4cee88e54234df841f6779",
+              "788350cbfefa663644f91120aee9ad074c743e22b4bfc07658d54216f0dfc24a"
+            ]
+          },
+          {
+            "seed": 10,
+            "success": true,
+            "steps": 6,
+            "target": [
+              0.13680051267147064,
+              -0.08769545704126358,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.0186753049492836,
+            "archive": "simulate/run/task-000-seed-10.zip",
+            "archive_sha256": "12fbf44c14bdd127ddf9d598eb958d4a4cc4a83dc808a89a8a8fe5ceb2554dcc",
+            "first_middle_last_rgb_sha256": [
+              "0cdf95cc2c685bbe91af023bd6acbd26b7b5785ef5b035efd0dc33ec018ea1cf",
+              "ff132e7ea0dda8bdcd28594eae314d79811421ac4604e7ac75f26c5fb647ecdf",
+              "382398eaad81fb00f4464c6030fe9a1471411e99e8a0f9bdc38d67a44c6ff6a0"
+            ]
+          },
+          {
+            "seed": 11,
+            "success": true,
+            "steps": 6,
+            "target": [
+              -0.11142893880605698,
+              -0.0002166412741644308,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.025253521278500557,
+            "archive": "simulate/run/task-000-seed-11.zip",
+            "archive_sha256": "3445c21f822ee9fade82932479c577666942d3f99cfcb775ce03c78a441d24c2",
+            "first_middle_last_rgb_sha256": [
+              "d5e3024d7a338ba127b18cdac0bbfe8e101b45b5a0041d87f8fae9ac26619e28",
+              "1e1ed900d4a84a6fb4920c3c7db89d7d76e72e9905b5128e1d3f5e0ca883b5c5",
+              "4c3b45918d1bf2ff25c704b434fc404c2ff27173909ef8a8e736d4fe177df0a0"
+            ]
+          },
+          {
+            "seed": 12,
+            "success": false,
+            "steps": 50,
+            "target": [
+              -0.07475266605615616,
+              0.13402588665485382,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": -0.3800102174282074,
+            "archive": "simulate/run/task-000-seed-12.zip",
+            "archive_sha256": "f664383154ad00de503197907f6d16169532936f1e7a6f5b9fe76679374b8a5e",
+            "first_middle_last_rgb_sha256": [
+              "7d8927f57ea373856b1a40cf450bd6f827481e3da0fc31449445049efa63fed6",
+              "0df1e38bafdb5e440dbc8a53fedfa97ca22294f7964f391e793977cb5348d49c",
+              "7d7efef1a05a1d8c41abe3c56f85b6257447e9947fae3f569f02ca1d30b415cf"
+            ]
+          },
+          {
+            "seed": 13,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.10943927615880966,
+              0.10659075528383255,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019938793033361435,
+            "archive": "simulate/run/task-000-seed-13.zip",
+            "archive_sha256": "e2311d76d83141b28e75ee1f0c171a0319146c7752716ed7aec6328a525c6a8b",
+            "first_middle_last_rgb_sha256": [
+              "1ef06298394dd61bd1ed35ab09ddb8a167e645711943736e2c18a1225afc1660",
+              "82b6879dca90cf2f885048f4ba31be768d5d965694755d3a4ff4ca2e4172897f",
+              "384b15d9e11d84662116784f97840f53e3b7c654c04ab6ff3b08f44a6b12a91f"
+            ]
+          },
+          {
+            "seed": 14,
+            "success": true,
+            "steps": 8,
+            "target": [
+              0.0992949977517128,
+              -0.04171599820256233,
+              0.1605478674173355
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.13287311792373657,
+            "archive": "simulate/run/task-000-seed-14.zip",
+            "archive_sha256": "078bc514a413462ff6431e5157d4a8a7a287face90ca2105c70a9c0143a71425",
+            "first_middle_last_rgb_sha256": [
+              "c2ff16979ecbf3ba852585dfa2999749ca7b89819922e5d97275afbb8ca811f9",
+              "ae61a0eac85c0254ec1332fe32bccec0d5ff34ceed90dc0eb1646be61564f93f",
+              "2187f80adff654b04f6bf983ce419b91f6b61e0231d9372e1377593403a15715"
+            ]
+          },
+          {
+            "seed": 15,
+            "success": true,
+            "steps": 7,
+            "target": [
+              0.05782300978899002,
+              0.09474513679742813,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019984811544418335,
+            "archive": "simulate/run/task-000-seed-15.zip",
+            "archive_sha256": "204267245c990c1c06b9aee19bb2aeb23158ba8aced8a141a67540c5c67dda8a",
+            "first_middle_last_rgb_sha256": [
+              "ee74362035308d3c9884cf833e03a41d2f1e6eb47fa29491697d975e22b85259",
+              "f1a7cb46c54aedb98028ad6c7e1415f67842fc4a2dbc35b89b3ff316d938d3b1",
+              "1f2ad2cb4147ae3d39590b83112baccfcfe255fb9863d209dc35ab3314933b2f"
+            ]
+          },
+          {
+            "seed": 16,
+            "success": false,
+            "steps": 50,
+            "target": [
+              0.020075051113963127,
+              -0.02077675610780716,
+              0.038814764469861984
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": -0.38001033663749695,
+            "archive": "simulate/run/task-000-seed-16.zip",
+            "archive_sha256": "039e3f33651a76c0d3298e992dcfb9652ee2b24bf3d6190c8ce9fe3eab17845b",
+            "first_middle_last_rgb_sha256": [
+              "3ad03581b8b776693f675cc72416b8401821b9b588aebafb75a30819c0f33296",
+              "dc74c7debc3727d29b703cc3d4a2150913e320e2efd5971f3f89e2d160cc66b5",
+              "b1cd2844545e3f0e4f7541721a92c9c05ceb241d8da0dd9f7b7769e59df89f69"
+            ]
+          },
+          {
+            "seed": 17,
+            "success": true,
+            "steps": 9,
+            "target": [
+              0.10352243483066559,
+              -0.1017080694437027,
+              0.1315489113330841
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.1391299068927765,
+            "archive": "simulate/run/task-000-seed-17.zip",
+            "archive_sha256": "c60067440d124aca30c89cf6fc57c34e2877cf373fc2c50c011313e0d4de592a",
+            "first_middle_last_rgb_sha256": [
+              "608ca7fc1dacfdd2307a5a8f229cc44a3b28cfd688cd1a83c37f9458adc17276",
+              "ab7aed451e1a4ce011b48a4d26909a818427c351dd9f22e01ac1b737e1ab7b8a",
+              "4faa363f8a7128b80e1f84b3c930645aebe5acb303264939a9fdfdfd87543b5c"
+            ]
+          },
+          {
+            "seed": 18,
+            "success": true,
+            "steps": 9,
+            "target": [
+              -0.030208269134163857,
+              0.06522440165281296,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.03694937750697136,
+            "archive": "simulate/run/task-000-seed-18.zip",
+            "archive_sha256": "d9bcde0dbf23275d4df0807a8d5917071c8c6e63ed166b5b8f86ee2984b0fb48",
+            "first_middle_last_rgb_sha256": [
+              "2ea0b4b8e17853f4e1844f2ca149697449132b0abfb31a6c615590bdfe071eb8",
+              "ec0cf169ef3793d781a4162dd552ce7ad78052544f31fb57ad44376beb8f2486",
+              "3a38f6d423a17e97e2f06e6baea05baa88ae73bda764da0ed8a2d60dc35a8896"
+            ]
+          },
+          {
+            "seed": 19,
+            "success": true,
+            "steps": 5,
+            "target": [
+              -0.023886362090706825,
+              0.12776079773902893,
+              0.019999999552965164
+            ],
+            "initial_object_z": 0.019999999552965164,
+            "final_object_z": 0.019862039014697075,
+            "archive": "simulate/run/task-000-seed-19.zip",
+            "archive_sha256": "b63c55bed28816195dfc9bdfa8378e428c6b65450e1028bba0edc8dfd6ba67ce",
+            "first_middle_last_rgb_sha256": [
+              "120261a23f267f7aad6580505573e903ac7e04110a6b55ea6498225479b9e10d",
+              "738a49b09ab93e58de977581b1a45506304512b585879b5e79e06440bb438a66",
+              "11c353a57e804c02478b1c435ba47d235b9ecf0458d288364031a058d7908cb4"
+            ]
+          }
+        ],
+        "model_identity": {
+          "config_sha256": "79198d70d9d5ab0535bc03cabb6fb9f9efaba3e772a3361d088b57bf61932746",
+          "weight_files": [
+            {
+              "name": "actor.safetensors",
+              "bytes": 2173768
+            }
+          ],
+          "source": "checksum-pinned RL Zoo actor; native Panda-Gym v3 port",
+          "source_checkpoint_sha256": "d51ebe1503d44ac39b7c5dd916d1d9b257e561d4bfcabae119a2c011bda8f99a",
+          "converted_actor_sha256": "7426ebee44f168a143606c234a18a26217349a83e24adf56d6add778e5aa85e9",
+          "training_environment": "PandaPickAndPlace-v1",
+          "execution_environment": "PandaPickAndPlace-v3"
+        },
+        "failed_seeds": [
+          12,
+          16
+        ],
+        "elevated_targets": {
+          "threshold_z_m": 0.05,
+          "trials": 6,
+          "successes": 6
+        },
+        "checkpoint": {
+          "repository": "sb3/tqc-PandaPickAndPlace-v1",
+          "revision": "b1c430a05d0e9c229028f0bcd2f7a8abd0986315",
+          "source_tensor_sha256": "d51ebe1503d44ac39b7c5dd916d1d9b257e561d4bfcabae119a2c011bda8f99a"
+        }
+      }
+    ],
+    "local_workspace": "runs/validation/sb3-panda-v1-multiseed",
+    "archive_path_base": "jobs/<group.job>/"
+  },
+  "selected_illustrations": [
+    {
+      "task": "Push",
+      "seed": 0,
+      "steps": 9,
+      "success": true,
+      "target": [
+        0.04108850657939911,
+        -0.06906398385763168,
+        0.019999999552965164
+      ],
+      "object_final": [
+        0.03352120518684387,
+        -0.060301896184682846,
+        0.019971495494246483
+      ],
+      "archive": "runs/validation/sb3-panda-native-previews/Push-seed-0.zip",
+      "preview": "src/robogogogo/workbench/workflows/previews/panda-push-policy.jpg",
+      "example": "studio/public/examples/panda-push.jpg",
+      "example_sha256": "f699cd3f3d19a2d1f739b457aaba240ef91845881e282774d548af007d605490"
+    },
+    {
+      "task": "PickAndPlace",
+      "seed": 3,
+      "steps": 9,
+      "success": true,
+      "target": [
+        -0.12430524826049805,
+        -0.07895684987306595,
+        0.18025489151477814
+      ],
+      "object_final": [
+        -0.11099795997142792,
+        -0.08491328358650208,
+        0.1643555760383606
+      ],
+      "archive": "runs/validation/sb3-panda-native-previews/PickAndPlace-seed-3.zip",
+      "preview": "src/robogogogo/workbench/workflows/previews/panda-pick-place-policy.jpg",
+      "example": "studio/public/examples/panda-pick-place.jpg",
+      "example_sha256": "5d60ba735edcc60da743484ce0d315798388b0d411fa5a87fa697362c09ad8a7"
+    }
+  ],
+  "exploratory_exclusion": {
+    "policy": "sb3/tqc-PandaSlide-v1",
+    "successes": 3,
+    "trials": 20,
+    "lifecycle": "one reused simulator across seeds; separate exploratory protocol",
+    "shipped": false,
+    "raw_probe_sha256": "fce889b634089dca625c3540e9d53a12a6b284d52887c40836eb9b77d520e8ba"
+  },
+  "checks": {
+    "python_regressions": {
+      "passed": 182,
+      "skipped": 4,
+      "skip_reason": "optional native SB3/Panda tests run separately in their isolated runtime"
+    },
+    "native_adapter_tests": {
+      "passed": 13,
+      "scope": "source checksum rejection, actor parity, exact contract rejection, time feature/recording consistency, raw native transition parity"
+    },
+    "frontend_unit_tests": 16,
+    "typescript": "passed",
+    "frontend_format": "passed",
+    "frontend_build": "passed",
+    "changed_python_lint": "passed",
+    "wheel_and_source_inventory": "passed",
+    "browser": {
+      "jobs": [
+        {
+          "recipe": "sb3-panda-push",
+          "job": "da163dbd46a9433b9609bb89a0772ec2",
+          "seed": 0,
+          "success": true,
+          "steps": 9,
+          "frames": [
+            {
+              "index": 0,
+              "sha256": "93b219cf0c7374b69028f57c2529585e15023d876ab43d220dd0ee639b4922db"
+            },
+            {
+              "index": 4,
+              "sha256": "7c2f1f9580be1eb94ec93c586ca3831d2e0975d2fff6b25c45c22680a33eeff3"
+            },
+            {
+              "index": 9,
+              "sha256": "667d38259d4f731683f1c9ecbaf0885d576eabe90de0571e66f55b80211c1f44"
+            }
+          ]
+        },
+        {
+          "recipe": "sb3-panda-pick-place",
+          "job": "ba38c02ac35f472d8e6171642bcee604",
+          "seed": 3,
+          "success": true,
+          "steps": 9,
+          "frames": [
+            {
+              "index": 0,
+              "sha256": "e5c38cf0463e12a830397abb0390c51b5c1e9e72f58ab9f78ff09cce2daded40"
+            },
+            {
+              "index": 4,
+              "sha256": "beb35dc38cf1ea444746891512fd8ace796021bc04a63c441fdd2996320acf13"
+            },
+            {
+              "index": 9,
+              "sha256": "9d1b06be00fc26f86939890941733cffc6bf99ad6464c42eef8fbd6327812d0b"
+            }
+          ]
+        }
+      ],
+      "browser_errors": [],
+      "checks": [
+        "models_to_matching_workflow",
+        "numeric_goal_control_scope",
+        "cpu_native_execution",
+        "seed_3_elevated_pick_place",
+        "first_middle_last_480x320_rgb",
+        "playback_advances"
+      ]
+    }
+  },
+  "artifacts": {
+    "src/robogogogo/environments/sb3_panda.py": "6ecedfd960e7b1e0e9b432581816ac871418b39ce278d4c82e55ab7be5ccddba",
+    "src/robogogogo/workbench/sb3_panda.py": "d7afe69fe744e91bb931ac72d78c4be703b0596db07242e4465d474b8d23c621",
+    "src/robogogogo/workbench/workflows/models.py": "39751c091caa0562c7dd8bda1b7b5fc1279bad5099855657ffef5ce918568b1d",
+    "src/robogogogo/workbench/workflows/jobs.py": "32dbfca5470f95ed6525aee973d78aa0229e9996346e5bd46eff7caea629c2db",
+    "src/robogogogo/workbench/workflows/recommendations.py": "0125d742b6312dfa4cb840f45641f2a2fe72bb6f50dfcb3ad475edd08f74aaf3",
+    "src/robogogogo/workbench/workflows/ui.zip": "155f56c7627ad4de8691dca0698743eb599442d82eeaaaeb5890bff6bfea3e7c",
+    "scripts/check-panda-policies.py": "547ac764ca528e024ab80ab9f638cebac92b991d606e6da342208387a22f004a",
+    "tests/test_sb3_panda.py": "4bcdda2ea89c9a2379863c9dbad113629fcb3fc7a9ddf0b6f036cefb41170ef9",
+    "studio/tests/panda-policies.browser.mjs": "04b9b622e95102dc56aa39e6488087771f11df882d66a25c0a22d9e1ad9bf041"
+  },
+  "local_commands": [
+    ".venv-workbench/bin/python scripts/check-panda-policies.py --output runs/validation/panda-qualification-new",
+    ".venv-workbench/bin/python -m pytest --noconftest -q tests/test_sb3_panda.py tests/test_integration_adapters.py tests/test_workbench.py tests/test_visual_workflows.py tests/test_model_recipe_interop.py tests/test_policy_data_loop.py tests/test_managed_setup.py tests/test_installation_reliability.py tests/test_environment_templates.py tests/test_package_sdk.py",
+    "ROBOGOGOGO_TEST_SB3_PANDA=1 PYTHONPATH=src runs/workbench/.venv-sb3-panda/bin/python -m pytest --noconftest -q tests/test_sb3_panda.py -k \"not library_pairs\"",
+    "npm test --prefix studio",
+    "npm run typecheck --prefix studio",
+    "npm run format:check --prefix studio",
+    "npm run build --prefix studio",
+    "python -m uv build --out-dir /tmp/robogogogo-sb3-panda-dist",
+    "python scripts/check_release.py /tmp/robogogogo-sb3-panda-dist",
+    "ROBOGOGOGO_GUI_BASE_URL=http://127.0.0.1:<disposable-port> ROBOGOGOGO_TEST_OUTPUT=/path/to/browser.json node studio/tests/panda-policies.browser.mjs"
+  ],
+  "limitations": [
+    "Tested on this Linux CPU workstation; no clean-machine, macOS or physical-robot evidence.",
+    "Checkpoints trained in older v1 tasks; native v3 execution is a port, not original benchmark reproduction.",
+    "Native success permits 0.05 m positional tolerance; not every pick-and-place seed requires lifting.",
+    "Simulator object pose/velocity is privileged input; RGB and text are inspection/metadata only.",
+    "Publisher model cards did not declare an explicit checkpoint license; source-code licensing does not relicense weights.",
+    "Pre-existing import-order lint findings in unchanged legacy files are outside this expansion."
+  ]
+}

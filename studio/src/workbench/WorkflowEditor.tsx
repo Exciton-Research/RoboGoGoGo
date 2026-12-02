@@ -61,6 +61,7 @@ import { selectionChanged, workbenchUrl, workflowContent } from "./location";
 import { taskGoal, withDefaultGoal } from "./goals";
 import {
   controlSummary,
+  modelControlKind,
   openVlaWorkflow,
   workflowRunMode,
   modelBudgetAdvice,
@@ -1418,21 +1419,21 @@ function Editor() {
                             (node) => node.id === targetId,
                           );
                           return target?.type === "adapter"
-                            ? catalog.models.find(
-                                (m) =>
-                                  m.id ===
-                                  graph.nodes.find(
-                                    (n) =>
-                                      n.id ===
-                                      graph.edges.find(
-                                        (e) =>
-                                          e.target === target.id &&
-                                          e.target_port === "model",
-                                      )?.source,
-                                  )?.parameters.recipe,
-                              )?.runtime === "ufactory"
-                              ? "ufactory"
-                              : "recipe"
+                            ? modelControlKind(
+                                catalog.models.find(
+                                  (m) =>
+                                    m.id ===
+                                    graph.nodes.find(
+                                      (n) =>
+                                        n.id ===
+                                        graph.edges.find(
+                                          (e) =>
+                                            e.target === target.id &&
+                                            e.target_port === "model",
+                                        )?.source,
+                                    )?.parameters.recipe,
+                                )?.runtime,
+                              )
                             : (target?.parameters.kind as string | undefined);
                         })()}
                       />
@@ -2191,14 +2192,20 @@ function NodeSettings({
               </button>
             )}
             <p className={styles.help}>
-              Connect this node's goal output to a VLA adapter or a
-              language-conditioned robot policy. The text is sent with each
-              policy observation and saved with the recording.
+              {["ufactory", "diffusion-toolhang", "sb3-panda"].includes(
+                goalControl ?? "",
+              )
+                ? "This policy follows its native task or sampled numeric target. Goal text is retained as experiment metadata."
+                : "Connect this goal to a VLA adapter or language-conditioned policy. The text is sent with observations and saved with the recording."}
             </p>
             <p className={styles.help}>
-              {controlSummary(goalControl).baseline
-                ? `${controlSummary(goalControl).title}. This controller ignores the goal. Select a compatible learned policy to attempt your instruction.`
-                : "The policy receives your instruction when you run. Edits apply to the next run."}
+              {["ufactory", "diffusion-toolhang", "sb3-panda"].includes(
+                goalControl ?? "",
+              )
+                ? controlSummary(goalControl).detail
+                : controlSummary(goalControl).baseline
+                  ? `${controlSummary(goalControl).title}. This controller ignores the goal. Select a compatible learned policy to attempt your instruction.`
+                  : "The policy receives your instruction when you run. Edits apply to the next run."}
             </p>
           </>
         )}

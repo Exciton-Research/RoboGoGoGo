@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   controlSummary,
+  modelControlKind,
   openVlaWorkflow,
   workflowRunMode,
   modelBudgetAdvice,
@@ -111,4 +112,13 @@ test("choosing the supported VLA wires a real model and preserves the user's sce
       openVlaWorkflow(catalog, { ...config, backend: "maniskill" }, "Anything"),
     /requires a LIBERO Spatial scene/,
   );
+});
+
+test("numeric-goal Panda policies retain their trained control identity", () => {
+  assert.equal(modelControlKind("sb3-panda"), "sb3-panda");
+  assert.equal(modelControlKind("vla-lerobot"), "recipe");
+  const control = controlSummary(modelControlKind("sb3-panda"));
+  assert.equal(control.baseline, false);
+  assert.match(control.title, /numeric-goal Panda/);
+  assert.match(control.detail, /goal text does not change the policy/);
 });

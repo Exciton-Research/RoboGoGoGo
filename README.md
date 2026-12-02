@@ -26,6 +26,11 @@ its pinned Panda environment. It uses full simulator state and does not interpre
 language. The Sawyer ToolHang scene still requires your own task policy.
 [Run the trained assembly example](docs/trained-toolhang.md).
 
+Two more CPU learned skills are available in **Models**: **RL Zoo TQC · Panda Push**
+and **Panda Pick and place**. Each selects its matching native Panda-Gym scene and
+records a fresh attempt. These use numeric goals and simulator state.
+[Run the pretrained Panda policies](docs/trained-panda.md).
+
 [RoboPolicy](https://github.com/RoboGoGoGo/RoboPolicy) trains native checkpoints
 and exports inference releases for this workbench. Panda Lift is the primary
 complete reference. The optional ColorReach example learns two known instructions
@@ -106,7 +111,7 @@ and reaches its task goal; replay needs no simulator or GPU. The robot scene
 stays visible on the right, with settings on the left and the workflow graph
 in the center.
 
-Open **Robots & assets** to browse **13 robot variants, 36 scenes and 27 asset
+Open **Robots & assets** to browse **13 robot variants, 38 scenes and 27 asset
 groups**. Each scene and the robot panel has **Choose compatible template**:
 select a recommended learned policy where supported, or a motion/data starter
 that keeps the chosen environment. The library includes industrial arms, Baxter,
@@ -220,6 +225,9 @@ The backend-neutral workbench currently provides:
   native task language, and controller metadata.
 - **AllenAI VLA Evaluation Harness:** native benchmark and model-server bridges,
   WebSocket evaluation, repeated trials, and portable episode collection.
+- **Stable-Baselines3 / SB3 Contrib:** two released TQC actors for Panda pushing
+  and pick-and-place, pinned native Panda-Gym/PyBullet execution, CPU inference
+  and recorded numeric-goal outcomes.
 - **Gymnasium integration:** bounded continuous vector actions with explicit
   state/image selection and action semantics.
 - **Local VLA playground:** visible native robot cameras, a Hugging Face/local
@@ -342,6 +350,7 @@ Existing workbench workspaces, recordings and downloaded model caches are preser
 - [Goals and policy language](docs/goal-nodes.md)
 - [Repeatable evaluation suites](docs/evaluation-suites.md)
 - [Models, planners and comparison](docs/model-workflows.md)
+- [Pretrained CPU Panda pushing and pick-and-place](docs/trained-panda.md)
 - [Local VLA models and robot conversion](docs/vla-playground.md)
 - [Policy integration and datasets](docs/platform.md)
 - [Simulator integrations and native requirements](docs/integrations.md)

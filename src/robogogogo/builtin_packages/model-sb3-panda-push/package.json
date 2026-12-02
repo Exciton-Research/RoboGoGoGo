@@ -1,0 +1,25 @@
+{
+  "schema": "robogogogo-package-v1",
+  "id": "robogogogo/model-sb3-panda-push",
+  "version": "0.1.0",
+  "kind": "policy",
+  "name": "RL Zoo TQC \u00b7 Panda Push",
+  "description": "Published RL Zoo TQC actor ported from PandaPush-v1 to native Panda-Gym 3.0.7. Uses simulator state and numeric targets; no language or image input.",
+  "license": "Apache-2.0",
+  "platform": {
+    "min": "0.20.0",
+    "max_exclusive": "1.0.0"
+  },
+  "entry": "entry.json",
+  "dependencies": [],
+  "files": {
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "entry.json": {
+      "bytes": 1241,
+      "sha256": "5df93733217fb45e322a32903e02223c8b18e5193f1aea7ea57bd0f0cdf7c3e6"
+    }
+  }
+}

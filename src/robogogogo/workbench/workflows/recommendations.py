@@ -41,6 +41,8 @@ def recommend_templates(parameters, *, goal=None):
         "pi05-libero",
         "ufactory-ddpg-reach",
         "diffusion-toolhang",
+        "sb3-panda-push",
+        "sb3-panda-pick-place",
     ):
         recipe_id = "openvla-libero-spatial" if identity == "vla" else identity
         item = next(item for item in RECIPES if item["id"] == recipe_id)
