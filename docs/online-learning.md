@@ -17,12 +17,17 @@ the training path; it does not establish useful task learning.
 The experiment opens at its own `/train/?run=<id>` link. It shows preparing,
 practice and saving states, actual before/after task evaluations, and saved
 progress. **Continue from checkpoint** adds the stated number of practice actions
-to the saved checkpoint, in a new experiment. **Watch this policy** opens its
-exact release in Simulate. Loss curves and logs remain available in details.
+to the saved checkpoint, in a new experiment. **Run checkpoint in simulation**
+appears near the top for completed policies and verified stopped checkpoints,
+with the matching robot/environment selected automatically. Chart.js loss curves
+use recorded interactions, optimizer updates or elapsed time; metric selection,
+axes and scale remain in the URL. PNG, plotted CSV, raw metrics and experiment
+JSON exports retain the research context. Logs and request details remain
+secondary. [Research views and checkpoint testing](research-interface.md).
 The setup URL preserves its settings and review step across reloads.
 
 Completed runs export the exact actor and its independent evaluation. Use
-**Advanced editor** to inspect the graph or **Watch this policy** to record the
+**Advanced editor** to inspect the graph or **Run checkpoint in simulation** to record the
 trained policy in its bound native scene. Playback and camera recordings use the
 existing workbench. Native success can remain zero after training; judge the
 reported outcomes, not a completed status or a declining loss.

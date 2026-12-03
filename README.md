@@ -70,6 +70,12 @@ links back to their runs.
 
 [Source/status and mobile qualification](docs/validation/workspace-clarity-0.26.json).
 
+Training experiments show Chart.js learning curves with real step/update/time axes,
+metric and scale controls, native evaluation bars, trial counts/seeds and data
+exports. **Run checkpoint in simulation** is prominent near the top and supports
+verified stopped checkpoints as well as completed policies. The saved robot and
+environment open automatically. [Research views and checkpoint testing](docs/research-interface.md).
+
 ![Source labels and live status in saved workspace history](docs/images/workspace-history.png)
 
 ## What is supported

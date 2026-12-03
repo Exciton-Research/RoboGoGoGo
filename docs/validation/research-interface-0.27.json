@@ -1,0 +1,76 @@
+{
+  "schema": "robogogogo-research-interface-qualification-v1",
+  "date": "2026-12-03",
+  "version": "0.27.0",
+  "status": "passed",
+  "implementation_revision": "29f59052d8557d627842135896bd5f460193f28e",
+  "ui_sha256": "7f4018d1019fa169021e810af49f4bd26da01630dc783c5f61a0747eba6a649f",
+  "checks": {
+    "python_regression": {
+      "passed": 553,
+      "skipped": 27,
+      "subtests_passed": 4
+    },
+    "final_checkpoint_metrics_training_activity_api": {
+      "passed": 19
+    },
+    "frontend_tests": {
+      "passed": 26
+    },
+    "production_typecheck_and_build": "passed",
+    "wheel_and_sdist_inventory": "passed"
+  },
+  "browser": {
+    "status": "passed",
+    "checks": [
+      "Real SAC history uses measured interactions/updates, restores chart URLs, exports PNG/CSV/raw JSONL and exact experiment settings",
+      "Negative/zero loss stays linear, missing values remain gaps, limits/skipped records are disclosed and empty/offline states never invent data",
+      "Comparison charts preserve unknown rates, errors and mismatched conditions, exclude mixed example workflows and export exact data",
+      "Research charts, controls, exports and the top simulation shortcut fit 390px and 320px screens"
+    ],
+    "real_metric_records": 853,
+    "page_errors": []
+  },
+  "browser_scope": "Real saved metrics and data exports; negative/missing values, sampling limits and comparison edge cases use explicit API fixtures. No new training was submitted.",
+  "native_stopped_checkpoint": {
+    "status": "passed",
+    "checkpoint_steps": 85168,
+    "robot": "UR5e",
+    "task": "PickPlaceCan",
+    "recording": {
+      "steps": 400,
+      "success": false
+    },
+    "actor_weights_unchanged": true,
+    "original_training_state_unchanged": true,
+    "inference_files_only": true,
+    "checks": [
+      "Stopped checkpoint action starts the exact data-only actor with the saved robot/environment",
+      "A fresh native trial and recording are produced without changing training state or checkpoint bytes"
+    ],
+    "page_errors": []
+  },
+  "native_scope": "A read-only inference-only copy of the exact stopped checkpoint was executed in the isolated qualification workspace. The actor is pinned by checkpoint receipt and weight hashes; private replay and optimizer files were not copied or loaded. A successful workflow is separate from native task success; this 400-step trial failed its task.",
+  "main_workbench": {
+    "status": "passed",
+    "version": "0.27.0",
+    "checkpoint_steps": 85168,
+    "checkpoint_action": "visible and enabled near top",
+    "metrics": 853,
+    "terminal_evaluation": "not recorded",
+    "job_ids_unchanged": true,
+    "learning_ids_unchanged": true,
+    "page_errors": []
+  },
+  "data_limits": {
+    "default_plotted_rows": 2000,
+    "maximum_requested_rows": 5000,
+    "scan_bytes": 8000000,
+    "scan_rows": 50000,
+    "raw_export": "Complete-line snapshot with no chart sampling/window limit.",
+    "sampling": "Evenly sampled actual rows; UI labels potential omitted spikes and plotted extrema.",
+    "missing_values": "Gaps or explicit unavailable labels; never zero-filled.",
+    "uncertainty": "No multi-seed confidence estimate inferred from one experiment."
+  },
+  "private_artifacts": "Raw metrics, weights, replay, recordings and browser downloads remain outside Git."
+}
