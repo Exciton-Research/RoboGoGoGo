@@ -38,7 +38,7 @@ def inventory(release):
             or path.as_posix() != name
             or (
                 name != "LICENSE"
-                and path.suffix not in {".json", ".safetensors", ".md", ".txt", ".mp4"}
+                and path.suffix not in {".json", ".safetensors", ".md", ".txt", ".mp4", ".model"}
             )
         ):
             raise ValueError("Release inventory must contain relative data-only paths")
@@ -85,6 +85,46 @@ def supported_binding(binding, descriptor, files, *, platform_version):
     version_supported = bool(re.fullmatch(r"\d+\.\d+\.\d+", minimum)) and (
         tuple(map(int, minimum.split("."))) <= tuple(map(int, platform_version.split(".")))
     )
+    if (
+        version_supported
+        and binding.get("status") == "supported"
+        and binding.get("adapter") == "lerobot-libero"
+    ):
+        from .libero_profiles import MODEL_RUNTIME, PROFILE
+
+        assets = descriptor.get("model_assets") or {}
+        supported = (
+            binding.get("profile") == PROFILE
+            and binding.get("runtime_versions") == MODEL_RUNTIME
+            and descriptor.get("format") == "lerobot-pretrained"
+            and descriptor.get("policy_type") == "pi05"
+            and descriptor.get("checkpoint") == "."
+            and assets.get("path") == "assets/tokenizer"
+        )
+        if not supported:
+            return False
+        required = {
+            "environment.json",
+            "config.json",
+            "model.safetensors",
+            "policy_preprocessor.json",
+            "policy_postprocessor.json",
+        }
+        if (
+            not required <= files.keys()
+            or binding.get("environment") != "environment.json"
+            or descriptor.get("environment") != "environment.json"
+            or binding.get("environment_sha256") != files["environment.json"]["sha256"]
+            or descriptor.get("environment_sha256") != binding["environment_sha256"]
+            or descriptor.get("files", {}).get("model.safetensors")
+            != files["model.safetensors"]["sha256"]
+            or not assets.get("source", {}).get("downloaded_files")
+        ):
+            raise ValueError("LIBERO binding differs from the verified model files")
+        for name, expected in assets["source"]["downloaded_files"].items():
+            if files.get("assets/tokenizer/" + name, {}).get("sha256") != expected:
+                raise ValueError("LIBERO tokenizer differs from the verified model files")
+        return True
     supported = (
         version_supported
         and binding.get("status") == "supported"
@@ -109,34 +149,43 @@ def supported_binding(binding, descriptor, files, *, platform_version):
 
 def workflow_graph(inspected, parameters, definition_path, *, steps=400, seeds=None):
     definition = inspected["definition"]
-    kwargs = definition["env_metadata"]["env_kwargs"]
     policy = {
         "id": "policy",
         "type": "policy",
         "position": {"x": 350, "y": 250},
         "parameters": parameters,
     }
-    config = {
-        "backend": "gymnasium",
-        "task": "robogogogo.environments.robomimic:RoboGoGoGoRobomimic-v0",
-        "instruction": definition["instruction"],
-        "robots": kwargs["robots"],
-        "control_hz": kwargs["control_freq"],
-        "max_steps": steps,
-        "cameras": [],
-        "camera_size": [256, 256],
-        "kwargs": {
-            "definition": str(definition_path),
-            "definition_sha256": inspected["binding"]["environment_sha256"],
-            "state_keys": ["state"],
-            "image_keys": {
-                "scene": "rgb",
-                **{key: key for key in definition["observation_modalities"].get("rgb", [])},
-            },
-            "success_key": "success",
+    if inspected["binding"].get("adapter") == "lerobot-libero":
+        import copy
+
+        from .libero_profiles import validate_definition
+
+        validate_definition(definition)
+        config = copy.deepcopy(definition["task_config"])
+        config["max_steps"] = steps
+    else:
+        kwargs = definition["env_metadata"]["env_kwargs"]
+        config = {
+            "backend": "gymnasium",
+            "task": "robogogogo.environments.robomimic:RoboGoGoGoRobomimic-v0",
+            "instruction": definition["instruction"],
+            "robots": kwargs["robots"],
+            "control_hz": kwargs["control_freq"],
             "max_steps": steps,
-        },
-    }
+            "cameras": [],
+            "camera_size": [256, 256],
+            "kwargs": {
+                "definition": str(definition_path),
+                "definition_sha256": inspected["binding"]["environment_sha256"],
+                "state_keys": ["state"],
+                "image_keys": {
+                    "scene": "rgb",
+                    **{key: key for key in definition["observation_modalities"].get("rgb", [])},
+                },
+                "success_key": "success",
+                "max_steps": steps,
+            },
+        }
     nodes = [
         {
             "id": "task",

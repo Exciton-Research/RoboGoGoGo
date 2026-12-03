@@ -57,7 +57,7 @@ def from_release(
     native = verify(release)
     binding = read_json(release / "workbench.json")
     descriptor = read_json(release / "external-checkpoint.json")
-    if not supported_binding(binding, descriptor, native["files"], platform_version="0.20.0"):
+    if not supported_binding(binding, descriptor, native["files"], platform_version="0.21.0"):
         raise ValueError("This model release has no supported native simulation binding")
     provenance = read_json(release / "provenance.json")
     parameters = {
@@ -77,7 +77,7 @@ def from_release(
     }
     if parameters["max_gb"] > 100:
         raise ValueError("Release exceeds the platform's 100 GB download budget")
-    steps, seeds = 400, None
+    steps, seeds = (280 if binding.get("adapter") == "lerobot-libero" else 400), None
     if evaluation:
         evidence = read_json(release / "results/evaluation.json")
         protocol = evidence.get("protocol", {})
@@ -144,7 +144,10 @@ def from_release(
             name=native["model_id"],
             description="Verified native model/environment integration; see bundled model card for its evidence and scope",
             license=native["license"],
-            platform={"min": "0.20.0", "max_exclusive": "1.0.0"},
+            platform={
+                "min": "0.21.0" if binding.get("adapter") == "lerobot-libero" else "0.20.0",
+                "max_exclusive": "1.0.0",
+            },
         )
         pending.rename(output)
     return manifest

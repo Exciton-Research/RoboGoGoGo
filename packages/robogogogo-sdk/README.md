@@ -106,3 +106,13 @@ compatibility gates to `data_formats()`. The [shared data standard](../../docs/d
 defines their meaning. Wire formats and existing content hashes remain unchanged;
 training runs, resume checkpoints and workbench evaluation suites are cataloged
 separately from inference releases and portable packages.
+
+Version 0.7 adds an explicit `pi05-libero-v1` inference-release binding. It
+checks environment/tokenizer identities, saved model semantics and the separate
+qualified model runtime. Its default workflow uses native Panda LIBERO cameras,
+EEF state and OSC actions with a 280-step cap; RoboGoGoGo 0.21.0+ is required.
+The binding permits execution in declared LIBERO suites and makes no task-success
+claim. Offline evidence cannot be exported as a recorded simulation evaluation.
+Existing robomimic bindings and their 0.20.0+ package requirement remain supported.
+Gemma model terms remain attached to derived PI05 weights; application-code
+licensing does not replace upstream weight terms.
