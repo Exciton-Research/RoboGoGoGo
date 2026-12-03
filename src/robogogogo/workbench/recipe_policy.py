@@ -60,7 +60,14 @@ def load_pi05_checkpoint(policy_class, config, checkpoint, device):
 
 class RecipePolicy:
     def __init__(
-        self, checkpoint, recipe_id, *, device="cuda", experimental_transfer=False, revision=None
+        self,
+        checkpoint,
+        recipe_id,
+        *,
+        device="cuda",
+        experimental_transfer=False,
+        revision=None,
+        release_sha256=None,
     ):
         from importlib import metadata
 
@@ -74,12 +81,39 @@ class RecipePolicy:
             "experimental_transfer": experimental_transfer,
         }
         self.checkpoint = Path(checkpoint)
+        self.release_binding = None
+        if release_sha256:
+            from robogogogo_sdk.libero_profiles import MODEL_RUNTIME
+            from robogogogo_sdk.model_releases import supported_binding, verify
+
+            manifest = verify(self.checkpoint, release_sha256)
+            binding = json.loads((self.checkpoint / "workbench.json").read_text())
+            descriptor = json.loads((self.checkpoint / "external-checkpoint.json").read_text())
+            if (
+                not supported_binding(
+                    binding, descriptor, manifest["files"], platform_version="0.21.0"
+                )
+                or binding.get("adapter") != "lerobot-libero"
+            ):
+                raise ValueError("This release has no qualified LIBERO policy binding")
+            for name, expected in MODEL_RUNTIME.items():
+                if metadata.version(name).split("+")[0] != expected:
+                    raise ValueError(
+                        f"This PI05 release requires {name}=={expected}; prepare the pi05-lerobot runtime"
+                    )
+            self.release_binding = binding
         print(
             f"[policy] Reading {self.item['family']} checkpoint configuration",
             file=sys.stderr,
             flush=True,
         )
         self.config = PreTrainedConfig.from_pretrained(checkpoint)
+        if self.release_binding:
+            from robogogogo_sdk.libero_profiles import validate_definition, validate_policy
+
+            validate_policy(json.loads((self.checkpoint / "config.json").read_text()))
+            validate_definition(json.loads((self.checkpoint / "environment.json").read_text()))
+            self.config.text_tokenizer_name = str(self.checkpoint / "assets/tokenizer")
         if self.config.type != self.item["architecture"]:
             raise ValueError("Checkpoint and selected policy family differ")
         backbone = None
@@ -113,9 +147,14 @@ class RecipePolicy:
         if backbone:
             overrides["tokenizer_processor"] = {"tokenizer_name": backbone}
         if self.config.type == "pi05":
-            from .paligemma import OpenPiTokenizer
+            if self.release_binding:
+                overrides["tokenizer_processor"] = {
+                    "tokenizer_name": str(self.checkpoint / "assets/tokenizer")
+                }
+            else:
+                from .paligemma import OpenPiTokenizer
 
-            overrides["tokenizer_processor"] = {"tokenizer": OpenPiTokenizer(self.checkpoint)}
+                overrides["tokenizer_processor"] = {"tokenizer": OpenPiTokenizer(self.checkpoint)}
         self.preprocess, self.postprocess = make_pre_post_processors(
             self.config,
             pretrained_path=checkpoint,
@@ -141,10 +180,16 @@ class RecipePolicy:
             "action_bounds_policy": "clip checkpoint outputs to native [-1,1] bounds",
             "adapter": "LIBERO EEF position/axis-angle/gripper, canonical two-camera RGB, saved processors and native OSC actions",
         }
-        if self.config.type == "pi05":
+        if self.config.type == "pi05" and not self.release_binding:
             from .paligemma import TOKENIZER_SHA256, TOKENIZER_URL
 
             self.metadata["tokenizer"] = {"url": TOKENIZER_URL, "sha256": TOKENIZER_SHA256}
+        if self.release_binding:
+            self.metadata.update(
+                release_sha256=release_sha256,
+                checkpoint_source="verified portable RoboPolicy release",
+                execution_profile=self.release_binding["profile"],
+            )
         self.instruction = None
         self.ready = False
         print(
@@ -156,6 +201,12 @@ class RecipePolicy:
     def reset(self, environment, seed=0):
         spec = EnvironmentSpec.from_dict(environment)
         validate_pair(self.item, spec.config)
+        if self.release_binding:
+            from robogogogo_sdk.libero_profiles import SUITES
+
+            suite, index = spec.config.task.split("/")
+            if spec.config.backend != "libero" or suite not in SUITES or not 0 <= int(index) < 10:
+                raise ValueError("This PI05 release requires a declared LIBERO suite/task")
         if len(spec.state_names) != 8 or len(spec.action_names) != 7:
             raise ValueError("Native environment contract differs from the LIBERO recipe")
         if spec.task_metadata.get("state_representation") != "eef_pos_axisangle_gripper":
@@ -231,6 +282,9 @@ def main():
     parser.add_argument(
         "--revision", help="Resolved checkpoint revision supplied by the model loader"
     )
+    parser.add_argument(
+        "--release-sha256", help="Verify a portable RoboPolicy release before inference"
+    )
     args = parser.parse_args()
     original = sys.stdout
     with contextlib.redirect_stdout(sys.stderr):
@@ -240,6 +294,7 @@ def main():
             device=args.device,
             experimental_transfer=args.experimental_transfer,
             revision=args.revision,
+            release_sha256=args.release_sha256,
         )
     for line in sys.stdin:
         request = {}

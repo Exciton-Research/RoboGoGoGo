@@ -22,7 +22,6 @@ NEW = {
     "metaworld",
     "gym-robotics",
     "playground",
-    "pybullet-drones",
 }
 
 
@@ -52,12 +51,11 @@ def test_native_scenes_have_runtime_bindings_without_claiming_learned_policies()
         assert config.max_steps == 400 and config.camera_size == (320, 480)
         counts[backend] = counts.get(backend, 0) + 1
     assert counts == {
-        "dm-control": 42,
+        "dm-control": 17,
         "metaworld": 50,
-        "gym-robotics": 13,
+        "gym-robotics": 12,
         "genesis": 1,
-        "pybullet-drones": 2,
-        "playground": 4,
+        "playground": 2,
         "raisim": 1,
     }
 

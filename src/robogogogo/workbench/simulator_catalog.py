@@ -17,7 +17,7 @@ SIMULATORS = {
     ),
     "dm-control": (
         "DeepMind Control Suite",
-        "Native locomotion, manipulation and control tasks with MuJoCo cameras.",
+        "Legged robot control benchmarks with native MuJoCo cameras.",
         "https://github.com/google-deepmind/dm_control",
         "Native task timing and actuator controls; rewards do not imply task success.",
     ),
@@ -32,12 +32,6 @@ SIMULATORS = {
         "Fetch manipulation, Shadow/Adroit dexterity, Ant and Point robot maze navigation.",
         "https://github.com/Farama-Foundation/Gymnasium-Robotics",
         "Native controls and success feedback; no language interpretation.",
-    ),
-    "pybullet-drones": (
-        "PyBullet Drones",
-        "Native quadrotor dynamics, motor RPM controls and CPU RGB recording.",
-        "https://github.com/utiasDSL/gym-pybullet-drones",
-        "Motor controls are RPM targets; a flight controller or learned policy is separate.",
     ),
     "playground": (
         "MuJoCo Playground",
@@ -78,6 +72,17 @@ SIMULATORS = {
 }
 
 
+def scene_category(config):
+    backend, task = config["backend"], config["task"]
+    if backend == "robocasa":
+        return "mobile-manipulation"
+    if backend in {"raisim", "dm-control"} or task.startswith("AntMaze_"):
+        return "legged"
+    if backend == "gym-robotics" and task.startswith(("Hand", "AdroitHand")):
+        return "dexterity"
+    return "arms"
+
+
 def simulator_catalog(workspace, checkout=None):
     from importlib.resources import files
 
@@ -109,6 +114,7 @@ def simulator_catalog(workspace, checkout=None):
                         "id": p["id"],
                         "name": p["name"],
                         "task": p["config"]["task"],
+                        "category": scene_category(p["config"]),
                         "robots": p["config"].get("robots", []),
                         "preview_available": previews.joinpath(p["id"] + ".jpg").is_file(),
                     }

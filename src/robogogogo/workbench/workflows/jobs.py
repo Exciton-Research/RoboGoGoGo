@@ -656,13 +656,23 @@ class JobManager:
         if kind == "policy":
             if params.get("kind") == "release":
                 target = self._release(identity, nid, params, folder)
+                from robogogogo_sdk.model_releases import supported_binding
+
+                binding = json.loads((target / "workbench.json").read_text())
+                descriptor = json.loads((target / "external-checkpoint.json").read_text())
+                manifest = json.loads((target / "release.json").read_text())
+                if not supported_binding(
+                    binding, descriptor, manifest["files"], platform_version="0.21.0"
+                ):
+                    raise ValueError("Model release has no supported execution binding")
                 return {
                     "policy": {
                         "kind": "release",
                         "checkpoint": str(target),
                         "release_sha256": params["release_sha256"],
                         "instruction": inputs.get("goal", ""),
-                        "timeout": 120,
+                        "adapter": binding["adapter"],
+                        "timeout": 600 if binding["adapter"] == "lerobot-libero" else 120,
                     }
                 }
             return {
@@ -756,17 +766,34 @@ class JobManager:
                 plan_path.write_text(json.dumps(policy["plan"], indent=2))
                 command += ["--plan", str(plan_path)]
             if policy["kind"] == "release":
-                self._ensure_runtime(identity, nid, "robomimic")
-                command += [
-                    "--policy-command",
-                    self.python("robomimic"),
-                    "-m",
-                    "robogogogo.workbench.robomimic_policy",
-                    "--artifact",
-                    policy["checkpoint"],
-                    "--manifest-sha256",
-                    policy["release_sha256"],
-                ]
+                if policy.get("adapter") == "lerobot-libero":
+                    self._ensure_runtime(identity, nid, "pi05-lerobot")
+                    command += [
+                        "--policy-command",
+                        self.python("pi05-lerobot"),
+                        "-m",
+                        "robogogogo.workbench.recipe_policy",
+                        "--checkpoint",
+                        policy["checkpoint"],
+                        "--recipe",
+                        "pi05-libero",
+                        "--device",
+                        "cuda",
+                        "--release-sha256",
+                        policy["release_sha256"],
+                    ]
+                else:
+                    self._ensure_runtime(identity, nid, "robomimic")
+                    command += [
+                        "--policy-command",
+                        self.python("robomimic"),
+                        "-m",
+                        "robogogogo.workbench.robomimic_policy",
+                        "--artifact",
+                        policy["checkpoint"],
+                        "--manifest-sha256",
+                        policy["release_sha256"],
+                    ]
             elif policy["kind"] == "diffusion-toolhang":
                 command += [
                     "--policy-command",

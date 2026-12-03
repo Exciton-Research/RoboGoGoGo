@@ -1,7 +1,7 @@
 {
   "schema": "robogogogo-package-v1",
   "id": "robogogogo/maze-navigation-environments",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "kind": "environment",
   "name": "Native maze navigation environments",
   "description": "Ant and Point robot U-Maze tasks with native dynamics, sampled numeric XY goals and RGB cameras.",
@@ -13,13 +13,13 @@
   "entry": "entry.json",
   "dependencies": [],
   "files": {
-    "entry.json": {
-      "bytes": 1691,
-      "sha256": "c662ad6a9ce26685bad3faf625a63c601d68102f308a759202396979916b48ba"
-    },
     "LICENSE": {
       "bytes": 11358,
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "entry.json": {
+      "bytes": 847,
+      "sha256": "aad00fae65608400462271db4775314c015bb28d0ff37ad04735f13a1f7bba1f"
     }
   }
 }

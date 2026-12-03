@@ -26,7 +26,7 @@ def test_library_assets_reference_runnable_presets_and_actual_previews():
         assert scene["category"] and scene["requirements"]
         assert set(scene["assets"]) <= asset_ids
         used.update(scene["assets"])
-        if config.cameras:
+        if config.cameras and config.backend != "raisim":
             assert (
                 resource.joinpath("previews", scene["id"] + ".jpg")
                 .read_bytes()

@@ -9,8 +9,8 @@ from importlib import metadata
 from pathlib import Path
 
 RUNTIMES = {
+    "pi05-lerobot": ("runs/workbench/.venv-pi05-lerobot", "lerobot"),
     "playground": ("runs/workbench/.venv-playground", "playground"),
-    "pybullet-drones": ("runs/workbench/.venv-pybullet-drones", "gym-pybullet-drones"),
     "raisim": ("runs/workbench/.venv-raisim", "raisimpy"),
     "genesis": ("runs/workbench/.venv-genesis", "genesis-world"),
     "dm-control": ("runs/workbench/.venv-dm-control", "dm-control"),
@@ -33,12 +33,21 @@ RUNTIMES = {
 }
 # Qualified replacements use new directories; previous runtimes remain available.
 RUNTIME_PROFILES = {
+    "pi05-lerobot": {
+        "revision": "torch214-cu132",
+        "requirements": {
+            "torch": "2.14.1",
+            "torchvision": "0.29.1",
+            "transformers": "5.22.2",
+            "lerobot": "0.7.0",
+        },
+    },
     "sb3-panda": {"revision": "torch213", "requirements": {"torch": "2.13.0"}},
 }
 RECEIPT = "robogogogo-runtime.json"
 PROBE_MODULES = {
+    "pi05-lerobot": ["torch", "torchvision", "transformers", "lerobot.policies.pi05.modeling_pi05"],
     "playground": ["mujoco_playground", "torch"],
-    "pybullet-drones": ["gym_pybullet_drones.envs.CtrlAviary", "pybullet"],
     "raisim": ["raisimpy"],
     "genesis": ["genesis", "torch"],
     "dm-control": ["dm_control.suite", "mujoco"],

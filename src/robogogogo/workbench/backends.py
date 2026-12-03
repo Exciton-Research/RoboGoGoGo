@@ -9,11 +9,6 @@ BUILTINS = {
         "robogogogo.workbench.playground_backend",
         "PlaygroundEnvironment",
     ),
-    "pybullet-drones": (
-        "gym_pybullet_drones",
-        "robogogogo.workbench.drones_backend",
-        "DronesEnvironment",
-    ),
     "raisim": ("raisimpy", "robogogogo.workbench.raisim_backend", "RaiSimEnvironment"),
     "genesis": ("genesis", "robogogogo.workbench.genesis_backend", "GenesisEnvironment"),
     "dm-control": ("dm_control", "robogogogo.workbench.dm_control_backend", "DMControlEnvironment"),

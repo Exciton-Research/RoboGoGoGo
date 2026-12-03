@@ -17,10 +17,16 @@ const browser = await chromium.launch({
 });
 const errors = [];
 const checks = [];
+let passed = false;
 const page = await browser.newPage({ viewport: { width: 1600, height: 1100 } });
 page.setDefaultTimeout(60000);
 page.on("pageerror", (error) => errors.push(error.message));
 try {
+  const previousJobs = (
+    await (await page.request.get(base + "/api/workbench/jobs")).json()
+  )
+    .map((j) => j.id)
+    .sort();
   const control = page.getByLabel("Selected robot control", { exact: true });
   const motion = control.getByText("Motion check · scripted movement", {
     exact: true,
@@ -47,9 +53,33 @@ try {
   const search = page.getByRole("searchbox", {
     name: "Search simulators and scenes",
   });
+  assert.equal(
+    await page
+      .getByRole("combobox", { name: "Robot category", exact: true })
+      .inputValue(),
+    "arms",
+  );
   await page
-    .getByText("12 backends · 151 configured scenes", { exact: true })
+    .getByText("8 backends · 90 matching scenes", { exact: true })
     .waitFor();
+  checks.push(
+    "Robot arms are the default view, with 90 scenes across eight backends",
+  );
+
+  await page
+    .getByRole("combobox", { name: "Robot category", exact: true })
+    .selectOption("all");
+  await page
+    .getByText("11 backends · 120 configured scenes", { exact: true })
+    .waitFor();
+
+  for (const removed of ["acrobot", "drone"]) {
+    await search.fill(removed);
+    await page
+      .getByText("No simulators match your search.", { exact: true })
+      .waitFor();
+  }
+  checks.push("Retired drone and abstract Acrobot scenes do not appear");
   await search.fill("metaworld door open");
   await page
     .getByText("1 backend · 1 matching scene", { exact: true })
@@ -92,13 +122,16 @@ try {
   );
 
   await page.goto(base + "/simulators/");
+  await page
+    .getByRole("combobox", { name: "Robot category", exact: true })
+    .selectOption("legged");
   await search.fill("antmaze");
   await page
     .getByText("1 backend · 1 matching scene", { exact: true })
     .waitFor();
   assert.equal(await page.getByRole("article").count(), 1);
   assert.equal(
-    await page.getByRole("combobox").inputValue(),
+    await page.getByRole("article").getByRole("combobox").inputValue(),
     "robotics-antmaze",
   );
   await search.fill("no-such-native-task");
@@ -107,7 +140,10 @@ try {
     .waitFor();
   await search.fill("");
   await page
-    .getByText("12 backends · 151 configured scenes", { exact: true })
+    .getByRole("combobox", { name: "Robot category", exact: true })
+    .selectOption("all");
+  await page
+    .getByText("11 backends · 120 configured scenes", { exact: true })
     .waitFor();
   checks.push(
     "Exact task, empty-result and cleared searches retain correct scene counts",
@@ -136,11 +172,12 @@ try {
   const jobs = await (
     await page.request.get(base + "/api/workbench/jobs")
   ).json();
-  assert.equal(jobs.length, 0);
+  assert.deepEqual(jobs.map((j) => j.id).sort(), previousJobs);
   checks.push(
     "Browsing and restoring workflows starts no simulation or installation jobs",
   );
   assert.deepEqual(errors, []);
+  passed = true;
   console.log(JSON.stringify({ status: "passed", checks }, null, 2));
 } finally {
   await mkdir(dirname(output), { recursive: true });
@@ -148,7 +185,7 @@ try {
     output,
     JSON.stringify(
       {
-        status: checks.length === 9 && !errors.length ? "passed" : "incomplete",
+        status: passed ? "passed" : "incomplete",
         checks,
         page_errors: errors,
       },

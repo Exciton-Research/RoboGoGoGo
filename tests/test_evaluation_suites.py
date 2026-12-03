@@ -26,7 +26,21 @@ def definition():
         name="Coverage test",
         seeds=[0, 1],
         steps=400,
-        environments=[dict(id="pendulum", parameters={"preset": "pendulum"})],
+        environments=[
+            dict(
+                id="pendulum",
+                parameters={
+                    "config": {
+                        "backend": "gymnasium",
+                        "task": "Pendulum-v1",
+                        "instruction": "Controlled numerical fixture.",
+                        "kwargs": {
+                            "action_semantics": {"representation": "motor torque", "units": ["N m"]}
+                        },
+                    }
+                },
+            )
+        ],
         policies=[dict(id="motion", template="policy"), dict(id="zero", graph=zero_graph())],
     )
 

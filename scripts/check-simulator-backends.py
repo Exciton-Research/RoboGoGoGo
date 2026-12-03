@@ -13,7 +13,7 @@ from pathlib import Path
 from robogogogo.workbench.runtime_status import runtime_python
 from robogogogo.workbench.workflows.graph import presets
 
-EXECUTABLE = ("genesis", "dm-control", "metaworld", "gym-robotics", "pybullet-drones", "playground")
+EXECUTABLE = ("genesis", "dm-control", "metaworld", "gym-robotics", "playground")
 
 
 def main():

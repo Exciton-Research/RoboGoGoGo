@@ -190,11 +190,50 @@ def test_export_timeout_is_actionable_and_never_starts_training(training, monkey
 
 def test_prepared_robopolicy_release_uses_its_embedded_environment(bundle, tmp_path):
     replace_metadata(bundle, "provenance.json", {"training_seed": 3})
+    collection = tmp_path / "releases/model/0.1.0"
+    collection.parent.mkdir(parents=True)
+    bundle.rename(collection)
+    bundle = collection
     lib = library(tmp_path / "workspace")
-    lib.release_roots = [bundle.parent.parent]
+    lib.release_roots = [tmp_path / "releases"]
     model = lib.list()["models"][0]
     assert model["origin"] == "RoboPolicy" and model["seed"] == 3
     graph = lib.workflow(model["id"])["graph"]
     task = next(n for n in graph["nodes"] if n["type"] == "task")
     assert task["parameters"]["model_release"]["checkpoint"] == str(bundle)
     assert task["parameters"]["config"]["robots"] == ["Panda"]
+
+
+def test_release_discovery_does_not_read_weights_and_execution_still_rejects_changes(
+    bundle, tmp_path, monkeypatch
+):
+    from robogogogo.workbench.workflows.model_releases import fetch_release
+
+    replace_metadata(bundle, "provenance.json", {"training_seed": 3})
+    collection = tmp_path / "releases/model/0.1.0"
+    collection.parent.mkdir(parents=True)
+    bundle.rename(collection)
+    bundle = collection
+    lib = library(tmp_path / "workspace")
+    lib.release_roots = [tmp_path / "releases"]
+    original = Path.open
+
+    def metadata_only(path, *args, **kwargs):
+        if path.suffix == ".safetensors":
+            pytest.fail("Browsing/opening a saved model must not read its weight tensors")
+        return original(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "open", metadata_only)
+        models = lib.list()["models"]
+        assert len(models) == 1
+        graph = lib.workflow(models[0]["id"])["graph"]
+    parameters = next(n["parameters"] for n in graph["nodes"] if n["type"] == "policy")
+    weight = bundle / "model.safetensors"
+    before = weight.read_bytes()
+    weight.write_bytes(b"x" * len(before))
+    # Same-size corruption can remain undiscovered by the fast library scan;
+    # it can never reach a simulation/policy process.
+    with pytest.raises(ValueError, match="checksum changed"):
+        fetch_release(tmp_path / "runtime", parameters)
+    assert not list((tmp_path / "runtime").glob("models/releases/*/release.json"))

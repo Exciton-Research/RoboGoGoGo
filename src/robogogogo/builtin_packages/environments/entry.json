@@ -226,29 +226,6 @@
       "requirements": "MuJoCo graphics"
     },
     {
-      "id": "pendulum",
-      "name": "Pendulum \u00b7 CPU check",
-      "description": "A small state-only check that runs without a GPU.",
-      "config": {
-        "backend": "gymnasium",
-        "task": "Pendulum-v1",
-        "instruction": "Balance the pendulum upright.",
-        "control_hz": 20,
-        "max_steps": 400,
-        "kwargs": {
-          "action_semantics": {
-            "representation": "motor torque",
-            "units": [
-              "N m"
-            ]
-          }
-        }
-      },
-      "category": "Diagnostics",
-      "assets": [],
-      "requirements": "CPU only"
-    },
-    {
       "id": "iiwa-door",
       "name": "IIWA \u00b7 Open a door",
       "description": "Turn the handle and open the door.",

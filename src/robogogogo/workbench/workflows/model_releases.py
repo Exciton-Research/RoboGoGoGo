@@ -195,7 +195,11 @@ def fetch_release(root, value):
 
 
 def build_import(root, value):
-    inspected = inspect_release(value)
+    return compose_import(root, inspect_release(value))
+
+
+def compose_import(root, inspected):
+    """Compose metadata into a graph; the execution worker verifies every weight byte."""
     parameters = {
         k: inspected[k] for k in ("source", "checkpoint", "revision", "release_sha256", "max_gb")
     }
@@ -215,7 +219,12 @@ def build_import(root, value):
     graph = None
     if inspected["supported"]:
         folder = cache_folder(root, parameters)
-        graph = workflow_graph(inspected, parameters, folder / "environment.json")
+        graph = workflow_graph(
+            inspected,
+            parameters,
+            folder / "environment.json",
+            steps=280 if inspected["binding"].get("adapter") == "lerobot-libero" else 400,
+        )
     return {"release": inspected, "graph": graph, "download_graph": download}
 
 

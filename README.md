@@ -57,16 +57,22 @@ or run `./robogogogo doctor --self-test`.
 
 ## What is supported
 
-The library contains **151 configured scenes across 12 backend adapters**, including
+The library contains **120 configured robot scenes across 11 backend adapters**, including
 one optional RaiSim2 configuration requiring a licensed SDK. Backends include
 robosuite, LIBERO, ManiSkill, RoboCasa, Gymnasium, Genesis World, DeepMind Control
-Suite, MetaWorld, Gymnasium-Robotics, PyBullet Drones and MuJoCo Playground.
+Suite, MetaWorld, Gymnasium-Robotics and MuJoCo Playground.
 Native task definitions, controls and runtime versions stay with each backend.
 [Setup, native checks and limitations](docs/simulator-backends.md).
 
-**Environment availability and policy availability are separate.** The six new
-executable integrations passed native reset/step/camera/recording checks across
-112 scenes on Linux. Those checks do not supply trained task policies. RaiSim2
+The simulator page opens on **90 robot-arm scenes**; category filters expose
+dexterous hands, mobile manipulation and legged robots. Drones and abstract
+control starters have been removed from the active catalog. All 50 MetaWorld
+previews and new recordings use upright native cameras.
+
+**Environment availability and policy availability are separate.** Native I/O
+checks do not supply trained task policies. The earlier 112-scene expansion
+validation remains a historical record; current catalog and camera checks are
+[recorded separately](docs/validation/robot-catalog-camera-v1.json). RaiSim2
 execution remains unverified here. macOS/WSL installation paths have not received
 the same native validation.
 

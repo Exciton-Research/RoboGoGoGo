@@ -25,32 +25,6 @@
         ],
         "kwargs": {}
       }
-    },
-    {
-      "id": "robotics-pointmaze",
-      "name": "Gymnasium-Robotics \u00b7 PointRobot \u00b7 U-Maze",
-      "category": "Navigation environments",
-      "assets": [],
-      "requirements": "CPU MuJoCo; existing isolated Gymnasium-Robotics runtime",
-      "description": "Native maze geometry, robot dynamics and sampled numeric XY target. Motion checks verify movement and recording; a navigation policy is separate.",
-      "config": {
-        "backend": "gym-robotics",
-        "task": "PointMaze_UMaze-v3",
-        "instruction": "Navigate toward the native sampled XY goal.",
-        "robots": [
-          "PointRobot"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
     }
   ]
 }

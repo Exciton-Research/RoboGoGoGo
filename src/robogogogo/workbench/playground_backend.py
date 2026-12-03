@@ -9,8 +9,6 @@ from .native_support import NativeRecorderBoundary, flatten_state
 PLAYGROUND_TASKS = {
     "SO101PickCube": "SO101",
     "TrossenPickCube": "WidowX AI",
-    "CartpoleBalance": "Cartpole",
-    "CartpoleSwingUp": "Cartpole",
 }
 
 

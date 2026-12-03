@@ -1,0 +1,994 @@
+{
+  "schema": "robogogogo-scoped-validation-v1",
+  "date": "2026-12-03",
+  "scope": "Robot catalog and native MetaWorld camera orientation; no learned policy or benchmark reproduction claim.",
+  "catalog": {
+    "configured_scenes": 120,
+    "backends": 11,
+    "default_category": "arms",
+    "arm_scenes": 90,
+    "arm_backends": 8,
+    "drones_removed": true,
+    "abstract_control_starters_removed": true,
+    "previous_local_data_preserved": true
+  },
+  "metaworld": {
+    "status": "passed",
+    "scenes": [
+      {
+        "preset": "metaworld-assembly",
+        "task": "assembly-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "assembly-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-basketball",
+        "task": "basketball-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "basketball-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-bin-picking",
+        "task": "bin-picking-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "bin-picking-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-box-close",
+        "task": "box-close-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "box-close-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-button-press-topdown",
+        "task": "button-press-topdown-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "button-press-topdown-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-button-press-topdown-wall",
+        "task": "button-press-topdown-wall-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "button-press-topdown-wall-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-button-press",
+        "task": "button-press-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "button-press-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-button-press-wall",
+        "task": "button-press-wall-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "button-press-wall-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-coffee-button",
+        "task": "coffee-button-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "coffee-button-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-coffee-pull",
+        "task": "coffee-pull-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "coffee-pull-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-coffee-push",
+        "task": "coffee-push-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "coffee-push-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-dial-turn",
+        "task": "dial-turn-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "dial-turn-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-disassemble",
+        "task": "disassemble-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "disassemble-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-door-close",
+        "task": "door-close-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "door-close-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-door-lock",
+        "task": "door-lock-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "door-lock-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-door-open",
+        "task": "door-open-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "door-open-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-door-unlock",
+        "task": "door-unlock-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "door-unlock-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-hand-insert",
+        "task": "hand-insert-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "hand-insert-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-drawer-close",
+        "task": "drawer-close-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "drawer-close-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-drawer-open",
+        "task": "drawer-open-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "drawer-open-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-faucet-open",
+        "task": "faucet-open-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "faucet-open-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-faucet-close",
+        "task": "faucet-close-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "faucet-close-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-hammer",
+        "task": "hammer-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "hammer-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-handle-press-side",
+        "task": "handle-press-side-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "handle-press-side-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-handle-press",
+        "task": "handle-press-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "handle-press-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-handle-pull-side",
+        "task": "handle-pull-side-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "handle-pull-side-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-handle-pull",
+        "task": "handle-pull-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "handle-pull-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-lever-pull",
+        "task": "lever-pull-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "lever-pull-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-pick-place-wall",
+        "task": "pick-place-wall-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "pick-place-wall-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-pick-out-of-hole",
+        "task": "pick-out-of-hole-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "pick-out-of-hole-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-pick-place",
+        "task": "pick-place-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "pick-place-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-plate-slide",
+        "task": "plate-slide-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "plate-slide-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-plate-slide-side",
+        "task": "plate-slide-side-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "plate-slide-side-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-plate-slide-back",
+        "task": "plate-slide-back-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "plate-slide-back-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-plate-slide-back-side",
+        "task": "plate-slide-back-side-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "plate-slide-back-side-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-peg-insert-side",
+        "task": "peg-insert-side-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "peg-insert-side-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-peg-unplug-side",
+        "task": "peg-unplug-side-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "peg-unplug-side-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-soccer",
+        "task": "soccer-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "soccer-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-stick-push",
+        "task": "stick-push-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "stick-push-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-stick-pull",
+        "task": "stick-pull-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "stick-pull-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-push",
+        "task": "push-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "push-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-push-wall",
+        "task": "push-wall-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "push-wall-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-push-back",
+        "task": "push-back-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "push-back-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-reach",
+        "task": "reach-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "reach-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-reach-wall",
+        "task": "reach-wall-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "reach-wall-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-shelf-place",
+        "task": "shelf-place-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "shelf-place-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-sweep-into",
+        "task": "sweep-into-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "sweep-into-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-sweep",
+        "task": "sweep-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "sweep-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-window-open",
+        "task": "window-open-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "window-open-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "preset": "metaworld-window-close",
+        "task": "window-close-v3",
+        "reset_step": "passed",
+        "camera": {
+          "native_task": "window-close-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      }
+    ]
+  },
+  "physics_parity": {
+    "status": "passed",
+    "steps": 5,
+    "identical_state_rewards_success": true,
+    "modes": [
+      {
+        "mode": "native",
+        "metadata": {
+          "native_task": "button-press-topdown-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "native",
+          "camera_roll_applied_degrees": 0,
+          "camera_world_up_projection": -0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      },
+      {
+        "mode": "upright",
+        "metadata": {
+          "native_task": "button-press-topdown-v3",
+          "camera_name": "corner2",
+          "camera_orientation": "upright",
+          "camera_roll_applied_degrees": 180,
+          "camera_world_up_projection": 0.8732966646449378,
+          "task_index": 0,
+          "benchmark": "MT1 training task distribution",
+          "uses_instruction": false,
+          "observation_scope": "Native goal-observable state, including object poses and target",
+          "success_evaluator": "Native info.success"
+        }
+      }
+    ]
+  },
+  "recording_decode": {
+    "status": "passed",
+    "steps": 20,
+    "frames": [
+      0,
+      10,
+      20
+    ],
+    "camera": {
+      "native_task": "button-press-topdown-v3",
+      "camera_name": "corner2",
+      "camera_orientation": "upright",
+      "camera_roll_applied_degrees": 180,
+      "camera_world_up_projection": 0.8732966646449378,
+      "task_index": 0,
+      "benchmark": "MT1 training task distribution",
+      "uses_instruction": false,
+      "observation_scope": "Native goal-observable state, including object poses and target",
+      "success_evaluator": "Native info.success"
+    }
+  },
+  "browser_recording": {
+    "checked": [
+      {
+        "name": "Genesis World",
+        "preset": "genesis-panda"
+      },
+      {
+        "name": "DeepMind Control Suite",
+        "preset": "dm-quadruped-walk"
+      },
+      {
+        "name": "MetaWorld",
+        "preset": "metaworld-door-open"
+      },
+      {
+        "name": "Gymnasium-Robotics",
+        "preset": "robotics-handreach"
+      },
+      {
+        "name": "MuJoCo Playground",
+        "preset": "playground-so101"
+      }
+    ],
+    "steps": 400,
+    "success": false,
+    "frames": [
+      {
+        "index": 0,
+        "sha256": "eb6d639c52ad133d78e471848f32f0b71346f161f2947531012051665efee81b"
+      },
+      {
+        "index": 200,
+        "sha256": "1506bdf36134f13f9eedc82dc813c4e6367518c4b7eba2fddd4bdcb7c3121074"
+      },
+      {
+        "index": 400,
+        "sha256": "01a41ba476bf98f40e2f56d439a7836eef2bbf7369cffa03c4abd60ffa0b522a"
+      }
+    ],
+    "browser_errors": [],
+    "checks": [
+      "API error/retry",
+      "Five native simulator workflow links",
+      "Actual camera preview decoding",
+      "Native 400-step MetaWorld recording",
+      "Seek initial/middle/final frames",
+      "Playback advances"
+    ]
+  },
+  "browser_navigation": {
+    "checks": [
+      "New browser starts with a valid motion workflow, without a GPU model",
+      "Robot arms are the default view, with 90 scenes across eight backends",
+      "Retired drone and abstract Acrobot scenes do not appear",
+      "Task search selects the matching preview, dropdown and restorable workflow",
+      "Returning without a query restores the existing draft instead of the starter",
+      "Exact task, empty-result and cleared searches retain correct scene counts",
+      "Simulator selection has no horizontal page overflow at 1600px",
+      "Simulator selection has no horizontal page overflow at 1000px",
+      "Simulator selection has no horizontal page overflow at 390px",
+      "Explicit VLA links still select their saved GPU workflow",
+      "Browsing and restoring workflows starts no simulation or installation jobs"
+    ],
+    "page_errors": [],
+    "status": "passed"
+  }
+}

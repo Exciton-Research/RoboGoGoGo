@@ -38,6 +38,9 @@ try {
   unavailable = false;
   await page.getByRole("button", { name: "Retry", exact: true }).click();
   await page
+    .getByRole("combobox", { name: "Robot category", exact: true })
+    .selectOption("all");
+  await page
     .getByRole("article", { name: "RaiSim2", exact: true })
     .getByText("User-installed licensed SDK", { exact: true })
     .waitFor();
@@ -61,9 +64,11 @@ try {
     ["MetaWorld", "metaworld-door-open"],
     ["Gymnasium-Robotics", "robotics-handreach"],
     ["MuJoCo Playground", "playground-so101"],
-    ["PyBullet Drones", "drone-cf2x"],
   ]) {
     await page.goto(base + "/simulators/");
+    await page
+      .getByRole("combobox", { name: "Robot category", exact: true })
+      .selectOption("all");
     const card = page.getByRole("article", { name, exact: true });
     await card.getByRole("heading", { name, exact: true }).waitFor();
     await card
@@ -88,6 +93,13 @@ try {
       .waitFor();
     checked.push({ name, preset });
   }
+  await page.goto(base + "/workbench/?preset=metaworld-button-press-topdown");
+  await page.getByRole("button", { name: "Validate", exact: true }).click();
+  await page
+    .getByText("Connections and settings are valid. Ready to run.", {
+      exact: true,
+    })
+    .waitFor();
   const submitted = page.waitForResponse(
     (response) =>
       response.url().endsWith("/api/workbench/jobs") &&
@@ -115,14 +127,11 @@ try {
   ).json();
   assert.equal(episodes.length, 1);
   assert.equal(episodes[0].steps, 400);
-  assert.equal(episodes[0].success, null);
-  const initial = page.waitForResponse(
-    (r) =>
-      r.url().includes(`/api/workbench/jobs/${job.id}/scene`) &&
-      r.status() === 200,
-  );
+  assert.equal(typeof episodes[0].success, "boolean");
+  const scene = await (
+    await page.request.get(`${base}/api/workbench/jobs/${job.id}/scene`)
+  ).json();
   await page.goto(`${base}/workbench/?job=${job.id}`);
-  const scene = await (await initial).json();
   assert(scene.available);
   await page.waitForFunction(
     (step) =>
@@ -190,15 +199,15 @@ try {
     checked,
     job: job.id,
     steps: 400,
-    success: null,
+    success: episodes[0].success,
     frames,
     browser_errors: errors,
     checks: [
       "simulator_api_error_and_retry",
       "licensed_sdk_label",
-      "six_native_backend_scene_links",
+      "five_native_backend_scene_links",
       "real_camera_previews",
-      "native_400_step_drone_workflow",
+      "native_400_step_metaworld_workflow",
       "first_middle_last_recording_frames",
       "playback_advances",
     ],

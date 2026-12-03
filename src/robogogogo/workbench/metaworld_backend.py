@@ -9,10 +9,19 @@ from .native_support import NativeRecorderBoundary
 
 class MetaWorldEnvironment(NativeRecorderBoundary):
     def __init__(self, config):
-        if config.robots != ("Sawyer",) or set(config.kwargs) - {"camera_name", "task_index"}:
-            raise ValueError("MetaWorld uses its native Sawyer; choose camera_name and task_index")
+        if config.robots != ("Sawyer",) or set(config.kwargs) - {
+            "camera_name",
+            "task_index",
+            "camera_orientation",
+        }:
+            raise ValueError(
+                "MetaWorld uses its native Sawyer; choose camera_name, camera_orientation and task_index"
+            )
         if len(config.cameras) > 1:
             raise ValueError("This MetaWorld adapter records one native render camera")
+        self.orientation = config.kwargs.get("camera_orientation", "upright")
+        if self.orientation not in {"upright", "native"}:
+            raise ValueError("MetaWorld camera_orientation must be upright or native")
         self.config, self.env = config, None
 
     def images(self):
@@ -36,6 +45,24 @@ class MetaWorldEnvironment(NativeRecorderBoundary):
         )
         self.env.set_task(benchmark.train_tasks[index])
         state, _ = self.env.reset(seed=seed)
+        import mujoco
+
+        camera_name = self.config.kwargs.get("camera_name", "corner2")
+        camera_id = mujoco.mj_name2id(self.env.model, mujoco.mjtObj.mjOBJ_CAMERA, camera_name)
+        if camera_id < 0:
+            raise ValueError("Choose an existing native MetaWorld camera")
+        self.camera_roll = 0
+        # MetaWorld's fixed corner cameras point their image-up axis downward
+        # in world coordinates. Adjust only the render camera's local roll.
+        up = self.env.data.cam_xmat[camera_id].reshape(3, 3)[2, 1]
+        if self.orientation == "upright" and up < -1e-6:
+            rotated = np.empty(4)
+            mujoco.mju_mulQuat(
+                rotated, self.env.model.cam_quat[camera_id], np.array([0.0, 0.0, 0.0, 1.0])
+            )
+            self.env.model.cam_quat[camera_id] = rotated
+            mujoco.mj_forward(self.env.model, self.env.data)
+            self.camera_roll = 180
         if not np.isclose(self.env.dt, 1 / self.config.control_hz):
             self.close()
             raise ValueError("control_hz must match native MetaWorld dt")
@@ -55,6 +82,12 @@ class MetaWorldEnvironment(NativeRecorderBoundary):
             version("metaworld"),
             {
                 "native_task": self.config.task,
+                "camera_name": camera_name,
+                "camera_orientation": self.orientation,
+                "camera_roll_applied_degrees": self.camera_roll,
+                "camera_world_up_projection": float(
+                    self.env.data.cam_xmat[camera_id].reshape(3, 3)[2, 1]
+                ),
                 "task_index": index,
                 "benchmark": "MT1 training task distribution",
                 "uses_instruction": False,

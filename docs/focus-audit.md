@@ -52,18 +52,20 @@ open. [Dependency evidence and required requalification](dependency-audit.md).
 - Runtime discovery does not import physics or model frameworks. Browsing a
   scene does not install its runtime or begin execution.
 
-The unusual MetaWorld `corner2` preview was compared pixel-for-pixel with a
-direct native MuJoCo render. They match: that camera is authored with inverted
-world-up. No image flip or policy-input change was applied. Select another native
-`camera_name` in the environment kwargs when a different view is required.
+The earlier audit confirmed that MetaWorld's `corner2` camera was authored with
+inverted world-up. The subsequent camera repair now defaults to upright native
+render-camera roll, records that choice and provides an explicit `native` mode.
+All 50 MetaWorld previews were regenerated and reset/step checked; paired runs
+retained identical physical state, rewards and success flags.
+[Validation](validation/robot-catalog-camera-v1.json).
 
 See [the shared standard](data-standard.md), [formats/storage](data-formats.md),
 [native backends](simulator-backends.md) and [support boundaries](support-policy.md).
 
 ## Remaining quality limits
 
-1. **Policy coverage:** the 151 configured scenes do not all have compatible
-   trained policies. The six new executable backends have native I/O evidence;
+1. **Policy coverage:** the 120 configured robot scenes do not all have compatible
+   trained policies. The five retained new executable backends have native I/O evidence;
    task-solving results require separately qualified checkpoints and evaluations.
 2. **Machine coverage:** native evidence comes from this Linux workstation. GPU,
    graphics, cold compilation and upstream assets can still affect another

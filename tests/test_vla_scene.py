@@ -8,7 +8,7 @@ import pytest
 
 from robogogogo.workbench.live import ScenePublisher
 from robogogogo.workbench.openvla_policy import OpenVLAPolicy, convert_action
-from robogogogo.workbench.workflows.graph import presets, templates, validate_graph
+from robogogogo.workbench.workflows.graph import templates, validate_graph
 from robogogogo.workbench.workflows.models import RECIPES, recipe
 
 
@@ -99,7 +99,12 @@ def test_native_rollout_can_publish_inside_its_output_directory(tmp_path):
     from robogogogo.workbench.contracts import TaskConfig
     from robogogogo.workbench.runner import run_suite
 
-    config = TaskConfig.from_dict(next(p["config"] for p in presets() if p["id"] == "pendulum"))
+    config = TaskConfig(
+        backend="gymnasium",
+        task="Pendulum-v1",
+        instruction="Controlled numerical fixture.",
+        kwargs={"action_semantics": {"representation": "motor torque", "units": ["N m"]}},
+    )
     output = tmp_path / "run"
     result = run_suite(
         [config], [0], output, policy="zero", max_steps=2, live_output=output / "live.json"

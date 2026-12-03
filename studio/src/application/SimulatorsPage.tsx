@@ -17,9 +17,18 @@ type Simulator = {
     name: string;
     task: string;
     robots: string[];
+    category: string;
     preview_available: boolean;
   }[];
 };
+
+const categories = [
+  ["all", "All robot scenes"],
+  ["arms", "Robot arms"],
+  ["dexterity", "Hands and dexterity"],
+  ["mobile-manipulation", "Mobile manipulation"],
+  ["legged", "Legged robots"],
+] as const;
 
 function SimulatorCard({ simulator }: { simulator: Simulator }) {
   const [selected, setSelected] = useState(simulator.scenes[0]?.id ?? "");
@@ -64,6 +73,7 @@ function SimulatorCard({ simulator }: { simulator: Simulator }) {
         </label>
         {scene && (
           <p>
+            {categories.find(([key]) => key === scene.category)?.[1]} ·{" "}
             {scene.robots.join(" + ")} · {scene.task}
           </p>
         )}
@@ -95,11 +105,13 @@ export default function SimulatorsPage() {
     simulators: Simulator[];
   }>("/simulators");
   const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("arms");
   const terms = search.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const simulators = (data?.simulators ?? [])
     .map((simulator) => ({
       ...simulator,
       scenes: simulator.scenes.filter((scene) => {
+        if (category !== "all" && scene.category !== category) return false;
         const text = [
           simulator.id,
           simulator.name,
@@ -107,6 +119,7 @@ export default function SimulatorsPage() {
           scene.name,
           scene.task,
           ...scene.robots,
+          categories.find(([key]) => key === scene.category)?.[1] ?? "",
         ]
           .join(" ")
           .toLowerCase();
@@ -121,7 +134,7 @@ export default function SimulatorsPage() {
   return (
     <main className={styles.page}>
       <section className={styles.intro}>
-        <span className={styles.eyebrow}>NATIVE SIMULATION BACKENDS</span>
+        <span className={styles.eyebrow}>ROBOT SIMULATION</span>
         <h1>Choose your simulator.</h1>
         <p>
           Load a native robot scene, run controls and inspect real camera/state
@@ -133,6 +146,21 @@ export default function SimulatorsPage() {
           motion check, or connect a policy that matches the robot and controls.
         </p>
       </section>
+      <label>
+        Robot category
+        <select
+          aria-label="Robot category"
+          className={simStyles.field}
+          value={category}
+          onChange={(event) => setCategory(event.target.value)}
+        >
+          {categories.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
       <label>
         Search simulators and scenes
         <input
@@ -152,14 +180,17 @@ export default function SimulatorsPage() {
       {data && (
         <p role="status" aria-live="polite">
           {simulators.length} {simulators.length === 1 ? "backend" : "backends"}{" "}
-          · {sceneCount} {terms.length ? "matching" : "configured"}{" "}
+          · {sceneCount}{" "}
+          {terms.length || category !== "all" ? "matching" : "configured"}{" "}
           {sceneCount === 1 ? "scene" : "scenes"}
         </p>
       )}
       {data && !terms.length && (
         <p>
-          Counts include the optional RaiSim2 SDK configuration. Runtime setup
-          and task-policy availability are checked separately.
+          Choose robot arms, dexterous hands, mobile manipulation or legged
+          robots. Counts include the optional RaiSim2 SDK configuration;
+          task-solving policies are listed separately from simulator
+          availability.
         </p>
       )}
       <div className={`${styles.grid} ${styles.twoColumns}`}>

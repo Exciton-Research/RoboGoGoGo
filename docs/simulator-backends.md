@@ -10,22 +10,25 @@ Use **Play recording**, seek frames, inspect state/actions or open the report.
 
 ![Native simulator selection with actual Genesis and Control Suite camera previews](images/native-simulators.png)
 
-The expansion adds six executable native backends and an optional RaiSim2 SDK
-adapter. Their **113 scene configurations** join the previous 38. **112 new
-scenes passed native reset/step/camera/recording conformance** on this Linux
-workstation. RaiSim2 remains unverified here because its licensed SDK and
-activation are not installed. This is simulator integration; motion checks do
-not supply learned task policies.
+The active catalog contains **120 robot scenes across 11 adapters**. The page
+starts with **90 robot-arm scenes across eight adapters**; category filters also
+show dexterous hands, mobile manipulation and legged robots. Drones and abstract
+Acrobot/cartpole/pendulum/point-agent starters have been removed. Their previous
+local data and installed environments remain intact.
 
-| Backend | New scene configurations | Native contract |
+The following integrations retain native task and controller contracts. Earlier
+112-scene conformance results remain a historical expansion record; they include
+entries subsequently removed. RaiSim2 remains unverified here because its licensed
+SDK and activation are not installed. Motion checks do not supply learned policies.
+
+| Backend | Active scene configurations | Native contract |
 |---|---:|---|
-| DeepMind Control Suite | 42 | Task-specific actuators, observation dictionary, control timestep, native reward; success remains unknown |
+| DeepMind Control Suite | 17 | Cheetah, hopper, humanoid, quadruped and walker robot benchmarks; native actuators/reward, success remains unknown |
 | MetaWorld 3.1.2 | 50 | V3 Sawyer tasks, seeded MT1 training-task sampling, XYZ/gripper commands at 80 Hz, native `info.success` |
-| Gymnasium-Robotics 1.4.2 | 13 | Four Fetch tasks, three Shadow Hand tasks, four Adroit tasks and Ant/Point U-Maze navigation; native controls and success feedback |
+| Gymnasium-Robotics 1.4.2 | 12 | Four Fetch, three Shadow Hand, four Adroit and Ant U-Maze robot tasks |
 | Genesis World 1.5.0 | 1 | Panda joint PD targets, native rigid-body contact and offscreen RGB; CPU by default |
-| gym-pybullet-drones | 2 | CF2X/CF2P single-drone dynamics, four motor RPM targets, 240 Hz physics / 48 Hz control, Tiny renderer |
-| MuJoCo Playground 1.1.0 | 4 | SO101/Trossen cube tasks and two cartpole controls through native REAF/MuJoCo CPU physics |
-| RaiSim2 | 1, SDK required | ANYmal joint-torque bridge and Rayrai camera capture; native execution unverified here |
+| MuJoCo Playground 1.1.0 | 2 | SO101/Trossen cube tasks through native REAF/MuJoCo CPU physics |
+| RaiSim2 | 1, SDK required | ANYmal joint-torque bridge and Rayrai capture; execution unverified here |
 
 Existing robosuite, LIBERO, ManiSkill, RoboCasa and Gymnasium adapters retain their
 own task, model and runtime contracts. A simulator being listed does not mean
@@ -38,7 +41,7 @@ RaiSim's external SDK requirement. It does not launch engines while browsing.
 Each new open-source backend has its own managed Python 3.12 environment. Setup
 uses the checkout's dependency extra and retains a receipt only after dependency
 and import checks pass. New runtime names are `genesis`, `dm-control`,
-`metaworld`, `gym-robotics`, `pybullet-drones` and `playground`.
+`metaworld`, `gym-robotics` and `playground`.
 
 The application, simulator and model processes remain separate. Native runtime
 versions, units, coordinate frames, control timing, selected scene and available
@@ -57,6 +60,16 @@ reward values are not converted into success labels.
 All 50 MetaWorld scenes use the pinned package's **MT1 training-task distribution**.
 They do not implement the complete MT10/ML10 held-out benchmark evaluation.
 Native goal/object state can be privileged; it is declared in recordings.
+
+MetaWorld defaults to `camera_orientation="upright"`. If the selected native
+camera points image-up downward in world coordinates, the adapter rolls that
+render camera 180 degrees about its local viewing axis. Native controls, state,
+reward and success semantics are preserved. Camera name, applied roll and world-up
+projection are recorded. Choose `camera_orientation="native"` to reproduce the
+upstream view. All 50 previews were regenerated and reset/step checked; a paired
+five-step run produced identical state, reward and success in both modes.
+[Camera and catalog validation](validation/robot-catalog-camera-v1.json).
+
 
 Playground uses **REAF's `cpp` implementation with one world** and automatic reset
 disabled. Only native policy observations are exposed; critic observations are
@@ -136,7 +149,6 @@ Official implementations:
 [MetaWorld](https://github.com/Farama-Foundation/Metaworld),
 [Gymnasium-Robotics](https://github.com/Farama-Foundation/Gymnasium-Robotics),
 [Genesis World](https://github.com/Genesis-Embodied-AI/genesis-world),
-[PyBullet Drones](https://github.com/utiasDSL/gym-pybullet-drones),
 [MuJoCo Playground](https://github.com/google-deepmind/mujoco_playground),
 and [RaiSim2](https://github.com/raisimTech/raisim2Lib).
 Code, assets and learned weights retain their upstream terms. Our data schema

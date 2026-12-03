@@ -18,8 +18,8 @@ from ..runtime_status import (
 )
 
 EXTRAS = {
+    "pi05-lerobot": "pi05-lerobot",
     "playground": "playground",
-    "pybullet-drones": "pybullet-drones",
     "genesis": "genesis",
     "dm-control": "dm-control",
     "metaworld": "metaworld",
@@ -192,7 +192,6 @@ def _install(backend, directory):
         "sb3-panda",
         "genesis",
         "playground",
-        "pybullet-drones",
         "diffusion-toolhang",
         "robomimic",
     ):
@@ -205,12 +204,20 @@ def _install(backend, directory):
             else {
                 "genesis": "torch==2.8.0",
                 "playground": "torch==2.8.0",
-                "pybullet-drones": "torch==2.13.0",
             }.get(backend, "torch==2.7.1")
         ]
         if backend in ("robocasa", "robomimic"):
             command += ["torchvision==0.22.1"]
         pip_install(*command, "--index-url", index)
+    if backend == "pi05-lerobot":
+        if not sys.platform.startswith("linux"):
+            raise ValueError("The qualified PI05 CUDA runtime currently requires Linux")
+        pip_install(
+            "torch==2.14.1",
+            "torchvision==0.29.1",
+            "--index-url",
+            "https://download.pytorch.org/whl/cu132",
+        )
     if backend in ("openvla", "vla-lerobot", "vla-lerobot-cpu") and sys.platform == "darwin":
         pip_install("torch==2.7.1", "torchvision==0.22.1")
     elif backend in ("lerobot-cuda", "openvla", "vla-lerobot"):

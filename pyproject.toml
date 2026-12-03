@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robogogogo"
-version = "0.20.0"
+version = "0.21.0"
 description = "Extensible robotics simulation, policy evaluation, and synchronized data collection"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.11"
-dependencies = ["jax>=0.4.35", "numpy>=1.26", "pillow>=10", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "uv>=0.13,<0.14", "robogogogo-sdk @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@b2787c3f2b3af67ca5d4075664a37784d266a088#subdirectory=packages/robogogogo-sdk"]
+dependencies = ["jax>=0.4.35", "numpy>=1.26", "pillow>=10", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "uv>=0.13,<0.14", "robogogogo-sdk @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@b15690a4e548bdd58a93ecb05e04a9e29fda4d54#subdirectory=packages/robogogogo-sdk"]
 
 [project.optional-dependencies]
 robomimic = ["robomimic @ git+https://github.com/ARISE-Initiative/robomimic.git@ae5799f0fae05c4559ee1f9645b0f77eb5251929", "robosuite==1.5.1", "mujoco==3.3.7", "gymnasium>=1.1,<2", "torch==2.7.1", "torchvision==0.22.1", "cmake>=3.22,<4", "setuptools>=77,<81", "safetensors>=0.5,<1"]
@@ -25,7 +25,6 @@ perception = ["opencv-python-headless>=4.10,<5"]
 ufactory = ["panda-gym==3.0.7", "pybullet==3.2.7", "torch==2.7.1", "huggingface-hub>=0.34,<1", "numpy>=1.26,<2"]
 sb3-panda = ["panda-gym==3.0.7", "pybullet==3.2.7", "gymnasium==1.2.3", "stable-baselines3==2.7.0", "sb3-contrib==2.7.0", "torch==2.13.0", "numpy==1.26.4", "safetensors>=0.5,<1", "huggingface-hub>=0.34,<1"]
 playground = ["playground==1.1.0", "torch==2.8.0", "mujoco==4.0.0", "mujoco-warp==4.0.0"]
-pybullet-drones = ["gym-pybullet-drones @ git+https://github.com/utiasDSL/gym-pybullet-drones.git@781e4340fd1a83d643ae8f874b9ec0172d0a99d3", "torch==2.13.0"]
 genesis = ["genesis-world==1.5.0", "torch==2.8.0"]
 dm-control = ["dm-control==1.0.53", "mujoco==4.1.0"]
 metaworld = ["metaworld==3.1.2", "mujoco==3.3.0", "packaging>=24"]
@@ -40,6 +39,7 @@ robocasa = [
 harness = ["vla-eval==0.9.0"]
 openvla = ["torch==2.7.1", "torchvision==0.22.1", "transformers==4.40.1", "timm==0.9.10", "accelerate>=0.26,<1", "tensorflow-cpu==2.18.0; sys_platform != 'darwin'", "tensorflow==2.18.0; sys_platform == 'darwin'", "sentencepiece>=0.1.99,<0.3"]
 lerobot = ["lerobot[dataset]==0.7.0"]
+pi05-lerobot = ["lerobot[pi]==0.7.0", "transformers==5.22.2", "torch==2.14.1", "torchvision==0.29.1", "setuptools>=84.1.0"]
 vla-lerobot = ["lerobot[smolvla,pi]==0.7.0", "transformers==5.22.2", "torch==2.7.1", "torchvision==0.22.1"]
 
 [project.scripts]

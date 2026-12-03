@@ -31,14 +31,16 @@ uses its workbench workspace and any explicitly configured training roots.
 Click **Refresh trained policies** after a new round completes.
 
 Raw RoboAgent candidates currently use its native robomimic export/inference
-route. Portable releases use the existing verified-release adapter. No model
+route. Portable releases use the existing verified-release adapter. π0.5 LIBERO releases
+use their declared two-camera Panda binding and the separate `pi05-lerobot` GPU
+runtime; they do not require a RoboPolicy installation. No model
 weights are loaded, no trainer is started, and no model is downloaded by browsing
 the library. Opening a native candidate invokes RoboPolicy's workflow exporter
 in its saved interpreter. Running may prepare the matching simulator runtime.
 
 ## Identity and unavailable policies
 
-The library verifies the completed round and plan fingerprints, the checkpoint
+For native candidates, the library verifies the completed round and plan fingerprints, the checkpoint
 metadata receipt, checkpoint bytes and environment bytes. Failed, incomplete or
 changed runs cannot supply a runnable policy. Verification issues are shown in
 the library; a missing training interpreter leaves the card visible with an
@@ -71,3 +73,20 @@ Opening a workspace preserves completed job metadata rather than rewriting every
 record. Interrupted active jobs still receive their recovery status. The normal
 workspace was reopened with 104 existing run records and both trained candidates
 available; 46 job-engine, recovery and headless-workflow regression checks passed.
+
+## Portable π0.5 releases
+
+Prepare the release in RoboPolicy using its
+[π0.5 guide](https://github.com/RoboGoGoGo/RoboPolicy/blob/main/docs/pi05-libero.md).
+Sibling releases under `runs/releases/<model>/<version>/` appear automatically.
+Choose **Open in workbench** to inspect the matching LIBERO task, instruction,
+cameras and native controller, or **Run simulation** to execute it. Another
+machine can install the exported package through **Packages**.
+
+Browsing prepared releases checks bounded metadata, inventory paths and sizes;
+it does not read multi-gigabyte weight files. Full SHA256 and semantic binding
+checks run before execution and again in the policy worker. A same-size changed
+weight file can therefore appear in the library but will fail verification on
+Run. No random policy is substituted. First runtime setup and weight loading can
+take several minutes. The declared native task outcome and recording are fresh
+simulation evidence, separate from a release's offline training loss.

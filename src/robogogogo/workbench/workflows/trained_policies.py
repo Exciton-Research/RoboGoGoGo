@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 from .graph import validate_graph
-from .model_releases import build_import, inspect_release
+from .model_releases import compose_import
 
 LIMIT = 2_000_000
 
@@ -44,6 +44,57 @@ def checked_file(root, name, expected):
     if digest.hexdigest() != expected:
         raise ValueError("Training artifact changed after evaluation")
     return path
+
+
+def discover_release(folder):
+    """Read bounded verified metadata for browsing, without reading multi-GB weights.
+
+    Opening a local training workflow does not execute it. The release-download
+    stage and policy worker still verify the full inventory before execution.
+    """
+    from importlib.metadata import version
+
+    from robogogogo_sdk.model_releases import inventory, supported_binding
+
+    folder = Path(folder).resolve()
+    manifest = read(folder / "release.json")
+    files = inventory(manifest)
+    total = 0
+    for name, entry in files.items():
+        path = folder / name
+        if (
+            not path.resolve().is_relative_to(folder)
+            or not path.is_file()
+            or path.stat().st_size != entry["bytes"]
+        ):
+            raise ValueError("Saved model release has a missing or resized file")
+        total += entry["bytes"]
+    if total > 100e9:
+        raise ValueError("Saved model release exceeds the 100 GB execution budget")
+
+    def metadata(name):
+        file = checked_file(folder, name, files[name]["sha256"])
+        return read(file)
+
+    binding, descriptor = metadata("workbench.json"), metadata("external-checkpoint.json")
+    supported = supported_binding(
+        binding, descriptor, files, platform_version=version("robogogogo")
+    )
+    return {
+        "source": "local",
+        "checkpoint": str(folder),
+        "revision": None,
+        "release_sha256": hashlib.sha256((folder / "release.json").read_bytes()).hexdigest(),
+        "max_gb": max(2, total / 1e9 + 0.01),
+        "model_id": manifest["model_id"],
+        "version": manifest["version"],
+        "supported": supported,
+        "binding": binding,
+        "definition": metadata("environment.json") if supported else None,
+        "provenance": metadata("provenance.json"),
+        "evidence": metadata("results/evaluation.json"),
+        "reason": None if supported else binding.get("reason", "No compatible runtime binding"),
+    }
 
 
 class TrainedPolicies:
@@ -151,9 +202,7 @@ class TrainedPolicies:
         for root in self.release_roots:
             for path in sorted(root.glob("*/*/release.json"))[:200]:
                 try:
-                    value = inspect_release(
-                        {"source": "local", "checkpoint": str(path.parent), "max_gb": 100}
-                    )
+                    value = discover_release(path.parent)
                     if value["provenance"].get("training_seed") is None:
                         continue
                     key = fingerprint({"release": value["release_sha256"]})
@@ -201,9 +250,7 @@ class TrainedPolicies:
         if not item["ready"]:
             raise ValueError(item["reason"])
         if "_release" in item:
-            result = build_import(
-                self.workspace, {"source": "local", "checkpoint": item["_release"], "max_gb": 100}
-            )
+            result = compose_import(self.workspace, discover_release(item["_release"]))
             graph = result["graph"]
         else:
             folder = self.workspace / "trained-policies"

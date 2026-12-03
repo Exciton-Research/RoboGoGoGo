@@ -1,243 +1,9 @@
 {
   "presets": [
     {
-      "id": "dm-acrobot-swingup",
-      "name": "Control Suite \u00b7 Acrobot \u00b7 Swingup",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "acrobot/swingup",
-        "instruction": "Inspect the native Control Suite \u00b7 Acrobot \u00b7 Swingup scene and record robot movement.",
-        "robots": [
-          "Acrobot"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-acrobot-swingup-sparse",
-      "name": "Control Suite \u00b7 Acrobot \u00b7 Swingup Sparse",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "acrobot/swingup_sparse",
-        "instruction": "Inspect the native Control Suite \u00b7 Acrobot \u00b7 Swingup Sparse scene and record robot movement.",
-        "robots": [
-          "Acrobot"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-ball-in-cup-catch",
-      "name": "Control Suite \u00b7 Ball In Cup \u00b7 Catch",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "ball_in_cup/catch",
-        "instruction": "Inspect the native Control Suite \u00b7 Ball In Cup \u00b7 Catch scene and record robot movement.",
-        "robots": [
-          "Ball In Cup"
-        ],
-        "control_hz": 50,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-cartpole-balance",
-      "name": "Control Suite \u00b7 Cartpole \u00b7 Balance",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "cartpole/balance",
-        "instruction": "Inspect the native Control Suite \u00b7 Cartpole \u00b7 Balance scene and record robot movement.",
-        "robots": [
-          "Cartpole"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-cartpole-balance-sparse",
-      "name": "Control Suite \u00b7 Cartpole \u00b7 Balance Sparse",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "cartpole/balance_sparse",
-        "instruction": "Inspect the native Control Suite \u00b7 Cartpole \u00b7 Balance Sparse scene and record robot movement.",
-        "robots": [
-          "Cartpole"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-cartpole-swingup",
-      "name": "Control Suite \u00b7 Cartpole \u00b7 Swingup",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "cartpole/swingup",
-        "instruction": "Inspect the native Control Suite \u00b7 Cartpole \u00b7 Swingup scene and record robot movement.",
-        "robots": [
-          "Cartpole"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-cartpole-swingup-sparse",
-      "name": "Control Suite \u00b7 Cartpole \u00b7 Swingup Sparse",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "cartpole/swingup_sparse",
-        "instruction": "Inspect the native Control Suite \u00b7 Cartpole \u00b7 Swingup Sparse scene and record robot movement.",
-        "robots": [
-          "Cartpole"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-cartpole-two-poles",
-      "name": "Control Suite \u00b7 Cartpole \u00b7 Two Poles",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "cartpole/two_poles",
-        "instruction": "Inspect the native Control Suite \u00b7 Cartpole \u00b7 Two Poles scene and record robot movement.",
-        "robots": [
-          "Cartpole"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-cartpole-three-poles",
-      "name": "Control Suite \u00b7 Cartpole \u00b7 Three Poles",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "cartpole/three_poles",
-        "instruction": "Inspect the native Control Suite \u00b7 Cartpole \u00b7 Three Poles scene and record robot movement.",
-        "robots": [
-          "Cartpole"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
       "id": "dm-cheetah-run",
       "name": "Control Suite \u00b7 Cheetah \u00b7 Run",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -261,139 +27,9 @@
       }
     },
     {
-      "id": "dm-finger-spin",
-      "name": "Control Suite \u00b7 Finger \u00b7 Spin",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "finger/spin",
-        "instruction": "Inspect the native Control Suite \u00b7 Finger \u00b7 Spin scene and record robot movement.",
-        "robots": [
-          "Finger"
-        ],
-        "control_hz": 50,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-finger-turn-easy",
-      "name": "Control Suite \u00b7 Finger \u00b7 Turn Easy",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "finger/turn_easy",
-        "instruction": "Inspect the native Control Suite \u00b7 Finger \u00b7 Turn Easy scene and record robot movement.",
-        "robots": [
-          "Finger"
-        ],
-        "control_hz": 50,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-finger-turn-hard",
-      "name": "Control Suite \u00b7 Finger \u00b7 Turn Hard",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "finger/turn_hard",
-        "instruction": "Inspect the native Control Suite \u00b7 Finger \u00b7 Turn Hard scene and record robot movement.",
-        "robots": [
-          "Finger"
-        ],
-        "control_hz": 50,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-fish-upright",
-      "name": "Control Suite \u00b7 Fish \u00b7 Upright",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "fish/upright",
-        "instruction": "Inspect the native Control Suite \u00b7 Fish \u00b7 Upright scene and record robot movement.",
-        "robots": [
-          "Fish"
-        ],
-        "control_hz": 25,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-fish-swim",
-      "name": "Control Suite \u00b7 Fish \u00b7 Swim",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "fish/swim",
-        "instruction": "Inspect the native Control Suite \u00b7 Fish \u00b7 Swim scene and record robot movement.",
-        "robots": [
-          "Fish"
-        ],
-        "control_hz": 25,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
       "id": "dm-hopper-stand",
       "name": "Control Suite \u00b7 Hopper \u00b7 Stand",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -419,7 +55,7 @@
     {
       "id": "dm-hopper-hop",
       "name": "Control Suite \u00b7 Hopper \u00b7 Hop",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -445,7 +81,7 @@
     {
       "id": "dm-humanoid-stand",
       "name": "Control Suite \u00b7 Humanoid \u00b7 Stand",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -471,7 +107,7 @@
     {
       "id": "dm-humanoid-walk",
       "name": "Control Suite \u00b7 Humanoid \u00b7 Walk",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -497,7 +133,7 @@
     {
       "id": "dm-humanoid-run",
       "name": "Control Suite \u00b7 Humanoid \u00b7 Run",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -523,7 +159,7 @@
     {
       "id": "dm-humanoid-run-pure-state",
       "name": "Control Suite \u00b7 Humanoid \u00b7 Run Pure State",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -549,7 +185,7 @@
     {
       "id": "dm-humanoid-CMU-stand",
       "name": "Control Suite \u00b7 Humanoid Cmu \u00b7 Stand",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -575,7 +211,7 @@
     {
       "id": "dm-humanoid-CMU-walk",
       "name": "Control Suite \u00b7 Humanoid Cmu \u00b7 Walk",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -601,7 +237,7 @@
     {
       "id": "dm-humanoid-CMU-run",
       "name": "Control Suite \u00b7 Humanoid Cmu \u00b7 Run",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -625,191 +261,9 @@
       }
     },
     {
-      "id": "dm-manipulator-bring-ball",
-      "name": "Control Suite \u00b7 Manipulator \u00b7 Bring Ball",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "manipulator/bring_ball",
-        "instruction": "Inspect the native Control Suite \u00b7 Manipulator \u00b7 Bring Ball scene and record robot movement.",
-        "robots": [
-          "Manipulator"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-manipulator-bring-peg",
-      "name": "Control Suite \u00b7 Manipulator \u00b7 Bring Peg",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "manipulator/bring_peg",
-        "instruction": "Inspect the native Control Suite \u00b7 Manipulator \u00b7 Bring Peg scene and record robot movement.",
-        "robots": [
-          "Manipulator"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-manipulator-insert-ball",
-      "name": "Control Suite \u00b7 Manipulator \u00b7 Insert Ball",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "manipulator/insert_ball",
-        "instruction": "Inspect the native Control Suite \u00b7 Manipulator \u00b7 Insert Ball scene and record robot movement.",
-        "robots": [
-          "Manipulator"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-manipulator-insert-peg",
-      "name": "Control Suite \u00b7 Manipulator \u00b7 Insert Peg",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "manipulator/insert_peg",
-        "instruction": "Inspect the native Control Suite \u00b7 Manipulator \u00b7 Insert Peg scene and record robot movement.",
-        "robots": [
-          "Manipulator"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-pendulum-swingup",
-      "name": "Control Suite \u00b7 Pendulum \u00b7 Swingup",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "pendulum/swingup",
-        "instruction": "Inspect the native Control Suite \u00b7 Pendulum \u00b7 Swingup scene and record robot movement.",
-        "robots": [
-          "Pendulum"
-        ],
-        "control_hz": 50,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-point-mass-easy",
-      "name": "Control Suite \u00b7 Point Mass \u00b7 Easy",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "point_mass/easy",
-        "instruction": "Inspect the native Control Suite \u00b7 Point Mass \u00b7 Easy scene and record robot movement.",
-        "robots": [
-          "Point Mass"
-        ],
-        "control_hz": 50,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-point-mass-hard",
-      "name": "Control Suite \u00b7 Point Mass \u00b7 Hard",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "point_mass/hard",
-        "instruction": "Inspect the native Control Suite \u00b7 Point Mass \u00b7 Hard scene and record robot movement.",
-        "robots": [
-          "Point Mass"
-        ],
-        "control_hz": 50,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
       "id": "dm-quadruped-walk",
       "name": "Control Suite \u00b7 Quadruped \u00b7 Walk",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -835,7 +289,7 @@
     {
       "id": "dm-quadruped-run",
       "name": "Control Suite \u00b7 Quadruped \u00b7 Run",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -861,7 +315,7 @@
     {
       "id": "dm-quadruped-escape",
       "name": "Control Suite \u00b7 Quadruped \u00b7 Escape",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -887,7 +341,7 @@
     {
       "id": "dm-quadruped-fetch",
       "name": "Control Suite \u00b7 Quadruped \u00b7 Fetch",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -911,113 +365,9 @@
       }
     },
     {
-      "id": "dm-reacher-easy",
-      "name": "Control Suite \u00b7 Reacher \u00b7 Easy",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "reacher/easy",
-        "instruction": "Inspect the native Control Suite \u00b7 Reacher \u00b7 Easy scene and record robot movement.",
-        "robots": [
-          "Reacher"
-        ],
-        "control_hz": 50,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-reacher-hard",
-      "name": "Control Suite \u00b7 Reacher \u00b7 Hard",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "reacher/hard",
-        "instruction": "Inspect the native Control Suite \u00b7 Reacher \u00b7 Hard scene and record robot movement.",
-        "robots": [
-          "Reacher"
-        ],
-        "control_hz": 50,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-stacker-stack-2",
-      "name": "Control Suite \u00b7 Stacker \u00b7 Stack 2",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "stacker/stack_2",
-        "instruction": "Inspect the native Control Suite \u00b7 Stacker \u00b7 Stack 2 scene and record robot movement.",
-        "robots": [
-          "Stacker"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "dm-stacker-stack-4",
-      "name": "Control Suite \u00b7 Stacker \u00b7 Stack 4",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
-      "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
-      "config": {
-        "backend": "dm-control",
-        "task": "stacker/stack_4",
-        "instruction": "Inspect the native Control Suite \u00b7 Stacker \u00b7 Stack 4 scene and record robot movement.",
-        "robots": [
-          "Stacker"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
       "id": "dm-walker-stand",
       "name": "Control Suite \u00b7 Walker \u00b7 Stand",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -1043,7 +393,7 @@
     {
       "id": "dm-walker-walk",
       "name": "Control Suite \u00b7 Walker \u00b7 Walk",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -1069,7 +419,7 @@
     {
       "id": "dm-walker-run",
       "name": "Control Suite \u00b7 Walker \u00b7 Run",
-      "category": "Native simulator backends",
+      "category": "Legged robot benchmarks \u00b7 Control Suite",
       "assets": [],
       "requirements": "Isolated dm-control runtime; native physics and RGB renderer",
       "description": "Native dm-control scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
@@ -1095,12 +445,12 @@
     {
       "id": "metaworld-assembly",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Assembly",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "assembly-v3",
@@ -1117,18 +467,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-basketball",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Basketball",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "basketball-v3",
@@ -1145,18 +497,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-bin-picking",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Bin Picking",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "bin-picking-v3",
@@ -1173,18 +527,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-box-close",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Box Close",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "box-close-v3",
@@ -1201,18 +557,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-button-press-topdown",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Button Press Topdown",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "button-press-topdown-v3",
@@ -1229,18 +587,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-button-press-topdown-wall",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Button Press Topdown Wall",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "button-press-topdown-wall-v3",
@@ -1257,18 +617,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-button-press",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Button Press",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "button-press-v3",
@@ -1285,18 +647,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-button-press-wall",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Button Press Wall",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "button-press-wall-v3",
@@ -1313,18 +677,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-coffee-button",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Coffee Button",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "coffee-button-v3",
@@ -1341,18 +707,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-coffee-pull",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Coffee Pull",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "coffee-pull-v3",
@@ -1369,18 +737,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-coffee-push",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Coffee Push",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "coffee-push-v3",
@@ -1397,18 +767,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-dial-turn",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Dial Turn",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "dial-turn-v3",
@@ -1425,18 +797,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-disassemble",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Disassemble",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "disassemble-v3",
@@ -1453,18 +827,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-door-close",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Door Close",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "door-close-v3",
@@ -1481,18 +857,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-door-lock",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Door Lock",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "door-lock-v3",
@@ -1509,18 +887,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-door-open",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Door Open",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "door-open-v3",
@@ -1537,18 +917,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-door-unlock",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Door Unlock",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "door-unlock-v3",
@@ -1565,18 +947,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-hand-insert",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Hand Insert",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "hand-insert-v3",
@@ -1593,18 +977,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-drawer-close",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Drawer Close",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "drawer-close-v3",
@@ -1621,18 +1007,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-drawer-open",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Drawer Open",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "drawer-open-v3",
@@ -1649,18 +1037,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-faucet-open",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Faucet Open",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "faucet-open-v3",
@@ -1677,18 +1067,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-faucet-close",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Faucet Close",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "faucet-close-v3",
@@ -1705,18 +1097,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-hammer",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Hammer",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "hammer-v3",
@@ -1733,18 +1127,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-handle-press-side",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Handle Press Side",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "handle-press-side-v3",
@@ -1761,18 +1157,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-handle-press",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Handle Press",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "handle-press-v3",
@@ -1789,18 +1187,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-handle-pull-side",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Handle Pull Side",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "handle-pull-side-v3",
@@ -1817,18 +1217,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-handle-pull",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Handle Pull",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "handle-pull-v3",
@@ -1845,18 +1247,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-lever-pull",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Lever Pull",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "lever-pull-v3",
@@ -1873,18 +1277,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-pick-place-wall",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Pick Place Wall",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "pick-place-wall-v3",
@@ -1901,18 +1307,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-pick-out-of-hole",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Pick Out Of Hole",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "pick-out-of-hole-v3",
@@ -1929,18 +1337,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-pick-place",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Pick Place",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "pick-place-v3",
@@ -1957,18 +1367,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-plate-slide",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Plate Slide",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "plate-slide-v3",
@@ -1985,18 +1397,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-plate-slide-side",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Plate Slide Side",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "plate-slide-side-v3",
@@ -2013,18 +1427,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-plate-slide-back",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Plate Slide Back",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "plate-slide-back-v3",
@@ -2041,18 +1457,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-plate-slide-back-side",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Plate Slide Back Side",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "plate-slide-back-side-v3",
@@ -2069,18 +1487,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-peg-insert-side",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Peg Insert Side",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "peg-insert-side-v3",
@@ -2097,18 +1517,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-peg-unplug-side",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Peg Unplug Side",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "peg-unplug-side-v3",
@@ -2125,18 +1547,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-soccer",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Soccer",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "soccer-v3",
@@ -2153,18 +1577,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-stick-push",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Stick Push",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "stick-push-v3",
@@ -2181,18 +1607,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-stick-pull",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Stick Pull",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "stick-pull-v3",
@@ -2209,18 +1637,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-push",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Push",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "push-v3",
@@ -2237,18 +1667,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-push-wall",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Push Wall",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "push-wall-v3",
@@ -2265,18 +1697,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-push-back",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Push Back",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "push-back-v3",
@@ -2293,18 +1727,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-reach",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Reach",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "reach-v3",
@@ -2321,18 +1757,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-reach-wall",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Reach Wall",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "reach-wall-v3",
@@ -2349,18 +1787,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-shelf-place",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Shelf Place",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "shelf-place-v3",
@@ -2377,18 +1817,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-sweep-into",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Sweep Into",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "sweep-into-v3",
@@ -2405,18 +1847,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-sweep",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Sweep",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "sweep-v3",
@@ -2433,18 +1877,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-window-open",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Window Open",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "window-open-v3",
@@ -2461,18 +1907,20 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
       "id": "metaworld-window-close",
       "name": "MetaWorld \u00b7 Sawyer \u00b7 Window Close",
-      "category": "Native simulator backends",
+      "category": "Robot arms \u00b7 MetaWorld",
       "assets": [
         "table"
       ],
       "requirements": "Isolated metaworld runtime; native physics and RGB renderer",
-      "description": "Native metaworld scene with its original controller. No task-solving policy is supplied; motion checks test execution and recording.",
+      "description": "Sawyer robot arm manipulation with an upright camera. Connect a compatible policy to solve the task; the motion check only verifies movement and recording.",
       "config": {
         "backend": "metaworld",
         "task": "window-close-v3",
@@ -2489,7 +1937,9 @@
           320,
           480
         ],
-        "kwargs": {}
+        "kwargs": {
+          "camera_orientation": "upright"
+        }
       }
     },
     {
@@ -2815,58 +2265,6 @@
       }
     },
     {
-      "id": "drone-cf2x",
-      "name": "PyBullet Drones \u00b7 CF2X motor control",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "CPU; native quadrotor dynamics and motor RPM commands",
-      "description": "Native PyBullet Drones \u00b7 CF2X motor control with original physics and explicit controller semantics. Motion checks verify movement and recording; no task-solving policy is bundled.",
-      "config": {
-        "backend": "pybullet-drones",
-        "task": "CtrlAviary",
-        "instruction": "Inspect native PyBullet Drones \u00b7 CF2X motor control and record robot movement.",
-        "robots": [
-          "CF2X"
-        ],
-        "control_hz": 48,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
-      "id": "drone-cf2p",
-      "name": "PyBullet Drones \u00b7 CF2P motor control",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "CPU; native quadrotor dynamics and motor RPM commands",
-      "description": "Native PyBullet Drones \u00b7 CF2P motor control with original physics and explicit controller semantics. Motion checks verify movement and recording; no task-solving policy is bundled.",
-      "config": {
-        "backend": "pybullet-drones",
-        "task": "CtrlAviary",
-        "instruction": "Inspect native PyBullet Drones \u00b7 CF2P motor control and record robot movement.",
-        "robots": [
-          "CF2P"
-        ],
-        "control_hz": 48,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {}
-      }
-    },
-    {
       "id": "playground-so101",
       "name": "MuJoCo Playground \u00b7 SO101PickCube",
       "category": "Native simulator backends",
@@ -2909,62 +2307,6 @@
           "WidowX AI"
         ],
         "control_hz": 50,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {
-          "action_limit": 1.0
-        }
-      }
-    },
-    {
-      "id": "playground-cartpole",
-      "name": "MuJoCo Playground \u00b7 CartpoleBalance",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "CPU native MuJoCo / REAF; upstream robot assets download on first use",
-      "description": "Native MuJoCo Playground \u00b7 CartpoleBalance with original physics and explicit controller semantics. Motion checks verify movement and recording; no task-solving policy is bundled.",
-      "config": {
-        "backend": "playground",
-        "task": "CartpoleBalance",
-        "instruction": "Inspect native MuJoCo Playground \u00b7 CartpoleBalance and record robot movement.",
-        "robots": [
-          "Cartpole"
-        ],
-        "control_hz": 100,
-        "max_steps": 400,
-        "cameras": [
-          "scene"
-        ],
-        "camera_size": [
-          320,
-          480
-        ],
-        "kwargs": {
-          "action_limit": 1.0
-        }
-      }
-    },
-    {
-      "id": "playground-cartpole-swingup",
-      "name": "MuJoCo Playground \u00b7 CartpoleSwingUp",
-      "category": "Native simulator backends",
-      "assets": [],
-      "requirements": "CPU native MuJoCo / REAF; upstream robot assets download on first use",
-      "description": "Native MuJoCo Playground \u00b7 CartpoleSwingUp with original physics and explicit controller semantics. Motion checks verify movement and recording; no task-solving policy is bundled.",
-      "config": {
-        "backend": "playground",
-        "task": "CartpoleSwingUp",
-        "instruction": "Inspect native MuJoCo Playground \u00b7 CartpoleSwingUp and record robot movement.",
-        "robots": [
-          "Cartpole"
-        ],
-        "control_hz": 100,
         "max_steps": 400,
         "cameras": [
           "scene"

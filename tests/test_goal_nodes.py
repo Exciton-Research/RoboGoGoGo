@@ -109,7 +109,14 @@ def test_goal_node_routes_through_native_workflow_to_recording(tmp_path, monkeyp
     from test_visual_workflows import wait
 
     graph = copy.deepcopy(next(t["graph"] for t in templates() if t["id"] == "policy"))
-    graph["nodes"][0]["parameters"]["preset"] = "pendulum"
+    graph["nodes"][0]["parameters"] = {
+        "config": {
+            "backend": "gymnasium",
+            "task": "Pendulum-v1",
+            "instruction": "Balance the pendulum upright.",
+            "kwargs": {"action_semantics": {"representation": "motor torque", "units": ["N m"]}},
+        }
+    }
     next(n for n in graph["nodes"] if n["type"] == "rollout")["parameters"]["steps"] = 2
     next(n for n in graph["nodes"] if n["type"] == "goal")["parameters"]["text"] = goal
     manager = JobManager(tmp_path / "jobs")
