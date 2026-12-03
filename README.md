@@ -110,6 +110,8 @@ task and budget, monitor independent native success, stop/resume, then run the e
 exported actor with camera recordings. [Setup, storage and limits](docs/online-learning.md).
 PickPlace supports contact/velocity/grasp observations, mass/friction variation and
 fresh physical-condition comparisons. [Physics and model-based learning](docs/physics-learning.md).
+![Choose a clear practice plan before starting](docs/images/training-plan.png)
+
 This path uses privileged simulator state and native rewards. The full Kinova3
 grocery-sorting qualification completed training but solved 0/3 evaluation episodes.
 

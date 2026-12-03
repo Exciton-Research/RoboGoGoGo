@@ -1,0 +1,105 @@
+{
+  "schema": "robogogogo-training-ux-qualification-v1",
+  "date": "2026-12-03",
+  "version": "0.25.0",
+  "status": "passed",
+  "implementation_revision": "41f6c0a",
+  "ui_sha256": "2a9f77e788c208ea5165a7e58e3a6ae8d9a8250b2e40758bdbac545195a8291f",
+  "user_flow": [
+    "Choose a robot task",
+    "Choose a setup check, learning experiment or custom budget",
+    "Review the exact request before starting",
+    "Follow one experiment and its actual evaluations",
+    "Continue with an explicit additional budget or watch the saved policy"
+  ],
+  "checks": {
+    "python_regression": {
+      "passed": 546,
+      "skipped": 27,
+      "subtests_passed": 4
+    },
+    "frontend_tests": {
+      "passed": 20
+    },
+    "training_api_tests": {
+      "passed": 12
+    },
+    "frontend_typecheck": "passed",
+    "production_build": "passed",
+    "wheel_and_sdist_inventory": "passed"
+  },
+  "native_browser": {
+    "schema": "robogogogo-training-experience-browser-v1",
+    "status": "passed",
+    "checks": [
+      "Task choice is explicit, expert settings are hidden and review survives reload without starting work",
+      "Real native learning exports a policy and displays its saved baseline, final evaluation and checkpoint",
+      "Stopping retains a real checkpoint and continuation adds exactly the chosen amount of practice",
+      "The exact exported policy runs in Simulate and its recording plays"
+    ],
+    "first": "98ec5e361b464ecea717b5e0ea8a332b",
+    "continuation": {
+      "stopped": 1144,
+      "additional": 16,
+      "final": 1160,
+      "parent": "7d17023dab164f41a2b6cbb7f023d3b1",
+      "id": "464cd8fa96be469a8176d1b5f2b4a524"
+    },
+    "native_evaluation": {
+      "before": {
+        "successes": 0,
+        "trials": 1,
+        "mean_return": 0.10203586901847919,
+        "seeds": [
+          200000
+        ]
+      },
+      "after": {
+        "successes": 0,
+        "trials": 1,
+        "mean_return": 0.02805576221130553,
+        "seeds": [
+          200000
+        ]
+      }
+    },
+    "recording": {
+      "job": "40916346cc2b4540be929933f4361b9d",
+      "success": false,
+      "steps": 400
+    },
+    "page_errors": []
+  },
+  "usability_browser": {
+    "status": "passed",
+    "checks": [
+      "New experiments require a task; copied review links and Back/Forward preserve the plan",
+      "Invalid budgets and incompatible methods are explained without changing the robot or starting work",
+      "Legacy model links open the guided setup and missing experiment links provide recovery",
+      "Mobile setup has no horizontal overflow and all saved experiment IDs remain unchanged"
+    ],
+    "page_errors": []
+  },
+  "preserved_training_history": {
+    "status": "passed",
+    "training_run": "0b865df8ad254bf2b8a5d4b2ae6959dd",
+    "recorded_job": "95b39d5d89fd4d11a0dccaeca593bde8",
+    "training_resume_controls": "visible",
+    "saved_physics_playback": "passed",
+    "job_ids_preserved": 4,
+    "learning_ids_preserved": 1,
+    "page_errors": []
+  },
+  "main_workbench": {
+    "status": "passed",
+    "version": "0.25.0",
+    "historical_jobs_preserved": 100,
+    "learning_runs_preserved": 0,
+    "task_choice": "explicit",
+    "advanced_settings": "collapsed",
+    "review_before_start": "passed",
+    "page_errors": []
+  },
+  "local_artifact_root": "runs/training-ux-qualification",
+  "scope": "User-friendly experiment setup, truthful saved evaluations and real checkpoint lifecycle. The short native run achieved zero of one task successes; this qualification does not claim improved learned capability. Native learning algorithms, rewards and portable artifact contracts are unchanged."
+}

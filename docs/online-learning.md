@@ -96,3 +96,11 @@ RoboGoGoGo 0.24 places learning in **Train**, simulation and playback in
 **Simulate**, and both histories in **Runs**. **Library → Models** manages
 saved policies and imports. Older `/models/?train=...#online-training` and
 `/workbench/?job=...` links remain available.
+
+## Guided training qualification
+
+The [0.25 user-experience record](validation/training-experience-0.25.json) covers
+real simulation learning, validated before/after evaluations, stop/save, exact
+additional-budget continuation, exported policy execution and playback. It also
+checks existing training history, legacy links, invalid settings, copied review
+URLs and mobile layouts. Task-learning failures remain visible.
