@@ -126,3 +126,5 @@ better control, cross-robot transfer or RSI.
 
 [Learning/experiment guide](https://github.com/RoboGoGoGo/RoboPolicy/blob/main/docs/physics-learning.md)
 · [Data standard](data-standard.md) · [Online learning](online-learning.md).
+
+[Native, browser and independent-consumer qualification](validation/physics-learning-0.23.json).

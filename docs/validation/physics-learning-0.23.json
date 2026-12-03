@@ -1,0 +1,118 @@
+{
+  "schema": "robogogogo-physics-qualification-v1",
+  "date": "2026-12-03",
+  "status": "implementation-qualified",
+  "platform": "Linux / Python 3.12 / CPU",
+  "versions": {
+    "robogogogo": "0.23.0",
+    "robopolicy": "0.10.0",
+    "sdk": "0.9.0"
+  },
+  "source": {
+    "robogogogo": "514dde046f071002bb79dcf37512ef79bdffea1a",
+    "robopolicy": "cc94ab3d5b667b7bd1ce5f82415340eba178ecdc",
+    "sdk": "87ce7071a541cd71d5be8be343f29d6b2900d6f2",
+    "tdmpc2": "332f19e4aba4bffe2dc736f45ea7f7bdc585903a"
+  },
+  "checks": {
+    "simulator_regression": {
+      "passed": 536,
+      "skipped": 26,
+      "subtests_passed": 4
+    },
+    "policy_regression": {
+      "passed": 107,
+      "skipped": 11
+    },
+    "sdk_regression": {
+      "passed": 50
+    },
+    "native_physics": {
+      "passed": 3
+    },
+    "native_model_learning_replay_resume_export_parity": {
+      "passed": 2
+    },
+    "native_model_sigterm_resume": {
+      "passed": 1
+    },
+    "frontend": {
+      "passed": 16,
+      "typecheck": "passed",
+      "production_build": "passed"
+    },
+    "archive_checks": {
+      "simulator": "passed",
+      "policy": "passed"
+    },
+    "published_producer_dependency_resolution": "passed"
+  },
+  "browser": {
+    "status": "passed",
+    "algorithm": "tdmpc2",
+    "training_steps": 1008,
+    "optimizer_updates": 9,
+    "native_training_evaluation": {
+      "successes": 0,
+      "trials": 1,
+      "mean_return": 0.06641737084108075
+    },
+    "recorded_steps": 400,
+    "page_errors": [],
+    "physical_cases": [
+      {
+        "name": "nominal",
+        "status": "succeeded",
+        "trials": 3,
+        "successes": 0,
+        "errors": 0
+      },
+      {
+        "name": "heavy",
+        "status": "succeeded",
+        "trials": 3,
+        "successes": 0,
+        "errors": 0
+      },
+      {
+        "name": "slippery",
+        "status": "succeeded",
+        "trials": 3,
+        "successes": 0,
+        "errors": 0
+      }
+    ]
+  },
+  "independent_consumer": {
+    "status": "passed",
+    "robopolicy_installed": false,
+    "release_sha256": "840b9d979c54c49da6951e8c421b3cdfd5f8e04b49c93627d8246df18f53663e",
+    "planner_max_absolute_error": 0.0,
+    "native_steps": 4,
+    "camera_shape": [
+      128,
+      128,
+      3
+    ],
+    "recorded_physics_steps": 4
+  },
+  "main_workbench": {
+    "catalog_presets": 101,
+    "historical_jobs_preserved": 100,
+    "root_launch_reuse": "passed",
+    "algorithm_task_url_reload": "passed"
+  },
+  "final_ui_sha256": "e6faa8f55871cfaf9ca998dbe36daea2f43987c07a5c49c13163dc70293c69ea",
+  "matched_learning_pilot": {
+    "status": "running",
+    "training_seed": 0,
+    "target_interactions_per_variant": 4000,
+    "variants": [
+      "sac-state",
+      "sac-physics",
+      "tdmpc2-physics"
+    ],
+    "local_artifact_root": "../robopolicy/runs/physics-learning/matched-pilot"
+  },
+  "scope": "Native implementation, portable planner, recovery and real browser qualification. The browser-trained model had zero task successes; no learned sorting, robust-control, cross-robot transfer or RSI claim. The matched pilot is separate from these implementation tests."
+}

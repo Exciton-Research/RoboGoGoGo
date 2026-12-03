@@ -4,7 +4,7 @@ Open **Models → Learn through interaction** to train native robosuite or
 Gymnasium-Robotics manipulation policies without demonstration datasets. A scene
 in **Simulators** links directly to its training selection. RoboGoGoGo owns native
 physics, resets, reward/success semantics and recording; RoboPolicy owns SAC/HER or TD-MPC2,
-replay, optimizers and resumable checkpoints. The SDK owns the shared request and
+replay, optimizers and resumable checkpoints. The SDK owns the shared requests and
 portable state/action binding.
 
 Choose a task, interaction budget, worker count and evaluation episodes. The first
@@ -77,3 +77,9 @@ Use `ROBOGOGOGO_TEST_ONLINE_RUN_ID` to reuse an existing completed test run.
 RoboGoGoGo 0.23 adds TD-MPC2 selection, PickPlace physical observations and
 mass/friction variation, aligned recording feedback and fresh physical-condition
 evaluation. [Settings, data contracts, runtime and limits](physics-learning.md).
+
+The `test:physics` script exercises real TD-MPC2 training, export, native recording
+and all nine physical-condition trials. It accepts `ROBOGOGOGO_TEST_PHYSICS_RUN_ID`,
+`ROBOGOGOGO_TEST_PHYSICS_JOB_ID` and `ROBOGOGOGO_TEST_PHYSICS_EVALUATION_ID` to
+reinspect retained artifacts. `studio/tests/physics-location.browser.mjs` checks
+algorithm/task URL persistence separately without starting training.
