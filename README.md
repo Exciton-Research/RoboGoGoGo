@@ -20,7 +20,7 @@ cd RoboGoGoGo
 ```
 
 The checkout launcher prepares its local environment and opens
-**http://127.0.0.1:8765/workbench/**. The frontend is bundled; Node.js is needed
+**http://127.0.0.1:8765/**. The frontend is bundled; Node.js is needed
 only for frontend development. If a compatible Python is missing, the launcher
 can use an installed `uv` to obtain Python 3.12.
 
@@ -28,22 +28,21 @@ This README describes the current source checkout. The **v0.20.0 release tag
 predates the native simulator expansion**; use the checkout for these additions.
 Keep the Git revision with experiments that must be reproduced.
 
-A new browser starts with a **motion check**, without selecting a GPU model.
-Existing drafts and run links restore their saved workflow.
+The launcher opens **Start**, with one recommended live robot run. Existing
+workbench, draft and run links keep their saved configuration.
 
-1. Open **Simulators**, search for a backend or task and choose a native scene.
-   **Open … scene** selects a compatible workflow and updates its URL.
-2. Use **Reset & preview** to load native physics and cameras. First use can
-   install an isolated runtime and download assets; setup requirements appear on
-   the simulator card and progress appears in the run log.
-3. **Run motion check** to check execution and recording, or choose a compatible
-   learned policy. Motion, zero and random controls do not solve task goals.
-4. **Play recording**, seek frames and inspect state/actions and native outcomes.
-   Use **Runs** to reopen or compare attempts and **Datasets** to curate/export
-   episodes.
+1. **Start → Run Panda pushing** launches a paired pretrained policy, robot and
+   environment. First use prepares an isolated runtime with visible progress.
+2. **Simulate** shows the camera, native task outcome and recording playback.
+   Run again, choose another task, or open the advanced editor when needed.
+3. **Train** starts and resumes interaction learning. Inspect the independent
+   native evaluation before judging whether a task was learned.
+4. **Runs** brings simulation and training history together. Reopen recordings,
+   inspect checkpoints and compare attempts.
+5. **Library** holds robots/assets, environments, models, datasets and packages.
+   Help and Settings are secondary controls.
 
-For a quick replay without simulator or model setup, open **Examples → Watch a
-pretrained VLA**. For a learned CPU policy, use **Models → RL Zoo TQC · Panda
+For a quick replay without simulator or model setup, open **Start → Watch a recording**. For a learned CPU policy, use **Models → RL Zoo TQC · Panda
 Push** or **Panda Pick and place**. Their first run prepares dependencies and
 weights. [Pretrained Panda guide](docs/trained-panda.md).
 
@@ -101,7 +100,7 @@ a successful task. [Evaluation scope](docs/context-rule-evaluation.md).
 
 ## Learn through interaction
 
-Open **Models → Learn through interaction** to train native manipulation policies
+Open **Train** to train native manipulation policies
 with SAC/HER or TD-MPC2 latent dynamics and planning, without collecting demonstration datasets. Choose the
 task and budget, monitor independent native success, stop/resume, then run the exact
 exported actor with camera recordings. [Setup, storage and limits](docs/online-learning.md).

@@ -45,7 +45,7 @@ export default function TrainedPoliciesPanel() {
       );
       if (run) {
         const job = await api<Job>("/jobs", imported.graph);
-        window.location.assign(`/workbench/?job=${job.id}`);
+        window.location.assign(`/simulate/?job=${job.id}`);
       } else {
         window.location.assign(`/workbench/?policy=${imported.id}`);
       }

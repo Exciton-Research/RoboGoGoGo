@@ -75,9 +75,9 @@ export default function ExamplesPage() {
         <span className={styles.eyebrow}>WORKFLOW EXAMPLES</span>
         <h1>Choose a starting point.</h1>
         <p>
-          The workflow workbench is the main application. Start with a
-          recording, test robot movement, run a compatible model or collect your
-          own data.
+          Try a live policy, inspect a recorded episode or collect data. The
+          matching robot and environment open in Simulate; the advanced editor
+          is available for custom workflows.
         </p>
       </section>
       <section aria-label="Workbench examples">
@@ -101,7 +101,7 @@ export default function ExamplesPage() {
                   href={
                     example.id === "vla"
                       ? "/models/"
-                      : `/workbench/?template=${example.id}`
+                      : `/simulate/?template=${example.id}`
                   }
                 >
                   {example.action}

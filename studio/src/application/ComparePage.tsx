@@ -75,7 +75,7 @@ export default function ComparePage() {
           outcomes visible. Native task success is separate from arbitrary goal
           completion.
         </p>
-        <a className={styles.secondaryButton} href="/workbench/#runs">
+        <a className={styles.secondaryButton} href="/runs/">
           Back to Runs
         </a>
       </section>

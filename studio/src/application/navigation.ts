@@ -8,30 +8,36 @@ export type AppInfo = {
 };
 
 export const PRIMARY_NAVIGATION = [
-  { id: "workbench", label: "Workbench", href: "/workbench/" },
-  { id: "library", label: "Robots & assets", href: "/workbench/#library" },
-  { id: "simulators", label: "Simulators", href: "/simulators/" },
-  { id: "datasets", label: "Datasets", href: "/datasets/" },
-  { id: "models", label: "Models", href: "/models/" },
-  { id: "packages", label: "Packages", href: "/packages/" },
-  { id: "runs", label: "Runs", href: "/workbench/#runs" },
-  { id: "examples", label: "Examples", href: "/examples/" },
-  { id: "help", label: "Help", href: "/help/" },
-  { id: "settings", label: "Settings", href: "/settings/" },
+  { id: "start", label: "Start", href: "/" },
+  { id: "simulate", label: "Simulate", href: "/simulate/" },
+  { id: "train", label: "Train", href: "/train/" },
+  { id: "runs", label: "Runs", href: "/runs/" },
+  { id: "library", label: "Library", href: "/library/" },
 ] as const;
 
-export function navigationSection(path: string, hash: string) {
-  if (path === "/" || path === "/workbench/") {
-    if (hash === "#library") return "library";
-    if (hash === "#runs") return "runs";
-    return "workbench";
-  }
-  if (path.startsWith("/simulators/")) return "simulators";
-  if (path.startsWith("/datasets/")) return "datasets";
-  if (path.startsWith("/models/")) return "models";
-  if (path.startsWith("/packages/")) return "packages";
-  if (path.startsWith("/settings/")) return "settings";
-  if (path.startsWith("/compare/")) return "runs";
+export function navigationSection(path: string, hash: string, search = "") {
+  if (path === "/") return "start";
   if (path.startsWith("/help/")) return "help";
-  return "examples";
+  if (path.startsWith("/settings/")) return "settings";
+  if (
+    path.startsWith("/train/") ||
+    (path.startsWith("/models/") &&
+      (hash === "#online-training" || new URLSearchParams(search).has("train")))
+  )
+    return "train";
+  if (
+    path.startsWith("/runs/") ||
+    path.startsWith("/compare/") ||
+    (path.startsWith("/workbench/") && hash === "#runs")
+  )
+    return "runs";
+  if (
+    ["/library/", "/models/", "/datasets/", "/packages/"].some((p) =>
+      path.startsWith(p),
+    ) ||
+    (path.startsWith("/workbench/") && hash === "#library")
+  )
+    return "library";
+  if (path.startsWith("/examples/")) return "start";
+  return "simulate";
 }

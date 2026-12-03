@@ -69,7 +69,7 @@ try {
   await card
     .getByRole("button", { name: "Run simulation", exact: true })
     .click();
-  await page.waitForURL(/\/workbench\/\?job=/, { timeout: 90000 });
+  await page.waitForURL(/\/(?:workbench|simulate)\/\?job=/, { timeout: 90000 });
   const id = new URL(page.url()).searchParams.get("job");
   evidence.job_id = id;
   let job;

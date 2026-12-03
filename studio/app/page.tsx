@@ -1,10 +1,9 @@
-import WorkflowEditor from "../src/workbench/WorkflowEditor";
+import StartPage from "../src/application/StartPage";
 import RuntimeGate from "../src/application/RuntimeGate";
-
 export default function Home() {
   return (
     <RuntimeGate>
-      <WorkflowEditor />
+      <StartPage />
     </RuntimeGate>
   );
 }

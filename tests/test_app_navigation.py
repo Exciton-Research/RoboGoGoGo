@@ -18,7 +18,7 @@ def test_app_info_identifies_workbench_without_loading_simulators():
         value = client.get("/api/app").json()
         assert value["service"] == "workbench"
         assert value["features"] == ["workbench"]
-        assert value["home"] == "/workbench/"
+        assert value["home"] == "/"
         assert value["product"] == "robogogogo"
 
 
@@ -26,8 +26,19 @@ def test_main_pages_and_removed_standalone_routes(tmp_path):
     with TestClient(
         create_app(workspace=tmp_path / "jobs", static=static_directory(tmp_path))
     ) as client:
-        assert client.get("/", follow_redirects=False).headers["location"] == "/workbench/"
-        for route in ("/workbench/", "/simulators/", "/examples/", "/help/"):
+        assert client.get("/", follow_redirects=False).status_code == 200
+        legacy = client.get("/?template=sb3-panda-push&seed=0", follow_redirects=False)
+        assert legacy.headers["location"] == "/workbench/?template=sb3-panda-push&seed=0"
+        for route in (
+            "/workbench/",
+            "/simulate/",
+            "/train/",
+            "/runs/",
+            "/library/",
+            "/simulators/",
+            "/examples/",
+            "/help/",
+        ):
             assert client.get(route).status_code == 200
         for route in (
             "/examples/panda/",

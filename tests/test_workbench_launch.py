@@ -82,7 +82,7 @@ def test_launch_reuses_matching_workspace_without_setup(listener, monkeypatch, c
     assert launcher.main(arguments) == 0
     assert not workspace.exists()  # No new directories, environment or workspace lock.
     assert requests == ["/api/app", "/api/workbench/formats", "/api/workbench/catalog"]
-    assert opened == ([] if no_browser else [f"http://127.0.0.1:{port}/workbench/"])
+    assert opened == ([] if no_browser else [f"http://127.0.0.1:{port}/"])
     assert "already running" in capsys.readouterr().out
 
 

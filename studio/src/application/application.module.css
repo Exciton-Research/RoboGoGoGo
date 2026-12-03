@@ -77,6 +77,7 @@
   margin-top: 0;
 }
 .page h1 {
+  overflow-wrap: anywhere;
   font-size: clamp(30px, 4vw, 44px);
   line-height: 1.15;
   letter-spacing: -1px;
@@ -370,5 +371,28 @@
   }
   .activeRuns {
     font-size: 12px;
+  }
+}
+
+.utility {
+  font-size: 13px;
+  padding: 6px;
+  color: var(--text-secondary);
+  border-radius: 6px;
+}
+.utility:hover,
+.utility[aria-current] {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+@media (max-width: 480px) {
+  .navigationMeta .activeRuns {
+    display: none;
+  }
+  .navigationMeta {
+    gap: 2px;
+  }
+  .brand {
+    font-size: 20px;
   }
 }

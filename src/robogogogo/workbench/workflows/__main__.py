@@ -140,7 +140,7 @@ def main(argv=None):
         print(json.dumps(runtime_inventory(workspace, checkout), indent=2))
         return 0
     try:
-        url = f"http://127.0.0.1:{args.port}/workbench/"
+        url = f"http://127.0.0.1:{args.port}/"
         # Reuse a matching app before extracting assets or acquiring its lease.
         with socket.socket() as probe:
             probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)

@@ -5,22 +5,32 @@ import {
   navigationSection,
 } from "../src/application/navigation.ts";
 
-test("main navigation keeps asset and run views within the workbench", () => {
-  assert.equal(
-    PRIMARY_NAVIGATION.find((item) => item.id === "library").href,
-    "/workbench/#library",
+test("navigation follows user tasks and groups existing resource pages", () => {
+  assert.deepEqual(
+    PRIMARY_NAVIGATION.map((item) => item.label),
+    ["Start", "Simulate", "Train", "Runs", "Library"],
   );
-  assert.equal(
-    PRIMARY_NAVIGATION.find((item) => item.id === "runs").href,
-    "/workbench/#runs",
-  );
-  for (const [path, hash, expected] of [
-    ["/", "", "workbench"],
-    ["/workbench/", "#library", "library"],
-    ["/workbench/", "#runs", "runs"],
-    ["/workbench/", "#workflows", "workbench"],
-    ["/help/", "", "help"],
-    ["/simulators/", "", "simulators"],
+  for (const [path, hash, search, expected] of [
+    ["/", "", "", "start"],
+    ["/simulate/", "", "?job=123", "simulate"],
+    ["/train/", "", "?run=123", "train"],
+    ["/runs/", "", "", "runs"],
+    ["/workbench/", "#library", "", "library"],
+    ["/workbench/", "#runs", "", "runs"],
+    ["/workbench/", "#workflows", "", "simulate"],
+    ["/help/", "", "", "help"],
+    ["/simulators/", "", "", "simulate"],
+    ["/models/", "", "", "library"],
+    ["/datasets/", "", "", "library"],
+    ["/packages/", "", "", "library"],
+    ["/models/", "#online-training", "", "train"],
+    ["/models/", "", "?train=kinova-groceries", "train"],
+    ["/compare/", "", "", "runs"],
+    ["/settings/", "", "", "settings"],
   ])
-    assert.equal(navigationSection(path, hash), expected);
+    assert.equal(
+      navigationSection(path, hash, search),
+      expected,
+      path + hash + search,
+    );
 });

@@ -82,6 +82,10 @@ export default function OnlineTrainingPanel({
 }: {
   presets: Preset[];
 }) {
+  const [focusRun, setFocusRun] = useState("");
+  useEffect(() => {
+    setFocusRun(new URL(location.href).searchParams.get("run") ?? "");
+  }, []);
   const [algorithm, setAlgorithm] = useState("sac");
   const [physical, setPhysical] = useState(true);
   const [varyPhysics, setVaryPhysics] = useState(false);
@@ -192,7 +196,7 @@ export default function OnlineTrainingPanel({
     );
     if (simulate) {
       const job = await api<{ id: string }>("/jobs", value.graph);
-      location.assign(`/workbench/?job=${job.id}`);
+      location.assign(`/simulate/?job=${job.id}`);
     } else location.assign(`/workbench/?policy=${value.id}`);
   };
   const goalTask =
@@ -225,340 +229,352 @@ export default function OnlineTrainingPanel({
           simulator worker.
         </p>
       )}
-      <form
-        className={local.form}
-        onSubmit={(event) => {
-          event.preventDefault();
-          void perform(start);
-        }}
-      >
-        <label>
-          Learning algorithm
-          <select
-            aria-label="Learning algorithm"
-            value={algorithm}
-            onChange={(e) => {
-              const next = e.target.value;
-              setAlgorithm(next);
-              setHer(false);
-              const url = new URL(location.href);
-              url.searchParams.set("algorithm", next);
-              if (next === "tdmpc2") {
-                setWorkers(1);
-                if (selected?.config.backend !== "robosuite") {
-                  const fallback = presets.find(
-                    (p) => p.id === "kinova-groceries",
-                  );
-                  if (fallback) {
-                    setPreset(fallback.id);
-                    url.searchParams.set("train", fallback.id);
+      {!focusRun && (
+        <form
+          className={local.form}
+          onSubmit={(event) => {
+            event.preventDefault();
+            void perform(start);
+          }}
+        >
+          <label>
+            Learning algorithm
+            <select
+              aria-label="Learning algorithm"
+              value={algorithm}
+              onChange={(e) => {
+                const next = e.target.value;
+                setAlgorithm(next);
+                setHer(false);
+                const url = new URL(location.href);
+                url.searchParams.set("algorithm", next);
+                if (next === "tdmpc2") {
+                  setWorkers(1);
+                  if (selected?.config.backend !== "robosuite") {
+                    const fallback = presets.find(
+                      (p) => p.id === "kinova-groceries",
+                    );
+                    if (fallback) {
+                      setPreset(fallback.id);
+                      url.searchParams.set("train", fallback.id);
+                    }
                   }
                 }
-              }
-              history.replaceState(null, "", url);
-            }}
-          >
-            <option value="sac">SAC · learn an action policy</option>
-            <option value="tdmpc2">TD-MPC2 · learn dynamics and plan</option>
-          </select>
-        </label>
-        <label>
-          Robot and task
-          <select
-            aria-label="Online training task"
-            value={selected?.id ?? ""}
-            onChange={(event) => {
-              setPreset(event.target.value);
-              setHer(false);
-              const url = new URL(location.href);
-              url.searchParams.set("train", event.target.value);
-              url.hash = "online-training";
-              history.replaceState(null, "", url);
-            }}
-          >
-            {choices.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Interaction budget
-          <input
-            aria-label="Interaction budget"
-            type="number"
-            min={minimumBudget}
-            max="100000000"
-            step={workers}
-            value={steps}
-            onChange={(e) => setSteps(Number(e.target.value))}
-            required
-          />
-        </label>
-        <label>
-          Simulation workers
-          <input
-            aria-label="Simulation workers"
-            type="number"
-            min="1"
-            max={algorithm === "tdmpc2" ? 1 : 16}
-            readOnly={algorithm === "tdmpc2"}
-            value={workers}
-            onChange={(e) => {
-              const count = Math.max(
-                1,
-                Math.min(16, Number(e.target.value) || 1),
-              );
-              setWorkers(count);
-              setSteps(
-                (previous) =>
-                  Math.ceil(
-                    Math.max(
-                      previous,
-                      her
-                        ? Number(selected?.config.max_steps ?? 400) * count +
-                            count
-                        : 1000 + count,
-                    ) / count,
-                  ) * count,
-              );
-            }}
-            required
-          />
-        </label>
-        <label>
-          Training seed
-          <input
-            aria-label="Online training seed"
-            type="number"
-            min="0"
-            max="99980"
-            value={seed}
-            onChange={(e) => setSeed(Number(e.target.value))}
-            required
-          />
-        </label>
-        <label>
-          Evaluation episodes
-          <input
-            aria-label="Evaluation episodes"
-            type="number"
-            min="1"
-            max="100"
-            value={evaluations}
-            onChange={(e) => setEvaluations(Number(e.target.value))}
-            required
-          />
-        </label>
-        {selected?.config.backend === "robosuite" && (
-          <label className={local.check}>
-            <input
-              type="checkbox"
-              checked={dense}
-              onChange={(e) => setDense(e.target.checked)}
-            />
-            Native shaped training reward
-          </label>
-        )}
-        {selected?.config.backend === "robosuite" &&
-          String(selected?.config.task).startsWith("PickPlace") && (
-            <>
-              <label className={local.check}>
-                <input
-                  type="checkbox"
-                  aria-label="Use physical observations"
-                  checked={physical}
-                  onChange={(e) => setPhysical(e.target.checked)}
-                />
-                Use contact, velocity and grasp observations
-              </label>
-              <label className={local.check}>
-                <input
-                  type="checkbox"
-                  aria-label="Vary physical parameters"
-                  checked={varyPhysics}
-                  onChange={(e) => setVaryPhysics(e.target.checked)}
-                />
-                Vary object mass and sliding friction
-              </label>
-            </>
-          )}
-        {goalTask && algorithm === "sac" && (
-          <label className={local.check}>
-            <input
-              type="checkbox"
-              checked={her}
-              onChange={(e) => {
-                setHer(e.target.checked);
-                if (e.target.checked)
-                  setSteps(
-                    (previous) =>
-                      Math.ceil(
-                        Math.max(
-                          previous,
-                          Number(selected?.config.max_steps ?? 400) * workers +
-                            workers,
-                        ) / workers,
-                      ) * workers,
-                  );
+                history.replaceState(null, "", url);
               }}
-            />
-            Hindsight goal replay (HER)
+            >
+              <option value="sac">SAC · learn an action policy</option>
+              <option value="tdmpc2">TD-MPC2 · learn dynamics and plan</option>
+            </select>
           </label>
-        )}
-        <button
-          className={styles.primary}
-          disabled={busy || !selected}
-          type="submit"
-        >
-          Start online training
-        </button>
-      </form>
+          <label>
+            Robot and task
+            <select
+              aria-label="Online training task"
+              value={selected?.id ?? ""}
+              onChange={(event) => {
+                setPreset(event.target.value);
+                setHer(false);
+                const url = new URL(location.href);
+                url.searchParams.set("train", event.target.value);
+                url.hash = "online-training";
+                history.replaceState(null, "", url);
+              }}
+            >
+              {choices.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Interaction budget
+            <input
+              aria-label="Interaction budget"
+              type="number"
+              min={minimumBudget}
+              max="100000000"
+              step={workers}
+              value={steps}
+              onChange={(e) => setSteps(Number(e.target.value))}
+              required
+            />
+          </label>
+          <label>
+            Simulation workers
+            <input
+              aria-label="Simulation workers"
+              type="number"
+              min="1"
+              max={algorithm === "tdmpc2" ? 1 : 16}
+              readOnly={algorithm === "tdmpc2"}
+              value={workers}
+              onChange={(e) => {
+                const count = Math.max(
+                  1,
+                  Math.min(16, Number(e.target.value) || 1),
+                );
+                setWorkers(count);
+                setSteps(
+                  (previous) =>
+                    Math.ceil(
+                      Math.max(
+                        previous,
+                        her
+                          ? Number(selected?.config.max_steps ?? 400) * count +
+                              count
+                          : 1000 + count,
+                      ) / count,
+                    ) * count,
+                );
+              }}
+              required
+            />
+          </label>
+          <label>
+            Training seed
+            <input
+              aria-label="Online training seed"
+              type="number"
+              min="0"
+              max="99980"
+              value={seed}
+              onChange={(e) => setSeed(Number(e.target.value))}
+              required
+            />
+          </label>
+          <label>
+            Evaluation episodes
+            <input
+              aria-label="Evaluation episodes"
+              type="number"
+              min="1"
+              max="100"
+              value={evaluations}
+              onChange={(e) => setEvaluations(Number(e.target.value))}
+              required
+            />
+          </label>
+          {selected?.config.backend === "robosuite" && (
+            <label className={local.check}>
+              <input
+                type="checkbox"
+                checked={dense}
+                onChange={(e) => setDense(e.target.checked)}
+              />
+              Native shaped training reward
+            </label>
+          )}
+          {selected?.config.backend === "robosuite" &&
+            String(selected?.config.task).startsWith("PickPlace") && (
+              <>
+                <label className={local.check}>
+                  <input
+                    type="checkbox"
+                    aria-label="Use physical observations"
+                    checked={physical}
+                    onChange={(e) => setPhysical(e.target.checked)}
+                  />
+                  Use contact, velocity and grasp observations
+                </label>
+                <label className={local.check}>
+                  <input
+                    type="checkbox"
+                    aria-label="Vary physical parameters"
+                    checked={varyPhysics}
+                    onChange={(e) => setVaryPhysics(e.target.checked)}
+                  />
+                  Vary object mass and sliding friction
+                </label>
+              </>
+            )}
+          {goalTask && algorithm === "sac" && (
+            <label className={local.check}>
+              <input
+                type="checkbox"
+                checked={her}
+                onChange={(e) => {
+                  setHer(e.target.checked);
+                  if (e.target.checked)
+                    setSteps(
+                      (previous) =>
+                        Math.ceil(
+                          Math.max(
+                            previous,
+                            Number(selected?.config.max_steps ?? 400) *
+                              workers +
+                              workers,
+                          ) / workers,
+                        ) * workers,
+                    );
+                }}
+              />
+              Hindsight goal replay (HER)
+            </label>
+          )}
+          <button
+            className={styles.primary}
+            disabled={busy || !selected}
+            type="submit"
+          >
+            Start online training
+          </button>
+        </form>
+      )}
       <p>
         First use prepares a separate CPU learning runtime. Larger budgets can
         take substantial time. Stop a run to retain its last complete
         checkpoint, then resume with a larger total budget.
       </p>
       {(error || pollError) && <p role="alert">{error || pollError}</p>}
+      {focusRun && (
+        <p>
+          <a href="/train/">Show all training runs</a>
+        </p>
+      )}
       <div className={`${styles.grid} ${styles.twoColumns}`}>
-        {runs.map((run) => {
-          const count = run.progress?.steps ?? 0;
-          const evaluation = run.progress?.evaluation;
-          return (
-            <article
-              className={styles.card}
-              key={run.id}
-              data-testid="online-training-run"
-              data-run-id={run.id}
-            >
-              <div className={styles.cardContent}>
-                <span className={styles.tag}>
-                  {run.status} ·{" "}
-                  {run.request.algorithm === "tdmpc2" ? "TD-MPC2" : "SAC"}
-                </span>
-                <h3>
-                  {run.request.environment.robots.join(" + ")} ·{" "}
-                  {run.request.environment.task}
-                </h3>
-                <p>{run.message}</p>
-                <label>
-                  {count.toLocaleString()} /{" "}
-                  {run.request.steps.toLocaleString()} interaction steps
-                  <progress
-                    style={{ display: "block", width: "100%", marginTop: 8 }}
-                    aria-label="Online training progress"
-                    max={run.request.steps}
-                    value={count}
-                  />
-                </label>
-                <p>
-                  {run.request.workers} workers · seed {run.request.seed}
-                </p>
-                {evaluation && (
-                  <p data-testid="online-native-evaluation">
-                    Native task success: {evaluation.successes}/
-                    {evaluation.trials} · mean return{" "}
-                    {evaluation.mean_return.toFixed(3)}
+        {(focusRun ? runs.filter((run) => run.id === focusRun) : runs).map(
+          (run) => {
+            const count = run.progress?.steps ?? 0;
+            const evaluation = run.progress?.evaluation;
+            return (
+              <article
+                className={styles.card}
+                key={run.id}
+                data-testid="online-training-run"
+                data-run-id={run.id}
+              >
+                <div className={styles.cardContent}>
+                  <span className={styles.tag}>
+                    {run.status} ·{" "}
+                    {run.request.algorithm === "tdmpc2" ? "TD-MPC2" : "SAC"}
+                  </span>
+                  <h3>
+                    {run.request.environment.robots.join(" + ")} ·{" "}
+                    {run.request.environment.task}
+                  </h3>
+                  <p>{run.message}</p>
+                  <label>
+                    {count.toLocaleString()} /{" "}
+                    {run.request.steps.toLocaleString()} interaction steps
+                    <progress
+                      style={{ display: "block", width: "100%", marginTop: 8 }}
+                      aria-label="Online training progress"
+                      max={run.request.steps}
+                      value={count}
+                    />
+                  </label>
+                  <p>
+                    {run.request.workers} workers · seed {run.request.seed}
                   </p>
-                )}
-                <LossChart metrics={run.metrics} />
-                {String(run.request.environment.task).startsWith("PickPlace") &&
-                  run.metrics.length > 0 && (
-                    <p>
-                      Physical feedback:{" "}
-                      {run.metrics.at(-1)?.["physics/active_grasps"] ?? 0}{" "}
-                      active grasps ·{" "}
-                      {run.metrics.at(-1)?.["physics/objects_placed"] ?? 0}{" "}
-                      objects in native target bins
+                  {evaluation && (
+                    <p data-testid="online-native-evaluation">
+                      Native task success: {evaluation.successes}/
+                      {evaluation.trials} · mean return{" "}
+                      {evaluation.mean_return.toFixed(3)}
                     </p>
                   )}
-                {run.status === "completed" && (
-                  <p>
-                    Training completed. The saved success count describes what
-                    the robot actually achieved.
-                  </p>
-                )}
-                {run.error && <p role="alert">{run.error}</p>}
-                <div className={styles.actions}>
-                  {active.has(run.status) && (
-                    <button
-                      className={styles.secondaryButton}
-                      disabled={busy || run.status === "cancelling"}
-                      onClick={() =>
-                        void perform(() =>
-                          api(`/online-training/${run.id}/cancel`, {}),
-                        )
-                      }
-                    >
-                      Stop and checkpoint
-                    </button>
-                  )}
-                  {run.can_resume && run.request.steps < 100000000 && (
-                    <button
-                      className={styles.secondaryButton}
-                      disabled={busy}
-                      onClick={() =>
-                        void perform(() =>
-                          api(`/online-training/${run.id}/resume`, {
-                            steps: Math.min(100000000, run.request.steps * 2),
-                          }),
-                        )
-                      }
-                    >
-                      Resume with twice the budget
-                    </button>
-                  )}
+                  <LossChart metrics={run.metrics} />
+                  {String(run.request.environment.task).startsWith(
+                    "PickPlace",
+                  ) &&
+                    run.metrics.length > 0 && (
+                      <p>
+                        Physical feedback:{" "}
+                        {run.metrics.at(-1)?.["physics/active_grasps"] ?? 0}{" "}
+                        active grasps ·{" "}
+                        {run.metrics.at(-1)?.["physics/objects_placed"] ?? 0}{" "}
+                        objects in native target bins
+                      </p>
+                    )}
                   {run.status === "completed" && (
-                    <>
+                    <p>
+                      Training completed. The saved success count describes what
+                      the robot actually achieved.
+                    </p>
+                  )}
+                  {run.error && <p role="alert">{run.error}</p>}
+                  <div className={styles.actions}>
+                    {active.has(run.status) && (
                       <button
-                        className={styles.primary}
-                        disabled={busy}
-                        onClick={() => void perform(() => open(run, true))}
+                        className={styles.secondaryButton}
+                        disabled={busy || run.status === "cancelling"}
+                        onClick={() =>
+                          void perform(() =>
+                            api(`/online-training/${run.id}/cancel`, {}),
+                          )
+                        }
                       >
-                        Run learned policy
+                        Stop and checkpoint
                       </button>
-                      {String(run.request.environment.task).startsWith(
-                        "PickPlace",
-                      ) && (
-                        <button
-                          className={styles.secondaryButton}
-                          disabled={busy}
-                          onClick={() =>
-                            void perform(async () => {
-                              const result = await api<{ id: string }>(
-                                `/online-training/${run.id}/physics-evaluate`,
-                                {},
-                              );
-                              location.assign(
-                                `/compare/?evaluation=${result.id}#evaluations`,
-                              );
-                            })
-                          }
-                        >
-                          Evaluate physical changes
-                        </button>
-                      )}
+                    )}
+                    {run.can_resume && run.request.steps < 100000000 && (
                       <button
                         className={styles.secondaryButton}
                         disabled={busy}
-                        onClick={() => void perform(() => open(run, false))}
+                        onClick={() =>
+                          void perform(() =>
+                            api(`/online-training/${run.id}/resume`, {
+                              steps: Math.min(100000000, run.request.steps * 2),
+                            }),
+                          )
+                        }
                       >
-                        Open learned policy
+                        Resume with twice the budget
                       </button>
-                    </>
-                  )}
+                    )}
+                    {run.status === "completed" && (
+                      <>
+                        <button
+                          className={styles.primary}
+                          disabled={busy}
+                          onClick={() => void perform(() => open(run, true))}
+                        >
+                          Run learned policy
+                        </button>
+                        {String(run.request.environment.task).startsWith(
+                          "PickPlace",
+                        ) && (
+                          <button
+                            className={styles.secondaryButton}
+                            disabled={busy}
+                            onClick={() =>
+                              void perform(async () => {
+                                const result = await api<{ id: string }>(
+                                  `/online-training/${run.id}/physics-evaluate`,
+                                  {},
+                                );
+                                location.assign(
+                                  `/compare/?evaluation=${result.id}#evaluations`,
+                                );
+                              })
+                            }
+                          >
+                            Evaluate physical changes
+                          </button>
+                        )}
+                        <button
+                          className={styles.secondaryButton}
+                          disabled={busy}
+                          onClick={() => void perform(() => open(run, false))}
+                        >
+                          Open learned policy
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  <details>
+                    <summary>Training log</summary>
+                    <pre className={local.log}>
+                      {run.log_tail ?? "Waiting for worker output…"}
+                    </pre>
+                  </details>
                 </div>
-                <details>
-                  <summary>Training log</summary>
-                  <pre className={local.log}>
-                    {run.log_tail ?? "Waiting for worker output…"}
-                  </pre>
-                </details>
-              </div>
-            </article>
-          );
-        })}
+              </article>
+            );
+          },
+        )}
       </div>
     </section>
   );

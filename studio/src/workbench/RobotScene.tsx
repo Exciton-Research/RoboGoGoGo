@@ -19,6 +19,7 @@ const cameraName = (value: string) =>
       : value.replaceAll("_", " ");
 
 export default function RobotScene({
+  guided = false,
   catalog,
   graph,
   job,
@@ -26,6 +27,7 @@ export default function RobotScene({
   onSelectControl,
   onChooseTemplate,
 }: {
+  guided?: boolean;
   catalog: Catalog;
   graph: Graph;
   job: Job | null;
@@ -409,18 +411,21 @@ export default function RobotScene({
             {phase}
           </span>
         </div>
-        <button disabled={active} onClick={reset}>
-          <RotateCcw size={13} />
-          Reset & preview
-        </button>
-      </div>
-      <div className={styles.body}>
-        {(task || graph.nodes.some((node) => node.type === "sample")) && (
-          <button disabled={active} onClick={onChooseTemplate}>
-            Choose compatible template
+        {!guided && (
+          <button disabled={active} onClick={reset}>
+            <RotateCcw size={13} />
+            Reset & preview
           </button>
         )}
-        {(policy || modelNode) && (
+      </div>
+      <div className={styles.body}>
+        {!guided &&
+          (task || graph.nodes.some((node) => node.type === "sample")) && (
+            <button disabled={active} onClick={onChooseTemplate}>
+              Choose compatible template
+            </button>
+          )}
+        {!guided && (policy || modelNode) && (
           <div
             className={styles.controlStatus}
             aria-label="Selected robot control"
@@ -650,17 +655,19 @@ export default function RobotScene({
           </details>
         )}
         <div className={styles.details}>
-          <div className={styles.environmentName}>
-            <small>ENVIRONMENT</small>
-            <strong>
-              {task?.parameters.config
-                ? String(config.task ?? "Custom environment")
-                : (preset?.name ?? "Robot environment")}
-            </strong>
-            <span>
-              {robots.join(" + ")} · {String(config.backend ?? "simulation")}
-            </span>
-          </div>
+          {!guided && (
+            <div className={styles.environmentName}>
+              <small>ENVIRONMENT</small>
+              <strong>
+                {task?.parameters.config
+                  ? String(config.task ?? "Custom environment")
+                  : (preset?.name ?? "Robot environment")}
+              </strong>
+              <span>
+                {robots.join(" + ")} · {String(config.backend ?? "simulation")}
+              </span>
+            </div>
+          )}
           <div className={styles.goal}>
             <small>YOUR GOAL</small>
             <p>{policyGoal}</p>
@@ -767,7 +774,7 @@ export default function RobotScene({
               </span>
             </div>
           </div>
-          {current?.action && (
+          {!guided && current?.action && (
             <div className={styles.action}>
               <small>NATIVE ROBOT ACTION</small>
               <code>{current.action.map((v) => v.toFixed(3)).join("  ")}</code>
@@ -782,11 +789,13 @@ export default function RobotScene({
           <p className={styles.status}>
             {error ||
               runningMessage ||
-              (current
-                ? "Camera and state come from the native simulation. Recorded episodes remain available below."
-                : image
-                  ? "This is an actual recorded scene preview. Reset creates a fresh environment; Run workflow lets the policy control it."
-                  : "Reset & preview loads this robot and object configuration. Run workflow lets a compatible policy control it.")}
+              (guided
+                ? "Watch the live camera during a run. Saved recordings can be replayed and inspected here."
+                : current
+                  ? "Camera and state come from the native simulation. Recorded episodes remain available below."
+                  : image
+                    ? "This is an actual recorded scene preview. Reset creates a fresh environment; Run workflow lets the policy control it."
+                    : "Reset & preview loads this robot and object configuration. Run workflow lets a compatible policy control it.")}
           </p>
         </div>
       </div>

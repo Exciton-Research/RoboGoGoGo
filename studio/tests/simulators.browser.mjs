@@ -53,7 +53,7 @@ try {
       { exact: true },
     )
     .waitFor();
-  await page.getByRole("link", { name: "Simulators", exact: true }).waitFor();
+  await page.getByRole("link", { name: "Simulate", exact: true }).waitFor();
   for (const [name, preset] of [
     ["Genesis World", "genesis-panda"],
     ["MetaWorld", "metaworld-door-open"],
@@ -75,6 +75,9 @@ try {
     assert.equal(await image.evaluate((img) => img.naturalWidth), 480);
     await card
       .getByRole("link", { name: `Open ${name} scene`, exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Advanced editor", exact: true })
       .click();
     await page
       .getByLabel("Selected robot control", { exact: true })

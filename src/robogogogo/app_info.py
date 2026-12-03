@@ -16,8 +16,8 @@ def register_app_info(app, service="workbench"):
         return {
             "product": "robogogogo",
             "service": "workbench",
-            "label": "Workflow workbench",
-            "home": "/workbench/",
+            "label": "Robot simulation and learning",
+            "home": "/",
             "version": version,
             "features": ["workbench"],
         }

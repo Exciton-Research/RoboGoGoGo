@@ -828,7 +828,15 @@ def create_app(*, workspace, checkout=None, static=None):
         return FileResponse(path, filename=None if path.suffix == ".html" else path.name)
 
     @app.get("/")
-    def home():
+    def home(request: Request):
+        # Keep historical root links to explicit experiments working.
+        if any(
+            key in request.query_params
+            for key in ("job", "template", "preset", "draft", "policy", "package")
+        ):
+            return RedirectResponse("/workbench/?" + request.url.query)
+        if static and (Path(static) / "index.html").is_file():
+            return FileResponse(Path(static) / "index.html")
         return RedirectResponse("/workbench/")
 
     if static and Path(static).is_dir():

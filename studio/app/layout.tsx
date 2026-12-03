@@ -10,9 +10,9 @@ import { AppRuntimeProvider } from "../src/application/AppRuntime";
 import AppNavigation from "../src/application/AppNavigation";
 
 export const metadata: Metadata = {
-  title: "robogogogo · Robot workbench",
+  title: "RoboGoGoGo · Simulate and learn",
   description:
-    "A visual robotics workflow editor for simulation, policy evaluation, episode playback, and dataset collection.",
+    "Run robot policies in simulation, train through interaction and inspect saved experiments.",
   icons: { icon: "/favicon.svg" },
 };
 export default function RootLayout({

@@ -26,70 +26,73 @@ export default function HelpPage() {
     <main className={styles.page}>
       <section className={styles.intro}>
         <span className={styles.eyebrow}>GET STARTED</span>
-        <h1>One place for robot workflows.</h1>
+        <h1>Start with a live robot run.</h1>
         <p>
-          Settings stay on the left, the workflow graph in the center and the
-          robot scene on the right. The selected controller determines what the
-          robot does.
+          Start pairs a pretrained policy with its robot and environment.
+          Simulate shows the camera and outcomes; Train starts learning; Runs
+          keeps your history. Library contains the resources for custom
+          experiments.
         </p>
         <div className={styles.actions}>
-          <a className={styles.primary} href="/workbench/">
-            Open workbench
+          <a className={styles.primary} href="/">
+            Go to Start
           </a>
           <a className={styles.secondaryButton} href="/examples/">
             Browse examples
           </a>
         </div>
       </section>
+      <section id="training" className={styles.section}>
+        <h2>Train a policy</h2>
+        <p>
+          Open Train, choose a supported task and an interaction budget, and
+          start learning. Stop and resume preserve checkpoints. Completed
+          training offers Run learned policy and independent evaluation;
+          completion alone does not mean the task was learned.
+        </p>
+        <a className={styles.secondaryButton} href="/train/">
+          Open Train
+        </a>
+        <p>
+          For demonstration datasets, pretrained adaptation and command-line
+          training, use{" "}
+          <a href="https://github.com/RoboGoGoGo/RoboPolicy/blob/main/docs/training-base.md">
+            the RoboPolicy training guide
+          </a>
+          .
+        </p>
+      </section>
       <div className={styles.helpGrid}>
         <section>
-          <h2>Your first workflow</h2>
+          <h2>Your first run</h2>
           <ol className={styles.steps}>
             <li>
-              <strong>Choose a starting workflow.</strong>
+              <strong>Open Start and press Run Panda pushing.</strong>
               <p>
-                Use Examples or the Templates tab. Recorded examples play
-                existing data; live workflows create new simulator runs.
+                The matching robot, environment and pretrained policy are
+                selected for you.
               </p>
             </li>
             <li>
-              <strong>Select a robot and scene.</strong>
+              <strong>Follow setup and watch the camera.</strong>
               <p>
-                Robots & assets opens the native scene library. Choose objects
-                and settings in the left panel.
+                First use installs dependencies. Progress and logs stay visible
+                while the environment and policy load.
               </p>
             </li>
             <li>
-              <strong>Check the selected control.</strong>
+              <strong>Inspect the result.</strong>
               <p>
-                Motion check sends scripted movements. Zero actions sends zero
-                commands. A compatible VLA, Python or LeRobot policy is needed
-                to follow language instructions.
+                Native task outcomes appear next to the camera. Play the saved
+                recording or run another attempt.
               </p>
             </li>
             <li>
-              <strong>Edit your goal.</strong>
+              <strong>Continue your experiment.</strong>
               <p>
-                Type directly in the Goal card or its left settings. Free-form
-                goals are allowed. The goal does not create missing objects or
-                load a trained model.
-              </p>
-            </li>
-            <li>
-              <strong>Run and watch.</strong>
-              <p>
-                Run workflow opens logs and highlights the active node. The
-                camera updates during stepping. Initial simulator setup and
-                model loading can take time.
-              </p>
-            </li>
-            <li>
-              <strong>Inspect or export.</strong>
-              <p>
-                Use Runs to reopen an episode, replay cameras, inspect actions
-                or download its outputs. Add the dataset node for LeRobot
-                export. The Datasets page lets you curate episodes across runs,
-                add notes, export and retest an updated checkpoint.
+                Train offers supported interaction-learning tasks. Runs reopens
+                simulations and checkpoints; Library holds models, data and
+                reusable packages.
               </p>
             </li>
           </ol>

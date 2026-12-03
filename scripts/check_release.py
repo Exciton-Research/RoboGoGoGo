@@ -83,6 +83,10 @@ def check_web(names, read, prefix):
     for page in (
         "index.html",
         "workbench/index.html",
+        "simulate/index.html",
+        "train/index.html",
+        "runs/index.html",
+        "library/index.html",
         "simulators/index.html",
         "examples/index.html",
         "help/index.html",

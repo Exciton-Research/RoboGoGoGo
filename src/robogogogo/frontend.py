@@ -9,6 +9,10 @@ from pathlib import Path
 REQUIRED_PAGES = (
     "index.html",
     "workbench/index.html",
+    "simulate/index.html",
+    "train/index.html",
+    "runs/index.html",
+    "library/index.html",
     "simulators/index.html",
     "examples/index.html",
     "help/index.html",

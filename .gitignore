@@ -245,3 +245,7 @@ __marimo__/
 studio/out/
 
 .venv-launcher/
+
+# The Runs page is application source, not experiment output.
+!studio/app/runs/
+!studio/app/runs/page.tsx

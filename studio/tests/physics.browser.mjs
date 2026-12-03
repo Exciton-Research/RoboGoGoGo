@@ -103,7 +103,9 @@ try {
     await card(run.id)
       .getByRole("button", { name: "Run learned policy", exact: true })
       .click();
-  await page.waitForURL(/\/workbench\/\?job=/, { timeout: 120000 });
+  await page.waitForURL(/\/(?:workbench|simulate)\/\?job=/, {
+    timeout: 120000,
+  });
   const id = new URL(page.url()).searchParams.get("job");
   const job = await wait(
     "/jobs/" + id,
