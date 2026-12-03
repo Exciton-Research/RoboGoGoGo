@@ -17,12 +17,13 @@ from ...frontend import static_directory
 
 def local_json(port, path):
     # Probe the local listener only: do not follow redirects to other services.
-    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+    timeout = 30 if path == "/api/workbench/catalog" else 5
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
     try:
         connection.request("GET", path, headers={"Accept": "application/json"})
         response = connection.getresponse()
         if response.status != 200:
-            raise ValueError("Local app did not answer its identity probe")
+            raise ValueError(f"Local app returned HTTP {response.status} for {path}")
         raw = response.read(1_048_577)
         if len(raw) > 1_048_576:
             raise ValueError("Local app metadata is too large")
@@ -152,9 +153,18 @@ def main(argv=None):
                 if existing == workspace:
                     try:
                         catalog = local_json(args.port, "/api/workbench/catalog")
-                    except (OSError, ValueError, http.client.HTTPException):
+                    except TimeoutError:
                         print(
-                            "The running RoboGoGoGo cannot load its catalog. "
+                            "RoboGoGoGo is running, but its catalog did not respond within "
+                            "30 seconds. It may be busy reading installed packages. "
+                            f"Retry this command or open {url}. "
+                            "Active runs and recordings were left intact.",
+                            file=sys.stderr,
+                        )
+                        return 2
+                    except (OSError, ValueError, http.client.HTTPException) as error:
+                        print(
+                            f"The running RoboGoGoGo cannot load its catalog: {error}. "
                             "If the checkout was updated, stop that server with Ctrl+C "
                             "and run this command again. Otherwise inspect its server log. "
                             "Your workspace and recordings are preserved.",

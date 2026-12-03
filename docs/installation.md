@@ -93,3 +93,18 @@ stops the workflow with a retry message. It does not trigger installation: a slo
 check is not evidence that packages are missing. Retry after the machine is less
 busy. Package version mismatches and incomplete setup still follow their existing
 repair paths.
+
+## Launching an existing workbench
+
+Running `./robogogogo` again reuses the server for the same port and workspace.
+The launcher checks the catalog with a 30-second budget; a slow filesystem read
+must not be mistaken for a broken installation. Catalog assembly runs outside
+the HTTP event loop so health requests and job control remain responsive.
+A timeout reports that the server is busy and leaves active runs intact. An
+HTTP failure includes its status in the launch output.
+
+Built-in package updates use the current built-in catalog definitions. Older
+immutable versions stay in the package store for inspection and saved records;
+they do not add removed environments back into the default catalog. This also
+prevents a retained drone package from breaking startup after drone support was
+removed. Existing datasets, environments, job history and recordings are kept.

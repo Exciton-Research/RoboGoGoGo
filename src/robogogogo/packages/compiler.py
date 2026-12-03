@@ -192,18 +192,16 @@ def expand_graph(store, package, graph):
 
 
 def catalog(store):
-    from robogogogo_sdk.packages import sha256
-
     from ..workbench.workflows.graph import task_config
     from .builtins import entries
 
     environments, workflows = [], []
-    bundled = {
-        manifest["id"]: sha256(str(folder) + "/package.json") for folder, manifest in entries()
-    }
+    bundled = {manifest["id"] for _, manifest in entries()}
     for package in store.list():
-        if bundled.get(package["id"]) == package["sha256"]:
-            continue  # Already exposed through the default catalog, preserving legacy IDs.
+        if package["id"] in bundled:
+            # Built-in IDs have one current catalog definition. Older immutable
+            # versions remain installed for explicit inspection and saved workflows.
+            continue
         if package["kind"] == "environment":
             entry = materialize(store, package, document(store, package))
             for index, preset in enumerate(entry["presets"]):

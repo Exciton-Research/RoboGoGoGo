@@ -201,7 +201,9 @@ def create_app(*, workspace, checkout=None, static=None):
         return simulator_catalog(Path(workspace).resolve().parent, checkout)
 
     @app.get("/api/workbench/catalog")
-    async def catalog():
+    def catalog():
+        # Catalog assembly reads and validates files. Run it in FastAPI's
+        # thread pool so it cannot block health checks or job control.
         import json
         from importlib.resources import files
 

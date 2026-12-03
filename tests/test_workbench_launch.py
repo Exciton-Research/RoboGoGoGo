@@ -4,6 +4,7 @@ import json
 import socket
 import subprocess
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import SimpleNamespace
 
@@ -21,6 +22,7 @@ def listener(tmp_path):
         "workspace": str(workspace),
         "formats": True,
         "catalog_status": 200,
+        "catalog_delay": 0,
         "runtime_profiles": RUNTIME_PROFILES,
     }
     requests = []
@@ -44,6 +46,8 @@ def listener(tmp_path):
             if self.path == "/api/workbench/catalog" and config["catalog_status"] != 200:
                 self.send_error(config["catalog_status"])
                 return
+            if self.path == "/api/workbench/catalog":
+                time.sleep(config["catalog_delay"])
             raw = json.dumps(value).encode()
             self.send_response(200)
             self.send_header("Content-Length", str(len(raw)))
@@ -167,6 +171,7 @@ def test_matching_but_broken_workbench_is_not_reported_as_ready(
     output = capsys.readouterr()
     assert "already running" not in output.out
     assert "cannot load its catalog" in output.err
+    assert f"HTTP {status}" in output.err
     assert "Ctrl+C" in output.err
     assert requests[-1] == "/api/workbench/catalog"
 
@@ -184,3 +189,29 @@ def test_launcher_rejects_a_stale_runtime_profile_without_touching_the_workspace
     output = capsys.readouterr()
     assert "another runtime configuration" in output.err
     assert "already running" not in output.out
+
+
+def test_slow_healthy_catalog_is_reused_without_interrupting_server(listener, monkeypatch, capsys):
+    port, workspace, config, _ = listener
+    config["catalog_delay"] = 2.2
+    monkeypatch.setattr(launcher, "static_directory", lambda *a: pytest.fail("No asset setup"))
+    assert launcher.main(["--port", str(port), "--workspace", str(workspace), "--no-browser"]) == 0
+    assert "already running" in capsys.readouterr().out
+    assert not workspace.exists()
+
+
+def test_catalog_timeout_does_not_advise_killing_running_jobs(listener, monkeypatch, capsys):
+    port, workspace, _, _ = listener
+    original = launcher.local_json
+
+    def probe(port, path):
+        if path == "/api/workbench/catalog":
+            raise TimeoutError("busy")
+        return original(port, path)
+
+    monkeypatch.setattr(launcher, "local_json", probe)
+    assert launcher.main(["--port", str(port), "--workspace", str(workspace), "--no-browser"]) == 2
+    output = capsys.readouterr()
+    assert "did not respond within 30 seconds" in output.err
+    assert "Ctrl+C" not in output.err
+    assert not workspace.exists()
