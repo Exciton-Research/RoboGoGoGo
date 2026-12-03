@@ -140,7 +140,10 @@ class SACActor:
             raise ValueError("SAC state does not match its native training contract")
         if self.definition["observation_kind"] == "goal":
             result, offset = {}, 0
-            for key, shape in self.definition["goal_shapes"].items():
+            # The profile fixes native flat-state order. JSON object member
+            # order must never change the meaning of goal coordinates.
+            for key in ("observation", "achieved_goal", "desired_goal"):
+                shape = self.definition["goal_shapes"][key]
                 count = int(np.prod(shape))
                 result[key] = state[offset : offset + count].reshape(shape)
                 offset += count

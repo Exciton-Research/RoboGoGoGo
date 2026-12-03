@@ -19,7 +19,7 @@
     "robopolicy.online": "be3adb14d1824eda673e47f00f254649b9d81f3d26617e3d3c9e0383a8b8dc2b",
     "robogogogo.online_environment": "51ff1a01324704b53d76820b2c0bd79bc594c0767ef39a036c1fab088f863810",
     "robogogogo.robosuite_backend": "6d379eb62702e90610d77a5e852f44dc7c532404a772a62c5f388c381cb8a72b",
-    "robogogogo.sac_policy": "7c27e1d6ade131daa222c7a4c1cfdde8eefdef2831053509a0fead1abd72df2e",
+    "robogogogo.sac_policy": "265fabb632d3b3c88c7005786b0244c3dd663e0c759e7d394cf4597036e6f336",
     "robogogogo.online_training": "b694deb52a7d8bc72f29d34586232a491a7cf3067db43b98204dbed90096b316"
   },
   "validation": {
@@ -30,7 +30,8 @@
     "frontend_tests_passed": 16,
     "frontend_typecheck": "passed",
     "changed_source_lint_and_format": "passed",
-    "full_frontend_format_existing_warning": "studio/tests/focus.browser.mjs"
+    "full_frontend_format_existing_warning": "studio/tests/focus.browser.mjs",
+    "online_api_and_goal_layout_tests_passed": 8
   },
   "native_checks": [
     "SAC updates and replay/optimizer resume",
@@ -40,7 +41,8 @@
     "Changed native resume contract rejected",
     "HER native goal reward recomputation",
     "Single-worker native RNG isolation and repeatable seeded reset",
-    "All offered native scenes reset and step"
+    "All offered native scenes reset and step",
+    "Actual HER actor preserves actions after JSON goal metadata key reordering"
   ],
   "scenes": {
     "status": "passed",
@@ -544,5 +546,12 @@
     "Resumed workers restart simulator episodes; learner/replay/normalization/RNG state is restored.",
     "Browser and experiments retain their actual source snapshots; the final native suite also verifies subsequent RNG isolation.",
     "No real-robot, cross-robot-transfer, frontier-parity or RSI claim."
-  ]
+  ],
+  "goal_state_layout": {
+    "status": "passed",
+    "native_task": "FetchPush-v4",
+    "actor_sha256": "8628bad0e0dc9fecd7c28490618a5c6231c2b5fb63756f10e21b86f40baff647",
+    "absolute_tolerance": 1e-07,
+    "json_key_reordering_preserves_native_actions": true
+  }
 }

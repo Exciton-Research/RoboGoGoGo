@@ -94,3 +94,20 @@ def test_online_recovery_preserves_worker_files_and_rejects_changed_resume_recei
         assert len(recovered.list()) == 1
     finally:
         recovered.close()
+
+
+def test_online_goal_state_meaning_does_not_depend_on_json_object_order():
+    import numpy as np
+
+    from robogogogo.workbench.sac_policy import SACActor
+
+    actor = object.__new__(SACActor)
+    actor.definition = {
+        "observation_kind": "goal",
+        "environment_spec": {"state_names": [f"state_{i}" for i in range(7)]},
+        "goal_shapes": {"desired_goal": [2], "achieved_goal": [2], "observation": [3]},
+    }
+    observation = actor.observation([1, 2, 3, 4, 5, 6, 7])
+    np.testing.assert_array_equal(observation["observation"], [1, 2, 3])
+    np.testing.assert_array_equal(observation["achieved_goal"], [4, 5])
+    np.testing.assert_array_equal(observation["desired_goal"], [6, 7])
