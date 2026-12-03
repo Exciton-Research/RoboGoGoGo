@@ -23,8 +23,8 @@ alone measures arbitrary rule following.
 
 ## Proposed context-rule evaluation
 
-The [ICLWorld paper/code review](https://github.com/RoboGoGoGo/robogogogo-papers/tree/main/research/robot-rsi/iclworld-2026-12-02) motivates a separate research
-harness with matched text/video/no-context conditions, rule versions and
+The ICLWorld paper/code review, maintained with the workspace research material,
+motivates a separate research harness with matched text/video/no-context conditions, rule versions and
 independent evaluation. This is a proposal, not a built-in benchmark or a new UI
 feature. Existing native grocery-sorting scores retain their current meaning.
 
