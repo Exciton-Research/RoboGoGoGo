@@ -57,7 +57,7 @@ def from_release(
     native = verify(release)
     binding = read_json(release / "workbench.json")
     descriptor = read_json(release / "external-checkpoint.json")
-    if not supported_binding(binding, descriptor, native["files"], platform_version="0.21.0"):
+    if not supported_binding(binding, descriptor, native["files"], platform_version="0.22.0"):
         raise ValueError("This model release has no supported native simulation binding")
     provenance = read_json(release / "provenance.json")
     parameters = {
@@ -145,7 +145,11 @@ def from_release(
             description="Verified native model/environment integration; see bundled model card for its evidence and scope",
             license=native["license"],
             platform={
-                "min": "0.21.0" if binding.get("adapter") == "lerobot-libero" else "0.20.0",
+                "min": "0.22.0"
+                if binding.get("adapter") == "sb3-online"
+                else "0.21.0"
+                if binding.get("adapter") == "lerobot-libero"
+                else "0.20.0",
                 "max_exclusive": "1.0.0",
             },
         )

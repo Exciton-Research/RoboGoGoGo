@@ -121,3 +121,9 @@ Version 0.7.1 accepts Hugging Face `tokenizer.json` assets up to 64 MB. Literal
 vocabulary, merge and added-token text may contain slashes; other fields retain
 portable-path checks. Manifest, entry and ordinary JSON limits remain 8 MB.
 Every tokenizer asset still requires its inventory size and SHA256 to match.
+
+Version 0.8 adds bounded online SAC requests and the `sb3-sac-state-v1` release
+binding. Native task/controller semantics, observation structure, reward settings,
+actor configuration and normalization travel with the existing release format.
+Inference artifacts contain safetensors and JSON; optimizer/replay state remains
+in private training checkpoints. The SDK imports no simulator or model framework.

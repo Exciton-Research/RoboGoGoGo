@@ -88,6 +88,37 @@ def supported_binding(binding, descriptor, files, *, platform_version):
     if (
         version_supported
         and binding.get("status") == "supported"
+        and binding.get("adapter") == "sb3-online"
+    ):
+        from .online import PROFILE, RUNTIME
+
+        if (
+            binding.get("profile") != PROFILE
+            or binding.get("runtime_versions") != RUNTIME
+            or descriptor.get("format") != "sb3-sac-safetensors"
+            or descriptor.get("profile") != PROFILE
+        ):
+            return False
+        if (
+            not {"environment.json", "actor.json", "normalization.json", "model.safetensors"}
+            <= files.keys()
+        ):
+            raise ValueError(
+                "SAC release needs its exact actor, normalization and environment files"
+            )
+        if (
+            binding.get("environment") != "environment.json"
+            or descriptor.get("environment") != "environment.json"
+            or binding.get("environment_sha256") != files["environment.json"]["sha256"]
+            or descriptor.get("environment_sha256") != binding["environment_sha256"]
+            or descriptor.get("checkpoint") != "model.safetensors"
+            or descriptor.get("checkpoint_sha256") != files["model.safetensors"]["sha256"]
+        ):
+            raise ValueError("SAC binding differs from its verified native files")
+        return True
+    if (
+        version_supported
+        and binding.get("status") == "supported"
         and binding.get("adapter") == "lerobot-libero"
     ):
         from .libero_profiles import MODEL_RUNTIME, PROFILE
@@ -155,7 +186,17 @@ def workflow_graph(inspected, parameters, definition_path, *, steps=400, seeds=N
         "position": {"x": 350, "y": 250},
         "parameters": parameters,
     }
-    if inspected["binding"].get("adapter") == "lerobot-libero":
+    if inspected["binding"].get("adapter") == "sb3-online":
+        import copy
+
+        from .online import validate_definition
+
+        validate_definition(definition)
+        config = copy.deepcopy(definition["task_config"])
+        config["max_steps"] = steps
+        config["cameras"] = ["agentview"] if config["backend"] == "robosuite" else ["scene"]
+        config["camera_size"] = [320, 480]
+    elif inspected["binding"].get("adapter") == "lerobot-libero":
         import copy
 
         from .libero_profiles import validate_definition
