@@ -1,5 +1,6 @@
 "use client";
 
+import OnlineTrainingPanel from "./OnlineTrainingPanel";
 import ImportPolicyPanel from "./ImportPolicyPanel";
 import TrainedPoliciesPanel from "./TrainedPoliciesPanel";
 import ModelReleasesPanel from "./ModelReleasesPanel";
@@ -34,6 +35,7 @@ export default function ModelsPage() {
           </a>
         </div>
       </section>
+      {catalog && <OnlineTrainingPanel presets={catalog.presets} />}
       <TrainedPoliciesPanel />
       <h2>Published model recipes</h2>
       {error && (

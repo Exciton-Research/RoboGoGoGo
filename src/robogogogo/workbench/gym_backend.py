@@ -129,6 +129,7 @@ class GymEnvironment:
         self.spec = replace(self.spec, config=self.config)
 
     def _convert(self, raw):
+        self.last_native_observation = raw
         if isinstance(raw, dict):
             if not self.state_keys:
                 raise ValueError("Dict observations require an explicit state_keys allowlist")

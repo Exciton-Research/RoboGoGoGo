@@ -16,6 +16,7 @@ type TrainedPolicy = {
   run: string;
   seed: number;
   updates: number | null;
+  interaction_steps?: number | null;
   successes: number | null;
   trials: number | null;
   selected: boolean | null;
@@ -94,7 +95,11 @@ export default function TrainedPoliciesPanel() {
                 </dd>
                 <dt>Training</dt>
                 <dd>
-                  {model.updates !== null ? `${model.updates} updates · ` : ""}
+                  {model.interaction_steps != null
+                    ? `${model.interaction_steps} interaction steps · `
+                    : model.updates !== null
+                      ? `${model.updates} updates · `
+                      : ""}
                   seed {model.seed}
                 </dd>
                 <dt>Source run</dt>

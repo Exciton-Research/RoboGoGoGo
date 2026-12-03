@@ -83,6 +83,14 @@ function SimulatorCard({ simulator }: { simulator: Simulator }) {
               Open {simulator.name} scene
             </a>
           )}
+          {scene && ["robosuite", "gym-robotics"].includes(simulator.id) && (
+            <a
+              className={styles.secondaryButton}
+              href={`/models/?train=${encodeURIComponent(scene.id)}#online-training`}
+            >
+              Train through interaction
+            </a>
+          )}
           <a
             className={styles.secondaryButton}
             href={simulator.source}

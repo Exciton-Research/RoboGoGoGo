@@ -62,6 +62,15 @@ package kinds. URDF/XML/meshes can be inventoried data referenced with
 `package://self/assets/...`; a supported installed adapter must know how to use
 them. Merely including a robot mesh or model configuration does not add an adapter.
 
+## Online training state
+
+Online requests, native environment definitions and resumable SAC/HER checkpoints
+are documented in [online learning](online-learning.md). Managed runs live under
+`W/learning/<id>/`, with learner outputs in `work/`; completed inference releases
+live under `W/models/local/online-<id>/0.1.0/`. A checkpoint contains replay and
+optimizer state; a portable release contains only inference data and evidence.
+Both use the shared native state/action binding.
+
 ## One package envelope, five entry contracts
 
 ```text

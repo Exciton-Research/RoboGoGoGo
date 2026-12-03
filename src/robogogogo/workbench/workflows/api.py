@@ -36,9 +36,12 @@ def create_app(*, workspace, checkout=None, static=None):
     async def lifespan(app):
         app.state.jobs = JobManager(workspace, checkout=checkout)
         app.state.evaluations = EvaluationManager(app.state.jobs)
+        app.state.online_training = None
         try:
             yield
         finally:
+            if app.state.online_training is not None:
+                app.state.online_training.close()
             app.state.evaluations.close()
             app.state.jobs.close()
 
@@ -72,6 +75,59 @@ def create_app(*, workspace, checkout=None, static=None):
 
     def manager(request):
         return request.app.state.jobs
+
+    def online_training(request):
+        from .online_training import OnlineTrainingManager
+
+        with manager(request).lock:
+            if request.app.state.online_training is None:
+                request.app.state.online_training = OnlineTrainingManager(
+                    Path(workspace).resolve().parent, checkout=checkout
+                )
+            return request.app.state.online_training
+
+    @app.get("/api/workbench/online-training")
+    def learning_runs(request: Request):
+        return online_training(request).list()
+
+    @app.post("/api/workbench/online-training", status_code=202)
+    def start_learning(value: dict, request: Request):
+        try:
+            return online_training(request).submit(value)
+        except (ValueError, KeyError, TypeError, OSError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.get("/api/workbench/online-training/{identity}")
+    def learning_run(identity: str, request: Request):
+        try:
+            return online_training(request).get(identity)
+        except KeyError:
+            raise HTTPException(404, "Learning run not found") from None
+
+    @app.post("/api/workbench/online-training/{identity}/cancel")
+    def cancel_learning(identity: str, request: Request):
+        try:
+            return online_training(request).cancel(identity)
+        except KeyError:
+            raise HTTPException(404, "Learning run not found") from None
+
+    @app.post("/api/workbench/online-training/{identity}/resume", status_code=202)
+    def resume_learning(identity: str, value: dict, request: Request):
+        try:
+            return online_training(request).resume(identity, value["steps"])
+        except KeyError:
+            raise HTTPException(404, "Learning run or checkpoint not found") from None
+        except (ValueError, TypeError, OSError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.post("/api/workbench/online-training/{identity}/open")
+    def open_learning(identity: str, request: Request):
+        try:
+            return policy_imports().save(online_training(request).workflow(identity), {})
+        except KeyError:
+            raise HTTPException(404, "Learning run not found") from None
+        except (ValueError, TypeError, OSError) as error:
+            raise HTTPException(422, str(error)) from error
 
     @app.get("/api/workbench/formats")
     def format_reference():

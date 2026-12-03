@@ -9,6 +9,7 @@ from importlib import metadata
 from pathlib import Path
 
 RUNTIMES = {
+    "online-rl": ("runs/workbench/.venv-online-rl", "stable-baselines3"),
     "pi05-lerobot": ("runs/workbench/.venv-pi05-lerobot", "lerobot"),
     "playground": ("runs/workbench/.venv-playground", "playground"),
     "raisim": ("runs/workbench/.venv-raisim", "raisimpy"),
@@ -33,6 +34,18 @@ RUNTIMES = {
 }
 # Qualified replacements use new directories; previous runtimes remain available.
 RUNTIME_PROFILES = {
+    "online-rl": {
+        "revision": "sac292-torch213",
+        "requirements": {
+            "torch": "2.13.0",
+            "stable-baselines3": "2.9.2",
+            "gymnasium": "1.4.0",
+            "robosuite": "1.5.2",
+            "mujoco": "3.3.7",
+            "gymnasium-robotics": "1.4.2",
+            "numpy": "1.26.4",
+        },
+    },
     "pi05-lerobot": {
         "revision": "torch214-cu132",
         "requirements": {
@@ -46,6 +59,7 @@ RUNTIME_PROFILES = {
 }
 RECEIPT = "robogogogo-runtime.json"
 PROBE_MODULES = {
+    "online-rl": ["torch", "stable_baselines3", "robosuite", "gymnasium_robotics", "safetensors"],
     "pi05-lerobot": ["torch", "torchvision", "transformers", "lerobot.policies.pi05.modeling_pi05"],
     "playground": ["mujoco_playground", "torch"],
     "raisim": ["raisimpy"],

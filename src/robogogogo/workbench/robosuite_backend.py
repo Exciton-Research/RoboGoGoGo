@@ -31,9 +31,9 @@ class RobosuiteEnvironment:
                 "Use task configuration fields instead of overriding backend contracts"
             )
         self.state_mode = config.kwargs.get("state_mode", "proprio")
-        if self.state_mode not in ("proprio", "eef", "toolhang-state"):
+        if self.state_mode not in ("proprio", "object", "eef", "toolhang-state"):
             raise ValueError(
-                "state_mode must be proprio, eef or the declared ToolHang state profile"
+                "state_mode must be proprio, object, eef or the declared ToolHang state profile"
             )
         if (
             self.state_mode == "toolhang-state"
@@ -42,6 +42,9 @@ class RobosuiteEnvironment:
             from .diffusion_toolhang import validate_config
 
             validate_config(config)
+        self.reset_mode = config.kwargs.get("reset_mode", "recreate")
+        if self.reset_mode not in {"recreate", "reuse"}:
+            raise ValueError("reset_mode must be recreate or reuse")
         self.config, self.env, self.steps = config, None, 0
 
     def _make_native(self, seed):
@@ -50,6 +53,9 @@ class RobosuiteEnvironment:
         c = self.config
         kwargs = copy.deepcopy(c.kwargs)
         kwargs.pop("state_mode", None)
+        kwargs.pop("reset_mode", None)
+        if self.reset_mode == "reuse":
+            kwargs["hard_reset"] = False
         profile = kwargs.pop("policy_profile", None)
         if profile == "diffusion-toolhang":
             if suite.__version__ != "1.4.1":
@@ -106,7 +112,7 @@ class RobosuiteEnvironment:
             has_renderer=False,
             has_offscreen_renderer=bool(c.cameras),
             use_camera_obs=bool(c.cameras),
-            use_object_obs=False,
+            use_object_obs=self.state_mode == "object",
             camera_names=list(c.cameras),
             camera_heights=c.camera_size[0],
             camera_widths=c.camera_size[1],
@@ -120,10 +126,15 @@ class RobosuiteEnvironment:
         import mujoco
         import robosuite
 
-        self.close()
         c = self.config
-        # Recreate the backend to reset every task sampler and robot RNG together.
-        self.env = self._make_native(seed)
+        if self.reset_mode == "recreate" or self.env is None:
+            self.close()
+            self.env = self._make_native(seed)
+        else:
+            # Preserve native samplers referencing this generator while reseeding
+            # every soft-reset episode explicitly. Robot resets use this RNG too.
+            self.env.rng.bit_generator.state = np.random.default_rng(seed).bit_generator.state
+        np.random.seed(seed)
         raw = self.env.reset()
         self._resolve_instruction()
         c = self.config
@@ -138,6 +149,10 @@ class RobosuiteEnvironment:
         self.state_keys = tuple(
             sorted(k for k in raw if k.startswith("robot") and k.endswith("proprio-state"))
         )
+        if self.state_mode == "object":
+            if "object-state" not in raw:
+                raise ValueError("This task does not expose native object-state observations")
+            self.state_keys += ("object-state",)
         if not self.state_keys:
             raise ValueError("robosuite task did not expose robot proprioception")
         low, high = self.env.action_spec
@@ -160,13 +175,17 @@ class RobosuiteEnvironment:
             state_names=STATE_NAMES
             if toolhang
             else tuple(f"{k}.{i}" for k in self.state_keys for i in range(raw[k].size))
-            if self.state_mode == "proprio"
+            if self.state_mode in {"proprio", "object"}
             else EEF_STATE_NAMES,
             action_names=tuple(f"control_{i}" for i in range(len(low))),
             action_low=tuple(map(float, low)),
             action_high=tuple(map(float, high)),
             task_metadata={
                 **self._task_metadata(),
+                "state_mode": self.state_mode,
+                "reset_mode": self.reset_mode,
+                "privileged_state": self.state_mode == "object",
+                "reward_shaping": bool(c.kwargs.get("reward_shaping", False)),
                 **(
                     {
                         "state_representation": "toolhang_full_simulator_state",

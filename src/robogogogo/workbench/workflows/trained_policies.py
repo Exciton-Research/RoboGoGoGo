@@ -217,6 +217,9 @@ class TrainedPolicies:
                             "run": value["version"],
                             "seed": value["provenance"]["training_seed"],
                             "updates": None,
+                            "interaction_steps": value["provenance"].get("training_steps")
+                            if value["provenance"].get("learning_method") == "online-rl"
+                            else None,
                             "successes": value["evidence"].get("metrics", {}).get("successes"),
                             "trials": value["evidence"].get("metrics", {}).get("trials"),
                             "selected": None,

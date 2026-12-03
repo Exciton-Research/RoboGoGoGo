@@ -18,6 +18,7 @@ from ..runtime_status import (
 )
 
 EXTRAS = {
+    "online-rl": "online-rl",
     "pi05-lerobot": "pi05-lerobot",
     "playground": "playground",
     "genesis": "genesis",
@@ -185,6 +186,7 @@ def _install(backend, directory):
     if backend == "robomimic":
         pip_install("cmake>=3.22,<4")
     if backend in (
+        "online-rl",
         "maniskill",
         "libero",
         "robocasa",
@@ -254,7 +256,11 @@ def _install(backend, directory):
             override = cache / "local-sdk-override.txt"
             override.write_text("robogogogo-sdk @ " + sdk.as_uri() + "\n")
             overrides = ["--overrides", str(override)]
-    pip_install(requirement, *overrides)
+    if backend == "online-rl" and source.startswith("file://"):
+        # A source edit may retain the same distribution version and URI.
+        pip_install(requirement, *overrides, "--reinstall-package", "robogogogo")
+    else:
+        pip_install(requirement, *overrides)
     if backend == "diffusion-toolhang":
         _install_diffusion_namespace(uv, python, cache)
     print("[setup] Checking installed dependency compatibility", flush=True)

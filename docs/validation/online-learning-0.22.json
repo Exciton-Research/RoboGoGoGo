@@ -1,0 +1,548 @@
+{
+  "schema": "robogogogo-online-qualification-v1",
+  "date": "2026-12-03",
+  "scope": "Native online-learning implementation and integration checks. Task competence, generalization and RSI are not established.",
+  "application_version": "0.22.0",
+  "producer_version": "0.9.0",
+  "sdk_version": "0.8.0",
+  "qualified_platform": "Linux, Python 3.12, CPU SAC",
+  "runtime": {
+    "torch": "2.13.0+cpu",
+    "stable-baselines3": "2.9.2",
+    "gymnasium": "1.4.0",
+    "robosuite": "1.5.2",
+    "mujoco": "3.3.7",
+    "numpy": "1.26.4",
+    "gymnasium-robotics": "1.4.2"
+  },
+  "source_files_sha256": {
+    "robopolicy.online": "be3adb14d1824eda673e47f00f254649b9d81f3d26617e3d3c9e0383a8b8dc2b",
+    "robogogogo.online_environment": "51ff1a01324704b53d76820b2c0bd79bc594c0767ef39a036c1fab088f863810",
+    "robogogogo.robosuite_backend": "6d379eb62702e90610d77a5e852f44dc7c532404a772a62c5f388c381cb8a72b",
+    "robogogogo.sac_policy": "7c27e1d6ade131daa222c7a4c1cfdde8eefdef2831053509a0fead1abd72df2e",
+    "robogogogo.online_training": "b694deb52a7d8bc72f29d34586232a491a7cf3067db43b98204dbed90096b316"
+  },
+  "validation": {
+    "application_python_tests_passed": 520,
+    "producer_base_tests_passed": 106,
+    "native_online_tests_passed": 6,
+    "sdk_release_tests_passed": 42,
+    "frontend_tests_passed": 16,
+    "frontend_typecheck": "passed",
+    "changed_source_lint_and_format": "passed",
+    "full_frontend_format_existing_warning": "studio/tests/focus.browser.mjs"
+  },
+  "native_checks": [
+    "SAC updates and replay/optimizer resume",
+    "Actor numerical parity within 1e-7",
+    "Data-only release and package export",
+    "SIGTERM exits within 20 seconds after complete replay insertion",
+    "Changed native resume contract rejected",
+    "HER native goal reward recomputation",
+    "Single-worker native RNG isolation and repeatable seeded reset",
+    "All offered native scenes reset and step"
+  ],
+  "scenes": {
+    "status": "passed",
+    "scenes": [
+      {
+        "id": "ur5e-lift",
+        "task": "Lift",
+        "robots": [
+          "UR5e"
+        ],
+        "status": "passed",
+        "states": 63,
+        "actions": 7,
+        "goal": false,
+        "native_reward": 0.00219879731106677,
+        "native_success": false
+      },
+      {
+        "id": "sawyer-stack",
+        "task": "Stack",
+        "robots": [
+          "Sawyer"
+        ],
+        "status": "passed",
+        "states": 73,
+        "actions": 7,
+        "goal": false,
+        "native_reward": 0.0008008568746276645,
+        "native_success": false
+      },
+      {
+        "id": "dual-arm",
+        "task": "TwoArmLift",
+        "robots": [
+          "UR5e",
+          "Sawyer"
+        ],
+        "status": "passed",
+        "states": 122,
+        "actions": 14,
+        "goal": false,
+        "native_reward": 0.012905938355654956,
+        "native_success": false
+      },
+      {
+        "id": "iiwa-door",
+        "task": "Door",
+        "robots": [
+          "IIWA"
+        ],
+        "status": "passed",
+        "states": 72,
+        "actions": 7,
+        "goal": false,
+        "native_reward": 0.0017595737033708697,
+        "native_success": false
+      },
+      {
+        "id": "kinova-groceries",
+        "task": "PickPlace",
+        "robots": [
+          "Kinova3"
+        ],
+        "status": "passed",
+        "states": 114,
+        "actions": 7,
+        "goal": false,
+        "native_reward": 0.0016338516441769674,
+        "native_success": false
+      },
+      {
+        "id": "jaco-nut",
+        "task": "NutAssembly",
+        "robots": [
+          "Jaco"
+        ],
+        "status": "passed",
+        "states": 86,
+        "actions": 7,
+        "goal": false,
+        "native_reward": 0.0009617489548919612,
+        "native_success": false
+      },
+      {
+        "id": "sawyer-tool-hang",
+        "task": "ToolHang",
+        "robots": [
+          "Sawyer"
+        ],
+        "status": "passed",
+        "states": 94,
+        "actions": 7,
+        "goal": false,
+        "native_reward": 0.0,
+        "native_success": false
+      },
+      {
+        "id": "ur5e-wipe",
+        "task": "Wipe",
+        "robots": [
+          "UR5e"
+        ],
+        "status": "passed",
+        "states": 50,
+        "actions": 6,
+        "goal": false,
+        "native_reward": 0.008539345008945353,
+        "native_success": false
+      },
+      {
+        "id": "baxter-handover",
+        "task": "TwoArmHandover",
+        "robots": [
+          "Baxter"
+        ],
+        "status": "passed",
+        "states": 116,
+        "actions": 14,
+        "goal": false,
+        "native_reward": 0.09564841275517372,
+        "native_success": false
+      },
+      {
+        "id": "dual-arm-peg",
+        "task": "TwoArmPegInHole",
+        "robots": [
+          "IIWA",
+          "UR5e"
+        ],
+        "status": "passed",
+        "states": 104,
+        "actions": 12,
+        "goal": false,
+        "native_reward": 0.47385614602256043,
+        "native_success": false
+      },
+      {
+        "id": "ur5e-milk",
+        "task": "PickPlaceMilk",
+        "robots": [
+          "UR5e"
+        ],
+        "status": "passed",
+        "states": 67,
+        "actions": 7,
+        "goal": false,
+        "native_reward": 0.00022047725278848685,
+        "native_success": false
+      },
+      {
+        "id": "ur5e-bread",
+        "task": "PickPlaceBread",
+        "robots": [
+          "UR5e"
+        ],
+        "status": "passed",
+        "states": 67,
+        "actions": 7,
+        "goal": false,
+        "native_reward": 7.156882016183808e-05,
+        "native_success": false
+      },
+      {
+        "id": "ur5e-cereal",
+        "task": "PickPlaceCereal",
+        "robots": [
+          "UR5e"
+        ],
+        "status": "passed",
+        "states": 67,
+        "actions": 7,
+        "goal": false,
+        "native_reward": 0.0017079817641939333,
+        "native_success": false
+      },
+      {
+        "id": "ur5e-can",
+        "task": "PickPlaceCan",
+        "robots": [
+          "UR5e"
+        ],
+        "status": "passed",
+        "states": 67,
+        "actions": 7,
+        "goal": false,
+        "native_reward": 0.0005885246144043511,
+        "native_success": false
+      },
+      {
+        "id": "panda-transfer",
+        "task": "Lift",
+        "robots": [
+          "Panda"
+        ],
+        "status": "passed",
+        "states": 60,
+        "actions": 7,
+        "goal": false,
+        "native_reward": 0.010551390122968178,
+        "native_success": false
+      },
+      {
+        "id": "robotics-fetchreach",
+        "task": "FetchReach-v4",
+        "robots": [
+          "Fetch"
+        ],
+        "status": "passed",
+        "states": 16,
+        "actions": 4,
+        "goal": true,
+        "native_reward": -1.0,
+        "native_success": false
+      },
+      {
+        "id": "robotics-fetchpush",
+        "task": "FetchPush-v4",
+        "robots": [
+          "Fetch"
+        ],
+        "status": "passed",
+        "states": 31,
+        "actions": 4,
+        "goal": true,
+        "native_reward": -1.0,
+        "native_success": false
+      },
+      {
+        "id": "robotics-fetchpickandplace",
+        "task": "FetchPickAndPlace-v4",
+        "robots": [
+          "Fetch"
+        ],
+        "status": "passed",
+        "states": 31,
+        "actions": 4,
+        "goal": true,
+        "native_reward": -1.0,
+        "native_success": false
+      },
+      {
+        "id": "robotics-fetchslide",
+        "task": "FetchSlide-v4",
+        "robots": [
+          "Fetch"
+        ],
+        "status": "passed",
+        "states": 31,
+        "actions": 4,
+        "goal": true,
+        "native_reward": -1.0,
+        "native_success": false
+      },
+      {
+        "id": "robotics-handreach",
+        "task": "HandReach-v3",
+        "robots": [
+          "ShadowHand"
+        ],
+        "status": "passed",
+        "states": 93,
+        "actions": 20,
+        "goal": true,
+        "native_reward": -1.0,
+        "native_success": false
+      },
+      {
+        "id": "robotics-handmanipulateblock",
+        "task": "HandManipulateBlock-v1",
+        "robots": [
+          "ShadowHand"
+        ],
+        "status": "passed",
+        "states": 75,
+        "actions": 20,
+        "goal": true,
+        "native_reward": -1.0,
+        "native_success": false
+      },
+      {
+        "id": "robotics-handmanipulateblockrotatez",
+        "task": "HandManipulateBlockRotateZ-v1",
+        "robots": [
+          "ShadowHand"
+        ],
+        "status": "passed",
+        "states": 75,
+        "actions": 20,
+        "goal": true,
+        "native_reward": -1.0,
+        "native_success": false
+      },
+      {
+        "id": "robotics-adroithanddoor",
+        "task": "AdroitHandDoor-v1",
+        "robots": [
+          "AdroitHand"
+        ],
+        "status": "passed",
+        "states": 39,
+        "actions": 28,
+        "goal": false,
+        "native_reward": -0.218192658927606,
+        "native_success": false
+      },
+      {
+        "id": "robotics-adroithandhammer",
+        "task": "AdroitHandHammer-v1",
+        "robots": [
+          "AdroitHand"
+        ],
+        "status": "passed",
+        "states": 46,
+        "actions": 26,
+        "goal": false,
+        "native_reward": -1.3495685029699507,
+        "native_success": false
+      },
+      {
+        "id": "robotics-adroithandpen",
+        "task": "AdroitHandPen-v1",
+        "robots": [
+          "AdroitHand"
+        ],
+        "status": "passed",
+        "states": 45,
+        "actions": 24,
+        "goal": false,
+        "native_reward": -0.41965222543673425,
+        "native_success": false
+      },
+      {
+        "id": "robotics-adroithandrelocate",
+        "task": "AdroitHandRelocate-v1",
+        "robots": [
+          "AdroitHand"
+        ],
+        "status": "passed",
+        "states": 39,
+        "actions": 30,
+        "goal": false,
+        "native_reward": 0.02111021965491417,
+        "native_success": false
+      }
+    ]
+  },
+  "browser": {
+    "schema": "robogogogo-online-browser-v1",
+    "status": "passed",
+    "initial": {
+      "id": "d8d37ab5ee5e4bfdb6a529112e450f99",
+      "steps": 1008,
+      "evaluation": {
+        "successes": 0,
+        "trials": 1,
+        "mean_return": 0.08874039970579264
+      }
+    },
+    "cancelled": {
+      "id": "8d30ea07c3224ed3a7c7b41543995dc0",
+      "steps": 1010
+    },
+    "resumed": {
+      "id": "d8a80953395749adb53e6c3c423efa9c",
+      "steps": 4032,
+      "evaluation": {
+        "successes": 0,
+        "trials": 1,
+        "mean_return": 0.06627915252717531
+      }
+    },
+    "job": "5f797be8de7241e0b200300d1f81ad3a",
+    "recordings": [
+      {
+        "success": false,
+        "steps": 400
+      }
+    ],
+    "page_errors": []
+  },
+  "consumer": {
+    "status": "passed",
+    "app": "0.22.0",
+    "producer_installed": false,
+    "actor_sha256": "ad055fb462700d83ce0c92b96e270304322a4b566272e8baa2bfa5c774cfa0c1",
+    "robot": "Kinova3",
+    "native_steps": 4,
+    "camera_shape": [
+      160,
+      240,
+      3
+    ]
+  },
+  "recording_pixels": {
+    "status": "passed",
+    "frames": 401,
+    "samples": [
+      {
+        "index": 0,
+        "sha256": "b3f43007faf322507c425f46b6ab3c4b552d722c3575aa70727ef6bbad35ca62",
+        "std": 42.476140515519816,
+        "shape": [
+          320,
+          480,
+          3
+        ]
+      },
+      {
+        "index": 200,
+        "sha256": "24fdbdaf57f934e0611b18813f4c669cb5f2bd27b4ae54a4585cc45c3b63614a",
+        "std": 41.84854485252017,
+        "shape": [
+          320,
+          480,
+          3
+        ]
+      },
+      {
+        "index": 400,
+        "sha256": "67b7cc78fe18b8293f1ee74ade0c6b3604f74578aff86b031b2e6d25fbeae31d",
+        "std": 41.82983268851032,
+        "shape": [
+          320,
+          480,
+          3
+        ]
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "Kinova3 full native grocery sorting",
+      "status": "completed",
+      "interaction_steps": 100000,
+      "updates": 24750,
+      "workers": 4,
+      "training_seed": 0,
+      "all_four_objects": true,
+      "baseline": {
+        "successes": 0,
+        "trials": 3,
+        "mean_return": 1.667817080449591,
+        "seeds": [
+          200000,
+          200001,
+          200002
+        ]
+      },
+      "final": {
+        "successes": 0,
+        "trials": 3,
+        "mean_return": 0.09518723915780182,
+        "seeds": [
+          200000,
+          200001,
+          200002
+        ]
+      },
+      "actor_sha256": "4e48be1853ea74b30ba83be08588a0f0b643a2ca587d420d159305bbe82d8981",
+      "result": "No task improvement; return regressed. Prepared release is discoverable in Models."
+    },
+    {
+      "name": "FetchPush SAC/HER",
+      "status": "interrupted",
+      "planned_interaction_steps": 200000,
+      "checkpoint_interaction_steps": 110920,
+      "checkpoint_updates": 54458,
+      "reason": "Cancellation regression exposed and worker stopped after retaining a complete checkpoint. Corrected exit path separately qualified.",
+      "baseline": {
+        "successes": 0,
+        "trials": 5,
+        "mean_return": -50.0,
+        "seeds": [
+          200100,
+          200101,
+          200102,
+          200103,
+          200104
+        ]
+      },
+      "fresh_evaluation": {
+        "successes": 0,
+        "trials": 5,
+        "mean_return": -50.0,
+        "seeds": [
+          300100,
+          300101,
+          300102,
+          300103,
+          300104
+        ]
+      },
+      "actor_sha256": "7c13fac9bfb47097a4589c0726d288e0a68c6c79e9ae907d92bf06c2e84361cb",
+      "result": "No successful learning result. Not a completed 200000-transition run."
+    }
+  ],
+  "limits": [
+    "Policies use privileged native simulator state and numeric goals, not RGB or language.",
+    "Native reward supervision is required; this is not unsupervised learning.",
+    "Reset/step conformance is not successful training on every scene.",
+    "Resumed workers restart simulator episodes; learner/replay/normalization/RNG state is restored.",
+    "Browser and experiments retain their actual source snapshots; the final native suite also verifies subsequent RNG isolation.",
+    "No real-robot, cross-robot-transfer, frontier-parity or RSI claim."
+  ]
+}

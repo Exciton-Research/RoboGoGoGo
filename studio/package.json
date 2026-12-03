@@ -1,7 +1,7 @@
 {
   "name": "robogogogo",
   "private": true,
-  "version": "0.21.0",
+  "version": "0.22.0",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -25,7 +25,8 @@
     "test:releases": "node tests/releases.browser.mjs",
     "test:packages": "node tests/packages.browser.mjs",
     "test:trained-policies": "node tests/trained-policies.browser.mjs",
-    "test:location": "node tests/location.browser.mjs"
+    "test:location": "node tests/location.browser.mjs",
+    "test:online-training": "node tests/online-training.browser.mjs"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.0",
