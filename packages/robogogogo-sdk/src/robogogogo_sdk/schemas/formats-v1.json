@@ -239,6 +239,22 @@
         "robopolicy"
       ],
       "portability": "native-artifact"
+    },
+    {
+      "id": "physical-state",
+      "name": "Physical state and conditions",
+      "files": "robogogogo-physics-v1 in native environment metadata and episode diagnostics; named observation features with SI units",
+      "storage": "Native episode diagnostics.json and online evaluation reports; physical settings live in TaskConfig.kwargs.physics.",
+      "load": "Select physical observations for native PickPlace training; compatible releases preserve the feature profile. Mass/inertia and sliding friction are recorded conditions, distinct from the policy interface.",
+      "schema_owner": "robogogogo-sdk",
+      "producers": [
+        "robogogogo"
+      ],
+      "consumers": [
+        "robogogogo",
+        "robopolicy"
+      ],
+      "portability": "native-artifact"
     }
   ],
   "standard": {

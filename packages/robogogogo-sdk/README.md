@@ -127,3 +127,8 @@ binding. Native task/controller semantics, observation structure, reward setting
 actor configuration and normalization travel with the existing release format.
 Inference artifacts contain safetensors and JSON; optimizer/replay state remains
 in private training checkpoints. The SDK imports no simulator or model framework.
+
+Physical settings use `robogogogo_sdk.physics.settings(...)`. The versioned
+`robogogogo-physics-v1` profile records units and native physical conditions.
+Policy interface identity includes observation semantics; mass and friction
+conditions remain in the full environment definition and evaluation evidence.

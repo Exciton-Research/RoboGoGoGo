@@ -117,6 +117,12 @@ def validate_request(value):
         raise ValueError(
             "Online SAC currently supports robosuite and Gymnasium-Robotics manipulation"
         )
+    if "physics" in env.get("kwargs", {}):
+        from .physics import settings
+
+        settings(env["kwargs"]["physics"])
+        if env["backend"] != "robosuite" or not env.get("task", "").startswith("PickPlace"):
+            raise ValueError("The physical contact profile currently requires native PickPlace")
     if env.get("backend") == "robosuite" and value["her"]:
         raise ValueError("HER requires a native GoalEnv with reward recomputation")
     if value["her"] and value["normalize"]:
@@ -139,13 +145,15 @@ def resume_contract(request):
 
 
 def environment_contract(spec):
+    from .physics import interface_kwargs
+
     config = spec["config"]
     return {
         "backend": config["backend"],
         "task": config["task"],
         "robots": config["robots"],
         "control_hz": config["control_hz"],
-        "kwargs": config["kwargs"],
+        "kwargs": interface_kwargs(config["kwargs"]),
         **{
             k: spec[k]
             for k in (
