@@ -68,6 +68,10 @@ search. **Finished** describes job execution; native task success is shown in th
 individual result. Dataset recordings and selections keep source labels and
 links back to their runs.
 
+[Source/status and mobile qualification](docs/validation/workspace-clarity-0.26.json).
+
+![Source labels and live status in saved workspace history](docs/images/workspace-history.png)
+
 ## What is supported
 
 The library contains **101 configured manipulation scenes across 9 backend adapters**,

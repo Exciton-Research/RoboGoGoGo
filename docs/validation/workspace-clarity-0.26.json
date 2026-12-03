@@ -1,0 +1,66 @@
+{
+  "schema": "robogogogo-workspace-clarity-qualification-v1",
+  "date": "2026-12-03",
+  "version": "0.26.0",
+  "status": "passed",
+  "implementation_revision": "2b6774d41fbc1cbfcf0c99653ea68089bfa6e7d4",
+  "ui_sha256": "c9d5ddc6a39fecdce8c53ce662085538a9a26de36e8fd0b445b3085b6082493c",
+  "source_semantics": {
+    "workspace": "Created on this server; not authenticated user ownership.",
+    "example": "Bundled recording with original outcomes; replay is not a fresh evaluation.",
+    "published": "Publisher-supplied recipe or starter; not a user result.",
+    "imported": "Saved/prepared/imported release; local training is not inferred from a file existing.",
+    "mixed": "Multiple known source types in a workflow or selection.",
+    "unknown": "Source cannot be verified from available saved metadata."
+  },
+  "checks": {
+    "python_regression": {
+      "passed": 547,
+      "skipped": 27,
+      "subtests_passed": 4
+    },
+    "final_activity_and_training_api": {
+      "passed": 13
+    },
+    "frontend_tests": {
+      "passed": 23
+    },
+    "production_typecheck_and_build": "passed",
+    "wheel_and_sdist_inventory": "passed"
+  },
+  "browser": {
+    "status": "passed",
+    "checks": [
+      "Real saved workflow and training history remains reachable and searchable",
+      "Examples and fresh results have text labels, different colors, filters, and distinct execution semantics",
+      "Live counts include queued, setup, export and stopping; polling detects changes and reports unavailable rather than false zero",
+      "Dataset copied links, source run labels, mixed selections and unavailable provenance remain explicit",
+      "Published recipes and prepared releases do not claim to be the user's own training",
+      "Active status stays visible at 390px and 320px with all navigation accessible and no overflow"
+    ],
+    "page_errors": []
+  },
+  "browser_scope": {
+    "real_history": "Read-only saved simulation/training lookup; exact job and learning IDs unchanged.",
+    "fixtures": "Source/status combinations, count transitions, unavailable status and mixed/unverified dataset selections use intercepted API responses; these are not robot learning results.",
+    "mobile_widths": [
+      390,
+      320
+    ],
+    "new_experiments_submitted": 0
+  },
+  "status_integrity": {
+    "history_cap": "Recent lists show at most 100 workflows plus 100 learning runs. Live counts include all in-memory saved records.",
+    "active_phases": [
+      "queued",
+      "setting_up",
+      "running",
+      "exporting",
+      "cancelling"
+    ],
+    "unknown_connection": "Unavailable rather than zero active work.",
+    "performance": "Header reads in-memory counts/statuses without checkpoint, metrics or log file reads. Idle history refreshes when summary changes.",
+    "native_outcomes": "Finished means job execution ended; native success remains separate."
+  },
+  "main_server_update": "Installation refreshed; live server restart deferred to preserve active user training."
+}
