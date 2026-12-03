@@ -146,7 +146,7 @@ def from_release(
             license=native["license"],
             platform={
                 "min": binding.get("minimum_robogogogo", "0.22.0")
-                if binding.get("adapter") == "sb3-online"
+                if binding.get("adapter") in {"sb3-online", "tdmpc2-native"}
                 else "0.21.0"
                 if binding.get("adapter") == "lerobot-libero"
                 else "0.20.0",

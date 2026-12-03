@@ -1,5 +1,6 @@
 """Versioned physical settings and units; no simulator or ML imports."""
 
+import copy
 import math
 
 SCHEMA = "robogogogo-physics-v1"
@@ -43,3 +44,22 @@ def interface_kwargs(kwargs):
 
 def requires_physics(config):
     return "physics" in config.get("kwargs", {})
+
+
+CASES = {"nominal": (1.0, 1.0), "heavy": (3.0, 1.0), "slippery": (1.0, 0.25)}
+
+
+def evaluation_cases(configuration):
+    if configuration.get("backend") != "robosuite" or not configuration.get("task", "").startswith(
+        "PickPlace"
+    ):
+        raise ValueError("Physical-condition evaluation requires native PickPlace")
+    result = []
+    for name, (mass, friction) in CASES.items():
+        config = copy.deepcopy(configuration)
+        kwargs = config.setdefault("kwargs", {})
+        kwargs["physics"] = settings(
+            {**kwargs.get("physics", {}), "mass_scale": mass, "friction_scale": friction}
+        )
+        result.append({"name": name, "config": config})
+    return result

@@ -88,14 +88,21 @@ def supported_binding(binding, descriptor, files, *, platform_version):
     if (
         version_supported
         and binding.get("status") == "supported"
-        and binding.get("adapter") == "sb3-online"
+        and binding.get("adapter") in {"sb3-online", "tdmpc2-native"}
     ):
-        from .online import PROFILE, RUNTIME
+        if binding["adapter"] == "tdmpc2-native":
+            from .model_based import PROFILE, RUNTIME
+
+            expected_format = "tdmpc2-safetensors"
+        else:
+            from .online import PROFILE, RUNTIME
+
+            expected_format = "sb3-sac-safetensors"
 
         if (
             binding.get("profile") != PROFILE
             or binding.get("runtime_versions") != RUNTIME
-            or descriptor.get("format") != "sb3-sac-safetensors"
+            or descriptor.get("format") != expected_format
             or descriptor.get("profile") != PROFILE
         ):
             return False
@@ -186,10 +193,13 @@ def workflow_graph(inspected, parameters, definition_path, *, steps=400, seeds=N
         "position": {"x": 350, "y": 250},
         "parameters": parameters,
     }
-    if inspected["binding"].get("adapter") == "sb3-online":
+    if inspected["binding"].get("adapter") in {"sb3-online", "tdmpc2-native"}:
         import copy
 
-        from .online import validate_definition
+        if inspected["binding"]["adapter"] == "tdmpc2-native":
+            from .model_based import validate_definition
+        else:
+            from .online import validate_definition
 
         validate_definition(definition)
         config = copy.deepcopy(definition["task_config"])
