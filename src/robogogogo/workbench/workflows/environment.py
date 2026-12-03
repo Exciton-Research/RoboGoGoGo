@@ -18,6 +18,7 @@ from ..runtime_status import (
 )
 
 EXTRAS = {
+    "online-model-based": "model-based",
     "online-rl": "online-rl",
     "pi05-lerobot": "pi05-lerobot",
     "playground": "playground",
@@ -187,6 +188,7 @@ def _install(backend, directory):
         pip_install("cmake>=3.22,<4")
     if backend in (
         "online-rl",
+        "online-model-based",
         "maniskill",
         "libero",
         "robocasa",
@@ -256,7 +258,7 @@ def _install(backend, directory):
             override = cache / "local-sdk-override.txt"
             override.write_text("robogogogo-sdk @ " + sdk.as_uri() + "\n")
             overrides = ["--overrides", str(override)]
-    if backend == "online-rl" and source.startswith("file://"):
+    if backend in {"online-rl", "online-model-based"} and source.startswith("file://"):
         # A source edit may retain the same distribution version and URI.
         pip_install(requirement, *overrides, "--reinstall-package", "robogogogo")
     else:

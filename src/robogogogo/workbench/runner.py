@@ -108,6 +108,10 @@ def run_suite(
                 )
                 env = make_environment(config)
                 observation = env.reset(seed)
+                from .physics import PhysicsSummary
+
+                physical = PhysicsSummary(config.control_hz)
+                physical.observe(getattr(env, "last_physics", None))
                 configure_goal = getattr(env, "configure_episode_goal", None)
                 if configure_goal is not None:
                     configure_goal(
@@ -198,6 +202,9 @@ def run_suite(
                         result = replace(result, truncated=True)
                     if writer:
                         writer.append(action, result)
+                    physical.observe(result.diagnostics.get("physics"))
+                    if physical.value:
+                        row["physics"] = physical.to_dict()
                     row["steps"] = step + 1
                     row["total_reward"] += result.reward
                     row["success"] = result.success
@@ -224,6 +231,7 @@ def run_suite(
                             seed=seed,
                             action=action,
                             reward=float(result.reward),
+                            diagnostics=result.diagnostics,
                             success=result.success,
                             policy=getattr(controller, "metadata", {}),
                             force=result.terminated or result.truncated,

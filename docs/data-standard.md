@@ -178,3 +178,11 @@ work. No GitHub Actions configuration is required for these checks.
 release exported through RoboPolicy, installed in three fresh RoboGoGoGo workspaces
 and projected through storage fixtures with identical manifest identity. It also
 records package/release regression tests and desktop/mobile Help verification.
+
+## Physical observations and conditions
+
+SDK 0.9 defines `robogogogo-physics-v1` and `pick-place-contact-v1`. TaskConfig
+`kwargs.physics` selects physical inputs and reset conditions. The state layout
+and action meanings define policy compatibility; mass/friction conditions remain
+separate experiment metadata. Per-step diagnostics align with recorded actions.
+[Units, semantics and storage](physics-learning.md#physical-settings-and-observations).

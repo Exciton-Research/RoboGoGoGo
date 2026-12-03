@@ -59,6 +59,16 @@ async function notice(directory, relative, heading) {
   );
 }
 
+// Native source distributed with the Python package; retain its upstream license.
+const nativeVendor = path.resolve(studio, "../src/robogogogo/_vendor/tdmpc2");
+const nativeOrigin = JSON.parse(
+  await readFile(path.join(nativeVendor, "UPSTREAM.json"), "utf8"),
+);
+sections.push(
+  `## TD-MPC2 native source\n\nSource: ${nativeOrigin.repository} at ${nativeOrigin.revision}. MIT licensed; CPU portability and safe-loading changes are recorded in UPSTREAM.json.`,
+);
+await notice(nativeVendor, "LICENSE", "TD-MPC2");
+
 for (const name of packages) {
   const key = `node_modules/${name}`;
   const directory = path.join(studio, key);

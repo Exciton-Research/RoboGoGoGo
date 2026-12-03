@@ -93,9 +93,10 @@ class EpisodeWriter:
                     )
                     archive.writestr("trajectory.npz", buffer.getvalue())
                     if any(self.diagnostics):
-                        archive.writestr(
-                            "diagnostics.json", json.dumps(self.diagnostics, allow_nan=False)
-                        )
+                        diagnostics = json.dumps(self.diagnostics, allow_nan=False)
+                        if len(diagnostics.encode()) > 32_000_000:
+                            raise ValueError("Episode diagnostics exceed the 32 MB budget")
+                        archive.writestr("diagnostics.json", diagnostics)
                     for image in sorted((self.root / "rgb").glob("*/*.png")):
                         archive.write(image, image.relative_to(self.root).as_posix())
             except BaseException:
@@ -135,7 +136,7 @@ class Episode:
             expected_names = {"episode.json", "trajectory.npz"}
             self.diagnostics = []
             if "diagnostics.json" in names:
-                if archive.getinfo("diagnostics.json").file_size > 1_000_000:
+                if archive.getinfo("diagnostics.json").file_size > 32_000_000:
                     raise ValueError("Episode diagnostics are too large")
                 self.diagnostics = json.loads(archive.read("diagnostics.json"))
                 if (

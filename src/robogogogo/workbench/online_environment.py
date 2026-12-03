@@ -19,6 +19,12 @@ def training_config(value):
     if config.backend == "gym-robotics" and config.task.startswith(("AntMaze_", "PointMaze_")):
         raise ValueError("Choose a robot manipulation task")
     kwargs = copy.deepcopy(config.kwargs)
+    if config.backend == "robosuite" and config.task.startswith("PickPlace"):
+        kwargs.setdefault("physics", {"observations": False})
+    if "physics" in kwargs:
+        from robogogogo_sdk.physics import settings
+
+        kwargs["physics"] = settings(kwargs["physics"])
     if config.backend == "robosuite":
         if kwargs.get("policy_profile"):
             raise ValueError(
@@ -130,8 +136,20 @@ class OnlineEnvironment(gym.Env):
             environment_contract(self.specification.to_dict())
         ):
             raise ValueError("Native learning contract changed after reset")
+        from .physics import PhysicsSummary
+
+        self.episode_seed = actual
+        self.physical_summary = PhysicsSummary(self.config.control_hz)
+        self.physical_summary.observe(getattr(self.native, "last_physics", None))
         self.steps = 0
-        return self._observation(obs), {"episode_seed": actual}
+        return self._observation(obs), {
+            "episode_seed": actual,
+            **(
+                {"physics": self.native.last_physics}
+                if getattr(self.native, "last_physics", None) is not None
+                else {}
+            ),
+        }
 
     def step(self, action):
         with self._native_random():
@@ -139,6 +157,7 @@ class OnlineEnvironment(gym.Env):
         if not np.isfinite(result.reward):
             raise ValueError("Native reward must be finite")
         self.steps += 1
+        self.physical_summary.observe(result.diagnostics.get("physics"))
         return (
             self._observation(result.observation),
             result.reward,
@@ -148,6 +167,16 @@ class OnlineEnvironment(gym.Env):
                 "is_success": result.success,
                 "native_success": result.success,
                 "diagnostics": result.diagnostics,
+                **(
+                    {
+                        "physical_episode": {
+                            "seed": self.episode_seed,
+                            "physics": self.physical_summary.to_dict(),
+                        }
+                    }
+                    if (result.terminated or result.truncated) and self.physical_summary.value
+                    else {}
+                ),
             },
         )
 

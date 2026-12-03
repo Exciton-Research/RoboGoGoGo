@@ -116,6 +116,7 @@ class SACActor:
             "execution_profile": self.definition["profile"],
             "uses_instruction": False,
             "uses_privileged_state": True,
+            "state_policy": True,
             "uses_rgb": False,
             "runtime_versions": RUNTIME,
         }
@@ -169,6 +170,10 @@ def main():
     args = parser.parse_args()
     with contextlib.redirect_stdout(sys.stderr):
         policy = SACActor(args.checkpoint, release_sha256=args.release_sha256)
+    serve_policy(policy)
+
+
+def serve_policy(policy):
     ready = False
     for line in sys.stdin:
         request = {}
@@ -178,6 +183,8 @@ def main():
             request = json.loads(line)
             if request["type"] == "reset":
                 policy.validate_environment(EnvironmentSpec.from_dict(request["environment"]))
+                if hasattr(policy, "reset_episode"):
+                    policy.reset_episode(request["seed"])
                 ready = True
                 response = {"ready": True, "metadata": policy.metadata}
             elif request["type"] == "observation" and ready:

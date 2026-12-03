@@ -551,15 +551,14 @@ class JobManager:
         if kind == "goal":
             return {"goal": params["text"].strip()}
         if kind == "task":
-            online = False
+            online = None
             if params.get("model_release"):
                 release_folder = self._release(identity, nid, params["model_release"], folder)
-                online = (
-                    json.loads((release_folder / "workbench.json").read_text()).get("adapter")
-                    == "sb3-online"
-                )
+                online = json.loads((release_folder / "workbench.json").read_text()).get("adapter")
             config = task_config(params)
-            runtime = "online-rl" if online else task_runtime(config)
+            runtime = {"sb3-online": "online-rl", "tdmpc2-native": "online-model-based"}.get(
+                online, task_runtime(config)
+            )
             self._ensure_runtime(identity, nid, runtime)
             self._assets(identity, nid, config)
             task_path = folder / "task.json"
@@ -668,7 +667,7 @@ class JobManager:
                 descriptor = json.loads((target / "external-checkpoint.json").read_text())
                 manifest = json.loads((target / "release.json").read_text())
                 if not supported_binding(
-                    binding, descriptor, manifest["files"], platform_version="0.22.0"
+                    binding, descriptor, manifest["files"], platform_version="0.23.0"
                 ):
                     raise ValueError("Model release has no supported execution binding")
                 return {
@@ -743,7 +742,9 @@ class JobManager:
             return dict(run=output, episodes=[archive])
         if kind == "rollout":
             config, policy = inputs["task"], inputs["policy"]
-            runtime = "online-rl" if policy.get("adapter") == "sb3-online" else task_runtime(config)
+            runtime = {"sb3-online": "online-rl", "tdmpc2-native": "online-model-based"}.get(
+                policy.get("adapter"), task_runtime(config)
+            )
             self._ensure_runtime(identity, nid, runtime)
             self._assets(identity, nid, config)
             path = folder / "task.json"
@@ -773,13 +774,15 @@ class JobManager:
                 plan_path.write_text(json.dumps(policy["plan"], indent=2))
                 command += ["--plan", str(plan_path)]
             if policy["kind"] == "release":
-                if policy.get("adapter") == "sb3-online":
-                    self._ensure_runtime(identity, nid, "online-rl")
+                if policy.get("adapter") in {"sb3-online", "tdmpc2-native"}:
+                    self._ensure_runtime(identity, nid, runtime)
                     command += [
                         "--policy-command",
-                        self.python("online-rl"),
+                        self.python(runtime),
                         "-m",
-                        "robogogogo.workbench.sac_policy",
+                        "robogogogo.workbench.model_based_policy"
+                        if policy["adapter"] == "tdmpc2-native"
+                        else "robogogogo.workbench.sac_policy",
                         "--checkpoint",
                         policy["checkpoint"],
                         "--release-sha256",

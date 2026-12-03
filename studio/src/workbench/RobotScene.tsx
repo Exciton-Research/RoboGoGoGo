@@ -515,6 +515,25 @@ export default function RobotScene({
                     : `Last simulation frame · step ${current.step}`}
           </div>
         )}
+        {current?.diagnostics?.physics && (
+          <details open className={styles.frameStatus}>
+            <summary>Physical feedback</summary>
+            <p>
+              {current.diagnostics.physics.active_grasps} grasps ·{" "}
+              {current.diagnostics.physics.stable_grasps} stable ·{" "}
+              {current.diagnostics.physics.objects_placed} objects in native
+              target bins
+            </p>
+            <p>
+              Gripper contact force:{" "}
+              {current.diagnostics.physics.max_gripper_force_N.toFixed(2)} N ·
+              grasp losses: {current.diagnostics.physics.events.grasp_losses}
+            </p>
+            <small>
+              Privileged simulator estimates sampled at control boundaries.
+            </small>
+          </details>
+        )}
         {!!selectedRecording && (
           <div className={styles.replay} aria-label="Robot recording playback">
             <button

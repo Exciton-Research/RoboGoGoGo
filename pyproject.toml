@@ -4,15 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robogogogo"
-version = "0.22.0"
+version = "0.23.0"
 description = "Extensible robotics simulation, policy evaluation, and synchronized data collection"
 readme = "README.md"
 license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "src/robogogogo/_vendor/tdmpc2/LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["jax>=0.4.35", "numpy>=1.26", "pillow>=10", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "uv>=0.13,<0.14", "robogogogo-sdk @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@c26428ea01d094cc2778ba6e0604fd4a3e274bc2#subdirectory=packages/robogogogo-sdk"]
+dependencies = ["jax>=0.4.35", "numpy>=1.26", "pillow>=10", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "uv>=0.13,<0.14", "robogogogo-sdk @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@87ce7071a541cd71d5be8be343f29d6b2900d6f2#subdirectory=packages/robogogogo-sdk"]
 
 [project.optional-dependencies]
+model-based = ["robogogogo[online-rl]", "tensordict==0.8.3"]
 online-rl = ["torch==2.13.0", "stable-baselines3==2.9.2", "gymnasium==1.4.0", "robosuite==1.5.2", "mujoco==3.3.7", "gymnasium-robotics==1.4.2", "numpy==1.26.4", "safetensors>=0.5,<1"]
 robomimic = ["robomimic @ git+https://github.com/ARISE-Initiative/robomimic.git@ae5799f0fae05c4559ee1f9645b0f77eb5251929", "robosuite==1.5.1", "mujoco==3.3.7", "gymnasium>=1.1,<2", "torch==2.7.1", "torchvision==0.22.1", "cmake>=3.22,<4", "setuptools>=77,<81", "safetensors>=0.5,<1"]
 diffusion-toolhang = [
@@ -53,7 +54,7 @@ Repository = "https://github.com/RoboGoGoGo/RoboGoGoGo"
 Issues = "https://github.com/RoboGoGoGo/RoboGoGoGo/issues"
 
 [tool.setuptools.package-data]
-robogogogo = ["assets/*.urdf", "web/*", "web/assets/*", "builtin_packages/*.json", "builtin_packages/*/*.json", "builtin_packages/*/LICENSE", "workbench/*.html", "workbench/workflows/*.json", "workbench/workflows/*.zip", "workbench/workflows/previews/*.jpg"]
+robogogogo = ["_vendor/tdmpc2/LICENSE", "_vendor/tdmpc2/UPSTREAM.json", "assets/*.urdf", "web/*", "web/assets/*", "builtin_packages/*.json", "builtin_packages/*/*.json", "builtin_packages/*/LICENSE", "workbench/*.html", "workbench/workflows/*.json", "workbench/workflows/*.zip", "workbench/workflows/previews/*.jpg"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -62,6 +63,7 @@ where = ["src"]
 testpaths = ["tests"]
 
 [tool.ruff]
+extend-exclude = ["src/robogogogo/_vendor"]
 target-version = "py311"
 line-length = 100
 

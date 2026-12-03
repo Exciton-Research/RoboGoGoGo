@@ -31,6 +31,7 @@ class ScenePublisher:
         reward=None,
         success=None,
         policy=None,
+        diagnostics=None,
         force=False,
     ):
         # Count actual policy steps, including frames omitted by the camera throttle.
@@ -51,6 +52,7 @@ class ScenePublisher:
             reward=reward,
             success=success,
             policy=policy,
+            diagnostics=diagnostics,
         )
         payload["small_motion_steps"] = self.small_motion_steps
         temporary = self.path.with_suffix(".tmp")
@@ -71,6 +73,7 @@ def scene_packet(
     success=None,
     policy=None,
     policy_name=None,
+    diagnostics=None,
 ):
     observation.validate(spec)
     images = {}
@@ -113,5 +116,6 @@ def scene_packet(
         reward=reward,
         success=success,
         policy=policy,
+        diagnostics=diagnostics or {},
     )
     return payload

@@ -3,7 +3,7 @@
 Open **Models → Learn through interaction** to train native robosuite or
 Gymnasium-Robotics manipulation policies without demonstration datasets. A scene
 in **Simulators** links directly to its training selection. RoboGoGoGo owns native
-physics, resets, reward/success semantics and recording; RoboPolicy owns SAC/HER,
+physics, resets, reward/success semantics and recording; RoboPolicy owns SAC/HER or TD-MPC2,
 replay, optimizers and resumable checkpoints. The SDK owns the shared request and
 portable state/action binding.
 
@@ -32,7 +32,7 @@ reported outcomes, not a completed status or a declining loss.
 | `W/learning/<id>/work/` | RoboPolicy run, metrics, evaluations and source provenance |
 | `W/learning/<id>/work/checkpoints/` | Inventoried resumable learner state, replay and optimizers |
 | `W/models/local/online-<id>/0.1.0/` | Portable inference release, actor and checkpoint-bound evidence |
-| `W/environments/online-rl-sac292-torch213/` | Isolated native training/inference runtime |
+| `W/environments/online-rl-sac292-torch213-physics1/` | Isolated native training/inference runtime |
 
 Browser-managed runs are automatically discovered in Models. Standalone CLI runs
 can export a normal model release or package for import. Inference releases omit
@@ -71,3 +71,9 @@ browser. It performs real Kinova3 training, stop/resume, release opening, native
 simulation and recording playback; it is not part of the fast frontend tests.
 Use `ROBOGOGOGO_TEST_ONLINE_RUN_ID` to reuse an existing completed test run.
 [Qualification record](validation/online-learning-0.22.json).
+
+## Physical feedback and world-model learning
+
+RoboGoGoGo 0.23 adds TD-MPC2 selection, PickPlace physical observations and
+mass/friction variation, aligned recording feedback and fresh physical-condition
+evaluation. [Settings, data contracts, runtime and limits](physics-learning.md).

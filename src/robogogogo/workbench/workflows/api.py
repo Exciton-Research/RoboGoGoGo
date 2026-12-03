@@ -129,6 +129,17 @@ def create_app(*, workspace, checkout=None, static=None):
         except (ValueError, TypeError, OSError) as error:
             raise HTTPException(422, str(error)) from error
 
+    @app.post("/api/workbench/online-training/{identity}/physics-evaluate", status_code=202)
+    def evaluate_physical_changes(identity: str, request: Request):
+        try:
+            return request.app.state.evaluations.submit(
+                online_training(request).physical_evaluation(identity)
+            )
+        except KeyError:
+            raise HTTPException(404, "Learning run not found") from None
+        except (ValueError, TypeError, OSError) as error:
+            raise HTTPException(422, str(error)) from error
+
     @app.get("/api/workbench/formats")
     def format_reference():
         from robogogogo_sdk import data_formats
@@ -754,6 +765,7 @@ def create_app(*, workspace, checkout=None, static=None):
             success=bool(episode.data["success"][previous])
             if index and episode.data["success_known"][previous]
             else None,
+            diagnostics=episode.diagnostics[previous] if index and episode.diagnostics else {},
             policy_name=episode.manifest["policy"].get("name")
             if isinstance(episode.manifest["policy"], dict)
             else None,

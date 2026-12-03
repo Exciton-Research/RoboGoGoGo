@@ -22,7 +22,7 @@ ACTIVE = {"queued", "setting_up", "running", "cancelling", "exporting"}
 # Published producer revision for standalone installations. Source workspaces
 # use their matching sibling checkout directly.
 ROBOPOLICY_SOURCE = (
-    "git+https://github.com/RoboGoGoGo/RoboPolicy.git@80cc25e474eb0fb2f783d79928bd8f6073a606db"
+    "git+https://github.com/RoboGoGoGo/RoboPolicy.git@cc94ab3d5b667b7bd1ce5f82415340eba178ecdc"
 )
 
 
@@ -123,6 +123,8 @@ class OnlineTrainingManager:
 
     def submit(self, value, *, resume_from=None):
         allowed = {
+            "algorithm",
+            "planner",
             "environment",
             "preset",
             "steps",
@@ -158,8 +160,16 @@ class OnlineTrainingManager:
                 raise ValueError("Choose a preset or a configuration")
             value["environment"] = rows[0]["config"]
         config = TaskConfig.from_dict(value.pop("environment"))
-        options = training_request(config.to_dict(), **value)
-        if options["her"] and not config.task.startswith(("Fetch", "Hand")):
+        algorithm = value.pop("algorithm", "sac")
+        if algorithm == "tdmpc2":
+            from robogogogo_sdk.model_based import training_request as model_request
+
+            options = model_request(config.to_dict(), **value)
+        elif algorithm == "sac":
+            options = training_request(config.to_dict(), **value)
+        else:
+            raise ValueError("Choose SAC or TD-MPC2")
+        if options.get("her") and not config.task.startswith(("Fetch", "Hand")):
             raise ValueError("HER requires a native Fetch/ShadowHand goal task")
         if config.kwargs.get("policy_profile"):
             raise ValueError("Choose a native scene without a pretrained controller override")
@@ -213,7 +223,6 @@ class OnlineTrainingManager:
             raise ValueError("Resume target must exceed saved interaction steps")
         request = copy.deepcopy(previous["request"])
         request.pop("schema")
-        request.pop("algorithm")
         request["steps"] = steps
         return self.submit(request, resume_from=identity)
 
@@ -276,7 +285,9 @@ class OnlineTrainingManager:
                 "setting_up",
                 "Preparing the separate online-RL runtime; existing simulator/model environments are preserved",
             )
-            runtime = runtime_directory(self.workspace, "online-rl")
+            algorithm = self.values[identity]["request"]["algorithm"]
+            profile = "online-model-based" if algorithm == "tdmpc2" else "online-rl"
+            runtime = runtime_directory(self.workspace, profile)
             python = runtime / "bin/python"
             environment = {
                 **os.environ,
@@ -294,7 +305,7 @@ class OnlineTrainingManager:
                     sys.executable,
                     "-m",
                     "robogogogo.workbench.workflows.environment",
-                    "online-rl",
+                    profile,
                     str(runtime),
                 ],
                 environment,
@@ -316,7 +327,7 @@ class OnlineTrainingManager:
                     "install",
                     "--python",
                     str(python),
-                    f"robopolicy[online] @ {source}",
+                    f"robopolicy[{'model-based' if algorithm == 'tdmpc2' else 'online'}] @ {source}",
                     *(
                         ["--reinstall-package", "robopolicy"]
                         if source.startswith("file://")
@@ -334,7 +345,7 @@ class OnlineTrainingManager:
             command = [
                 str(python),
                 "-m",
-                "robopolicy.online",
+                "robopolicy.model_based" if algorithm == "tdmpc2" else "robopolicy.online",
                 "--request",
                 str(folder / "request.json"),
                 "--output",
@@ -404,6 +415,28 @@ class OnlineTrainingManager:
             self.workspace,
             inspect_release({"source": "local", "checkpoint": str(folder), "max_gb": 2}),
         )
+
+    def physical_evaluation(self, identity):
+        from robogogogo_sdk.physics import evaluation_cases
+
+        run = self.get(identity)
+        workflow = self.workflow(identity)["graph"]
+        config = next(
+            node["parameters"]["config"] for node in workflow["nodes"] if node["type"] == "task"
+        )
+        cases = evaluation_cases(config)
+        environments = []
+        for case in cases:
+            case["config"]["cameras"] = []
+            environments.append({"id": case["name"], "parameters": {"config": case["config"]}})
+        return {
+            "schema": "robogogogo-evaluation-v1",
+            "name": f"Physical conditions · {run['request']['environment']['robots'][0]}",
+            "steps": run["request"]["environment"].get("max_steps", 400),
+            "seeds": [300000, 300001, 300002],
+            "environments": environments,
+            "policies": [{"id": "trained-actor", "graph": workflow}],
+        }
 
     def close(self):
         with self.lock:

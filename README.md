@@ -102,9 +102,11 @@ a successful task. [Evaluation scope](docs/context-rule-evaluation.md).
 ## Learn through interaction
 
 Open **Models → Learn through interaction** to train native manipulation policies
-with SAC and optional HER, without collecting demonstration datasets. Choose the
+with SAC/HER or TD-MPC2 latent dynamics and planning, without collecting demonstration datasets. Choose the
 task and budget, monitor independent native success, stop/resume, then run the exact
 exported actor with camera recordings. [Setup, storage and limits](docs/online-learning.md).
+PickPlace supports contact/velocity/grasp observations, mass/friction variation and
+fresh physical-condition comparisons. [Physics and model-based learning](docs/physics-learning.md).
 This path uses privileged simulator state and native rewards. The full Kinova3
 grocery-sorting qualification completed training but solved 0/3 evaluation episodes.
 

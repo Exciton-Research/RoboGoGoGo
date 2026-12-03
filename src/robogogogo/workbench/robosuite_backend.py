@@ -1,6 +1,7 @@
 """robosuite adapter retaining each robot/controller's native action contract."""
 
 import copy
+from dataclasses import replace
 
 import numpy as np
 
@@ -30,6 +31,16 @@ class RobosuiteEnvironment:
             raise ValueError(
                 "Use task configuration fields instead of overriding backend contracts"
             )
+        self.physics = None
+        self.last_physics = None
+        if "physics" in config.kwargs:
+            from robogogogo_sdk.physics import settings
+
+            if not config.task.startswith("PickPlace"):
+                raise ValueError("The physical contact profile currently requires native PickPlace")
+            config = replace(
+                config, kwargs={**config.kwargs, "physics": settings(config.kwargs["physics"])}
+            )
         self.state_mode = config.kwargs.get("state_mode", "proprio")
         if self.state_mode not in ("proprio", "object", "eef", "toolhang-state"):
             raise ValueError(
@@ -54,6 +65,7 @@ class RobosuiteEnvironment:
         kwargs = copy.deepcopy(c.kwargs)
         kwargs.pop("state_mode", None)
         kwargs.pop("reset_mode", None)
+        kwargs.pop("physics", None)
         if self.reset_mode == "reuse":
             kwargs["hard_reset"] = False
         profile = kwargs.pop("policy_profile", None)
@@ -135,7 +147,15 @@ class RobosuiteEnvironment:
             # every soft-reset episode explicitly. Robot resets use this RNG too.
             self.env.rng.bit_generator.state = np.random.default_rng(seed).bit_generator.state
         np.random.seed(seed)
+        if "physics" in c.kwargs:
+            if self.physics is None:
+                from .physics import PickPlacePhysics
+
+                self.physics = PickPlacePhysics(self.env, c.kwargs["physics"])
+            self.physics.configure(seed)
         raw = self.env.reset()
+        if self.physics is not None:
+            self.physics.reset()
         self._resolve_instruction()
         c = self.config
         ratio = self.env.control_timestep / self.env.model_timestep
@@ -232,6 +252,13 @@ class RobosuiteEnvironment:
                 "robosuite": robosuite.__version__,
             },
         )
+        if self.physics is not None:
+            self.spec = replace(
+                self.spec,
+                state_names=self.spec.state_names
+                + (self.physics.state_names if self.physics.settings["observations"] else ()),
+                task_metadata={**self.spec.task_metadata, "physics": self.physics.descriptor()},
+            )
         return self._observation(raw)
 
     def _task_metadata(self):
@@ -276,6 +303,14 @@ class RobosuiteEnvironment:
             },
             timestamp=self.steps / self.config.control_hz,
         )
+        if self.physics is not None:
+            physical, self.last_physics = self.physics.sample(
+                transition=self.steps > self.physics.steps
+            )
+            if self.physics.settings["observations"]:
+                observation = replace(
+                    observation, state=np.concatenate([observation.state, physical])
+                )
         observation.validate(self.spec)
         return observation
 
@@ -289,11 +324,21 @@ class RobosuiteEnvironment:
         # robosuite's done flag is the horizon, not a task-success terminal.
         truncated = self.steps >= self.config.max_steps or bool(done)
         self.ended = success or truncated
+        observation = self._observation(raw)
+        from .physics import compact_packet
+
         return StepResult(
-            self._observation(raw), float(reward), success, truncated and not success, success
+            observation,
+            float(reward),
+            success,
+            truncated and not success,
+            success,
+            {"physics": compact_packet(self.last_physics)} if self.last_physics is not None else {},
         )
 
     def close(self):
         if self.env is not None:
             self.env.close()
             self.env = None
+            self.physics = None
+            self.last_physics = None

@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/nicklashansen/tdmpc2",
+  "revision": "332f19e4aba4bffe2dc736f45ea7f7bdc585903a",
+  "license": "MIT",
+  "upstream_file_sha256": {
+    "tdmpc2.py": "de4531ce18fc1dd459f91a664c011a2db14324d34d1fc7b52e058db050c07ab8",
+    "common/world_model.py": "fabf5bf9bc9a85b9851d12a2881925ef7582f60ad16fd4b9c09a838d8ac90313",
+    "common/layers.py": "3f453053f3a5abf459667b5270e4bd6c564d40966afd2b9e3510368857628696",
+    "common/math.py": "8b25faa5ee22311e82f445e50efb4594b2e5dfa61d9efe82dc40940c668a4186",
+    "common/scale.py": "cf61f2c7a1ac0f13a2638f5022adcf20283d6544f8ce218581b3290d9a03d5a7",
+    "common/init.py": "3f085f2d11439312ce765bc0c4332048147d6540d7ca30cdeddacf2d70180ea4"
+  },
+  "changes": [
+    "Relative package imports; no upstream environment/task catalogs copied",
+    "Device selected from explicit configuration; CPU Adam capturable disabled",
+    "CUDA graph marker runs only on CUDA",
+    "Pickle file loading disabled; consumer uses verified safetensors",
+    "Namespace wrapper modules added; source formatting may change during local lint"
+  ]
+}

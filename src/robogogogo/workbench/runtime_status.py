@@ -9,6 +9,7 @@ from importlib import metadata
 from pathlib import Path
 
 RUNTIMES = {
+    "online-model-based": ("runs/workbench/.venv-online-model-based", "tensordict"),
     "online-rl": ("runs/workbench/.venv-online-rl", "stable-baselines3"),
     "pi05-lerobot": ("runs/workbench/.venv-pi05-lerobot", "lerobot"),
     "playground": ("runs/workbench/.venv-playground", "playground"),
@@ -35,7 +36,7 @@ RUNTIMES = {
 # Qualified replacements use new directories; previous runtimes remain available.
 RUNTIME_PROFILES = {
     "online-rl": {
-        "revision": "sac292-torch213",
+        "revision": "sac292-torch213-physics1",
         "requirements": {
             "torch": "2.13.0",
             "stable-baselines3": "2.9.2",
@@ -57,8 +58,13 @@ RUNTIME_PROFILES = {
     },
     "sb3-panda": {"revision": "torch213", "requirements": {"torch": "2.13.0"}},
 }
+RUNTIME_PROFILES["online-model-based"] = {
+    "revision": "tdmpc2-332f19e-cpu1",
+    "requirements": {**RUNTIME_PROFILES["online-rl"]["requirements"], "tensordict": "0.8.3"},
+}
 RECEIPT = "robogogogo-runtime.json"
 PROBE_MODULES = {
+    "online-model-based": ["torch", "tensordict", "robosuite", "robogogogo._vendor.tdmpc2.tdmpc2"],
     "online-rl": ["torch", "stable_baselines3", "robosuite", "gymnasium_robotics", "safetensors"],
     "pi05-lerobot": ["torch", "torchvision", "transformers", "lerobot.policies.pi05.modeling_pi05"],
     "playground": ["mujoco_playground", "torch"],

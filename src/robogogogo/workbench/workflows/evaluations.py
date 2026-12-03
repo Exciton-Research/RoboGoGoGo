@@ -92,7 +92,11 @@ def plan_evaluation(value):
                 )
             for node in graph["nodes"]:
                 if node["type"] == "task":
-                    node["parameters"] = {"config": config.to_dict()}
+                    reference = node["parameters"].get("model_release")
+                    node["parameters"] = {
+                        "config": config.to_dict(),
+                        **({"model_release": reference} if reference else {}),
+                    }
                 elif node["type"] == "goal":
                     node["parameters"]["text"] = environment["goal"]
                 elif node["type"] == "rollout":

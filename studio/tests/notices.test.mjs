@@ -36,6 +36,14 @@ test("notice check rejects stale text and lockfile changes without rewriting", a
       path.join(directory, "studio/node_modules"),
       "dir",
     );
+    await mkdir(path.join(directory, "src/robogogogo/_vendor"), {
+      recursive: true,
+    });
+    await cp(
+      path.resolve(studio, "../src/robogogogo/_vendor/tdmpc2"),
+      path.join(directory, "src/robogogogo/_vendor/tdmpc2"),
+      { recursive: true },
+    );
     const destination = path.join(directory, "THIRD_PARTY_NOTICES.md");
     await cp(
       new URL("../../THIRD_PARTY_NOTICES.md", import.meta.url),

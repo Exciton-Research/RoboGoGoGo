@@ -111,3 +111,69 @@ def test_online_goal_state_meaning_does_not_depend_on_json_object_order():
     np.testing.assert_array_equal(observation["observation"], [1, 2, 3])
     np.testing.assert_array_equal(observation["achieved_goal"], [4, 5])
     np.testing.assert_array_equal(observation["desired_goal"], [6, 7])
+
+
+def test_model_based_api_queues_separate_validated_algorithm(tmp_path, monkeypatch):
+    monkeypatch.setattr(OnlineTrainingManager, "_run", lambda *args: None)
+    with TestClient(create_app(workspace=tmp_path / "workspace/jobs")) as client:
+        result = client.post(
+            "/api/workbench/online-training",
+            json={"algorithm": "tdmpc2", "preset": selected()["id"], "workers": 1, "steps": 1000},
+        )
+        assert result.status_code == 202, result.text
+        assert result.json()["request"]["schema"] == "robopolicy-model-based-request-v1"
+        bad = client.post(
+            "/api/workbench/online-training",
+            json={"algorithm": "tdmpc2", "preset": selected()["id"], "workers": 4, "steps": 1000},
+        )
+        assert bad.status_code == 422
+
+
+def test_physical_evaluation_keeps_model_runtime_binding_and_declares_conditions(
+    tmp_path, monkeypatch
+):
+    from robogogogo.workbench.workflows.evaluations import plan_evaluation
+
+    manager = OnlineTrainingManager(tmp_path)
+    monkeypatch.setattr(OnlineTrainingManager, "_run", lambda *args: None)
+    run = manager.submit({"preset": selected()["id"], "steps": 1000, "workers": 1})
+    # Ordinary native graph, with the learned release reference that selects its runtime.
+    graph = {
+        "schema": "robogogogo-workflow-v1",
+        "name": "physical test",
+        "nodes": [
+            {
+                "id": "task",
+                "type": "task",
+                "parameters": {
+                    "config": copy.deepcopy(selected()["config"]),
+                    "model_release": {
+                        "source": "local",
+                        "checkpoint": "/not-executed",
+                        "release_sha256": "a" * 64,
+                        "max_gb": 2,
+                    },
+                },
+            },
+            {"id": "goal", "type": "goal", "parameters": {"text": "Sort groceries"}},
+            {"id": "policy", "type": "policy", "parameters": {"kind": "zero"}},
+            {"id": "run", "type": "rollout", "parameters": {"steps": 400, "seeds": [0]}},
+        ],
+        "edges": [
+            {"source": "task", "source_port": "task", "target": "run", "target_port": "task"},
+            {"source": "policy", "source_port": "policy", "target": "run", "target_port": "policy"},
+            {"source": "goal", "source_port": "goal", "target": "policy", "target_port": "goal"},
+        ],
+    }
+    monkeypatch.setattr(manager, "workflow", lambda identity: {"graph": graph})
+    try:
+        specification = manager.physical_evaluation(run["id"])
+        plan = plan_evaluation(specification)
+        assert plan["expected_trials"] == 9
+        assert [e["id"] for e in specification["environments"]] == ["nominal", "heavy", "slippery"]
+        for cell in plan["cells"]:
+            task = next(n for n in cell["graph"]["nodes"] if n["type"] == "task")
+            assert task["parameters"]["model_release"]["checkpoint"] == "/not-executed"
+            assert not task["parameters"]["config"]["cameras"]
+    finally:
+        manager.close()

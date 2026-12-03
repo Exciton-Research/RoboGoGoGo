@@ -13,6 +13,7 @@ type LearningRun = {
   message: string;
   error: string | null;
   request: {
+    algorithm?: string;
     steps: number;
     workers: number;
     seed: number;
@@ -38,7 +39,7 @@ const active = new Set([
 
 function LossChart({ metrics }: { metrics: Record<string, number>[] }) {
   const values = metrics
-    .map((row) => row["train/critic_loss"])
+    .map((row) => row["train/critic_loss"] ?? row["train/total_loss"])
     .filter(Number.isFinite);
   if (values.length < 2) return null;
   const low = Math.min(...values),
@@ -51,11 +52,19 @@ function LossChart({ metrics }: { metrics: Record<string, number>[] }) {
     .join(" ");
   return (
     <figure className={local.chart}>
-      <figcaption>Recent critic loss</figcaption>
+      <figcaption>
+        {metrics.some((row) => "train/total_loss" in row)
+          ? "Recent world-model loss"
+          : "Recent critic loss"}
+      </figcaption>
       <svg
         viewBox="0 0 300 70"
         role="img"
-        aria-label="Recent critic loss during online training"
+        aria-label={
+          metrics.some((row) => "train/total_loss" in row)
+            ? "Recent world-model loss during online training"
+            : "Recent critic loss during online training"
+        }
       >
         <polyline
           fill="none"
@@ -73,10 +82,15 @@ export default function OnlineTrainingPanel({
 }: {
   presets: Preset[];
 }) {
+  const [algorithm, setAlgorithm] = useState("sac");
+  const [physical, setPhysical] = useState(true);
+  const [varyPhysics, setVaryPhysics] = useState(false);
   const choices = presets.filter(
     (p) =>
       ["robosuite", "gym-robotics"].includes(String(p.config.backend)) &&
-      !(p.config.kwargs as Record<string, unknown> | undefined)?.policy_profile,
+      !(p.config.kwargs as Record<string, unknown> | undefined)
+        ?.policy_profile &&
+      (algorithm === "sac" || p.config.backend === "robosuite"),
   );
   const [preset, setPreset] = useState("");
   const [steps, setSteps] = useState(250000);
@@ -98,7 +112,12 @@ export default function OnlineTrainingPanel({
     [],
   );
   useEffect(() => {
-    const requested = new URL(location.href).searchParams.get("train");
+    const parameters = new URL(location.href).searchParams;
+    const requested = parameters.get("train");
+    if (parameters.get("algorithm") === "tdmpc2") {
+      setAlgorithm("tdmpc2");
+      setWorkers(1);
+    }
     if (requested) setPreset(requested);
   }, []);
   useEffect(() => {
@@ -141,14 +160,26 @@ export default function OnlineTrainingPanel({
         ...(environment.kwargs as object),
         reward_shaping: dense,
       };
+    if (
+      environment.backend === "robosuite" &&
+      String(environment.task).startsWith("PickPlace")
+    )
+      environment.kwargs = {
+        ...(environment.kwargs as object),
+        physics: {
+          observations: physical,
+          mass_scale: varyPhysics ? [0.5, 2.0] : 1,
+          friction_scale: varyPhysics ? [0.5, 1.5] : 1,
+        },
+      };
     await api("/online-training", {
+      algorithm,
       environment,
       steps,
       workers,
       seed,
       eval_seeds: Array.from({ length: evaluations }, (_, i) => 200000 + i),
-      her,
-      normalize: !her,
+      ...(algorithm === "sac" ? { her, normalize: !her } : {}),
       learning_starts: her
         ? Math.max(1000, Number(environment.max_steps ?? 400) * workers)
         : 1000,
@@ -179,7 +210,7 @@ export default function OnlineTrainingPanel({
     >
       <h2>Learn through interaction</h2>
       <p>
-        Train a policy by trying actions in native simulation. SAC learns from
+        Train by trying actions in native simulation. Both algorithms learn from
         rewards and failed attempts; no demonstration dataset is required.
       </p>
       <p>
@@ -187,6 +218,13 @@ export default function OnlineTrainingPanel({
         are for inspection. Task success is evaluated separately from training
         reward.
       </p>
+      {algorithm === "tdmpc2" && (
+        <p>
+          TD-MPC2 learns a latent dynamics model and plans action sequences.
+          This is a qualified CPU port of the upstream learner, using one
+          simulator worker.
+        </p>
+      )}
       <form
         className={local.form}
         onSubmit={(event) => {
@@ -194,6 +232,36 @@ export default function OnlineTrainingPanel({
           void perform(start);
         }}
       >
+        <label>
+          Learning algorithm
+          <select
+            aria-label="Learning algorithm"
+            value={algorithm}
+            onChange={(e) => {
+              const next = e.target.value;
+              setAlgorithm(next);
+              setHer(false);
+              const url = new URL(location.href);
+              url.searchParams.set("algorithm", next);
+              if (next === "tdmpc2") {
+                setWorkers(1);
+                if (selected?.config.backend !== "robosuite") {
+                  const fallback = presets.find(
+                    (p) => p.id === "kinova-groceries",
+                  );
+                  if (fallback) {
+                    setPreset(fallback.id);
+                    url.searchParams.set("train", fallback.id);
+                  }
+                }
+              }
+              history.replaceState(null, "", url);
+            }}
+          >
+            <option value="sac">SAC · learn an action policy</option>
+            <option value="tdmpc2">TD-MPC2 · learn dynamics and plan</option>
+          </select>
+        </label>
         <label>
           Robot and task
           <select
@@ -234,7 +302,8 @@ export default function OnlineTrainingPanel({
             aria-label="Simulation workers"
             type="number"
             min="1"
-            max="16"
+            max={algorithm === "tdmpc2" ? 1 : 16}
+            readOnly={algorithm === "tdmpc2"}
             value={workers}
             onChange={(e) => {
               const count = Math.max(
@@ -292,7 +361,30 @@ export default function OnlineTrainingPanel({
             Native shaped training reward
           </label>
         )}
-        {goalTask && (
+        {selected?.config.backend === "robosuite" &&
+          String(selected?.config.task).startsWith("PickPlace") && (
+            <>
+              <label className={local.check}>
+                <input
+                  type="checkbox"
+                  aria-label="Use physical observations"
+                  checked={physical}
+                  onChange={(e) => setPhysical(e.target.checked)}
+                />
+                Use contact, velocity and grasp observations
+              </label>
+              <label className={local.check}>
+                <input
+                  type="checkbox"
+                  aria-label="Vary physical parameters"
+                  checked={varyPhysics}
+                  onChange={(e) => setVaryPhysics(e.target.checked)}
+                />
+                Vary object mass and sliding friction
+              </label>
+            </>
+          )}
+        {goalTask && algorithm === "sac" && (
           <label className={local.check}>
             <input
               type="checkbox"
@@ -341,7 +433,10 @@ export default function OnlineTrainingPanel({
               data-run-id={run.id}
             >
               <div className={styles.cardContent}>
-                <span className={styles.tag}>{run.status}</span>
+                <span className={styles.tag}>
+                  {run.status} ·{" "}
+                  {run.request.algorithm === "tdmpc2" ? "TD-MPC2" : "SAC"}
+                </span>
                 <h3>
                   {run.request.environment.robots.join(" + ")} ·{" "}
                   {run.request.environment.task}
@@ -368,6 +463,16 @@ export default function OnlineTrainingPanel({
                   </p>
                 )}
                 <LossChart metrics={run.metrics} />
+                {String(run.request.environment.task).startsWith("PickPlace") &&
+                  run.metrics.length > 0 && (
+                    <p>
+                      Physical feedback:{" "}
+                      {run.metrics.at(-1)?.["physics/active_grasps"] ?? 0}{" "}
+                      active grasps ·{" "}
+                      {run.metrics.at(-1)?.["physics/objects_placed"] ?? 0}{" "}
+                      objects in native target bins
+                    </p>
+                  )}
                 {run.status === "completed" && (
                   <p>
                     Training completed. The saved success count describes what
@@ -413,6 +518,27 @@ export default function OnlineTrainingPanel({
                       >
                         Run learned policy
                       </button>
+                      {String(run.request.environment.task).startsWith(
+                        "PickPlace",
+                      ) && (
+                        <button
+                          className={styles.secondaryButton}
+                          disabled={busy}
+                          onClick={() =>
+                            void perform(async () => {
+                              const result = await api<{ id: string }>(
+                                `/online-training/${run.id}/physics-evaluate`,
+                                {},
+                              );
+                              location.assign(
+                                `/compare/?evaluation=${result.id}#evaluations`,
+                              );
+                            })
+                          }
+                        >
+                          Evaluate physical changes
+                        </button>
+                      )}
                       <button
                         className={styles.secondaryButton}
                         disabled={busy}

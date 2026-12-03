@@ -118,6 +118,15 @@ export type Job = {
 };
 
 export type SceneObservation = {
+  diagnostics?: {
+    physics?: {
+      active_grasps: number;
+      stable_grasps: number;
+      objects_placed: number;
+      max_gripper_force_N: number;
+      events: { grasp_losses: number };
+    };
+  };
   environment_config?: Parameters;
   task_metadata?: Parameters;
   evaluation_scope?: {

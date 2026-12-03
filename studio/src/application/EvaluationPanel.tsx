@@ -51,6 +51,11 @@ type Evaluation = {
       success: boolean | null;
       error?: string;
       evaluation_scope?: { label: string };
+      physics?: {
+        max_objects_placed: number;
+        stable_grasp_object_seconds: number;
+        grasp_losses: number;
+      };
     }[];
   }[];
 };
@@ -89,6 +94,10 @@ export default function EvaluationPanel({ jobs }: { jobs: Job[] }) {
     if (imported) setExpanded(true);
   }, [imported]);
   const [selected, setSelected] = useState("");
+  useEffect(() => {
+    const id = new URL(location.href).searchParams.get("evaluation");
+    if (id) setSelected(id);
+  }, []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [validated, setValidated] = useState("");
@@ -199,7 +208,11 @@ export default function EvaluationPanel({ jobs }: { jobs: Job[] }) {
   };
 
   return (
-    <section className={styles.section} aria-label="Evaluation suites">
+    <section
+      id="evaluations"
+      className={styles.section}
+      aria-label="Evaluation suites"
+    >
       <h2>Test policies across tasks and seeds</h2>
       <p>
         Choose environments and policy workflows. Every pairing uses the same
@@ -638,6 +651,7 @@ export default function EvaluationPanel({ jobs }: { jobs: Job[] }) {
                       <th>Seed</th>
                       <th>Steps</th>
                       <th>Native outcome</th>
+                      <th>Physical feedback</th>
                       <th>Scope or error</th>
                     </tr>
                   </thead>
@@ -652,6 +666,11 @@ export default function EvaluationPanel({ jobs }: { jobs: Job[] }) {
                             : trial.success
                               ? "Reached"
                               : "Not reached"}
+                        </td>
+                        <td>
+                          {trial.physics
+                            ? `${trial.physics.max_objects_placed} max placed · ${trial.physics.stable_grasp_object_seconds.toFixed(2)} stable object-seconds · ${trial.physics.grasp_losses} grasp losses`
+                            : "—"}
                         </td>
                         <td>
                           {trial.error ??
