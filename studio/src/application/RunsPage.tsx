@@ -1,4 +1,6 @@
 import ActivityList from "./ActivityList";
+import ActivityOverview from "./ActivityOverview";
+import { SourceLegend } from "./SourceBadge";
 import styles from "./application.module.css";
 
 export default function RunsPage() {
@@ -20,6 +22,12 @@ export default function RunsPage() {
           </a>
         </div>
       </section>
+      <ActivityOverview />
+      <SourceLegend />
+      <p>
+        Finished means the job ended. Open its results to see whether the robot
+        achieved the task.
+      </p>
       <ActivityList />
     </main>
   );

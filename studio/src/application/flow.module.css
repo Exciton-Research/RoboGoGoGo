@@ -36,7 +36,8 @@
   margin: 20px 0;
 }
 .activityRow {
-  padding: 18px 0;
+  padding: 18px;
+  border-left: 3px solid var(--stroke-strong);
   border-bottom: 1px solid var(--stroke);
   display: flex;
   justify-content: space-between;
@@ -45,7 +46,7 @@
 .activityRow:hover {
   color: var(--accent-text);
 }
-.activityRow span {
+.activityRow > span {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -132,5 +133,77 @@
   }
   .activityRow > span:last-child {
     text-align: left;
+  }
+}
+
+.activityRow[data-origin="workspace"] {
+  border-left-color: #76baff;
+}
+.activityRow[data-origin="example"] {
+  border-left-color: #f5ce83;
+}
+.activityRow > span {
+  gap: 5px;
+}
+.activityRow [data-state="active"] {
+  color: #76baff;
+}
+.activityRow [data-state="attention"] {
+  color: #ffaaaa;
+}
+.overview {
+  padding: 20px;
+  border: 1px solid var(--stroke-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+  margin-bottom: 24px;
+}
+.overview p {
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.statusCounts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.activeLink {
+  display: inline-block;
+  color: var(--accent-text);
+  margin-right: 12px;
+  max-width: 100%;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.filters {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.filters label {
+  flex: 1;
+  min-width: 200px;
+}
+.filters input,
+.filters select {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  background: var(--surface-0);
+  color: var(--text);
+  border: 1px solid var(--stroke-strong);
+  border-radius: 6px;
+}
+.filters p {
+  width: 100%;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .statusCounts {
+    grid-template-columns: 1fr;
   }
 }

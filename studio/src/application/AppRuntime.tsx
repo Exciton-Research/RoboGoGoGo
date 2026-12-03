@@ -9,11 +9,20 @@ import {
   type ReactNode,
 } from "react";
 import type { AppInfo } from "./navigation";
+export type ActivitySummary = Record<
+  "workflows" | "training",
+  {
+    total: number;
+    statuses: Record<string, number>;
+    active: { id: string; status: string; name?: string }[];
+  }
+>;
 
 type Runtime = {
   info: AppInfo | null;
   error: string;
   activeRuns: number | null;
+  activity: ActivitySummary | null;
   retry: () => void;
 };
 const Context = createContext<Runtime | null>(null);
@@ -22,7 +31,10 @@ export function AppRuntimeProvider({ children }: { children: ReactNode }) {
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
-  const [activeRuns, setActiveRuns] = useState<number | null>(null);
+  const [activity, setActivity] = useState<ActivitySummary | null>(null);
+  const activeRuns = activity
+    ? activity.workflows.active.length + activity.training.active.length
+    : null;
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
   useEffect(() => {
     const controller = new AbortController();
@@ -47,29 +59,30 @@ export function AppRuntimeProvider({ children }: { children: ReactNode }) {
   }, [attempt]);
   useEffect(() => {
     if (!info?.features.includes("workbench")) {
-      setActiveRuns(null);
+      setActivity(null);
       return;
     }
     const controller = new AbortController();
+    let fetching = false;
     const refresh = async () => {
+      if (fetching) return;
+      fetching = true;
       try {
-        const response = await fetch("/api/workbench/jobs", {
+        const response = await fetch("/api/workbench/activity", {
           cache: "no-store",
           signal: controller.signal,
         });
         if (!response.ok) {
-          setActiveRuns(null);
+          setActivity(null);
           return;
         }
-        const jobs = (await response.json()) as { status: string }[];
-        if (!controller.signal.aborted)
-          setActiveRuns(
-            jobs.filter((job) => ["running", "queued"].includes(job.status))
-              .length,
-          );
+        const value = (await response.json()) as ActivitySummary;
+        if (!controller.signal.aborted) setActivity(value);
       } catch {
-        if (!controller.signal.aborted) setActiveRuns(null);
-        /* The workbench itself reports connection errors. */
+        if (!controller.signal.aborted) setActivity(null);
+        /* Unknown counts must not appear as zero active runs. */
+      } finally {
+        fetching = false;
       }
     };
     void refresh();
@@ -80,7 +93,7 @@ export function AppRuntimeProvider({ children }: { children: ReactNode }) {
     };
   }, [info]);
   return (
-    <Context.Provider value={{ info, error, activeRuns, retry }}>
+    <Context.Provider value={{ info, error, activeRuns, activity, retry }}>
       {children}
     </Context.Provider>
   );

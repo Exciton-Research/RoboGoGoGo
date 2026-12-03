@@ -1,0 +1,42 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  width: fit-content;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 600;
+  white-space: normal;
+}
+.workspace {
+  color: #76baff;
+  background: #142c44;
+}
+.example {
+  color: #f5ce83;
+  background: #382c16;
+}
+.published {
+  color: #c6b4ff;
+  background: #2c2444;
+}
+.imported {
+  color: #8cd8d5;
+  background: #183533;
+}
+.mixed,
+.unknown {
+  color: #d0d3dc;
+  background: #292d36;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+}

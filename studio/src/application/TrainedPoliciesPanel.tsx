@@ -5,6 +5,7 @@ import { api } from "../workbench/client";
 import type { Job } from "../workbench/types";
 import { useResource } from "./useResource";
 import styles from "./application.module.css";
+import SourceBadge from "./SourceBadge";
 import local from "./catalog.module.css";
 
 type TrainedPolicy = {
@@ -56,11 +57,12 @@ export default function TrainedPoliciesPanel() {
   };
   return (
     <section className={styles.section} id="trained-locally">
-      <h2>Trained locally</h2>
+      <h2>Saved trained policies</h2>
       <p>
         Your completed RoboAgent runs and prepared RoboPolicy models appear here
         automatically. Each policy opens with its saved robot, environment and
-        controls.
+        controls. A prepared release may have been trained elsewhere. Saved
+        evaluation numbers belong to its source run, not a fresh local test.
       </p>
       <div className={styles.actions}>
         <button
@@ -84,6 +86,13 @@ export default function TrainedPoliciesPanel() {
             data-testid="trained-policy-card"
           >
             <div className={styles.cardContent}>
+              <SourceBadge
+                origin={model.origin === "RoboAgent" ? "workspace" : "imported"}
+              >
+                {model.origin === "RoboAgent"
+                  ? "Your workspace · training run"
+                  : "Saved release · source run below"}
+              </SourceBadge>
               <span className={styles.tag}>
                 Saved trained policy · {model.origin}
               </span>

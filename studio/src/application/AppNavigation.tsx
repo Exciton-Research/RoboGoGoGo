@@ -12,7 +12,7 @@ export default function AppNavigation() {
   const [hash, setHash] = useState("");
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
-  const { activeRuns } = useAppRuntime();
+  const { activeRuns, activity } = useAppRuntime();
   useEffect(() => {
     const update = () => {
       setHash(window.location.hash);
@@ -53,13 +53,25 @@ export default function AppNavigation() {
             {item.label}
           </a>
         ))}
+        <a className={styles.mobileUtility} href="/help/">
+          Help
+        </a>
+        <a className={styles.mobileUtility} href="/settings/">
+          Settings
+        </a>
       </nav>
       <div className={styles.navigationMeta}>
-        {activeRuns ? (
-          <a className={styles.activeRuns} href="/runs/">
-            {activeRuns} {activeRuns === 1 ? "run" : "runs"} active
-          </a>
-        ) : null}
+        <a
+          className={styles.activeRuns}
+          href="/runs/"
+          aria-label={
+            activeRuns === null
+              ? "Run status unavailable; open Runs"
+              : `${activeRuns} active runs: ${activity!.workflows.active.length} workflows, ${activity!.training.active.length} training`
+          }
+        >
+          {activeRuns === null ? "— active" : `${activeRuns} active`}
+        </a>
         <a
           className={styles.utility}
           href="/help/"

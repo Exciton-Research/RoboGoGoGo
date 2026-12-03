@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { api } from "../workbench/client";
 import type { Graph, Job } from "../workbench/types";
 import styles from "./application.module.css";
+import SourceBadge from "./SourceBadge";
 import local from "./catalog.module.css";
 
 type Release = {
@@ -258,6 +259,11 @@ export default function ModelReleasesPanel() {
       {entries.map((entry) => (
         <article className={styles.card} key={entry.id}>
           <div className={styles.cardContent}>
+            <SourceBadge origin="imported" />
+            <p>
+              Added to your library. Training and reported evaluation belong to
+              the release’s source.
+            </p>
             <h3>
               {entry.release.model_id} · {entry.release.version}
             </h3>

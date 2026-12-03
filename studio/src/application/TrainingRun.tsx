@@ -5,6 +5,7 @@ import { api } from "../workbench/client";
 import type { Graph, Preset } from "../workbench/types";
 import { useResource } from "./useResource";
 import styles from "./application.module.css";
+import SourceBadge from "./SourceBadge";
 import local from "./online.module.css";
 
 type Evaluation = {
@@ -212,6 +213,9 @@ export default function TrainingRun({
     <>
       <section className={styles.intro}>
         <span className={styles.eyebrow}>TRAINING EXPERIMENT</span>
+        <SourceBadge origin="workspace">
+          Your workspace · training experiment
+        </SourceBadge>
         <h1>
           {task?.name ??
             `${run.request.environment.robots.join(" + ")} · ${run.request.environment.task}`}

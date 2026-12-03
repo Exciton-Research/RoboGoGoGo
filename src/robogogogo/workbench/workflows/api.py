@@ -86,6 +86,44 @@ def create_app(*, workspace, checkout=None, static=None):
                 )
             return request.app.state.online_training
 
+    @app.get("/api/workbench/activity")
+    def activity(request: Request):
+        from collections import Counter
+
+        from .jobs import ACTIVE as JOB_ACTIVE
+        from .online_training import ACTIVE as LEARNING_ACTIVE
+
+        jobs = manager(request)
+        learning = online_training(request)
+        groups = {}
+        for name, owner, values, active in (
+            ("workflows", jobs, jobs.jobs, JOB_ACTIVE),
+            ("training", learning, learning.values, LEARNING_ACTIVE),
+        ):
+            with owner.lock:
+                statuses = Counter(v["status"] for v in values.values())
+                current = []
+                for value in values.values():
+                    if value["status"] not in active:
+                        continue
+                    environment = value.get("request", {}).get("environment", {})
+                    label = value.get("name") or " · ".join(
+                        [*environment.get("robots", []), environment.get("task", "")]
+                    ).strip(" ·")
+                    current.append(
+                        {
+                            "id": value["id"],
+                            "status": value["status"],
+                            "name": label or value["id"][:8],
+                        }
+                    )
+            groups[name] = {
+                "total": sum(statuses.values()),
+                "statuses": dict(statuses),
+                "active": current,
+            }
+        return groups
+
     @app.get("/api/workbench/online-training")
     def learning_runs(request: Request):
         return online_training(request).list()

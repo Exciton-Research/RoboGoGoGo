@@ -58,6 +58,16 @@ or run `./robogogogo doctor --self-test`.
 
 ![Start with a paired pretrained robot policy](docs/images/start-workflow.png)
 
+Source labels distinguish **Your workspace** (blue), **Bundled example** (amber),
+**Published resource** (purple) and **Imported resource** (teal). A replay keeps
+its original outcomes; importing a checkpoint does not mean you trained it.
+Workspace means this server, including shared experiments. Unknown and mixed
+sources remain explicit. Start and Runs show live workflow/training counts and
+statuses, refreshed every four seconds. Runs supports source/status filters and
+search. **Finished** describes job execution; native task success is shown in the
+individual result. Dataset recordings and selections keep source labels and
+links back to their runs.
+
 ## What is supported
 
 The library contains **101 configured manipulation scenes across 9 backend adapters**,

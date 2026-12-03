@@ -6,7 +6,9 @@ import RobotScene from "../workbench/RobotScene";
 import type { Catalog, Graph, Job, Recording } from "../workbench/types";
 import { useResource } from "./useResource";
 import styles from "./application.module.css";
+import SourceBadge from "./SourceBadge";
 import flow from "./flow.module.css";
+import { graphOrigin } from "./provenance";
 
 type Saved = { models: { id: string; name: string; ready: boolean }[] };
 const activeStatuses = new Set(["queued", "running", "cancelling"]);
@@ -148,7 +150,7 @@ export default function SimulatePage() {
       n.type === "policy" &&
       ["motion", "random", "zero"].includes(String(n.parameters.kind)),
   );
-  const recorded = graph?.nodes.some((n) => n.type === "sample");
+  const recorded = graphOrigin(graph) === "example";
   const progress =
     job && Object.values(job.nodes).find((n) => n.status === "running");
   const run = async () => {
@@ -176,6 +178,25 @@ export default function SimulatePage() {
     <main className={styles.page}>
       <section className={styles.intro}>
         <span className={styles.eyebrow}>SIMULATE</span>
+        {graph && (
+          <SourceBadge
+            origin={
+              job || recorded
+                ? graphOrigin(graph)
+                : selection.has("trained")
+                  ? "imported"
+                  : "published"
+            }
+          >
+            {recorded
+              ? "Bundled example · supplied recording"
+              : job
+                ? undefined
+                : selection.has("trained")
+                  ? "Saved policy · ready to run"
+                  : "Starter setup · no run yet"}
+          </SourceBadge>
+        )}
         <h1>{job ? job.name : "Choose a task. Watch the robot."}</h1>
         <p>
           {job
@@ -221,7 +242,7 @@ export default function SimulatePage() {
                 Panda · Recorded OpenVLA example · no simulator setup
               </option>
             </optgroup>
-            <optgroup label="Your trained policies">
+            <optgroup label="Saved trained policies">
               {saved.data?.models
                 .filter((m) => m.ready)
                 .map((m) => (
@@ -359,6 +380,13 @@ export default function SimulatePage() {
             />
           </div>
           <section aria-label="Simulation progress">
+            {job && <SourceBadge origin={graphOrigin(graph)} />}
+            {recorded && (
+              <p>
+                This is a supplied recording. Replaying it does not create a new
+                evaluation; outcomes below belong to the original example.
+              </p>
+            )}
             <h2>
               {job
                 ? active
@@ -370,7 +398,11 @@ export default function SimulatePage() {
               {progress?.message ??
                 (job
                   ? job.status === "succeeded"
-                    ? "Simulation finished. Your recording is ready."
+                    ? recorded
+                      ? "Example replay ready. Original outcomes shown below."
+                      : recordings.length
+                        ? "Simulation finished. Your recording is ready."
+                        : "Workflow finished. Check saved artifacts and logs."
                     : job.status
                   : "Press Run simulation to begin.")}
             </p>
@@ -416,7 +448,9 @@ export default function SimulatePage() {
                     Compare runs
                   </a>
                   {!canTrain && <a href="/train/">Explore training tasks</a>}
-                  <a href="/datasets/">Use recorded data</a>
+                  <a href={`/datasets/?run=${job?.id ?? ""}`}>
+                    Use recorded data
+                  </a>
                 </div>
               </>
             )}

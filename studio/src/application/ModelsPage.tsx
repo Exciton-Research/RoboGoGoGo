@@ -8,6 +8,7 @@ import ModelReleasesPanel from "./ModelReleasesPanel";
 import type { Catalog } from "../workbench/types";
 import { useResource } from "./useResource";
 import styles from "./application.module.css";
+import SourceBadge from "./SourceBadge";
 import catalogStyles from "./catalog.module.css";
 
 export default function ModelsPage() {
@@ -43,7 +44,7 @@ export default function ModelsPage() {
         </p>
         <div className={styles.actions}>
           <a className={styles.primary} href="#trained-locally">
-            Your trained policies
+            Saved trained policies
           </a>
           <a className={styles.secondaryButton} href="#import-policy">
             Import another checkpoint
@@ -52,6 +53,10 @@ export default function ModelsPage() {
       </section>
       <TrainedPoliciesPanel />
       <h2>Published model recipes</h2>
+      <p>
+        These are supplied resources. Downloading or running one does not mean
+        you trained it. Fresh runs appear in Runs.
+      </p>
       {error && (
         <div role="alert">
           <p>{error}</p>
@@ -68,6 +73,7 @@ export default function ModelsPage() {
         {catalog?.models.map((model) => (
           <article key={model.id} className={styles.card}>
             <div className={styles.cardContent}>
+              <SourceBadge origin="published" />
               <span className={styles.tag}>
                 {model.family} · policy ·{" "}
                 {["verified", "native-smoke-verified"].includes(model.status)

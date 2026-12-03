@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "./application.module.css";
+import SourceBadge from "./SourceBadge";
 
 const examples = [
   {
@@ -93,6 +94,13 @@ export default function ExamplesPage() {
                 }
               />
               <div className={styles.cardContent}>
+                <SourceBadge
+                  origin={example.id === "vla-demo" ? "example" : "published"}
+                >
+                  {example.id === "vla-demo"
+                    ? "Bundled example"
+                    : "Starter setup · no run yet"}
+                </SourceBadge>
                 <span className={styles.tag}>{example.tag}</span>
                 <h2>{example.title}</h2>
                 <p>{example.description}</p>

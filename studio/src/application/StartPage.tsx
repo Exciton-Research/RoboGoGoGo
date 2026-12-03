@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import RunStarterButton from "./RunStarterButton";
 import ActivityList from "./ActivityList";
+import ActivityOverview from "./ActivityOverview";
+import SourceBadge, { SourceLegend } from "./SourceBadge";
 import styles from "./application.module.css";
 import flow from "./flow.module.css";
 
@@ -27,8 +29,12 @@ export default function StartPage() {
           the result or begin your own experiment.
         </p>
       </section>
+      <ActivityOverview />
       <section className={flow.welcome} aria-label="Recommended first run">
         <div className={flow.welcomeContent}>
+          <SourceBadge origin="published">
+            Starter setup · pretrained policy
+          </SourceBadge>
           <span className={styles.tag}>
             Recommended first run · CPU · no GPU needed
           </span>
@@ -82,6 +88,7 @@ export default function StartPage() {
       </section>
       <section className={styles.section}>
         <h2>Continue your work</h2>
+        <SourceLegend />
         <ActivityList compact />
       </section>
     </main>

@@ -40,7 +40,7 @@ try {
   await page.goto(base + "/models/");
   const panel = page.locator("#trained-locally");
   await panel
-    .getByRole("heading", { name: "Trained locally", exact: true })
+    .getByRole("heading", { name: "Saved trained policies", exact: true })
     .waitFor();
   const card = panel
     .getByTestId("trained-policy-card")

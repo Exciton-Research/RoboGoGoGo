@@ -5,7 +5,9 @@ import { api } from "../workbench/client";
 import type { Job, Recording } from "../workbench/types";
 import { useResource } from "./useResource";
 import styles from "./application.module.css";
+import SourceBadge from "./SourceBadge";
 import local from "./catalog.module.css";
+import { graphOrigin, selectionOrigin } from "./provenance";
 
 type EpisodeChoice = { job: string; path: string; note: string; label: string };
 type Selection = {
@@ -40,6 +42,9 @@ export default function DatasetsPage() {
   const runs = useResource<Job[]>("/jobs");
   const selections = useResource<Selection[]>("/selections");
   const [run, setRun] = useState("");
+  useEffect(() => {
+    setRun(new URLSearchParams(location.search).get("run") ?? "");
+  }, []);
   const [recordings, setRecordings] = useState<Recording[]>([]);
   const [choices, setChoices] = useState<EpisodeChoice[]>([]);
   const [name, setName] = useState("Curated robot episodes");
@@ -135,18 +140,42 @@ export default function DatasetsPage() {
       )}
       <section className={local.form}>
         <h2>Curate recordings</h2>
+        <p>
+          Your simulation recordings and bundled examples are labeled
+          separately. A selected example keeps its original source and outcomes
+          when exported.
+        </p>
+        {selectedRun && (
+          <SourceBadge
+            origin={graphOrigin(
+              runs.data?.find((j) => j.id === selectedRun)?.graph,
+            )}
+          />
+        )}
         <label>
           Source run
           <select
             aria-label="Source run"
             value={selectedRun}
-            onChange={(e) => setRun(e.target.value)}
+            onChange={(e) => {
+              setRun(e.target.value);
+              history.replaceState(
+                null,
+                "",
+                `/datasets/?run=${encodeURIComponent(e.target.value)}`,
+              );
+            }}
           >
             <option value="" disabled>
               Choose a run with recordings
             </option>
             {runs.data?.map((j) => (
               <option value={j.id} key={j.id}>
+                {graphOrigin(j.graph) === "example"
+                  ? "[Bundled example]"
+                  : graphOrigin(j.graph) === "workspace"
+                    ? "[Your workspace]"
+                    : "[Check source]"}{" "}
                 {j.name} · {j.id.slice(0, 8)} · {j.status}
               </option>
             ))}
@@ -257,6 +286,9 @@ export default function DatasetsPage() {
       </section>
       {job && (
         <section className={local.form} aria-live="polite">
+          <SourceBadge origin="workspace">
+            Your workspace · export job
+          </SourceBadge>
           <h2>Dataset export · {job.status}</h2>
           {Object.entries(job.nodes).map(([id, node]) => (
             <p key={id}>
@@ -284,7 +316,18 @@ export default function DatasetsPage() {
         )}
         {selections.data?.map((s) => (
           <article className={local.form} key={s.id}>
+            <SourceBadge
+              origin={selectionOrigin(
+                s.episodes.map((e) =>
+                  graphOrigin(runs.data?.find((j) => j.id === e.job)?.graph),
+                ),
+              )}
+            />
             <h3>{s.name}</h3>
+            <p>
+              Selection saved in your workspace. Episode labels describe the
+              original data source.
+            </p>
             <p>
               {s.episodes.length} episodes ·{" "}
               {s.episodes.reduce((n, e) => n + e.steps, 0)} transitions
@@ -293,7 +336,15 @@ export default function DatasetsPage() {
               <summary>Episode provenance and quality notes</summary>
               {s.episodes.map((e) => (
                 <p key={`${e.job}/${e.path}`}>
-                  {e.instruction} · seed {e.seed} ·{" "}
+                  <SourceBadge
+                    origin={graphOrigin(
+                      runs.data?.find((j) => j.id === e.job)?.graph,
+                    )}
+                  />{" "}
+                  <a href={`/simulate/?job=${e.job}`}>
+                    Source run {e.job.slice(0, 8)}
+                  </a>{" "}
+                  · {e.instruction} · seed {e.seed} ·{" "}
                   {e.success === null
                     ? "unknown outcome"
                     : e.success

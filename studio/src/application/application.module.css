@@ -386,7 +386,7 @@
   background: var(--accent-soft);
 }
 @media (max-width: 480px) {
-  .navigationMeta .activeRuns {
+  .navigationMeta .utility {
     display: none;
   }
   .navigationMeta {
@@ -394,5 +394,14 @@
   }
   .brand {
     font-size: 20px;
+  }
+}
+
+.mobileUtility {
+  display: none;
+}
+@media (max-width: 480px) {
+  .navigation nav .mobileUtility {
+    display: block;
   }
 }
