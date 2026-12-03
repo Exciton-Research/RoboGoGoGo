@@ -177,3 +177,73 @@ def test_physical_evaluation_keeps_model_runtime_binding_and_declares_conditions
             assert not task["parameters"]["config"]["cameras"]
     finally:
         manager.close()
+
+
+def test_detail_reports_actual_evaluations_and_saved_checkpoint_steps(tmp_path, monkeypatch):
+    monkeypatch.setattr(OnlineTrainingManager, "_run", lambda *args: None)
+    with TestClient(create_app(workspace=tmp_path / "jobs")) as client:
+        run = client.post(
+            "/api/workbench/online-training",
+            json={"preset": selected()["id"], "steps": 1024, "workers": 1, "eval_seeds": [200000]},
+        ).json()
+        work = tmp_path / "learning" / run["id"] / "work"
+        checkpoint = work / "checkpoints/saved"
+        checkpoint.mkdir(parents=True)
+        receipt = checkpoint / "checkpoint.json"
+        receipt.write_text(json.dumps({"steps": 1012}))
+        (work / "latest.json").write_text(
+            json.dumps({"checkpoint": "checkpoints/saved", "sha256": digest(receipt)})
+        )
+        report = {
+            "schema": "robopolicy-native-evaluation-v1",
+            "status": "completed",
+            "requested_seeds": [200000],
+            "trials": [{"seed": 200000, "status": "completed", "success": False}],
+            "successes": 0,
+            "mean_return": 0.5,
+        }
+        (work / "baseline.json").write_text(json.dumps(report))
+        report["trials"][0]["success"] = True
+        report.update(successes=1, mean_return=2.5)
+        (work / "evaluation.json").write_text(json.dumps(report))
+        value = client.get(f"/api/workbench/online-training/{run['id']}").json()
+        assert value["baseline_evaluation"]["successes"] == 0
+        assert value["final_evaluation"]["successes"] == 1
+        assert value["final_evaluation"]["trials"] == 1
+        assert value["checkpoint_steps"] == 1012
+        assert not value["evidence_warnings"]
+        assert "baseline_evaluation" not in client.get("/api/workbench/online-training").json()[0]
+
+
+def test_partial_evaluation_and_changed_receipt_are_not_presented_as_valid_results(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(OnlineTrainingManager, "_run", lambda *args: None)
+    with TestClient(create_app(workspace=tmp_path / "jobs")) as client:
+        run = client.post(
+            "/api/workbench/online-training",
+            json={
+                "preset": selected()["id"],
+                "steps": 1024,
+                "workers": 1,
+                "eval_seeds": [200000, 200001],
+            },
+        ).json()
+        work = tmp_path / "learning" / run["id"] / "work"
+        (work / "checkpoints/saved").mkdir(parents=True)
+        (work / "checkpoints/saved/checkpoint.json").write_text(json.dumps({"steps": 1000}))
+        (work / "latest.json").write_text(
+            json.dumps({"checkpoint": "checkpoints/saved", "sha256": "a" * 64})
+        )
+        report = {
+            "schema": "robopolicy-native-evaluation-v1",
+            "status": "completed",
+            "requested_seeds": [200000, 200001],
+            "trials": [{"seed": 200000, "status": "completed", "success": True}],
+            "successes": 1,
+            "mean_return": 1.0,
+        }
+        (work / "evaluation.json").write_text(json.dumps(report))
+        value = client.get(f"/api/workbench/online-training/{run['id']}").json()
+        assert value["final_evaluation"] is None and value["checkpoint_steps"] is None
+        assert value["can_resume"] is False and len(value["evidence_warnings"]) == 2

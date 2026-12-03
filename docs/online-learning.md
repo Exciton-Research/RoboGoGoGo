@@ -7,16 +7,22 @@ physics, resets, reward/success semantics and recording; RoboPolicy owns SAC/HER
 replay, optimizers and resumable checkpoints. The SDK owns the shared requests and
 portable state/action binding.
 
-Choose a task, interaction budget, worker count and evaluation episodes. The first
-run prepares an isolated CPU runtime. Keep setup logs open to see progress.
-Training runs without per-step camera encoding. The panel persists across browser
-reloads, displays interaction counts, native evaluation outcomes and recent critic
-loss, and supports stop/resume. Resume creates a new run with a larger total step
-target while preserving its parent. Evaluation uses separate native environments
-and seeds outside the training seed range.
+Choose the robot task first; the page shows its scene and original goal. Then
+choose a setup check, a longer learning experiment or a custom practice budget.
+Review the robot, starting policy, budget, compute and expected outputs before
+pressing **Start training**. Algorithms, workers, random seeds, reward options
+and physics settings stay under **Advanced settings**. A setup check verifies
+the training path; it does not establish useful task learning.
+
+The experiment opens at its own `/train/?run=<id>` link. It shows preparing,
+practice and saving states, actual before/after task evaluations, and saved
+progress. **Continue from checkpoint** adds the stated number of practice actions
+to the saved checkpoint, in a new experiment. **Watch this policy** opens its
+exact release in Simulate. Loss curves and logs remain available in details.
+The setup URL preserves its settings and review step across reloads.
 
 Completed runs export the exact actor and its independent evaluation. Use
-**Open in workbench** to inspect the graph or **Run simulation** to record the
+**Advanced editor** to inspect the graph or **Watch this policy** to record the
 trained policy in its bound native scene. Playback and camera recordings use the
 existing workbench. Native success can remain zero after training; judge the
 reported outcomes, not a completed status or a declining loss.

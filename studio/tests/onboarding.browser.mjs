@@ -142,14 +142,18 @@ try {
     "The same saved graph remains available in the advanced editor",
   );
   await page.goto(base + "/train/?train=kinova-groceries&algorithm=tdmpc2");
+  assert.equal(
+    await page.getByLabel("Online training task", { exact: true }).inputValue(),
+    "kinova-groceries",
+  );
+  await page
+    .getByRole("button", { name: "Continue to training plan", exact: true })
+    .click();
+  await page.getByText("Advanced settings", { exact: true }).click();
   await page.waitForFunction(
     () =>
       document.querySelector('[aria-label="Learning algorithm"]')?.value ===
       "tdmpc2",
-  );
-  assert.equal(
-    await page.getByLabel("Online training task", { exact: true }).inputValue(),
-    "kinova-groceries",
   );
   assert.equal(
     await page.getByLabel("Simulation workers", { exact: true }).inputValue(),

@@ -14,6 +14,10 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 try {
   await page.goto(base + "/models/?train=kinova-groceries&algorithm=tdmpc2");
+  await page
+    .getByRole("button", { name: "Continue to training plan", exact: true })
+    .click();
+  await page.getByText("Advanced settings", { exact: true }).click();
   const algorithm = page.getByLabel("Learning algorithm", { exact: true });
   await page.waitForFunction(
     () =>
@@ -39,6 +43,7 @@ try {
       document.querySelector('select[aria-label="Learning algorithm"]')
         ?.value === "tdmpc2",
   );
+  await page.getByRole("button", { name: /Choose a task/ }).click();
   assert.equal(
     await page.getByLabel("Online training task", { exact: true }).inputValue(),
     "kinova-groceries",

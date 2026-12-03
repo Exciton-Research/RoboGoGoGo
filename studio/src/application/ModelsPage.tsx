@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import OnlineTrainingPanel from "./OnlineTrainingPanel";
+
 import ImportPolicyPanel from "./ImportPolicyPanel";
 import TrainedPoliciesPanel from "./TrainedPoliciesPanel";
 import ModelReleasesPanel from "./ModelReleasesPanel";
@@ -13,10 +13,11 @@ import catalogStyles from "./catalog.module.css";
 export default function ModelsPage() {
   const [legacyTraining, setLegacyTraining] = useState(false);
   useEffect(() => {
-    setLegacyTraining(
+    const training =
       new URL(location.href).searchParams.has("train") ||
-        location.hash === "#online-training",
-    );
+      location.hash === "#online-training";
+    setLegacyTraining(training);
+    if (training) location.replace("/train/" + location.search);
   }, []);
   const {
     data: catalog,
@@ -24,6 +25,12 @@ export default function ModelsPage() {
     loading,
     refresh,
   } = useResource<Catalog>("/catalog");
+  if (legacyTraining)
+    return (
+      <main className={styles.page}>
+        <p role="status">Opening training…</p>
+      </main>
+    );
   return (
     <main className={styles.page}>
       <section className={styles.intro}>
@@ -43,9 +50,6 @@ export default function ModelsPage() {
           </a>
         </div>
       </section>
-      {legacyTraining && catalog && (
-        <OnlineTrainingPanel presets={catalog.presets} />
-      )}
       <TrainedPoliciesPanel />
       <h2>Published model recipes</h2>
       {error && (

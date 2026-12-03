@@ -100,7 +100,7 @@ def create_app(*, workspace, checkout=None, static=None):
     @app.get("/api/workbench/online-training/{identity}")
     def learning_run(identity: str, request: Request):
         try:
-            return online_training(request).get(identity)
+            return online_training(request).get(identity, evidence=True)
         except KeyError:
             raise HTTPException(404, "Learning run not found") from None
 

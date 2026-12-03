@@ -35,8 +35,9 @@ workbench, draft and run links keep their saved configuration.
    environment. First use prepares an isolated runtime with visible progress.
 2. **Simulate** shows the camera, native task outcome and recording playback.
    Run again, choose another task, or open the advanced editor when needed.
-3. **Train** starts and resumes interaction learning. Inspect the independent
-   native evaluation before judging whether a task was learned.
+3. **Train** guides you through **task → training plan → review**. Start with a
+   setup check or a longer experiment; advanced settings are optional. Each run
+   opens its own progress, before/after evaluation and saved-checkpoint view.
 4. **Runs** brings simulation and training history together. Reopen recordings,
    inspect checkpoints and compare attempts.
 5. **Library** holds robots/assets, environments, models, datasets and packages.

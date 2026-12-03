@@ -1,44 +1,354 @@
+.experiment {
+  border: 1px solid var(--stroke-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+  padding: 30px;
+  max-width: 1100px;
+}
+.experiment > section > p {
+  color: var(--text-secondary);
+  max-width: 80ch;
+}
+.steps {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 28px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.steps button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--text-secondary);
+  padding: 10px 15px;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+}
+.steps button[aria-current] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.steps button span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 12px;
+}
 .form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 20px;
   margin: 24px 0;
 }
-.form label {
+.form label,
+.budget {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-width: 0;
 }
+.form input,
 .form select,
-.form input[type="number"] {
-  color: inherit;
-  background: #202731;
-  border: 1px solid #536174;
+.budget input {
+  width: 100%;
+  color: var(--text);
+  background: var(--surface-0);
+  border: 1px solid var(--stroke-strong);
   border-radius: 6px;
   padding: 12px;
-  width: 100%;
-  min-width: 0;
+  font-size: 15px;
 }
-.form .check {
-  flex-direction: row;
+.form small {
+  color: var(--text-secondary);
+}
+.budget {
+  max-width: 340px;
+  margin: 20px 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-top: 28px;
+}
+.actions p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.empty {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border: 1px dashed var(--stroke-strong);
+  border-radius: 8px;
+  padding: 30px;
+  color: var(--text-secondary);
+  margin: 24px 0;
+}
+.empty p {
+  margin: 0;
+}
+.task {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr);
+  gap: 28px;
+  border-top: 1px solid var(--stroke);
+  padding-top: 24px;
+}
+.task h3 {
+  margin-top: 12px;
+}
+.task p {
+  color: var(--text-secondary);
+}
+.preview {
+  position: relative;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--surface-0);
+  border-radius: 8px;
+  overflow: hidden;
+  align-self: start;
+}
+.preview img {
+  display: block;
+  width: 100%;
+  height: 280px;
+  object-fit: contain;
+}
+.preview small {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  padding: 4px 8px;
+  background: var(--surface-2);
+  border-radius: 4px;
+  font-size: 12px;
+}
+.goal {
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--text) !important;
+}
+.facts {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.4fr) minmax(0, 1fr);
+  gap: 12px 20px;
+  margin: 24px 0;
+}
+.facts dt {
+  color: var(--text-secondary);
+}
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.notice {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 16px;
+  margin: 20px 0;
+  border-radius: 4px;
+}
+.notice a,
+.footer a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.plans {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0;
+}
+.plan {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--stroke-strong);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.plan:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.plan input {
+  margin-top: 6px;
+}
+.plan > span {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.plan small,
+.plan > span > span {
+  color: var(--text-secondary);
+}
+.summary {
+  padding: 20px;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  margin: 24px 0;
+}
+.summary p {
+  color: var(--text-secondary);
+}
+.summary p:last-child {
+  margin-bottom: 0;
+}
+.advanced {
+  border-top: 1px solid var(--stroke);
+  margin-top: 24px;
+  padding-top: 20px;
+}
+.advanced summary,
+.section summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+.advanced > p {
+  color: var(--text-secondary);
+}
+.checks {
+  display: grid;
+  gap: 14px;
+}
+.checks label {
+  display: flex;
+  gap: 10px;
   align-items: center;
 }
-.form button {
-  align-self: end;
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 1100px;
+  margin-top: 28px;
+  font-size: 14px;
+}
+.footer details {
+  max-width: 60ch;
+}
+.footer details p {
+  color: var(--text-secondary);
+}
+.progressLabel {
+  display: block;
+  margin: 24px 0;
+}
+.progress {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+.outputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.outputs > div {
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.outputs small {
+  color: var(--text-secondary);
+}
+.outputs strong {
+  overflow-wrap: anywhere;
+}
+.section {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid var(--stroke);
+}
+.tableWrap {
+  overflow-x: auto;
+  margin: 24px 0;
+}
+.tableWrap table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.tableWrap th,
+.tableWrap td {
+  padding: 14px;
+  border-bottom: 1px solid var(--stroke);
+}
+.tableWrap td {
+  font-variant-numeric: tabular-nums;
 }
 .log {
-  max-height: 260px;
+  max-height: 320px;
   overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 12px;
+  padding: 16px;
+  background: var(--surface-0);
+  font: 12px/1.7 var(--mono);
+  border-radius: 6px;
 }
 .chart {
-  margin: 12px 0;
-  color: #88b6ff;
+  margin: 24px 0;
+  color: var(--accent-text);
+}
+.chart figcaption {
+  font-size: 13px;
 }
 .chart svg {
   width: 100%;
-  max-height: 100px;
+  max-height: 110px;
+}
+@media (max-width: 760px) {
+  .experiment {
+    padding: 20px;
+  }
+  .task,
+  .outputs {
+    grid-template-columns: 1fr;
+  }
+  .steps {
+    gap: 6px;
+  }
+  .steps button {
+    font-size: 12px;
+    padding: 8px;
+    gap: 6px;
+  }
+  .steps button span {
+    width: 20px;
+    height: 20px;
+  }
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .facts dd {
+    margin-bottom: 10px;
+  }
+  .preview img {
+    height: 220px;
+  }
+  .tableWrap th,
+  .tableWrap td {
+    padding: 10px;
+    font-size: 13px;
+  }
 }

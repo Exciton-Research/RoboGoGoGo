@@ -2,6 +2,7 @@
 
 import copy
 import json
+import math
 import os
 import re
 import signal
@@ -90,7 +91,7 @@ class OnlineTrainingManager:
                 ]
             ]
 
-    def get(self, identity):
+    def get(self, identity, *, evidence=False):
         with self.lock:
             value = copy.deepcopy(self.values[identity])
         folder = self.root / identity
@@ -119,6 +120,69 @@ class OnlineTrainingManager:
             with log.open("rb") as stream:
                 stream.seek(max(0, log.stat().st_size - 12000))
                 value["log_tail"] = stream.read().decode(errors="replace")
+        if evidence:
+            value["evidence_warnings"] = []
+            for label, filename in (
+                ("baseline_evaluation", "baseline.json"),
+                ("final_evaluation", "evaluation.json"),
+            ):
+                value[label] = None
+                path = folder / "work" / filename
+                if path.is_file():
+                    try:
+                        report = metadata(path)
+                        trials = report["trials"]
+                        seeds = report["requested_seeds"]
+                        if (
+                            report.get("schema") != "robopolicy-native-evaluation-v1"
+                            or report.get("status") != "completed"
+                            or not isinstance(trials, list)
+                            or not trials
+                            or seeds != value["request"]["eval_seeds"]
+                            or len(trials) != len(seeds)
+                            or sorted(t["seed"] for t in trials) != sorted(seeds)
+                            or any(
+                                t.get("status") != "completed" or type(t.get("success")) is not bool
+                                for t in trials
+                            )
+                            or type(report["successes"]) is not int
+                            or report["successes"] != sum(t["success"] for t in trials)
+                            or type(report["mean_return"]) not in (int, float)
+                            or not math.isfinite(report["mean_return"])
+                        ):
+                            raise ValueError("Incomplete native evaluation")
+                        value[label] = {
+                            "successes": report["successes"],
+                            "trials": len(seeds),
+                            "mean_return": report["mean_return"],
+                            "seeds": seeds,
+                        }
+                    except (OSError, ValueError, KeyError, TypeError):
+                        value["evidence_warnings"].append(
+                            f"Could not read {filename}; the saved evaluation is missing valid complete evidence."
+                        )
+            value["checkpoint_steps"] = None
+            latest_path = folder / "work/latest.json"
+            if latest_path.is_file():
+                try:
+                    from robogogogo_sdk.model_releases import digest
+
+                    latest = metadata(latest_path)
+                    checkpoint = (folder / "work" / latest["checkpoint"]).resolve()
+                    if not checkpoint.is_relative_to((folder / "work").resolve()):
+                        raise ValueError("Invalid checkpoint path")
+                    receipt = checkpoint / "checkpoint.json"
+                    if digest(receipt) != latest["sha256"]:
+                        raise ValueError("Checkpoint receipt changed")
+                    steps = metadata(receipt)["steps"]
+                    if type(steps) is not int or steps < 0:
+                        raise ValueError("Invalid saved interaction count")
+                    value["checkpoint_steps"] = steps
+                except (OSError, ValueError, KeyError, TypeError):
+                    value["can_resume"] = False
+                    value["evidence_warnings"].append(
+                        "The checkpoint receipt could not be verified. Inspect the training log before resuming."
+                    )
         return value
 
     def submit(self, value, *, resume_from=None):

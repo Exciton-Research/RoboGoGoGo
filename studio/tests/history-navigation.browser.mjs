@@ -36,10 +36,10 @@ try {
     0,
   );
   await page
-    .getByRole("button", { name: "Resume with twice the budget", exact: true })
+    .getByRole("button", { name: "Continue from checkpoint", exact: true })
     .waitFor({ state: "visible" });
   await page
-    .getByRole("link", { name: "Show all training runs", exact: true })
+    .getByRole("link", { name: "All experiments", exact: true })
     .waitFor();
   await page.goto(base + "/simulate/?job=" + job);
   await page
