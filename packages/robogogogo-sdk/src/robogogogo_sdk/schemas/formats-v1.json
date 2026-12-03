@@ -100,7 +100,7 @@
       "id": "model-release",
       "name": "Model release",
       "files": "release.json, workbench.json, weights, provenance, results/",
-      "storage": "Keep exports in runs/releases/<model>/<version>/; managed downloads in W/models/releases/<cache-key>/",
+      "storage": "Keep exports in runs/releases/<model>/<version>/; managed downloads in W/models/releases/<cache-key>/; completed browser online releases W/models/local/online-<id>/0.1.0/.",
       "load": "Models \u2192 Hugging Face model releases \u2192 inspect local server path or Hub ID. robopolicy release package --archive creates an installable ZIP.",
       "schema_owner": "robopolicy",
       "producers": [
@@ -212,9 +212,9 @@
     {
       "id": "training-run",
       "name": "Training run and provenance",
-      "files": "request.json, robopolicy-upstream-run-v1 run.json, native outputs",
-      "storage": "Suggested runs/training/<name>/; preserve source dataset/recipe revisions and explicit output paths.",
-      "load": "RoboPolicy native training/evaluation tools. Export a verified inference release for the workbench.",
+      "files": "request.json; robopolicy-upstream-run-v1 or robopolicy-online-run-v1 run.json; native outputs",
+      "storage": "CLI runs/training/<name>/; browser online jobs W/learning/<id>/work/ with request/status/log beside work/.",
+      "load": "RoboPolicy train or online train; Models \u2192 Learn through interaction starts and monitors managed online runs.",
       "schema_owner": "robopolicy",
       "producers": [
         "robopolicy"
@@ -228,9 +228,9 @@
     {
       "id": "training-checkpoint",
       "name": "Resumable training checkpoint",
-      "files": "Native weights, optimizer/scheduler/RNG state and configuration",
+      "files": "Native resume state; online: checkpoint.json inventory, actor/policy/RNG safetensors, weights-only optimizer state, numeric replay.npz, normalization/environment/request JSON",
       "storage": "Inside the native training run; keep with its dataset and runtime contract.",
-      "load": "Resume with the matching framework/recipe. Inference releases select weights/processors and omit resume state.",
+      "load": "Resume using the same native profile. Online: robopolicy online train --resume <run> --steps <total target>, or the Models resume button. Exported inference releases omit optimizer/replay.",
       "schema_owner": "native-framework",
       "producers": [
         "robopolicy"
