@@ -4,7 +4,7 @@ from .bundles import bundle_schema, verify_bundle
 from .packages import data_formats, entry_schema, manifest_schema, verify_package
 from .references import BlobReference, PackageReference, reference_schema
 
-__version__ = "0.7.0"
+__version__ = "0.7.1"
 __all__ = [
     "BlobReference",
     "PackageReference",

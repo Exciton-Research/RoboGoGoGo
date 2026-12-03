@@ -42,10 +42,10 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def read_json(path):
+def read_json(path, *, max_bytes=MAX_JSON_BYTES):
     path = Path(path)
-    if path.stat().st_size > MAX_JSON_BYTES:
-        raise ValueError("Package JSON exceeds 8 MB")
+    if path.stat().st_size > max_bytes:
+        raise ValueError(f"Package JSON exceeds {max_bytes // 1_000_000} MB")
 
     def reject_constant(value):
         raise ValueError(f"Nonfinite JSON value: {value}")
@@ -128,6 +128,23 @@ def portable_json(value):
         raise ValueError("Portable packages cannot contain machine-specific filesystem paths")
 
 
+def portable_tokenizer(value):
+    """Vocabulary and merge strings are text data, including literal slashes."""
+    if not isinstance(value, dict) or not isinstance(value.get("model"), dict):
+        raise ValueError("Tokenizer JSON needs a model object")
+    model = value["model"]
+    if model.get("type") not in {"BPE", "Unigram", "WordPiece", "WordLevel"} or not isinstance(
+        model.get("vocab"), (dict, list)
+    ):
+        raise ValueError("Tokenizer JSON needs a supported vocabulary")
+    portable_json({k: v for k, v in model.items() if k not in {"vocab", "merges"}})
+    added = value.get("added_tokens", [])
+    if not isinstance(added, list) or not all(isinstance(v, dict) for v in added):
+        raise ValueError("Invalid tokenizer added_tokens")
+    portable_json([{k: v for k, v in token.items() if k != "content"} for token in added])
+    portable_json({k: v for k, v in value.items() if k not in {"model", "added_tokens"}})
+
+
 def verify_package(root, *, expected=None, platform_version=None):
     root = Path(root).resolve()
     manifest_file = relative_file(root, "package.json")
@@ -147,7 +164,12 @@ def verify_package(root, *, expected=None, platform_version=None):
         ):
             raise ValueError(f"Package file checksum changed: {name}")
         if path.suffix == ".json":
-            portable_json(read_json(path))
+            if path.name == "tokenizer.json" and name != manifest["entry"]:
+                # HF fast tokenizers include large literal vocabularies. Package
+                # manifests, entries and ordinary JSON retain the 8 MB limit.
+                portable_tokenizer(read_json(path, max_bytes=64_000_000))
+            else:
+                portable_json(read_json(path))
     actual = {
         path.relative_to(root).as_posix()
         for path in root.rglob("*")

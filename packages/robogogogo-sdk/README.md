@@ -116,3 +116,8 @@ claim. Offline evidence cannot be exported as a recorded simulation evaluation.
 Existing robomimic bindings and their 0.20.0+ package requirement remain supported.
 Gemma model terms remain attached to derived PI05 weights; application-code
 licensing does not replace upstream weight terms.
+
+Version 0.7.1 accepts Hugging Face `tokenizer.json` assets up to 64 MB. Literal
+vocabulary, merge and added-token text may contain slashes; other fields retain
+portable-path checks. Manifest, entry and ordinary JSON limits remain 8 MB.
+Every tokenizer asset still requires its inventory size and SHA256 to match.

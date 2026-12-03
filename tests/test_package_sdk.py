@@ -110,3 +110,26 @@ def test_format_reference_covers_package_and_training_boundaries():
         "training-data",
         "dataset-contract",
     } <= set(identities)
+
+
+def test_large_tokenizer_is_literal_data_but_configuration_paths_stay_portable(tmp_path):
+    (tmp_path / "entry.json").write_text('{"steps":400}')
+    tokenizer = {
+        "model": {"type": "BPE", "vocab": {"/": 0}, "merges": [["/", "foo"]]},
+        "added_tokens": [{"id": 0, "content": "/", "special": False}],
+        "version": "1.0",
+    }
+    path = tmp_path / "tokenizer.json"
+    path.write_text(json.dumps(tokenizer) + " " * 8_000_000)
+    seal(tmp_path)
+    verify_package(tmp_path)
+    tokenizer["model"]["weights_path"] = "/private/model"
+    path.write_text(json.dumps(tokenizer))
+    seal(tmp_path)
+    with pytest.raises(ValueError, match="machine-specific"):
+        verify_package(tmp_path)
+    path.unlink()
+    (tmp_path / "ordinary.json").write_text("{}" + " " * 8_000_000)
+    seal(tmp_path)
+    with pytest.raises(ValueError, match="exceeds 8 MB"):
+        verify_package(tmp_path)
