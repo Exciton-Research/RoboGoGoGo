@@ -90,3 +90,12 @@ weight file can therefore appear in the library but will fail verification on
 Run. No random policy is substituted. First runtime setup and weight loading can
 take several minutes. The declared native task outcome and recording are fresh
 simulation evidence, separate from a release's offline training loss.
+
+
+The π0.5 qualification adapted the public multi-task LIBERO checkpoint for 200
+updates in RoboPolicy, discovered the prepared release and executed it in a fresh
+managed consumer runtime without RoboPolicy installed. Spatial tasks 0 and 1
+succeeded at seed 0 in 74 and 113 steps under a 280-step cap; both two-camera
+recordings passed frame validation. This is integration evidence, with no
+frozen-parent comparison or held-out-task generalization claim.
+[Exact training, release, runtime and recording identities](validation/pi05-foundation-v1.json).
