@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import io
 import json
+import re
 import tarfile
 import tomllib
 import zipfile
@@ -37,11 +38,40 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def check_names(names):
+def check_names(names, *, frontend=False):
     for name in names:
         path = PurePosixPath(name)
         require(not path.is_absolute() and ".." not in path.parts, f"Unsafe archive path: {name}")
-        require(not (set(path.parts) & FORBIDDEN), f"Local/private directory in release: {name}")
+        forbidden = set(path.parts) & FORBIDDEN
+        # Runs is also a public page. Permit its exact generated/source files,
+        # while keeping experiment folders excluded from every archive.
+        run_files = {
+            "index.html",
+            "index.txt",
+            "__next._tree.txt",
+            "__next._full.txt",
+            "__next.runs.__PAGE__.txt",
+        }
+        prefixes = ["robogogogo/web/runs/", "src/robogogogo/web/runs/"]
+        if frontend:
+            prefixes.append("runs/")
+        asset_prefixes = [
+            "robogogogo/web/_next/static/chunks/app/runs/",
+            "src/robogogogo/web/_next/static/chunks/app/runs/",
+        ]
+        if frontend:
+            asset_prefixes.append("_next/static/chunks/app/runs/")
+        route_asset = (
+            bool(re.fullmatch(r"page-[0-9a-f]+\.js", path.name))
+            and str(path.parent) + "/" in asset_prefixes
+        )
+        if (
+            route_asset
+            or name == "studio/app/runs/page.tsx"
+            or any(name == prefix + filename for prefix in prefixes for filename in run_files)
+        ):
+            forbidden.discard("runs")
+        require(not forbidden, f"Local/private directory in release: {name}")
         require(
             not (path.name == ".env" or path.name.startswith(".env."))
             or path.name.endswith(".example"),
@@ -139,7 +169,7 @@ def check_workflows(names, read, prefix):
         require(name in names, f"Missing robot scene preview: {name}")
         require(read(name) == preview.read_bytes(), f"Stale robot scene preview: {name}")
     with zipfile.ZipFile(io.BytesIO(read(prefix + "ui.zip"))) as frontend:
-        check_names(frontend.namelist())
+        check_names(frontend.namelist(), frontend=True)
         check_web(set(frontend.namelist()), frontend.read, "")
 
 

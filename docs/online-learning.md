@@ -1,6 +1,6 @@
 # Train through interaction
 
-Open **Models → Learn through interaction** to train native robosuite or
+Open **Train** to train native robosuite or
 Gymnasium-Robotics manipulation policies without demonstration datasets. A scene
 in **Simulators** links directly to its training selection. RoboGoGoGo owns native
 physics, resets, reward/success semantics and recording; RoboPolicy owns SAC/HER or TD-MPC2,
@@ -83,3 +83,10 @@ and all nine physical-condition trials. It accepts `ROBOGOGOGO_TEST_PHYSICS_RUN_
 `ROBOGOGOGO_TEST_PHYSICS_JOB_ID` and `ROBOGOGOGO_TEST_PHYSICS_EVALUATION_ID` to
 reinspect retained artifacts. `studio/tests/physics-location.browser.mjs` checks
 algorithm/task URL persistence separately without starting training.
+
+## Application navigation
+
+RoboGoGoGo 0.24 places learning in **Train**, simulation and playback in
+**Simulate**, and both histories in **Runs**. **Library → Models** manages
+saved policies and imports. Older `/models/?train=...#online-training` and
+`/workbench/?job=...` links remain available.

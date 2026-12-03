@@ -1,0 +1,107 @@
+{
+  "schema": "robogogogo-onboarding-qualification-v1",
+  "date": "2026-12-03",
+  "version": "0.24.0",
+  "status": "passed",
+  "implementation_revision": "b65e1a6e2a8ede2b2790566549054a0a65e96219",
+  "primary_navigation": [
+    "Start",
+    "Simulate",
+    "Train",
+    "Runs",
+    "Library"
+  ],
+  "secondary_navigation": [
+    "Help",
+    "Settings"
+  ],
+  "default_home": "/",
+  "ui_sha256": "2572261d8b1ffdef240be505ecb29977a34aca1169cd166946038033289e779b",
+  "checks": {
+    "python_regression": {
+      "passed": 536,
+      "skipped": 27,
+      "subtests_passed": 4
+    },
+    "frontend_tests": {
+      "passed": 16
+    },
+    "routing_and_launcher": {
+      "passed": 21
+    },
+    "release_inventory_privacy": {
+      "passed": 8
+    },
+    "frontend_typecheck": "passed",
+    "production_build": "passed",
+    "wheel_inventory": "passed",
+    "sdist_inventory": "passed"
+  },
+  "browser": {
+    "status": "passed",
+    "checks": [
+      "Start launches a paired pretrained policy with one click",
+      "Native camera, outcome and recording playback work without opening the graph",
+      "Runs and copied/reloaded links reopen the saved attempt without resubmitting it",
+      "The same saved graph remains available in the advanced editor",
+      "Training selection, legacy deep links and all resource pages remain available",
+      "An invalid simulation link shows a recoverable error without starting a job",
+      "Mobile navigation has five destinations without horizontal overflow"
+    ],
+    "page_errors": [],
+    "first_native_run": {
+      "model_recipe": "sb3-panda-push",
+      "source": "Previously qualified pretrained RL Zoo TQC policy; no policy training performed by this check",
+      "seed": 0,
+      "steps": 9,
+      "native_success": true
+    }
+  },
+  "existing_history": {
+    "status": "passed",
+    "training_run": "0b865df8ad254bf2b8a5d4b2ae6959dd",
+    "recorded_job": "95b39d5d89fd4d11a0dccaeca593bde8",
+    "training_resume_controls": "visible",
+    "saved_physics_playback": "passed",
+    "job_ids_preserved": 4,
+    "learning_ids_preserved": 1,
+    "page_errors": []
+  },
+  "main_workbench": {
+    "status": "passed",
+    "version": "0.24.0",
+    "home": "/",
+    "primary_navigation": [
+      "Start",
+      "Simulate",
+      "Train",
+      "Runs",
+      "Library"
+    ],
+    "historical_jobs_preserved": 100,
+    "training_url_selection": "passed",
+    "page_errors": []
+  },
+  "installed_frontend": {
+    "status": "passed",
+    "version": "0.24.0",
+    "required_pages": [
+      "index.html",
+      "workbench/index.html",
+      "simulate/index.html",
+      "train/index.html",
+      "runs/index.html",
+      "library/index.html",
+      "simulators/index.html",
+      "examples/index.html",
+      "help/index.html",
+      "models/index.html",
+      "settings/index.html",
+      "compare/index.html",
+      "datasets/index.html"
+    ],
+    "scope": "Installed wheel frontend extraction without Node.js or native simulator imports; dependency installation and native first run qualified separately."
+  },
+  "local_artifact_root": "runs/navigation-qualification",
+  "scope": "Application organization, a real first-run path, playback, existing training navigation and distribution checks. The one Panda seed does not establish broader policy capability. Existing research, failed experiments and native learning semantics remain preserved."
+}

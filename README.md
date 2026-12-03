@@ -42,7 +42,10 @@ workbench, draft and run links keep their saved configuration.
 5. **Library** holds robots/assets, environments, models, datasets and packages.
    Help and Settings are secondary controls.
 
-For a quick replay without simulator or model setup, open **Start → Watch a recording**. For a learned CPU policy, use **Models → RL Zoo TQC · Panda
+[First-run and navigation qualification](docs/validation/onboarding-0.24.json) covers
+native execution, saved history, mobile navigation and installed-wheel pages.
+
+For a quick replay without simulator or model setup, open **Start → Watch a recording**. For a learned CPU policy, use **Library → Models → RL Zoo TQC · Panda
 Push** or **Panda Pick and place**. Their first run prepares dependencies and
 weights. [Pretrained Panda guide](docs/trained-panda.md).
 
@@ -52,7 +55,7 @@ For installation problems, open **Settings → Installation and runtime checks**
 or run `./robogogogo doctor --self-test`.
 [Support and repair](docs/support-policy.md).
 
-![Native simulator selection with camera previews](docs/images/native-simulators.png)
+![Start with a paired pretrained robot policy](docs/images/start-workflow.png)
 
 ## What is supported
 

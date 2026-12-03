@@ -8,7 +8,7 @@ supervision; these are privileged-state reinforcement-learning methods.
 
 ## Use the workbench
 
-Open **Models → Learn through interaction**, choose a native robot-arm task and
+Open **Train**, choose a native robot-arm task and
 select **SAC** or **TD-MPC2**. TD-MPC2 currently uses one Linux/Python 3.12 CPU
 worker and native robosuite state tasks. Its separate runtime adds TensorDict
 0.8.3 to the pinned online runtime. Other simulator integrations retain their
@@ -131,6 +131,6 @@ better control, cross-robot transfer or RSI.
 
 The retained 4000-interaction comparison completed all three variants and
 27 fresh-condition trials, with zero native sorting successes and no acquired
-grasps. The exact checkpoints appear under Models → Trained locally as
+grasps. The exact checkpoints appear under Library → Models → Trained locally as
 `pickplace-sac-state-pilot`, `pickplace-sac-physics-pilot` and
 `pickplace-tdmpc2-physics-pilot`. [Outcomes and limits](https://github.com/RoboGoGoGo/RoboPolicy/blob/main/docs/physics-learning.md#retained-4000-interaction-pilot).
