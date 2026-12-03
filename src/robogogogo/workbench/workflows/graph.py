@@ -134,6 +134,8 @@ def validate_graph(value):
             validate_planner(params)
         elif kind == "task":
             task_config(params)
+            if params.get("native_policy_adapter") not in (None, "sb3-online", "tdmpc2-native"):
+                raise ValueError("Choose a supported native checkpoint runtime")
             if params.get("model_release") is not None:
                 from .model_releases import validate_source
 

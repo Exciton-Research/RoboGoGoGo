@@ -79,7 +79,7 @@ def load_model_tensors(agent, tensors):
 
 
 class ModelBasedActor(SACActor):
-    def __init__(self, folder, *, release_sha256=None):
+    def __init__(self, folder, *, release_sha256=None, checkpoint_sha256=None):
         from safetensors.torch import load_file
 
         self.folder = Path(folder)
@@ -87,6 +87,8 @@ class ModelBasedActor(SACActor):
             release = verify(self.folder, release_sha256)
             self.weight_sha256 = release["files"]["model.safetensors"]["sha256"]
         else:
+            if checkpoint_sha256 and digest(self.folder / "checkpoint.json") != checkpoint_sha256:
+                raise ValueError("Saved checkpoint receipt changed before simulation")
             receipt = json.loads((self.folder / "checkpoint.json").read_text())
             for name in (
                 "model.safetensors",
@@ -145,10 +147,16 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True)
-    parser.add_argument("--release-sha256", required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--release-sha256")
+    source.add_argument("--checkpoint-sha256")
     args = parser.parse_args()
     with contextlib.redirect_stdout(sys.stderr):
-        policy = ModelBasedActor(args.checkpoint, release_sha256=args.release_sha256)
+        policy = ModelBasedActor(
+            args.checkpoint,
+            release_sha256=args.release_sha256,
+            checkpoint_sha256=args.checkpoint_sha256,
+        )
     serve_policy(policy)
 
 

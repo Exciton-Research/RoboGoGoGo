@@ -305,17 +305,6 @@
   font: 12px/1.7 var(--mono);
   border-radius: 6px;
 }
-.chart {
-  margin: 24px 0;
-  color: var(--accent-text);
-}
-.chart figcaption {
-  font-size: 13px;
-}
-.chart svg {
-  width: 100%;
-  max-height: 110px;
-}
 @media (max-width: 760px) {
   .experiment {
     padding: 20px;

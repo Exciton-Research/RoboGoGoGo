@@ -1,7 +1,7 @@
 {
   "name": "robogogogo",
   "private": true,
-  "version": "0.26.0",
+  "version": "0.27.0",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -35,6 +35,7 @@
     "@fontsource/dm-sans": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@xyflow/react": "^13.0.3",
+    "chart.js": "4.6.2",
     "lucide-react": "^0.468.0",
     "next": "^16.0.0",
     "react": "^19.2.0",

@@ -52,7 +52,7 @@ def normalize(observation, value):
 
 
 class SACActor:
-    def __init__(self, folder, *, release_sha256=None):
+    def __init__(self, folder, *, release_sha256=None, checkpoint_sha256=None):
         from importlib.metadata import version
 
         import torch
@@ -65,6 +65,8 @@ class SACActor:
             release = verify(self.folder, release_sha256)
             self.weight_sha256 = release["files"]["model.safetensors"]["sha256"]
         else:
+            if checkpoint_sha256 and digest(self.folder / "checkpoint.json") != checkpoint_sha256:
+                raise ValueError("Saved checkpoint receipt changed before simulation")
             receipt = json.loads((self.folder / "checkpoint.json").read_text())
             for name in (
                 "model.safetensors",
@@ -166,10 +168,16 @@ class SACActor:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True)
-    parser.add_argument("--release-sha256", required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--release-sha256")
+    source.add_argument("--checkpoint-sha256")
     args = parser.parse_args()
     with contextlib.redirect_stdout(sys.stderr):
-        policy = SACActor(args.checkpoint, release_sha256=args.release_sha256)
+        policy = SACActor(
+            args.checkpoint,
+            release_sha256=args.release_sha256,
+            checkpoint_sha256=args.checkpoint_sha256,
+        )
     serve_policy(policy)
 
 

@@ -190,7 +190,7 @@ try {
     "Stopping retains a real checkpoint and continuation adds exactly the chosen amount of practice",
   );
   await page
-    .getByRole("button", { name: "Watch this policy", exact: true })
+    .getByRole("button", { name: "Run checkpoint in simulation", exact: true })
     .click();
   await page.waitForURL(/\/simulate\/\?job=/, { timeout: 90000 });
   const jobId = new URL(page.url()).searchParams.get("job");

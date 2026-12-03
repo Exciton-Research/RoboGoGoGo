@@ -19,6 +19,7 @@ const packages = [
   ...new Set([
     ...Object.keys(manifest.dependencies),
     "@xyflow/system",
+    "@kurkle/color",
     "classcat",
     "react-compiler-runtime",
     "zustand",

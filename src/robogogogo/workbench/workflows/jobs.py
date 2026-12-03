@@ -551,7 +551,7 @@ class JobManager:
         if kind == "goal":
             return {"goal": params["text"].strip()}
         if kind == "task":
-            online = None
+            online = params.get("native_policy_adapter")
             if params.get("model_release"):
                 release_folder = self._release(identity, nid, params["model_release"], folder)
                 online = json.loads((release_folder / "workbench.json").read_text()).get("adapter")

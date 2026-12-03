@@ -7,6 +7,10 @@ import type { Job } from "../workbench/types";
 import styles from "./application.module.css";
 import local from "./catalog.module.css";
 import EvaluationPanel from "./EvaluationPanel";
+import ResearchChart from "./ResearchChart";
+import SourceBadge from "./SourceBadge";
+import { graphOrigin, statusLabel } from "./provenance";
+import { downloadText } from "./researchMetrics";
 
 type Result = {
   url: string;
@@ -34,7 +38,7 @@ export default function ComparePage() {
   const jobs = (data ?? []).filter(
     (job) =>
       !["queued", "running"].includes(job.status) &&
-      job.graph.nodes.some((node) => node.type === "rollout"),
+      graphOrigin(job.graph) === "workspace",
   );
   const [selected, setSelected] = useState<string[]>([]),
     [error, setError] = useState(""),
@@ -68,6 +72,9 @@ export default function ComparePage() {
     <main className={styles.page}>
       <section className={styles.intro}>
         <span className={styles.eyebrow}>EXPERIMENTS</span>
+        <SourceBadge origin="workspace">
+          Your workspace · fresh evaluations
+        </SourceBadge>
         <h1>Compare policy runs.</h1>
         <p>
           Select two to eight fresh simulation runs. The report checks task,
@@ -91,8 +98,8 @@ export default function ComparePage() {
       </button>
       {!loading && !loadError && jobs.length === 0 ? (
         <p>
-          No fresh simulation runs yet. Recorded demo replays are excluded from
-          experiments.
+          No fresh simulation runs yet. Recorded demo replays and mixed-source
+          workflows are excluded from fresh comparisons.
         </p>
       ) : (
         <div className={local.runList}>
@@ -127,7 +134,7 @@ export default function ComparePage() {
                     : "Configured policy run"}
                 </small>
                 <small>
-                  {job.id.slice(0, 8)} · {job.status} ·{" "}
+                  {job.id.slice(0, 8)} · {statusLabel(job.status)} ·{" "}
                   {new Date(job.created_at * 1000).toLocaleString()}
                 </small>
               </span>
@@ -150,6 +157,29 @@ export default function ComparePage() {
               ? "Matched experimental conditions"
               : "Conditions differ"}
           </h2>
+          <ResearchChart
+            title="Native task success by run"
+            kind="bar"
+            identity={`comparison-${selected.map((id) => id.slice(0, 8)).join("-")}`}
+            points={result.result.runs.map((run, x) => ({
+              x,
+              y:
+                run.native_success_rate === null
+                  ? null
+                  : run.native_success_rate * 100,
+            }))}
+            labels={result.result.runs.map((run) => run.label)}
+            xTitle="Simulation run"
+            yTitle="Successful trials (%)"
+            percent
+          />
+          <p>
+            Unknown outcomes have no bar. Trial counts, errors and inference
+            latency remain in the table.{" "}
+            {result.result.matched_conditions
+              ? "Conditions match; inspect the retained per-trial evidence before drawing conclusions."
+              : "These runs use different conditions; their rates are descriptive, not a matched improvement test."}
+          </p>
           <div className={local.tableWrap}>
             <table>
               <thead>
@@ -200,6 +230,17 @@ export default function ComparePage() {
               <li key={note}>{note}</li>
             ))}
           </ul>
+          <button
+            className={styles.secondaryButton}
+            onClick={() =>
+              downloadText(
+                JSON.stringify(result.result, null, 2),
+                "simulation-comparison.json",
+              )
+            }
+          >
+            Download comparison JSON
+          </button>{" "}
           <a
             href={result.url}
             target="_blank"

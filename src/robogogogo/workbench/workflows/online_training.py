@@ -91,6 +91,18 @@ class OnlineTrainingManager:
                 ]
             ]
 
+    def metrics_path(self, identity):
+        with self.lock:
+            if identity not in self.values:
+                raise KeyError("Learning run not found")
+        folder = self.root / identity
+        path = folder / "work/metrics.jsonl"
+        if not folder.resolve().is_relative_to(
+            self.root.resolve()
+        ) or not path.resolve().is_relative_to(folder.resolve()):
+            raise ValueError("Metrics must remain inside the saved experiment")
+        return path
+
     def get(self, identity, *, evidence=False):
         with self.lock:
             value = copy.deepcopy(self.values[identity])
@@ -470,8 +482,23 @@ class OnlineTrainingManager:
                 self._save(value)
 
     def workflow(self, identity):
-        if self.get(identity)["status"] != "completed":
-            raise ValueError("A completed trained release is required")
+        run = self.get(identity, evidence=True)
+        if run["status"] != "completed":
+            if run["status"] in ACTIVE or run.get("checkpoint_steps") is None:
+                raise ValueError(
+                    "Stop training and wait for a verified complete checkpoint before testing it"
+                )
+            from .online_checkpoints import checkpoint_workflow
+
+            profile = (
+                "online-model-based" if run["request"].get("algorithm") == "tdmpc2" else "online-rl"
+            )
+            return checkpoint_workflow(
+                self.root / identity / "work",
+                run["request"],
+                runtime_directory(self.workspace, profile) / "bin/python",
+                identity,
+            )
         from .model_releases import compose_import, inspect_release
 
         folder = self.workspace / "models/local" / f"online-{identity}" / "0.1.0"

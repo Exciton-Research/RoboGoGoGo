@@ -6,6 +6,10 @@ import type { Graph, Preset } from "../workbench/types";
 import { useResource } from "./useResource";
 import styles from "./application.module.css";
 import SourceBadge from "./SourceBadge";
+import TrainingCurves from "./TrainingCurves";
+import ResearchEvaluation from "./ResearchEvaluation";
+import { downloadText, durationLabel, numberLabel } from "./researchMetrics";
+import research from "./research.module.css";
 import local from "./online.module.css";
 
 type Evaluation = {
@@ -70,33 +74,6 @@ function phase(run: Run) {
   if ((run.progress?.steps ?? 0) < run.request.learning_starts)
     return "Collecting the first practice attempts";
   return "Practising and learning";
-}
-function LossChart({ metrics }: { metrics: Record<string, number>[] }) {
-  const values = metrics
-    .map((m) => m["train/critic_loss"] ?? m["train/total_loss"])
-    .filter(Number.isFinite);
-  if (values.length < 2) return null;
-  const low = Math.min(...values),
-    high = Math.max(...values);
-  const points = values
-    .map(
-      (v, i) =>
-        `${(i * 300) / (values.length - 1)},${65 - ((v - low) * 60) / Math.max(high - low, 1e-12)}`,
-    )
-    .join(" ");
-  return (
-    <figure className={local.chart}>
-      <figcaption>Recorded learning loss · not a task-success score</figcaption>
-      <svg viewBox="0 0 300 70" role="img" aria-label="Recorded learning loss">
-        <polyline
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          points={points}
-        />
-      </svg>
-    </figure>
-  );
 }
 export default function TrainingRun({
   identity,
@@ -197,7 +174,9 @@ export default function TrainingRun({
     ? final.successes === 0
       ? "No task success in the final tests"
       : `${final.successes} of ${final.trials} test attempts succeeded`
-    : "The final task evaluation is not available yet";
+    : running
+      ? "The final task evaluation is not available yet"
+      : "No final evaluation was recorded for this checkpoint. Run it in simulation to test it.";
   let change = "";
   if (base && final && equalSeeds) {
     const before = base.successes / base.trials,
@@ -221,6 +200,45 @@ export default function TrainingRun({
             `${run.request.environment.robots.join(" + ")} · ${run.request.environment.task}`}
         </h1>
         <p>{phase(run)}</p>
+        <div className={research.runMeta}>
+          <code>Run {identity}</code>
+          <button
+            className={styles.secondaryButton}
+            onClick={() =>
+              void navigator.clipboard
+                .writeText(identity)
+                .catch(() =>
+                  setError(
+                    "Could not copy the run ID; select and copy it above.",
+                  ),
+                )
+            }
+          >
+            Copy run ID
+          </button>
+          <button
+            className={styles.secondaryButton}
+            onClick={() =>
+              downloadText(
+                JSON.stringify(
+                  {
+                    id: run.id,
+                    status: run.status,
+                    request: run.request,
+                    progress: run.progress,
+                    baseline_evaluation: base,
+                    final_evaluation: final,
+                  },
+                  null,
+                  2,
+                ),
+                `${identity}-experiment.json`,
+              )
+            }
+          >
+            Download experiment JSON
+          </button>
+        </div>
         <div className={styles.actions}>
           <a href="/runs/">All experiments</a>
           <a href="/train/">New experiment</a>
@@ -231,6 +249,39 @@ export default function TrainingRun({
           )}
         </div>
       </section>
+      {!running && (run.status === "completed" || saved !== null) && (
+        <section
+          className={research.testPolicy}
+          aria-label="Test saved checkpoint"
+        >
+          <h2>Test this checkpoint</h2>
+          <p>
+            {saved !== null
+              ? `Saved at ${saved.toLocaleString()} interactions. `
+              : "Saved policy ready. "}
+            {run.request.environment.robots.join(" + ")} ·{" "}
+            {run.request.environment.task}. The matching robot, controller and
+            environment are selected automatically.
+          </p>
+          <button
+            className={styles.primary}
+            disabled={busy}
+            onClick={() => void action(() => open(true))}
+          >
+            {busy ? "Opening simulation…" : "Run checkpoint in simulation"}
+          </button>
+          <p>
+            A new native test and recording will appear in Simulate. Your
+            training checkpoint stays unchanged.
+          </p>
+        </section>
+      )}
+      {running && (
+        <p className={research.caption}>
+          The simulation shortcut appears when the experiment finishes or is
+          stopped with a complete checkpoint.
+        </p>
+      )}
       <article
         className={local.experiment}
         data-testid="online-training-run"
@@ -249,6 +300,24 @@ export default function TrainingRun({
               max={run.request.steps}
             />
           </label>
+          <dl className={research.stats}>
+            <div>
+              <dt>Interaction budget used</dt>
+              <dd>{((count / run.request.steps) * 100).toFixed(1)}%</dd>
+            </div>
+            <div>
+              <dt>Reported training elapsed</dt>
+              <dd>{durationLabel(run.progress?.elapsed_seconds)}</dd>
+            </div>
+            <div>
+              <dt>Optimizer updates</dt>
+              <dd>{numberLabel(updates)}</dd>
+            </div>
+            <div>
+              <dt>Simulation workers</dt>
+              <dd>{run.request.workers}</dd>
+            </div>
+          </dl>
           <div className={local.outputs}>
             <div>
               <small>Starting evaluation</small>
@@ -271,7 +340,9 @@ export default function TrainingRun({
               <strong>
                 {final
                   ? `${final.successes}/${final.trials} successful attempts`
-                  : "Pending"}
+                  : running
+                    ? "Pending"
+                    : "Not recorded"}
               </strong>
             </div>
           </div>
@@ -330,13 +401,22 @@ export default function TrainingRun({
             </p>
           ))}
         </section>
+        <TrainingCurves identity={identity} running={running} />
         <section className={local.section} aria-label="Training evaluation">
           <h2>
             {final
               ? "What did the policy achieve?"
-              : "How will improvement be checked?"}
+              : running
+                ? "How will improvement be checked?"
+                : "Saved evaluation results"}
           </h2>
           <p data-testid="online-native-evaluation">{nativeSummary}</p>
+          <ResearchEvaluation
+            before={base}
+            after={final}
+            identity={identity}
+            pending={running}
+          />
           {(base || final) && (
             <div className={local.tableWrap}>
               <table>
@@ -358,7 +438,9 @@ export default function TrainingRun({
                     <td>
                       {final
                         ? `${final.successes} / ${final.trials}`
-                        : "Pending"}
+                        : running
+                          ? "Pending"
+                          : "Not recorded"}
                     </td>
                   </tr>
                   <tr>
@@ -366,11 +448,25 @@ export default function TrainingRun({
                     <td>
                       {base ? base.mean_return.toFixed(3) : "Not available"}
                     </td>
-                    <td>{final ? final.mean_return.toFixed(3) : "Pending"}</td>
+                    <td>
+                      {final
+                        ? final.mean_return.toFixed(3)
+                        : running
+                          ? "Pending"
+                          : "Not recorded"}
+                    </td>
                   </tr>
                 </tbody>
               </table>
             </div>
+          )}
+          {(base || final) && (
+            <p className={research.caption}>
+              Evaluation seeds · before:{" "}
+              {base?.seeds.join(", ") ?? "not available"} · after:{" "}
+              {final?.seeds.join(", ") ??
+                (running ? "pending" : "not recorded")}
+            </p>
           )}
           {change && <p>{change}</p>}
           {base && final && !equalSeeds && (
@@ -392,13 +488,6 @@ export default function TrainingRun({
           )}
           {run.status === "completed" && (
             <div className={local.actions}>
-              <button
-                className={styles.primary}
-                disabled={busy}
-                onClick={() => void action(() => open(true))}
-              >
-                Watch this policy
-              </button>
               {run.request.environment.backend === "robosuite" &&
                 run.request.environment.task.startsWith("PickPlace") && (
                   <button
@@ -485,7 +574,6 @@ export default function TrainingRun({
                 : updates.toLocaleString()}
             </dd>
           </dl>
-          <LossChart metrics={run.metrics} />
           <pre className={local.log}>
             {JSON.stringify(run.request, null, 2)}
           </pre>

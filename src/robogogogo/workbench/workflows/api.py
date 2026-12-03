@@ -5,8 +5,8 @@ from functools import lru_cache
 from pathlib import Path
 from subprocess import TimeoutExpired
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -141,6 +141,39 @@ def create_app(*, workspace, checkout=None, static=None):
             return online_training(request).get(identity, evidence=True)
         except KeyError:
             raise HTTPException(404, "Learning run not found") from None
+
+    @app.get("/api/workbench/online-training/{identity}/metrics")
+    def learning_metrics(
+        identity: str, request: Request, max_points: int = Query(2000, ge=50, le=5000)
+    ):
+        from .learning_metrics import history
+
+        try:
+            return history(online_training(request).metrics_path(identity), max_points)
+        except KeyError:
+            raise HTTPException(404, "Learning run not found") from None
+        except (OSError, ValueError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.get("/api/workbench/online-training/{identity}/metrics/raw")
+    def learning_metrics_raw(identity: str, request: Request):
+        from .learning_metrics import raw_snapshot
+
+        try:
+            chunks, length = raw_snapshot(online_training(request).metrics_path(identity))
+        except (KeyError, FileNotFoundError):
+            raise HTTPException(404, "Recorded metrics not found") from None
+        except (OSError, ValueError) as error:
+            raise HTTPException(422, str(error)) from error
+        return StreamingResponse(
+            chunks,
+            media_type="application/x-ndjson",
+            headers={
+                "Content-Disposition": f'attachment; filename="{identity}-metrics.jsonl"',
+                "Content-Length": str(length),
+                "Cache-Control": "no-store",
+            },
+        )
 
     @app.post("/api/workbench/online-training/{identity}/cancel")
     def cancel_learning(identity: str, request: Request):
