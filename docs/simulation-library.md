@@ -1,11 +1,12 @@
 # Robots and simulation assets
 
 Open **Robots & assets** in the left sidebar. The library has
-**120 configured robot scenes across 11 backend adapters and 27 asset groups**. The
+**101 configured manipulation scenes across 9 backend adapters and 27 asset groups**. The
 **Simulators** page groups them by native engine/task framework and opens matching
 workflows directly. It defaults to 90 robot-arm scenes; category filters also
-expose hands, mobile manipulation and legged robots. Drones and abstract control
-starters are absent from the active catalog. RaiSim2 requires a licensed SDK.
+expose hands and mobile manipulation. Locomotion, maze, Control Suite and drone
+starters are absent from the active catalog. Advanced custom adapters retain
+their own setup requirements.
 [Native backend setup and verification](simulator-backends.md). Browse Scenes, Robots
 or Assets, search by name, and filter by simulator, robot or asset. Thumbnails
 are native camera observations captured at reset, rather than generated artwork.

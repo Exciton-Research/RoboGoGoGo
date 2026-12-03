@@ -40,10 +40,6 @@ try {
   await page
     .getByRole("combobox", { name: "Robot category", exact: true })
     .selectOption("all");
-  await page
-    .getByRole("article", { name: "RaiSim2", exact: true })
-    .getByText("User-installed licensed SDK", { exact: true })
-    .waitFor();
   const inventory = await (
     await page.request.get(base + "/api/workbench/simulators")
   ).json();
@@ -60,7 +56,6 @@ try {
   await page.getByRole("link", { name: "Simulators", exact: true }).waitFor();
   for (const [name, preset] of [
     ["Genesis World", "genesis-panda"],
-    ["DeepMind Control Suite", "dm-quadruped-walk"],
     ["MetaWorld", "metaworld-door-open"],
     ["Gymnasium-Robotics", "robotics-handreach"],
     ["MuJoCo Playground", "playground-so101"],
@@ -204,8 +199,8 @@ try {
     browser_errors: errors,
     checks: [
       "simulator_api_error_and_retry",
-      "licensed_sdk_label",
-      "five_native_backend_scene_links",
+      "manipulation_catalog",
+      "four_native_backend_scene_links",
       "real_camera_previews",
       "native_400_step_metaworld_workflow",
       "first_middle_last_recording_frames",

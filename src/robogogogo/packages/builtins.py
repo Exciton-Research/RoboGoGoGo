@@ -3,6 +3,9 @@
 import json
 from importlib.resources import files
 
+# Retired built-in content must not reappear from older installed packages.
+RETIRED_PACKAGE_IDS = frozenset({"robogogogo/maze-navigation-environments"})
+
 
 def entries():
     root = files("robogogogo").joinpath("builtin_packages")

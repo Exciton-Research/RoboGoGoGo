@@ -22,6 +22,5 @@
   "model-sb3-panda-pick-place",
   "sb3-panda-pick-place",
   "panda-gym-environments",
-  "native-simulator-environments",
-  "maze-navigation-environments"
+  "native-simulator-environments"
 ]

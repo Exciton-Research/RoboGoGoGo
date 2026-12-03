@@ -27,7 +27,6 @@ const categories = [
   ["arms", "Robot arms"],
   ["dexterity", "Hands and dexterity"],
   ["mobile-manipulation", "Mobile manipulation"],
-  ["legged", "Legged robots"],
 ] as const;
 
 function SimulatorCard({ simulator }: { simulator: Simulator }) {
@@ -47,11 +46,9 @@ function SimulatorCard({ simulator }: { simulator: Simulator }) {
       )}
       <div className={styles.cardContent}>
         <span className={styles.tag}>
-          {simulator.setup_state === "sdk_required"
-            ? "User-installed licensed SDK"
-            : simulator.setup_state === "setup_recorded"
-              ? "Runtime setup recorded"
-              : "Setup on first run"}
+          {simulator.setup_state === "setup_recorded"
+            ? "Runtime setup recorded"
+            : "Setup on first run"}
         </span>
         <h2>{simulator.name}</h2>
         <p>{simulator.description}</p>
@@ -187,9 +184,8 @@ export default function SimulatorsPage() {
       )}
       {data && !terms.length && (
         <p>
-          Choose robot arms, dexterous hands, mobile manipulation or legged
-          robots. Counts include the optional RaiSim2 SDK configuration;
-          task-solving policies are listed separately from simulator
+          Choose robot arms, dexterous hands or mobile manipulation.
+          Task-solving policies are listed separately from simulator
           availability.
         </p>
       )}

@@ -13,13 +13,13 @@ from pathlib import Path
 from robogogogo.workbench.runtime_status import runtime_python
 from robogogogo.workbench.workflows.graph import presets
 
-EXECUTABLE = ("genesis", "dm-control", "metaworld", "gym-robotics", "playground")
+EXECUTABLE = ("genesis", "metaworld", "gym-robotics", "playground")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--backend", action="append", choices=(*EXECUTABLE, "raisim"))
+    parser.add_argument("--backend", action="append", choices=EXECUTABLE)
     parser.add_argument("--preset", action="append", help="Check only these exact scene IDs")
     parser.add_argument("--steps", type=int, default=4)
     parser.add_argument("--seed", type=int, default=0)
@@ -37,6 +37,8 @@ def main():
                 "Unknown scene IDs for the selected backends: " + ", ".join(sorted(missing))
             )
         selected = [p for p in selected if p["id"] in args.preset]
+    if not selected:
+        parser.error("No built-in manipulation scenes selected")
     root = Path(__file__).resolve().parents[1]
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)

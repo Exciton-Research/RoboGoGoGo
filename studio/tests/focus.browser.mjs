@@ -33,6 +33,25 @@ try {
   });
   await page.goto(base + "/workbench/");
   await motion.waitFor();
+  await page
+    .getByRole("combobox", { name: "Configure node", exact: true })
+    .selectOption("task");
+  const taskChoices = await page
+    .getByRole("combobox", { name: "Task preset", exact: true })
+    .locator("option")
+    .allTextContents();
+  assert.equal(taskChoices.length, 102);
+  assert(
+    !taskChoices.some((label) =>
+      /control suite|cheetah|hopper|humanoid|quadruped|walker|antmaze|anymal|drone/i.test(
+        label,
+      ),
+    ),
+  );
+  checks.push(
+    "Workbench task picker contains manipulation scenes and no retired locomotion presets",
+  );
+
   await page.getByRole("button", { name: "Validate", exact: true }).click();
   await page
     .getByText("Connections and settings are valid. Ready to run.", {
@@ -70,16 +89,27 @@ try {
     .getByRole("combobox", { name: "Robot category", exact: true })
     .selectOption("all");
   await page
-    .getByText("11 backends · 120 configured scenes", { exact: true })
+    .getByText("9 backends · 101 configured scenes", { exact: true })
     .waitFor();
 
-  for (const removed of ["acrobot", "drone"]) {
+  for (const removed of [
+    "acrobot",
+    "drone",
+    "cheetah",
+    "hopper",
+    "walker",
+    "quadruped",
+    "control suite",
+    "antmaze",
+    "anymal",
+    "raisim",
+  ]) {
     await search.fill(removed);
     await page
       .getByText("No simulators match your search.", { exact: true })
       .waitFor();
   }
-  checks.push("Retired drone and abstract Acrobot scenes do not appear");
+  checks.push("Retired Control Suite, locomotion, maze and drone scenes do not appear");
   await search.fill("metaworld door open");
   await page
     .getByText("1 backend · 1 matching scene", { exact: true })
@@ -124,15 +154,14 @@ try {
   await page.goto(base + "/simulators/");
   await page
     .getByRole("combobox", { name: "Robot category", exact: true })
-    .selectOption("legged");
-  await search.fill("antmaze");
+    .selectOption("dexterity");
+  await search.fill("handreach");
   await page
     .getByText("1 backend · 1 matching scene", { exact: true })
     .waitFor();
-  assert.equal(await page.getByRole("article").count(), 1);
   assert.equal(
     await page.getByRole("article").getByRole("combobox").inputValue(),
-    "robotics-antmaze",
+    "robotics-handreach",
   );
   await search.fill("no-such-native-task");
   await page
@@ -143,7 +172,7 @@ try {
     .getByRole("combobox", { name: "Robot category", exact: true })
     .selectOption("all");
   await page
-    .getByText("11 backends · 120 configured scenes", { exact: true })
+    .getByText("9 backends · 101 configured scenes", { exact: true })
     .waitFor();
   checks.push(
     "Exact task, empty-result and cleared searches retain correct scene counts",

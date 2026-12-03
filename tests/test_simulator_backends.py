@@ -16,9 +16,7 @@ from robogogogo.workbench.workflows.jobs import task_runtime
 from robogogogo.workbench.workflows.models import compatible_policy_recipes
 
 NEW = {
-    "raisim",
     "genesis",
-    "dm-control",
     "metaworld",
     "gym-robotics",
     "playground",
@@ -51,12 +49,10 @@ def test_native_scenes_have_runtime_bindings_without_claiming_learned_policies()
         assert config.max_steps == 400 and config.camera_size == (320, 480)
         counts[backend] = counts.get(backend, 0) + 1
     assert counts == {
-        "dm-control": 17,
         "metaworld": 50,
-        "gym-robotics": 12,
+        "gym-robotics": 11,
         "genesis": 1,
         "playground": 2,
-        "raisim": 1,
     }
 
 
@@ -66,8 +62,7 @@ def test_simulator_catalog_is_read_only_and_does_not_seed_packages(tmp_path):
         assert response.status_code == 200
         rows = {item["id"]: item for item in response.json()["simulators"]}
         assert NEW <= rows.keys()
-        assert rows["raisim"]["setup_state"] == "sdk_required"
-        assert "activation" in rows["raisim"]["requirements"]
+        assert not {"dm-control", "raisim"} & rows.keys()
         assert len(rows["metaworld"]["scenes"]) == 50
         assert all(x["preview_available"] for x in rows["metaworld"]["scenes"])
     assert not (tmp_path / "packages").exists()

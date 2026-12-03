@@ -193,10 +193,10 @@ def expand_graph(store, package, graph):
 
 def catalog(store):
     from ..workbench.workflows.graph import task_config
-    from .builtins import entries
+    from .builtins import RETIRED_PACKAGE_IDS, entries
 
     environments, workflows = [], []
-    bundled = {manifest["id"] for _, manifest in entries()}
+    bundled = {manifest["id"] for _, manifest in entries()} | RETIRED_PACKAGE_IDS
     for package in store.list():
         if package["id"] in bundled:
             # Built-in IDs have one current catalog definition. Older immutable

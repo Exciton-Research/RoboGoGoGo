@@ -4,6 +4,7 @@ import json
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
+import pytest
 from fastapi.testclient import TestClient
 from robogogogo_sdk.builders import seal
 
@@ -12,8 +13,12 @@ from robogogogo.workbench.backends import BUILTINS
 from robogogogo.workbench.workflows.api import create_app
 
 
+@pytest.mark.parametrize(
+    "identity",
+    ["robogogogo/native-simulator-environments", "robogogogo/maze-navigation-environments"],
+)
 def test_old_bundled_package_stays_inspectable_without_restoring_removed_scenes(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, identity
 ):
     retained = tmp_path / "retained"
     retained.mkdir()
@@ -39,7 +44,7 @@ def test_old_bundled_package_stays_inspectable_without_restoring_removed_scenes(
     (retained / "LICENSE").write_text("Apache-2.0 fixture")
     seal(
         retained,
-        identity="robogogogo/native-simulator-environments",
+        identity=identity,
         package_version="0.1.0",
         kind="environment",
         name="Old bundled robot environments",

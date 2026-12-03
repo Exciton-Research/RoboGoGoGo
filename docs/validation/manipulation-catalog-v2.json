@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-03",
+  "scope": "Active built-in catalog is manipulation-focused; installed runtimes, experiments and old recordings are preserved.",
+  "status": "passed",
+  "active_scenes": 101,
+  "active_backends": 9,
+  "default_arm_scenes": 90,
+  "removed_scenes": [
+    {
+      "id": "dm-cheetah-run",
+      "task": "cheetah/run",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-hopper-stand",
+      "task": "hopper/stand",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-hopper-hop",
+      "task": "hopper/hop",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-humanoid-stand",
+      "task": "humanoid/stand",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-humanoid-walk",
+      "task": "humanoid/walk",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-humanoid-run",
+      "task": "humanoid/run",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-humanoid-run-pure-state",
+      "task": "humanoid/run_pure_state",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-humanoid-CMU-stand",
+      "task": "humanoid_CMU/stand",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-humanoid-CMU-walk",
+      "task": "humanoid_CMU/walk",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-humanoid-CMU-run",
+      "task": "humanoid_CMU/run",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-quadruped-walk",
+      "task": "quadruped/walk",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-quadruped-run",
+      "task": "quadruped/run",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-quadruped-escape",
+      "task": "quadruped/escape",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-quadruped-fetch",
+      "task": "quadruped/fetch",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-walker-stand",
+      "task": "walker/stand",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-walker-walk",
+      "task": "walker/walk",
+      "backend": "dm-control"
+    },
+    {
+      "id": "dm-walker-run",
+      "task": "walker/run",
+      "backend": "dm-control"
+    },
+    {
+      "id": "raisim-anymal",
+      "task": "ANYmalJointTorque-v1",
+      "backend": "raisim"
+    },
+    {
+      "id": "robotics-antmaze",
+      "task": "AntMaze_UMaze-v5",
+      "backend": "gym-robotics"
+    }
+  ],
+  "retired_package_ids": [
+    "robogogogo/maze-navigation-environments"
+  ],
+  "migration": "Current and retired built-in IDs cannot reappear through older installed package versions.",
+  "python_tests": {
+    "passed": 499,
+    "skipped_optional": 23
+  },
+  "frontend_unit_tests": 16,
+  "browser": {
+    "status": "passed",
+    "checks": [
+      "Workbench task picker contains manipulation scenes and no retired locomotion presets",
+      "New browser starts with a valid motion workflow, without a GPU model",
+      "Robot arms are the default view, with 90 scenes across eight backends",
+      "Retired Control Suite, locomotion, maze and drone scenes do not appear",
+      "Task search selects the matching preview, dropdown and restorable workflow",
+      "Returning without a query restores the existing draft instead of the starter",
+      "Exact task, empty-result and cleared searches retain correct scene counts",
+      "Simulator selection has no horizontal page overflow at 1600px",
+      "Simulator selection has no horizontal page overflow at 1000px",
+      "Simulator selection has no horizontal page overflow at 390px",
+      "Explicit VLA links still select their saved GPU workflow",
+      "Browsing and restoring workflows starts no simulation or installation jobs"
+    ],
+    "page_errors": []
+  }
+}

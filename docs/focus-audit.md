@@ -64,8 +64,8 @@ See [the shared standard](data-standard.md), [formats/storage](data-formats.md),
 
 ## Remaining quality limits
 
-1. **Policy coverage:** the 120 configured robot scenes do not all have compatible
-   trained policies. The five retained new executable backends have native I/O evidence;
+1. **Policy coverage:** the 101 configured manipulation scenes do not all have compatible
+   trained policies. The four retained new executable backends have native I/O evidence;
    task-solving results require separately qualified checkpoints and evaluations.
 2. **Machine coverage:** native evidence comes from this Linux workstation. GPU,
    graphics, cold compilation and upstream assets can still affect another

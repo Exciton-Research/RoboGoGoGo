@@ -13,23 +13,18 @@ from robogogogo.workbench.workflows.graph import presets
 def test_active_scenes_exclude_drones_and_abstract_control_benchmarks(tmp_path):
     assert "pybullet-drones" not in BUILTINS and "pybullet-drones" not in RUNTIMES
     rows = presets()
-    assert len(rows) == 120
+    assert len(rows) == 101
     assert not any(
-        p["config"]["backend"] == "pybullet-drones"
+        p["config"]["backend"] in {"pybullet-drones", "dm-control", "raisim"}
         or p["config"]["task"] in {"Pendulum-v1", "CartpoleBalance", "CartpoleSwingUp"}
-        or p["config"]["task"].startswith("PointMaze_")
+        or p["config"]["task"].startswith(("PointMaze_", "AntMaze_"))
         for p in rows
-    )
-    assert all(
-        p["config"]["task"].split("/")[0]
-        in {"cheetah", "hopper", "humanoid", "humanoid_CMU", "quadruped", "walker"}
-        for p in rows
-        if p["config"]["backend"] == "dm-control"
     )
     catalog = simulator_catalog(tmp_path)
+    assert not {"dm-control", "raisim"} & {b["id"] for b in catalog["simulators"]}
     scenes = [s for backend in catalog["simulators"] for s in backend["scenes"]]
-    assert len(scenes) == 120
-    assert {s["category"] for s in scenes} == {"arms", "dexterity", "mobile-manipulation", "legged"}
+    assert len(scenes) == 101
+    assert {s["category"] for s in scenes} == {"arms", "dexterity", "mobile-manipulation"}
     assert all(
         s["category"] == "arms"
         for b in catalog["simulators"]

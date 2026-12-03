@@ -3,23 +3,11 @@
 from .runtime_status import read_receipt, runtime_python
 
 SIMULATORS = {
-    "raisim": (
-        "RaiSim2",
-        "Native articulated-body physics and Rayrai RGB through a licensed local SDK.",
-        "https://github.com/raisimTech/raisim2Lib",
-        "Licensed SDK and activation required; Python adapter provided, native execution unverified here.",
-    ),
     "genesis": (
         "Genesis World",
         "Native Panda joint control, rigid-body contact and offscreen RGB.",
         "https://github.com/Genesis-Embodied-AI/genesis-world",
         "CPU by default; first native kernel compilation can take several minutes.",
-    ),
-    "dm-control": (
-        "DeepMind Control Suite",
-        "Legged robot control benchmarks with native MuJoCo cameras.",
-        "https://github.com/google-deepmind/dm_control",
-        "Native task timing and actuator controls; rewards do not imply task success.",
     ),
     "metaworld": (
         "MetaWorld",
@@ -29,7 +17,7 @@ SIMULATORS = {
     ),
     "gym-robotics": (
         "Gymnasium-Robotics",
-        "Fetch manipulation, Shadow/Adroit dexterity, Ant and Point robot maze navigation.",
+        "Fetch manipulation, Shadow/Adroit dexterity and native robot control.",
         "https://github.com/Farama-Foundation/Gymnasium-Robotics",
         "Native controls and success feedback; no language interpretation.",
     ),
@@ -76,8 +64,6 @@ def scene_category(config):
     backend, task = config["backend"], config["task"]
     if backend == "robocasa":
         return "mobile-manipulation"
-    if backend in {"raisim", "dm-control"} or task.startswith("AntMaze_"):
-        return "legged"
     if backend == "gym-robotics" and task.startswith(("Hand", "AdroitHand")):
         return "dexterity"
     return "arms"
@@ -91,15 +77,11 @@ def simulator_catalog(workspace, checkout=None):
     scenes = presets()
     previews = files("robogogogo.workbench.workflows").joinpath("previews")
     result = []
-    for identity, (name, description, source, requirements) in sorted(
-        SIMULATORS.items(), key=lambda item: item[0] == "raisim"
-    ):
+    for identity, (name, description, source, requirements) in SIMULATORS.items():
         selected = [p for p in scenes if p["config"]["backend"] == identity]
         python, origin = runtime_python(workspace, checkout, identity)
         receipt = read_receipt(python)
         state = "setup_recorded" if receipt and receipt.get("status") == "ready" else "setup_on_run"
-        if identity == "raisim":
-            state = "sdk_required"
         result.append(
             {
                 "id": identity,

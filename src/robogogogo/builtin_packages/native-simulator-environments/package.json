@@ -1,10 +1,10 @@
 {
   "schema": "robogogogo-package-v1",
   "id": "robogogogo/native-simulator-environments",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "kind": "environment",
   "name": "Robot simulation environments",
-  "description": "Robot arms, hands and legged robot scenes through native simulator adapters.",
+  "description": "Native manipulation environments for robot arms and dexterous hands.",
   "license": "Apache-2.0",
   "platform": {
     "min": "0.20.0",
@@ -18,8 +18,8 @@
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     },
     "entry.json": {
-      "bytes": 77429,
-      "sha256": "ebf8b328055fd7e47ce19b5852b723d2934938864596e504934921f3af0e67aa"
+      "bytes": 61363,
+      "sha256": "9a06bc199bb37f9b0ab86dacfc792bbc2d601f8e685977974c351eb8e1b45666"
     }
   }
 }
