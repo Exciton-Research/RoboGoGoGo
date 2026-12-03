@@ -19,6 +19,7 @@ def main():
     env = os.environ.copy()
     env.update(TMPDIR=str(cache / "tmp"), PIP_CACHE_DIR=str(cache / "pip-cache"))
     digest = hashlib.sha256((root / "pyproject.toml").read_bytes())
+    digest.update(Path(__file__).read_bytes())
     sdk_root = root / "packages/robogogogo-sdk"
     for file in [sdk_root / "pyproject.toml", *sorted((sdk_root / "src").rglob("*"))]:
         if file.is_file() and file.suffix in {".toml", ".py", ".json"}:
@@ -55,6 +56,8 @@ def main():
                         str(python),
                         "--editable",
                         str(root),
+                        "--reinstall-package",
+                        "robogogogo-sdk",
                         "--overrides",
                         str(override),
                     ],

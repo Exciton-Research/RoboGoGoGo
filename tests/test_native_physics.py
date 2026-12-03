@@ -111,3 +111,30 @@ def test_physical_recording_diagnostics_align_with_control_steps(tmp_path):
         if writer:
             writer.close()
         env.close()
+
+
+def test_native_object_gripper_contact_produces_nonzero_force_feedback():
+    """Deliberate simulator overlap qualifies sensing; it does not demonstrate a grasp."""
+    from robogogogo.workbench.contracts import TaskConfig
+    from robogogogo.workbench.robosuite_backend import RobosuiteEnvironment
+
+    value = config()
+    value["kwargs"]["physics"] = {"observations": True}
+    env = RobosuiteEnvironment(TaskConfig.from_dict(value))
+    try:
+        env.reset(123)
+        physical = env.physics
+        obj = physical.objects[0]
+        target = physical.data.geom_xpos[sorted(physical.gripper_geoms)].mean(axis=0)
+        pose = env.env.sim.data.get_joint_qpos(obj.joints[0]).copy()
+        pose[:3] = target
+        env.env.sim.data.set_joint_qpos(obj.joints[0], pose)
+        env.env.sim.forward()
+        _, packet = physical.sample()
+        feedback = next(b for b in packet["bodies"] if b["name"] == obj.name)
+        assert feedback["gripper_contact_count"] > 0
+        assert feedback["gripper_normal_force_N"] > 0
+        assert feedback["gripper_tangential_force_N"] > 0
+        assert np.isfinite(feedback["gripper_normal_force_N"])
+    finally:
+        env.close()

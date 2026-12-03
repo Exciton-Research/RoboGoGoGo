@@ -28,7 +28,7 @@
       "passed": 50
     },
     "native_physics": {
-      "passed": 3
+      "passed": 4
     },
     "native_model_learning_replay_resume_export_parity": {
       "passed": 2
@@ -45,7 +45,12 @@
       "simulator": "passed",
       "policy": "passed"
     },
-    "published_producer_dependency_resolution": "passed"
+    "published_producer_dependency_resolution": "passed",
+    "native_contact_force_extraction": "passed",
+    "checkout_sdk_refresh": "Source fingerprint invalidation reinstalls and refreshes the local SDK, including same-version binding changes.",
+    "setup_and_model_library_regression": {
+      "passed": 30
+    }
   },
   "browser": {
     "status": "passed",
@@ -100,11 +105,12 @@
     "catalog_presets": 101,
     "historical_jobs_preserved": 100,
     "root_launch_reuse": "passed",
-    "algorithm_task_url_reload": "passed"
+    "algorithm_task_url_reload": "passed",
+    "local_model_discovery_and_open": "passed"
   },
   "final_ui_sha256": "e6faa8f55871cfaf9ca998dbe36daea2f43987c07a5c49c13163dc70293c69ea",
   "matched_learning_pilot": {
-    "status": "running",
+    "status": "completed",
     "training_seed": 0,
     "target_interactions_per_variant": 4000,
     "variants": [
@@ -112,7 +118,10 @@
       "sac-physics",
       "tdmpc2-physics"
     ],
-    "local_artifact_root": "../robopolicy/runs/physics-learning/matched-pilot"
+    "local_artifact_root": "../robopolicy/runs/physics-learning/matched-pilot",
+    "fresh_trials": 27,
+    "native_successes": 0,
+    "record": "https://github.com/RoboGoGoGo/RoboPolicy/blob/main/docs/validation/physics-learning-0.10.json"
   },
   "scope": "Native implementation, portable planner, recovery and real browser qualification. The browser-trained model had zero task successes; no learned sorting, robust-control, cross-robot transfer or RSI claim. The matched pilot is separate from these implementation tests."
 }

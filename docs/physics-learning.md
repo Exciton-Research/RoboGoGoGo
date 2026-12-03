@@ -128,3 +128,9 @@ better control, cross-robot transfer or RSI.
 · [Data standard](data-standard.md) · [Online learning](online-learning.md).
 
 [Native, browser and independent-consumer qualification](validation/physics-learning-0.23.json).
+
+The retained 4000-interaction comparison completed all three variants and
+27 fresh-condition trials, with zero native sorting successes and no acquired
+grasps. The exact checkpoints appear under Models → Trained locally as
+`pickplace-sac-state-pilot`, `pickplace-sac-physics-pilot` and
+`pickplace-tdmpc2-physics-pilot`. [Outcomes and limits](https://github.com/RoboGoGoGo/RoboPolicy/blob/main/docs/physics-learning.md#retained-4000-interaction-pilot).
