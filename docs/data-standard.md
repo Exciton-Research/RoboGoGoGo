@@ -22,7 +22,6 @@ implementations; third-party tools can implement the same contracts.
 | RoboPolicy | Training recipes, dataset provenance, splits, processors, training/resume state, releases and checkpoint-bound evidence | Native datasets/checkpoints and portable inference releases/packages | Training can run independently of the workbench or a simulator |
 | Native frameworks | LeRobot/robomimic dataset and checkpoint encodings | Native files and native configuration | Conversion retains their declared semantics and original provenance |
 | Cloud service | Authorization, DB lifecycle, object locations, cache and queue dispatch | The same shared content/reference identities | Infrastructure metadata stays outside portable payloads |
-| RoboAgent | Candidate generation, experiment coordination, lineage and acceptance decisions | Training requests, immutable candidate references and independent evaluations | Reuses training/execution interfaces; does not redefine datasets or infer success from job completion |
 
 The SDK currently lives at `packages/robogogogo-sdk` in the RoboGoGoGo repository
 and is independently installable. Its dependency graph stays small: JSON Schema
@@ -125,7 +124,8 @@ Cloud responsibilities are precise: DB records own authorization and durable
 lifecycle; S3/R2 stores verified payload bytes; caches hold rebuildable copies;
 queues carry lookup/dispatch pointers. A signed URL is temporary access, a queue
 message is delivery state, and a SQL JSON projection is an index. None replaces
-an immutable artifact. See the [cloud persistence boundary](https://github.com/RoboGoGoGo/RoboGoGoGo-Cloud/blob/main/docs/data-models.md).
+an immutable artifact. Hosted deployment is outside the public application
+implementation described here.
 
 ## End-to-end exchange
 
@@ -136,8 +136,6 @@ flowchart LR
   P --> R[Inference release + evidence]
   R --> B[SDK: verified package or bundle]
   B --> G
-  A[RoboAgent: coordinate and compare] -.-> P
-  A -.-> G
 ```
 
 A concrete supported route is recorded demonstrations → native robomimic

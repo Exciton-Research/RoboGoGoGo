@@ -114,6 +114,27 @@
       "title": "SDK and portable packages",
       "description": "The independent SDK for package validation, references and compatibility.",
       "group": "contracts"
+    },
+    {
+      "source": "docs/vision.md",
+      "slug": "vision",
+      "title": "Research vision",
+      "description": "The mission: robot RSI and general intelligence across tasks, environments and embodiments.",
+      "group": "lab"
+    },
+    {
+      "source": "docs/architecture.md",
+      "slug": "architecture",
+      "title": "Architecture",
+      "description": "Simulation, policy learning, shared artifacts and the boundary between implementation and research.",
+      "group": "lab"
+    },
+    {
+      "source": "docs/rsi-program.md",
+      "slug": "rsi-program",
+      "title": "RSI research program",
+      "description": "Research questions about experience, retention and improvement beyond the public simulation and learning foundation.",
+      "group": "lab"
     }
   ]
 }
