@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "project": "RoboGoGoGo",
+  "repository": "https://github.com/RoboGoGoGo/RoboGoGoGo",
+  "pages": [
+    {
+      "source": "docs/installation.md",
+      "slug": "robogogogo/installation",
+      "title": "Install and launch",
+      "description": "Install the local workbench and prepare a supported Python environment.",
+      "group": "robogogogo"
+    },
+    {
+      "source": "docs/app-navigation.md",
+      "slug": "robogogogo/app-navigation",
+      "title": "Navigate the workbench",
+      "description": "Find simulation, training, runs, results and the next action.",
+      "group": "robogogogo"
+    },
+    {
+      "source": "docs/simulator-backends.md",
+      "slug": "robogogogo/simulator-backends",
+      "title": "Choose a simulator",
+      "description": "Native environments, isolated runtimes and supported task/controller pairings.",
+      "group": "robogogogo"
+    },
+    {
+      "source": "docs/simulation-library.md",
+      "slug": "robogogogo/simulation-library",
+      "title": "Robots and environments",
+      "description": "Explore robot assets and select a native manipulation scene.",
+      "group": "robogogogo"
+    },
+    {
+      "source": "docs/trained-panda.md",
+      "slug": "robogogogo/trained-panda",
+      "title": "Run a pretrained policy",
+      "description": "Run the paired Panda pushing or pick-and-place starter on CPU.",
+      "group": "robogogogo"
+    },
+    {
+      "source": "docs/online-learning.md",
+      "slug": "robogogogo/online-learning",
+      "title": "Train in the workbench",
+      "description": "Start, monitor, resume and test an interaction-learning experiment.",
+      "group": "robogogogo"
+    },
+    {
+      "source": "docs/evaluation-suites.md",
+      "slug": "robogogogo/evaluation-suites",
+      "title": "Evaluate and compare policies",
+      "description": "Compare exact candidates across declared environments and seeds.",
+      "group": "robogogogo"
+    },
+    {
+      "source": "docs/custom-environments.md",
+      "slug": "robogogogo/custom-environments",
+      "title": "Add an environment",
+      "description": "Implement native observation, action, reset and task-feedback contracts.",
+      "group": "robogogogo"
+    },
+    {
+      "source": "docs/research-interface.md",
+      "slug": "robogogogo/research-interface",
+      "title": "Inspect checkpoints and results",
+      "description": "Open exact checkpoints, inspect physical feedback and run fresh tests.",
+      "group": "robogogogo"
+    },
+    {
+      "source": "docs/model-releases.md",
+      "slug": "robogogogo/model-releases",
+      "title": "Load model releases",
+      "description": "Import compatible trained releases with their declared requirements.",
+      "group": "robogogogo"
+    },
+    {
+      "source": "docs/policy-data-loop.md",
+      "slug": "robogogogo/policy-data-loop",
+      "title": "Record and reuse experience",
+      "description": "Connect policy execution, recordings, datasets and later tests.",
+      "group": "robogogogo"
+    },
+    {
+      "source": "docs/support-policy.md",
+      "slug": "robogogogo/support-policy",
+      "title": "Troubleshooting and support",
+      "description": "Diagnose installation and runtime issues and understand verified support.",
+      "group": "robogogogo"
+    },
+    {
+      "source": "docs/development.md",
+      "slug": "robogogogo/development",
+      "title": "Develop RoboGoGoGo",
+      "description": "Set up Python/frontend development and run the relevant checks.",
+      "group": "robogogogo"
+    },
+    {
+      "source": "docs/data-standard.md",
+      "slug": "contracts/data-standard",
+      "title": "Shared data standard",
+      "description": "Component ownership, shared identities and compatibility across deployment environments.",
+      "group": "contracts"
+    },
+    {
+      "source": "docs/data-formats.md",
+      "slug": "contracts/files-and-storage",
+      "title": "Files and storage",
+      "description": "Map robot-learning artifacts to files, storage locations and import routes.",
+      "group": "contracts"
+    },
+    {
+      "source": "packages/robogogogo-sdk/README.md",
+      "slug": "contracts/sdk",
+      "title": "SDK and portable packages",
+      "description": "The independent SDK for package validation, references and compatibility.",
+      "group": "contracts"
+    }
+  ]
+}

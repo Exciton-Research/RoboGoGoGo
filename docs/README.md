@@ -27,3 +27,10 @@ implementation has also been removed. Its documentation, tests, fixtures, script
 and assets remain as historical material; they do not describe current APIs.
 
 - [Trained ToolHang policy](trained-toolhang.md): native assembly example, full-state input and its exact robot/controller contract.
+
+## Website documentation export
+
+`site.json` selects the public guides and their navigation for the lab website.
+Edit the Markdown here; the website imports a pinned, checksummed snapshot with
+its source revision. Historical validation reports and retired APIs are not part
+of the main documentation export.
