@@ -54,7 +54,7 @@ Repository = "https://github.com/RoboGoGoGo/RoboGoGoGo"
 Issues = "https://github.com/RoboGoGoGo/RoboGoGoGo/issues"
 
 [tool.setuptools.package-data]
-robogogogo = ["_vendor/tdmpc2/LICENSE", "_vendor/tdmpc2/UPSTREAM.json", "assets/*.urdf", "web/*", "web/assets/*", "builtin_packages/*.json", "builtin_packages/*/*.json", "builtin_packages/*/LICENSE", "workbench/*.html", "workbench/workflows/*.json", "workbench/workflows/*.zip", "workbench/workflows/previews/*.jpg"]
+robogogogo = ["design/*.css", "design/*.json", "design/fonts/*", "_vendor/tdmpc2/LICENSE", "_vendor/tdmpc2/UPSTREAM.json", "assets/*.urdf", "web/*", "web/assets/*", "builtin_packages/*.json", "builtin_packages/*/*.json", "builtin_packages/*/LICENSE", "workbench/*.html", "workbench/workflows/*.json", "workbench/workflows/*.zip", "workbench/workflows/previews/*.jpg"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
