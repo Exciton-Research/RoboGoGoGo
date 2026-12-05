@@ -140,3 +140,13 @@ file resolution without importing a simulator or learner. Contract hashes remain
 compatible with existing RoboPolicy checkpoints. Train/validation layout seeds
 must be disjoint; native failures remain indexed. File hashes and actual episode
 contents are verified by RoboGoGoGo before transfer or inspection.
+
+## Scenario component models
+
+SDK 0.11 adds `robogogogo_sdk.scenarios`: versioned environment, robot, sensor rig,
+asset, task, skill, program, binding and scenario definitions; exact component
+references; composition/generation schemas; and portable resolution-lock integrity
+checks. These domain models fit inside existing environment content. They do not
+add package kinds or change existing episode, dataset or inference-release bytes.
+The module imports no application, simulator, NumPy or model framework. Native
+execution compatibility is established separately by installed provider bindings.
