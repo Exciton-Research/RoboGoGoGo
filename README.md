@@ -243,3 +243,8 @@ under [Apache-2.0](LICENSE). Third-party code, assets and weights retain their o
 terms. See [NOTICE](NOTICE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md),
 [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Simulation does
 not establish physical hardware readiness.
+
+Generated RoboScenario experience can be imported from a verified dataset ZIP in
+**Datasets**, inspected with its original cameras and native outcomes, and used
+by RoboPolicy. See [the generation → learning → execution handoff](docs/generated-experience.md)
+for contracts, workspace locations and current limits.

@@ -133,7 +133,9 @@ class ManiSkillEnvironment:
             max_episode_steps=c.max_steps,
             **kwargs,
         )
-        raw, _ = self.env.reset(seed=seed)
+        self._native_reset_result = self.env.reset(seed=seed)
+        self._reset_seed = seed
+        raw, _ = self._native_reset_result
         native = self.env.unwrapped
         scene_assets = []
         if c.task == "PickSingleYCB-v1":
@@ -173,6 +175,8 @@ class ManiSkillEnvironment:
             },
             task_metadata={
                 "native_task": task,
+                "privileged_state": False,
+                "state_scope": "native agent proprioception only; task extras excluded",
                 "asset_ids": scene_assets,
                 "asset_subset": asset_ids,
                 "asset_source": "YCB via ManiSkill" if scene_assets else "ManiSkill native task",
@@ -202,7 +206,8 @@ class ManiSkillEnvironment:
         native = torch.as_tensor(
             action[None], dtype=torch.float32, device=self.env.unwrapped.device
         )
-        raw, reward, terminated, truncated, info = self.env.step(native)
+        self._native_step_result = self.env.step(native)
+        raw, reward, terminated, truncated, info = self._native_step_result
         self.steps += 1
         terminated, truncated = bool(_numpy(terminated).item()), bool(_numpy(truncated).item())
         truncated = truncated or self.steps >= self.config.max_steps
@@ -223,3 +228,37 @@ class ManiSkillEnvironment:
         if self.env is not None:
             self.env.close()
             self.env = None
+
+
+class ManiSkillTeacherView:
+    """Run an upstream teacher through the portable recorder's single step path.
+
+    Upstream solvers see their native Gym reset/step results and privileged scene.
+    Learners still receive only the adapter's declared observation. Construct this
+    after resetting the adapter; the solver's initial reset reuses that exact
+    observation, avoiding a hidden second reset and broken frame/action alignment.
+    The callback may raise to stop a bounded attempt after recording its last step.
+    """
+
+    def __init__(self, adapter, on_step):
+        if adapter.env is None or adapter.steps != 0 or adapter.ended:
+            raise ValueError("Create a teacher view immediately after a fresh reset")
+        self.adapter, self.on_step, self.started = adapter, on_step, False
+
+    @property
+    def unwrapped(self):
+        return self.adapter.env.unwrapped
+
+    def reset(self, *, seed=None, options=None):
+        if self.started or seed != self.adapter._reset_seed or options:
+            raise ValueError("A teacher may reuse only its recorded initial reset and seed")
+        self.started = True
+        return self.adapter._native_reset_result
+
+    def step(self, action):
+        if not self.started:
+            raise RuntimeError("The teacher must reset before stepping")
+        action = self.adapter.spec.validate_action(action)
+        result = self.adapter.step(action)
+        self.on_step(action, result)
+        return self.adapter._native_step_result

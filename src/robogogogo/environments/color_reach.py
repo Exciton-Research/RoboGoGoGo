@@ -115,6 +115,7 @@ class ColorReachEnv(gym.Env):
             "observation_names": {"proprio": list(PROPRIO_NAMES)},
             "task_metadata": {
                 "benchmark": REVISION,
+                "privileged_state": False,
                 "model_sha256": hashlib.sha256(XML.encode()).hexdigest(),
                 "policy_observations": "RGB and robot proprioception only; no object poses or goal flags",
                 "success_criterion": "EEF within 0.04 m XY of the instructed cube for three consecutive steps; reaching the other cube terminates as failure",

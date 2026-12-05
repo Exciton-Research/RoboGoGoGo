@@ -60,6 +60,10 @@ def create_app(*, workspace, checkout=None, static=None):
             "http://localhost:3000",
         ):
             return JSONResponse({"detail": "Local requests only"}, status_code=403)
+        if request.method == "POST" and request.url.path == "/api/workbench/datasets/import":
+            if request.headers.get("content-type", "").split(";", 1)[0] != "application/zip":
+                return JSONResponse({"detail": "Send a dataset ZIP"}, status_code=415)
+            return await call_next(request)
         if request.method in ("POST", "PUT"):
             if not request.headers.get("content-type", "").startswith("application/json"):
                 return JSONResponse({"detail": "Send application/json"}, status_code=415)
@@ -622,6 +626,47 @@ def create_app(*, workspace, checkout=None, static=None):
             raise HTTPException(404, "Policy or dataset selection not found") from None
         except (ValueError, TypeError, OSError) as error:
             raise HTTPException(422, str(error)) from error
+
+    def datasets(request):
+        from .datasets import Datasets
+
+        return Datasets(manager(request).root.parent / "datasets")
+
+    @app.get("/api/workbench/datasets")
+    def list_datasets(request: Request):
+        return datasets(request).list()
+
+    @app.post("/api/workbench/datasets/import", status_code=201)
+    async def import_dataset(request: Request):
+        import tempfile
+        import zipfile
+
+        from starlette.concurrency import run_in_threadpool
+
+        from ..datasets import MAX_BUNDLE_BYTES
+
+        root = datasets(request).root
+        with tempfile.NamedTemporaryFile(prefix=".upload-", suffix=".zip", dir=root) as stream:
+            total = 0
+            async for chunk in request.stream():
+                total += len(chunk)
+                if total > MAX_BUNDLE_BYTES:
+                    raise HTTPException(413, "Dataset ZIP exceeds 2 GB")
+                stream.write(chunk)
+            stream.flush()
+            try:
+                return await run_in_threadpool(datasets(request).import_bundle, Path(stream.name))
+            except (ValueError, TypeError, KeyError, OSError, zipfile.BadZipFile) as error:
+                raise HTTPException(400, str(error)) from error
+
+    @app.get("/api/workbench/datasets/{identity}/report")
+    def dataset_report(identity: str, request: Request):
+        try:
+            return FileResponse(datasets(request).report(identity), media_type="text/html")
+        except KeyError as error:
+            raise HTTPException(404, "Dataset not found") from error
+        except (ValueError, OSError) as error:
+            raise HTTPException(400, str(error)) from error
 
     @app.get("/api/workbench/selections")
     def list_selections(request: Request):

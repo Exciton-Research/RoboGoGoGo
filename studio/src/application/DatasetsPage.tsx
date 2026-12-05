@@ -25,6 +25,24 @@ type Selection = {
     instruction: string;
   }[];
 };
+type ImportedDataset = {
+  id: string;
+  name: string;
+  created_at: number;
+  training_command: string;
+  inspection: {
+    episodes: number;
+    goalbc_ready: boolean;
+    training_note: string;
+    state_dimensions: number;
+    action_dimensions: number;
+    camera_shapes: Record<string, number[]>;
+    splits: Record<
+      string,
+      { episodes: number; successful: number; steps: number }
+    >;
+  };
+};
 const active = (job: Job) => ["queued", "running"].includes(job.status);
 function download(value: unknown, name: string) {
   const url = URL.createObjectURL(
@@ -41,6 +59,37 @@ function download(value: unknown, name: string) {
 export default function DatasetsPage() {
   const runs = useResource<Job[]>("/jobs");
   const selections = useResource<Selection[]>("/selections");
+  const imported = useResource<ImportedDataset[]>("/datasets");
+  const [upload, setUpload] = useState<File | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState("");
+  const importData = async () => {
+    if (!upload) return;
+    setImporting(true);
+    setImportError("");
+    try {
+      if (upload.size > 2_000_000_000)
+        throw new Error("Choose a dataset ZIP smaller than 2 GB.");
+      const response = await fetch("/api/workbench/datasets/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/zip" },
+        body: upload,
+      });
+      const value = await response.json();
+      if (!response.ok)
+        throw new Error(value.detail || "Could not import dataset");
+      await imported.refresh();
+      history.replaceState(
+        null,
+        "",
+        `/datasets/?dataset=${encodeURIComponent(value.id)}`,
+      );
+    } catch (e) {
+      setImportError((e as Error).message);
+    } finally {
+      setImporting(false);
+    }
+  };
   const [run, setRun] = useState("");
   useEffect(() => {
     setRun(new URLSearchParams(location.search).get("run") ?? "");
@@ -138,6 +187,79 @@ export default function DatasetsPage() {
       {(error || runs.error || selections.error) && (
         <p role="alert">{error || runs.error || selections.error}</p>
       )}
+      <section className={local.form}>
+        <h2>Import generated experience</h2>
+        <p>
+          In RoboScenario, choose “Export dataset ZIP”, then select it here.
+          Recordings, camera streams, outcomes and training splits are verified
+          and copied into your workspace.
+        </p>
+        <label>
+          Dataset ZIP
+          <input
+            aria-label="Dataset ZIP"
+            type="file"
+            accept=".zip,application/zip"
+            disabled={importing}
+            onChange={(e) => setUpload(e.target.files?.[0] ?? null)}
+          />
+        </label>
+        <button
+          type="button"
+          disabled={!upload || importing}
+          onClick={importData}
+        >
+          {importing ? "Importing and verifying recordings…" : "Import dataset"}
+        </button>
+        {(importError || imported.error) && (
+          <p role="alert">{importError || imported.error}</p>
+        )}
+        <p role="status">
+          {imported.loading
+            ? "Loading imported datasets…"
+            : `${imported.data?.length ?? 0} imported datasets in your workspace`}
+        </p>
+        {imported.data?.map((item) => (
+          <article key={item.id} id={`dataset-${item.id}`}>
+            <SourceBadge origin="workspace" />
+            <h3>{item.name}</h3>
+            <p>
+              Imported {new Date(item.created_at * 1000).toLocaleString()} ·{" "}
+              {item.inspection.episodes} verified episodes ·{" "}
+              {item.inspection.state_dimensions} state /{" "}
+              {item.inspection.action_dimensions} action dimensions ·{" "}
+              {Object.keys(item.inspection.camera_shapes).length} cameras
+            </p>
+            <p>
+              {Object.entries(item.inspection.splits)
+                .map(
+                  ([split, value]) =>
+                    `${split}: ${value.successful}/${value.episodes} successful, ${value.steps} transitions`,
+                )
+                .join(" · ")}
+            </p>
+            <p>{item.inspection.training_note}</p>
+            <a
+              href={`/api/workbench/datasets/${item.id}/report`}
+              target="_blank"
+              rel="noopener"
+            >
+              Inspect imported recordings
+            </a>
+            {item.inspection.goalbc_ready && (
+              <details>
+                <summary>Train a GoalBC baseline with RoboPolicy</summary>
+                <p>
+                  Run this command in a Python environment with RoboPolicy
+                  installed. This trains a small RGB/state baseline; task
+                  performance needs a separate native evaluation.
+                </p>
+                <pre>{item.training_command}</pre>
+              </details>
+            )}
+          </article>
+        ))}
+      </section>
       <section className={local.form}>
         <h2>Curate recordings</h2>
         <p>
