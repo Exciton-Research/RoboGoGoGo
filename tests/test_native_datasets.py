@@ -169,3 +169,26 @@ def test_dataset_http_import_retains_owned_data_after_restart_and_checks_origin(
         )
     with TestClient(app()) as client:
         assert client.get("/api/workbench/datasets").json()[0]["id"] == value["id"]
+
+
+def test_long_composed_instructions_are_ready_for_new_goalbc_processors(tmp_path, monkeypatch):
+    import sys
+    from dataclasses import replace
+
+    import test_workbench
+
+    module = sys.modules[__name__]
+    original = spec()
+    contract = replace(
+        original,
+        config=replace(original.config, instruction="; ".join(["reach the red block"] * 8)),
+        camera_shapes={"head/left": (32, 32, 3)},
+    )
+    monkeypatch.setattr(module, "spec", lambda: contract)
+    monkeypatch.setattr(
+        module,
+        "write_episode",
+        lambda directory, **kwargs: test_workbench.write_episode(directory, contract, **kwargs),
+    )
+    dataset(tmp_path / "long")
+    assert inspect_dataset(tmp_path / "long")["goalbc_ready"]

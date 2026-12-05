@@ -10,7 +10,7 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "src/robogogogo/_vendor/tdmpc2/LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["jax>=0.4.35", "numpy>=1.26", "pillow>=10", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "uv>=0.13,<0.14", "robogogogo-sdk @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@3dea9b526c8826ae0d0d4c7c805bea395e2e1904#subdirectory=packages/robogogogo-sdk"]
+dependencies = ["jax>=0.4.35", "numpy>=1.26", "pillow>=10", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "uv>=0.13,<0.14", "robogogogo-sdk @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@54e5fa75316f2169ed3e5dea4cf624a28dbd239a#subdirectory=packages/robogogogo-sdk"]
 
 [project.optional-dependencies]
 model-based = ["robogogogo[online-rl]", "tensordict==0.8.3"]

@@ -1,6 +1,7 @@
 """Verify and transfer native generated datasets without installing a learner."""
 
 import hashlib
+import json
 import shutil
 import stat
 import tempfile
@@ -55,6 +56,18 @@ def inspect_dataset(directory):
     provenance = manifest.get("source_provenance_sha256")
     if provenance is not None and file_hash(directory / "scenario.json") != provenance:
         raise ValueError("Scenario provenance changed since export")
+    resolution = None
+    if provenance:
+        source = json.loads((directory / "scenario.json").read_text())
+        if source.get("resolution") is not None:
+            from robogogogo_sdk.scenarios import validate_resolution_lock
+
+            lock = validate_resolution_lock(source["resolution"])
+            resolution = dict(
+                composition_sha256=lock["composition_sha256"],
+                components=lock["components"],
+                providers=lock["providers"],
+            )
     camera = manifest["camera"]
     shape = manifest["contract"]["camera_shapes"][camera]
     issues = []
@@ -71,8 +84,8 @@ def inspect_dataset(directory):
         for row in manifest["episodes"]
         if row["success"] is True
     }
-    if any(len(text) > 1000 or len(text.split()) > 16 for text in instructions):
-        issues.append("GoalBC instructions support at most 16 tokens and 1000 characters")
+    if any(len(text) > 1000 for text in instructions):
+        issues.append("GoalBC instructions support at most 1000 characters")
     if len({word for text in instructions for word in text.split()}) + 1 > 8192:
         issues.append("GoalBC vocabulary exceeds 8192 tokens")
     train_instructions = {
@@ -110,6 +123,7 @@ def inspect_dataset(directory):
         if ready
         else "; ".join(issues),
         teacher=manifest.get("teacher"),
+        scenario_resolution=resolution,
     )
 
 

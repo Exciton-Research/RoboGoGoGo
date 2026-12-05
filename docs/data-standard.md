@@ -49,6 +49,26 @@ inside a supported environment package. A dataset or model release retains its
 own format; wrapping its files in a ZIP does not create a new package kind or
 install an executable adapter.
 
+## Composable scenario definitions
+
+SDK 0.11 adds portable component definitions for environments, robots, sensor rigs,
+assets, tasks, skills, programs, native bindings and scenario templates. Exact
+`{kind,id,version,sha256}` references compose these models into a scenario;
+`roboscenario-generation-v1` adds seeds, splits and recording/execution limits.
+The resolution lock retains selected component identities, provider implementation
+inventories and schema identity. Source definitions belong in version control;
+large resource bytes are referenced by hashes and may live in local caches or
+object storage. DB, cache and queue records remain deployment concerns.
+
+These are domain models inside existing content packages, not new package kinds.
+The SDK validates their structure and portable integrity without applications or
+simulators. RoboScenario's installed providers declare and validate actual
+execution pairings. A task can declare native physical end conditions separately
+from a skill program. Existing recipes remain readable and retain their native
+observation/action fingerprints through compatibility bindings. Core dataset
+inspection verifies and exposes a saved resolution lock without loading its
+producer plugin; RoboPolicy can do the same while loading generated data.
+
 ## Compatibility before control or training
 
 A consumer checks five separate gates:
