@@ -129,7 +129,9 @@ def test_dataset_http_import_retains_owned_data_after_restart_and_checks_origin(
 
     from robogogogo.workbench.workflows.api import create_app
 
-    dataset(tmp_path / "source")
+    manifest = dataset(tmp_path / "source")
+    manifest["name"] = "Pack a tray, then push the green block"
+    (tmp_path / "source/dataset.json").write_text(json.dumps(manifest))
     bundle = export_dataset_bundle(tmp_path / "source", tmp_path / "data.zip").read_bytes()
 
     def app():
@@ -152,6 +154,7 @@ def test_dataset_http_import_retains_owned_data_after_restart_and_checks_origin(
         )
         assert response.status_code == 201, response.text
         value = response.json()
+        assert value["name"] == manifest["name"]
         assert value["origin"] == "user-import" and value["inspection"]["episodes"] == 2
         report = client.get(f"/api/workbench/datasets/{value['id']}/report")
         assert report.status_code == 200 and "data:image/png;base64," in report.text

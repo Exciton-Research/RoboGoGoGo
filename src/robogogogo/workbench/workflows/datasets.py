@@ -48,7 +48,9 @@ class Datasets:
             manifest = read_dataset_manifest(folder)
             value = dict(
                 id=identity,
-                name=str(manifest.get("benchmark", "Imported robot experience"))[:120],
+                name=str(
+                    manifest.get("name") or manifest.get("benchmark", "Imported robot experience")
+                )[:120],
                 created_at=time.time(),
                 origin="user-import",
                 inspection=inspection,
