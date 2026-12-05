@@ -132,3 +132,11 @@ Physical settings use `robogogogo_sdk.physics.settings(...)`. The versioned
 `robogogogo-physics-v1` profile records units and native physical conditions.
 Policy interface identity includes observation semantics; mass and friction
 conditions remain in the full environment definition and evaluation evidence.
+
+Native generated datasets use the existing `robopolicy-dataset-v1` index and
+`robogogogo-workbench-episode-v1` recordings. `robogogogo_sdk.datasets` provides
+`canonical_contract`, `contract_hash`, `read_dataset_manifest` and safe relative
+file resolution without importing a simulator or learner. Contract hashes remain
+compatible with existing RoboPolicy checkpoints. Train/validation layout seeds
+must be disjoint; native failures remain indexed. File hashes and actual episode
+contents are verified by RoboGoGoGo before transfer or inspection.
