@@ -205,6 +205,7 @@ export default function DatasetsPage() {
           />
         </label>
         <button
+          className={styles.primary}
           type="button"
           disabled={!upload || importing}
           onClick={importData}
@@ -217,7 +218,7 @@ export default function DatasetsPage() {
         <p role="status">
           {imported.loading
             ? "Loading imported datasets…"
-            : `${imported.data?.length ?? 0} imported datasets in your workspace`}
+            : `${imported.data?.length ?? 0} imported dataset${imported.data?.length === 1 ? "" : "s"} in your workspace`}
         </p>
         {imported.data?.map((item) => (
           <article key={item.id} id={`dataset-${item.id}`}>
@@ -228,7 +229,10 @@ export default function DatasetsPage() {
               {item.inspection.episodes} verified episodes ·{" "}
               {item.inspection.state_dimensions} state /{" "}
               {item.inspection.action_dimensions} action dimensions ·{" "}
-              {Object.keys(item.inspection.camera_shapes).length} cameras
+              {Object.keys(item.inspection.camera_shapes).length} camera
+              {Object.keys(item.inspection.camera_shapes).length === 1
+                ? ""
+                : "s"}
             </p>
             <p>
               {Object.entries(item.inspection.splits)
@@ -240,6 +244,7 @@ export default function DatasetsPage() {
             </p>
             <p>{item.inspection.training_note}</p>
             <a
+              className={styles.secondaryButton}
               href={`/api/workbench/datasets/${item.id}/report`}
               target="_blank"
               rel="noopener"
